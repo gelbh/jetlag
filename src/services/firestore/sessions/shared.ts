@@ -72,7 +72,11 @@ export function annotationsCollection(sessionId: string) {
   return collection(getFirestoreDb(), "sessions", sessionId, "annotations");
 }
 export function isFirestorePermissionDenied(error: unknown): boolean {
-  return error instanceof FirebaseError && error.code === "permission-denied";
+  if (!error || typeof error !== "object") {
+    return false;
+  }
+  const code = (error as { code?: unknown }).code;
+  return code === "permission-denied" || code === "firestore/permission-denied";
 }
 
 export const AUTH_FAILURE_MESSAGE =

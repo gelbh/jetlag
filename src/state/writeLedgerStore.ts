@@ -18,6 +18,7 @@ export type WriteLabel =
   | "zone.write"
   | "system.message"
   | "timer.update"
+  | "location.publish"
   | "restored";
 
 type LedgerEntryBase = { id: string; label: WriteLabel; startedAt: number };

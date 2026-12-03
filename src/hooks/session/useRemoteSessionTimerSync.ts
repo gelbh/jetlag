@@ -2,10 +2,8 @@ import { useCallback, useMemo } from "react";
 import { LOCAL_SESSION_ID } from "../../domain/map/annotations";
 import { type TimerState, timerStateFromRemote } from "../../domain/session/timer/timer";
 import { isFirebaseConfigured } from "../../services/core/firebase/firebase";
-import {
-  isFirestorePermissionDenied,
-  updateSessionTimer,
-} from "../../services/firestore/firestoreAnnotations";
+import { commitWrite } from "../../services/firestore/commitWrite";
+import { updateSessionTimer } from "../../services/firestore/firestoreAnnotations";
 import { useSessionStore } from "../../state/sessionStore";
 
 export function useRemoteSessionTimerSync(sessionId: string | undefined, isHost: boolean) {
@@ -19,11 +17,7 @@ export function useRemoteSessionTimerSync(sessionId: string | undefined, isHost:
         return;
       }
 
-      void updateSessionTimer(sessionId, state).catch((error: unknown) => {
-        if (!isFirestorePermissionDenied(error)) {
-          throw error;
-        }
-      });
+      commitWrite("timer.update", () => updateSessionTimer(sessionId, state));
     },
     [isHost, isRemote, sessionId],
   );

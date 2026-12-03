@@ -9,6 +9,7 @@ import type {
 import { captureException } from "@/services/core/analytics/clientErrors";
 import { isFirebaseConfigured } from "@/services/core/firebase/firebase";
 import type { GeolocationReading } from "@/services/core/location/geolocation";
+import { commitWrite } from "@/services/firestore/commitWrite";
 import { isFirestorePermissionDenied } from "@/services/firestore/firestoreAnnotations";
 import { writePlayerLocation } from "@/services/firestore/firestoreSessionExtras";
 import { arePlayerLocationPublishesBlocked } from "@/services/session/playerLocationPublishGate";
@@ -30,10 +31,23 @@ function isLocationPublishOffline(): boolean {
   });
 }
 
-function reportPublishError(error: unknown): void {
-  if (!isFirestorePermissionDenied(error)) {
-    captureException(error);
+const taggedPermissionDeniedSessions = new Set<string>();
+
+/** @internal */
+export function resetLocationPermissionDeniedTagsForTests(): void {
+  taggedPermissionDeniedSessions.clear();
+}
+
+function reportPublishError(error: unknown, sessionId: string): void {
+  if (isFirestorePermissionDenied(error)) {
+    if (taggedPermissionDeniedSessions.has(sessionId)) {
+      return;
+    }
+    taggedPermissionDeniedSessions.add(sessionId);
+    captureException(error, { firestore_op: "write:playerLocation" });
+    return;
   }
+  captureException(error);
 }
 
 interface PublishState {
@@ -124,11 +138,16 @@ export function usePlayerLocationPublish({
         }
       };
 
-      writePlayerLocation(next.sessionId, next).then(
+      // commitWrite keeps the ack from becoming an unhandled rejection when
+      // callers only attach a one-sided .then or the SDK rejects after reload.
+      const { acknowledged } = commitWrite("location.publish", () =>
+        writePlayerLocation(next.sessionId, next),
+      );
+      void acknowledged.then(
         () => settle(true),
         (error: unknown) => {
           settle(!isFirestorePermissionDenied(error));
-          reportPublishError(error);
+          reportPublishError(error, next.sessionId);
         },
       );
     };
@@ -149,6 +168,6 @@ export function usePlayerLocationPublish({
       uid,
       role,
       reading: { lat: reading.lat, lng: reading.lng, accuracyMeters },
-    }).catch(reportPublishError);
+    }).catch((error: unknown) => reportPublishError(error, sessionId));
   }, [enabled, reading, role, sessionId, uid]);
 }
