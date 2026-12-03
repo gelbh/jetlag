@@ -179,24 +179,6 @@ describe("usePlayerLocationPublish", () => {
     expect(captureException).toHaveBeenCalledTimes(1);
   });
 
-  it("keeps trail and location permission-denied tags separate", async () => {
-    const denial = new FirebaseError("permission-denied", "Missing or insufficient permissions.");
-    appendPlayerTrailPoint.mockRejectedValue(denial);
-    writePlayerLocation.mockRejectedValue(denial);
-
-    renderPublisher(readingAt(53.1));
-    await flushMicrotasks();
-    await flushMicrotasks();
-
-    expect(captureException).toHaveBeenCalledWith(denial, {
-      firestore_op: "write:playerTrail",
-    });
-    expect(captureException).toHaveBeenCalledWith(denial, {
-      firestore_op: "write:playerLocation",
-    });
-    expect(captureException).toHaveBeenCalledTimes(2);
-  });
-
   it("drops the held reading when unmounted before the ack", async () => {
     const { unmount, first } = await holdOneReadingOffline();
 

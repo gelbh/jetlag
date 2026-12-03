@@ -123,6 +123,13 @@ export async function deletePlayerLocation(sessionId: string, uid: string): Prom
   await deleteDoc(doc(playerLocationsCollection(sessionId), uid));
 }
 
+const taggedTrailPermissionDeniedSessions = new Set<string>();
+
+/** @internal */
+export function resetTrailPermissionDeniedTagsForTests(): void {
+  taggedTrailPermissionDeniedSessions.clear();
+}
+
 export async function appendPlayerTrailPoint(
   sessionId: string,
   point: PlayerTrailPointRecord,
@@ -144,6 +151,10 @@ export async function appendPlayerTrailPoint(
     }
     // Rules bind role to memberRoles; a point queued before an own-role switch is denied on replay.
     if (isFirestorePermissionDenied(error)) {
+      if (!taggedTrailPermissionDeniedSessions.has(sessionId)) {
+        taggedTrailPermissionDeniedSessions.add(sessionId);
+        captureException(error, { firestore_op: "write:playerTrail" });
+      }
       return;
     }
     throw error;

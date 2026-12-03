@@ -2,4 +2,4 @@
 "jetlag": patch
 ---
 
-tech: Tag /map location permission-denied once per session; timer failures toast, sync retry reports quietly
+tech: Tag /map location and trail permission-denied once per session; timer failures toast

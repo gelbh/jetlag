@@ -77,6 +77,7 @@ import {
   cancelWalkingThermometersAfterIdentityHeal,
   cancelWalkingThermometersAndAnnounce,
   deletePlayerLocation,
+  resetTrailPermissionDeniedTagsForTests,
   subscribeToSessionMessages,
   updatePendingQuestion,
   writeAskedQuestionBatch,
@@ -115,6 +116,7 @@ function samplePendingQuestion(
 describe("firestoreSessionExtras writes", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    resetTrailPermissionDeniedTagsForTests();
   });
 
   it("patches pending question fields without undefined values", async () => {
@@ -198,9 +200,8 @@ describe("firestoreSessionExtras writes", () => {
   });
 
   it("ignores permission-denied for trail points queued before a role switch", async () => {
-    firestoreMocks.addDoc.mockRejectedValueOnce(
-      new FirebaseError("permission-denied", "Missing or insufficient permissions."),
-    );
+    const denial = new FirebaseError("permission-denied", "Missing or insufficient permissions.");
+    firestoreMocks.addDoc.mockRejectedValueOnce(denial);
     await expect(
       appendPlayerTrailPoint("session-1", {
         uid: "seeker-1",
@@ -211,6 +212,22 @@ describe("firestoreSessionExtras writes", () => {
         recordedAt: "2026-01-01T00:00:00.000Z",
       }),
     ).resolves.toBeUndefined();
+    expect(mockCaptureException).toHaveBeenCalledExactlyOnceWith(denial, {
+      firestore_op: "write:playerTrail",
+    });
+
+    firestoreMocks.addDoc.mockRejectedValueOnce(denial);
+    await expect(
+      appendPlayerTrailPoint("session-1", {
+        uid: "seeker-1",
+        sessionId: "session-1",
+        lat: 1,
+        lng: 2,
+        role: "hider",
+        recordedAt: "2026-01-01T00:00:00.000Z",
+      }),
+    ).resolves.toBeUndefined();
+    expect(mockCaptureException).toHaveBeenCalledTimes(1);
   });
 
   it("rethrows unrelated trail-point write failures", async () => {
