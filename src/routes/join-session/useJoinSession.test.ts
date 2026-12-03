@@ -1,11 +1,16 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { APP_VERSION } from "@/domain/device/changelog";
 import type { SessionRecord } from "@/domain/map/annotations";
 import type { CastleSiegeTeamRole } from "@/domain/session/castleSiege/teamRole";
 import { JOIN_PREVIEW_PLACEHOLDER_AREA } from "@/domain/session/join/joinPreviewGameArea";
 import type { JoinSessionFormValues } from "@/domain/session/join/joinSessionForm";
 import type { PlayerRole } from "@/domain/session/players/playerRole";
 import { createTestRemoteSession } from "@/test/fixtures/sessions";
+
+function joinFailedProps<T extends Record<string, unknown>>(props: T) {
+  return { ...props, clientVersion: APP_VERSION };
+}
 
 type JoinSessionPreviewState = {
   previewSession: SessionRecord | null;
@@ -257,12 +262,15 @@ describe("useJoinSession", () => {
     });
     expect(navigate).not.toHaveBeenCalled();
     expect(mockTrack).toHaveBeenCalledTimes(1);
-    expect(mockTrack).toHaveBeenCalledWith("join_failed", {
-      role: "seeker",
-      reason: "other",
-      failureClass: "other",
-      source: "client",
-    });
+    expect(mockTrack).toHaveBeenCalledWith(
+      "join_failed",
+      joinFailedProps({
+        role: "seeker",
+        reason: "other",
+        failureClass: "other",
+        source: "client",
+      }),
+    );
   });
 
   it("does not track join_failed on a successful join", async () => {
@@ -312,12 +320,16 @@ describe("useJoinSession", () => {
         "Couldn't verify the session. Check your connection and try again.",
       );
       expect(mockTrack).toHaveBeenCalledTimes(1);
-      expect(mockTrack).toHaveBeenCalledWith("join_failed", {
-        role: "seeker",
-        reason: "timeout",
-        failureClass: "transport",
-        source: "client",
-      });
+      expect(mockTrack).toHaveBeenCalledWith(
+        "join_failed",
+        joinFailedProps({
+          role: "seeker",
+          reason: "timeout",
+          failureClass: "transport",
+          source: "client",
+          joinStage: "join",
+        }),
+      );
 
       await act(async () => {
         resolveJoin({ status: "missing" });
@@ -327,6 +339,50 @@ describe("useJoinSession", () => {
       expect(mockTrack).toHaveBeenCalledTimes(1);
       expect(result.current.error).toBe("No session found for that code.");
       expect(navigate).not.toHaveBeenCalled();
+    });
+
+    it("emits join_failed with joinStage sign_in when sign-in outlives the client timeout", async () => {
+      vi.useFakeTimers();
+      let resolveSignIn!: (value: { uid: string }) => void;
+      mockEnsureFreshAnonymousUser.mockReturnValueOnce(
+        new Promise<{ uid: string }>((resolve) => {
+          resolveSignIn = resolve;
+        }),
+      );
+
+      const { result } = renderHook(() =>
+        useJoinSession({ code: "ABCD", playerRole: "seeker", rolePasscode: "" }),
+      );
+
+      await act(async () => {
+        result.current.runJoin(joinValues);
+        await vi.advanceTimersByTimeAsync(15_000);
+      });
+
+      expect(result.current.error).toBe(
+        "Couldn't verify the session. Check your connection and try again.",
+      );
+      expect(mockTrack).toHaveBeenCalledTimes(1);
+      expect(mockTrack).toHaveBeenCalledWith(
+        "join_failed",
+        joinFailedProps({
+          role: "seeker",
+          reason: "timeout",
+          failureClass: "transport",
+          source: "client",
+          joinStage: "sign_in",
+        }),
+      );
+      expect(mockJoinRemoteSessionByCode).not.toHaveBeenCalled();
+
+      await act(async () => {
+        resolveSignIn({ uid: "u1" });
+        await vi.advanceTimersByTimeAsync(0);
+      });
+
+      // Late sign-in after the client timeout may continue the underlying join; do not
+      // emit a second join_failed for that attempt.
+      expect(mockTrack).toHaveBeenCalledTimes(1);
     });
 
     it("ignores a late success from a superseded attempt when a newer submit has settled", async () => {
@@ -368,21 +424,23 @@ describe("useJoinSession", () => {
       expect(mockTrack.mock.calls.filter(([event]) => event === "join_failed")).toEqual([
         [
           "join_failed",
-          {
+          joinFailedProps({
             role: "seeker",
             reason: "timeout",
             failureClass: "transport",
             source: "client",
-          },
+            joinStage: "join",
+          }),
         ],
         [
           "join_failed",
-          {
+          joinFailedProps({
             role: "seeker",
             reason: "session_missing",
             failureClass: "other",
             source: "server",
-          },
+            joinStage: "join",
+          }),
         ],
       ]);
     });
@@ -461,12 +519,13 @@ describe("useJoinSession", () => {
       expect(mockTrack.mock.calls.filter(([event]) => event === "join_failed")).toEqual([
         [
           "join_failed",
-          {
+          joinFailedProps({
             role: "seeker",
             reason: "timeout",
             failureClass: "transport",
             source: "client",
-          },
+            joinStage: "join",
+          }),
         ],
       ]);
     });
@@ -499,7 +558,7 @@ describe("useJoinSession", () => {
   it("tracks join_failed with reason other when the hider role is not confirmed", async () => {
     mockJoinRemoteSessionByCode.mockResolvedValue({
       status: "joined",
-      session: createTestRemoteSession({ code: "ABCD" }),
+      session: createTestRemoteSession({ code: "ABCD", hostAppVersion: "2.0.0" }),
     });
 
     const { result } = renderHook(() =>
@@ -517,12 +576,17 @@ describe("useJoinSession", () => {
     });
     expect(navigate).not.toHaveBeenCalled();
     expect(mockTrack).toHaveBeenCalledTimes(1);
-    expect(mockTrack).toHaveBeenCalledWith("join_failed", {
-      role: "hider",
-      reason: "other",
-      failureClass: "other",
-      source: "server",
-    });
+    expect(mockTrack).toHaveBeenCalledWith(
+      "join_failed",
+      joinFailedProps({
+        role: "hider",
+        reason: "other",
+        failureClass: "other",
+        source: "server",
+        joinStage: "hider_role",
+        hostVersion: "2.0.0",
+      }),
+    );
   });
 
   it("requests access then cancels pending request", async () => {
@@ -686,12 +750,16 @@ describe("useJoinSession", () => {
       expect(result.current.error).toBe("Enter the role code for that side.");
     });
     expect(mockTrack).toHaveBeenCalledTimes(1);
-    expect(mockTrack).toHaveBeenCalledWith("join_failed", {
-      role: "seeker",
-      reason: "role_code_required",
-      failureClass: "expected_gate",
-      source: "server",
-    });
+    expect(mockTrack).toHaveBeenCalledWith(
+      "join_failed",
+      joinFailedProps({
+        role: "seeker",
+        reason: "role_code_required",
+        failureClass: "expected_gate",
+        source: "server",
+        joinStage: "join",
+      }),
+    );
   });
 
   it("tracks join_failed with wrong_role_code as user_reject from the server", async () => {
@@ -714,12 +782,16 @@ describe("useJoinSession", () => {
     await waitFor(() => {
       expect(result.current.error).toBe("Wrong role code.");
     });
-    expect(mockTrack).toHaveBeenCalledWith("join_failed", {
-      role: "seeker",
-      reason: "wrong_role_code",
-      failureClass: "user_reject",
-      source: "server",
-    });
+    expect(mockTrack).toHaveBeenCalledWith(
+      "join_failed",
+      joinFailedProps({
+        role: "seeker",
+        reason: "wrong_role_code",
+        failureClass: "user_reject",
+        source: "server",
+        joinStage: "join",
+      }),
+    );
   });
 
   it("tracks callable deadline-exceeded as timeout with source server", async () => {
@@ -740,12 +812,16 @@ describe("useJoinSession", () => {
     await waitFor(() => {
       expect(result.current.error).toBe("deadline-exceeded");
     });
-    expect(mockTrack).toHaveBeenCalledWith("join_failed", {
-      role: "seeker",
-      reason: "timeout",
-      failureClass: "transport",
-      source: "server",
-    });
+    expect(mockTrack).toHaveBeenCalledWith(
+      "join_failed",
+      joinFailedProps({
+        role: "seeker",
+        reason: "timeout",
+        failureClass: "transport",
+        source: "server",
+        joinStage: "join",
+      }),
+    );
   });
 
   it("shows role passcode after server requires it when occupancy is unknown", async () => {
@@ -790,8 +866,13 @@ describe("useJoinSession", () => {
   });
 
   it("tracks join_failed once when the client blocks a blank code", async () => {
+    const previewSession = createTestRemoteSession({
+      code: "ABCD",
+      memberRoles: { leader: "seeker" },
+      hostAppVersion: "1.2.3",
+    });
     mockUseJoinSessionPreview.mockReturnValue({
-      previewSession: createTestRemoteSession({ code: "ABCD", memberRoles: { leader: "seeker" } }),
+      previewSession,
       previewPremium: false,
       lookupLoading: false,
       existingRole: null,
@@ -809,13 +890,17 @@ describe("useJoinSession", () => {
       expect(result.current.error).toBe("Enter the role code for that side.");
     });
     expect(mockTrack).toHaveBeenCalledTimes(1);
-    expect(mockTrack).toHaveBeenCalledWith("join_failed", {
-      role: "seeker",
-      reason: "role_code_required",
-      failureClass: "expected_gate",
-      source: "client_gate",
-      gameId: "remote-session-1",
-    });
+    expect(mockTrack).toHaveBeenCalledWith(
+      "join_failed",
+      joinFailedProps({
+        role: "seeker",
+        reason: "role_code_required",
+        failureClass: "expected_gate",
+        source: "client_gate",
+        gameId: previewSession.id,
+        hostVersion: "1.2.3",
+      }),
+    );
   });
 
   it("tracks session_missing for a missing session", async () => {
@@ -832,12 +917,16 @@ describe("useJoinSession", () => {
     await waitFor(() => {
       expect(result.current.error).toBe("No session found for that code.");
     });
-    expect(mockTrack).toHaveBeenCalledWith("join_failed", {
-      role: "seeker",
-      reason: "session_missing",
-      failureClass: "other",
-      source: "server",
-    });
+    expect(mockTrack).toHaveBeenCalledWith(
+      "join_failed",
+      joinFailedProps({
+        role: "seeker",
+        reason: "session_missing",
+        failureClass: "other",
+        source: "server",
+        joinStage: "join",
+      }),
+    );
     // A failed join must not feed its stage timings into duration history as a success.
     await waitFor(() => expect(result.current.joinTask?.getSnapshot().status).toBe("failed"));
   });
@@ -859,12 +948,13 @@ describe("useJoinSession", () => {
     expect(mockTrack.mock.calls.filter(([event]) => event === "join_failed")).toEqual([
       [
         "join_failed",
-        {
+        joinFailedProps({
           role: "seeker",
           reason: "session_ended",
           failureClass: "other",
           source: "server",
-        },
+          joinStage: "join",
+        }),
       ],
     ]);
   });
@@ -886,12 +976,14 @@ describe("useJoinSession", () => {
     expect(mockTrack.mock.calls.filter(([event]) => event === "join_failed")).toEqual([
       [
         "join_failed",
-        {
+        joinFailedProps({
           role: "seeker",
           reason: "version_mismatch",
           failureClass: "user_reject",
           source: "server",
-        },
+          hostVersion: "9.9.9",
+          joinStage: "join",
+        }),
       ],
     ]);
   });
@@ -957,12 +1049,13 @@ describe("useJoinSession", () => {
       expect(mockTrack.mock.calls.filter(([event]) => event === "join_failed")).toEqual([
         [
           "join_failed",
-          {
+          joinFailedProps({
             role: "seeker",
             reason: "role_code_required",
             failureClass: "expected_gate",
             source: "server",
-          },
+            joinStage: "join",
+          }),
         ],
       ]);
     });
