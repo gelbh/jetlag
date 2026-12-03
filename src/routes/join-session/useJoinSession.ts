@@ -426,6 +426,7 @@ export function useJoinSession({
       // Set once the join succeeded: a client timeout that fires while the session is being entered must not show copy or track.
       let claimed = false;
       let activeJoinStage: "sign_in" | "join" | "hider_role" | "open_map" | undefined;
+      let joinedHostVersion: string | undefined;
       const fail = (
         message: string,
         role: PlayerRole,
@@ -442,7 +443,7 @@ export function useJoinSession({
         }
         settled = true;
         trackJoinFailed(role, reason, source, {
-          ...extras,
+          hostVersion: extras?.hostVersion ?? joinedHostVersion,
           ...(activeJoinStage ? { joinStage: activeJoinStage } : {}),
         });
       };
@@ -590,6 +591,7 @@ export function useJoinSession({
 
               joinStage.finish();
               let joinedSession = result.session;
+              joinedHostVersion = joinedSession.hostAppVersion;
               if (!joiningCastleSiege && selectedRole === "hider") {
                 activeJoinStage = "hider_role";
                 roleStage?.start();
@@ -608,6 +610,7 @@ export function useJoinSession({
                   return;
                 }
                 joinedSession = confirmed;
+                joinedHostVersion = joinedSession.hostAppVersion ?? joinedHostVersion;
               }
 
               // A late success after the client timeout still enters the session: the server

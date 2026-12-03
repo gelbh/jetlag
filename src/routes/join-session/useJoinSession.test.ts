@@ -341,6 +341,50 @@ describe("useJoinSession", () => {
       expect(navigate).not.toHaveBeenCalled();
     });
 
+    it("emits join_failed with joinStage sign_in when sign-in outlives the client timeout", async () => {
+      vi.useFakeTimers();
+      let resolveSignIn!: (value: { uid: string }) => void;
+      mockEnsureFreshAnonymousUser.mockReturnValueOnce(
+        new Promise<{ uid: string }>((resolve) => {
+          resolveSignIn = resolve;
+        }),
+      );
+
+      const { result } = renderHook(() =>
+        useJoinSession({ code: "ABCD", playerRole: "seeker", rolePasscode: "" }),
+      );
+
+      await act(async () => {
+        result.current.runJoin(joinValues);
+        await vi.advanceTimersByTimeAsync(15_000);
+      });
+
+      expect(result.current.error).toBe(
+        "Couldn't verify the session. Check your connection and try again.",
+      );
+      expect(mockTrack).toHaveBeenCalledTimes(1);
+      expect(mockTrack).toHaveBeenCalledWith(
+        "join_failed",
+        joinFailedProps({
+          role: "seeker",
+          reason: "timeout",
+          failureClass: "transport",
+          source: "client",
+          joinStage: "sign_in",
+        }),
+      );
+      expect(mockJoinRemoteSessionByCode).not.toHaveBeenCalled();
+
+      await act(async () => {
+        resolveSignIn({ uid: "u1" });
+        await vi.advanceTimersByTimeAsync(0);
+      });
+
+      // Late sign-in after the client timeout may continue the underlying join; do not
+      // emit a second join_failed for that attempt.
+      expect(mockTrack).toHaveBeenCalledTimes(1);
+    });
+
     it("ignores a late success from a superseded attempt when a newer submit has settled", async () => {
       vi.useFakeTimers();
       const session = createTestRemoteSession({ code: "ABCD" });
@@ -514,7 +558,7 @@ describe("useJoinSession", () => {
   it("tracks join_failed with reason other when the hider role is not confirmed", async () => {
     mockJoinRemoteSessionByCode.mockResolvedValue({
       status: "joined",
-      session: createTestRemoteSession({ code: "ABCD" }),
+      session: createTestRemoteSession({ code: "ABCD", hostAppVersion: "2.0.0" }),
     });
 
     const { result } = renderHook(() =>
@@ -540,6 +584,7 @@ describe("useJoinSession", () => {
         failureClass: "other",
         source: "server",
         joinStage: "hider_role",
+        hostVersion: "2.0.0",
       }),
     );
   });
@@ -824,6 +869,7 @@ describe("useJoinSession", () => {
     const previewSession = createTestRemoteSession({
       code: "ABCD",
       memberRoles: { leader: "seeker" },
+      hostAppVersion: "1.2.3",
     });
     mockUseJoinSessionPreview.mockReturnValue({
       previewSession,
@@ -852,7 +898,7 @@ describe("useJoinSession", () => {
         failureClass: "expected_gate",
         source: "client_gate",
         gameId: previewSession.id,
-        ...(previewSession.hostAppVersion ? { hostVersion: previewSession.hostAppVersion } : {}),
+        hostVersion: "1.2.3",
       }),
     );
   });
