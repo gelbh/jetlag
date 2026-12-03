@@ -137,7 +137,6 @@ export function usePlayerLocationPublish({
         }
       };
 
-      // Both branches settle; never leave a floating rejection for GPS-cadence writes.
       void writePlayerLocation(next.sessionId, next).then(
         () => settle(true),
         (error: unknown) => {
