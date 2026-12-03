@@ -32,22 +32,20 @@ function isLocationPublishOffline(): boolean {
 
 type LocationPublishOp = "write:playerLocation" | "write:playerTrail";
 
-const taggedPermissionDeniedAt = new Map<string, number>();
-const PERMISSION_DENIED_TAG_COOLDOWN_MS = 60_000;
+const taggedPermissionDeniedOps = new Set<string>();
 
 /** @internal */
 export function resetLocationPermissionDeniedTagsForTests(): void {
-  taggedPermissionDeniedAt.clear();
+  taggedPermissionDeniedOps.clear();
 }
 
 function reportPublishError(error: unknown, sessionId: string, op: LocationPublishOp): void {
   if (isFirestorePermissionDenied(error)) {
     const key = `${op}:${sessionId}`;
-    const lastAt = taggedPermissionDeniedAt.get(key) ?? 0;
-    if (Date.now() - lastAt < PERMISSION_DENIED_TAG_COOLDOWN_MS) {
+    if (taggedPermissionDeniedOps.has(key)) {
       return;
     }
-    taggedPermissionDeniedAt.set(key, Date.now());
+    taggedPermissionDeniedOps.add(key);
     captureException(error, { firestore_op: op });
     return;
   }

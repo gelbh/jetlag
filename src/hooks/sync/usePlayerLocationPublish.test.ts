@@ -163,7 +163,7 @@ describe("usePlayerLocationPublish", () => {
     }
   });
 
-  it("does not retag permission-denied within the cooldown window", async () => {
+  it("does not retag location permission-denied later in the same session", async () => {
     writePlayerLocation.mockRejectedValue(
       new FirebaseError("permission-denied", "Missing or insufficient permissions."),
     );
@@ -179,7 +179,7 @@ describe("usePlayerLocationPublish", () => {
     expect(captureException).toHaveBeenCalledTimes(1);
   });
 
-  it("keeps trail and location permission-denied cooldowns separate", async () => {
+  it("keeps trail and location permission-denied tags separate", async () => {
     const denial = new FirebaseError("permission-denied", "Missing or insufficient permissions.");
     appendPlayerTrailPoint.mockRejectedValue(denial);
     writePlayerLocation.mockRejectedValue(denial);
@@ -195,34 +195,6 @@ describe("usePlayerLocationPublish", () => {
       firestore_op: "write:playerLocation",
     });
     expect(captureException).toHaveBeenCalledTimes(2);
-  });
-
-  it("retags permission-denied after the cooldown window", async () => {
-    vi.useFakeTimers();
-    try {
-      writePlayerLocation.mockRejectedValue(
-        new FirebaseError("permission-denied", "Missing or insufficient permissions."),
-      );
-
-      const { rerender } = renderPublisher(readingAt(53.1));
-      await act(async () => {
-        await Promise.resolve();
-        await Promise.resolve();
-      });
-      expect(captureException).toHaveBeenCalledTimes(1);
-
-      await act(async () => {
-        vi.advanceTimersByTime(60_000);
-      });
-      rerender({ reading: readingAt(53.2) });
-      await act(async () => {
-        await Promise.resolve();
-        await Promise.resolve();
-      });
-      expect(captureException).toHaveBeenCalledTimes(2);
-    } finally {
-      vi.useRealTimers();
-    }
   });
 
   it("drops the held reading when unmounted before the ack", async () => {

@@ -2,4 +2,4 @@
 "jetlag": patch
 ---
 
-tech: Tag /map location permission-denied with a cooldown; timer/sync failures notify instead of floating
+tech: Tag /map location permission-denied once per session; timer failures toast, sync retry reports quietly
