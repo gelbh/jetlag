@@ -397,12 +397,20 @@ export function useJoinSession({
     role: PlayerRole,
     reason: JoinFailureReason,
     source: JoinFailureSource,
+    extras?: {
+      hostVersion?: string;
+      joinStage?: "sign_in" | "join" | "hider_role" | "open_map";
+    },
   ) => {
+    const hostVersion = extras?.hostVersion ?? previewSession?.hostAppVersion;
     track(ANALYTICS_EVENTS.join_failed, {
       role,
       reason,
       failureClass: joinFailureClass(reason),
       source,
+      clientVersion: APP_VERSION,
+      ...(hostVersion ? { hostVersion } : {}),
+      ...(extras?.joinStage ? { joinStage: extras.joinStage } : {}),
       ...(previewSession?.id ? { gameId: previewSession.id } : {}),
     });
   };
@@ -417,11 +425,13 @@ export function useJoinSession({
       let settled = false;
       // Set once the join succeeded: a client timeout that fires while the session is being entered must not show copy or track.
       let claimed = false;
+      let activeJoinStage: "sign_in" | "join" | "hider_role" | "open_map" | undefined;
       const fail = (
         message: string,
         role: PlayerRole,
         reason: JoinFailureReason,
         source: JoinFailureSource,
+        extras?: { hostVersion?: string },
       ) => {
         setError(message);
         if (reason === "role_code_required") {
@@ -431,7 +441,10 @@ export function useJoinSession({
           return;
         }
         settled = true;
-        trackJoinFailed(role, reason, source);
+        trackJoinFailed(role, reason, source, {
+          ...extras,
+          ...(activeJoinStage ? { joinStage: activeJoinStage } : {}),
+        });
       };
       const joiningCastleSiege = isCastleSiegeSession(previewSession);
       let selectedSeat: CastleSiegeTeamRole | undefined;
@@ -490,9 +503,11 @@ export function useJoinSession({
         } else {
           await withTimeout(
             (async () => {
+              activeJoinStage = "sign_in";
               signInStage.start();
               const user = await retryAsync(() => ensureFreshAnonymousUser());
               signInStage.finish();
+              activeJoinStage = "join";
               joinStage.start();
               const membershipRole = joiningCastleSiege ? "observer" : selectedRole;
               const freshJoinOptions: {
@@ -568,6 +583,7 @@ export function useJoinSession({
                   selectedRole,
                   "version_mismatch",
                   "server",
+                  { hostVersion: result.hostVersion },
                 );
                 return;
               }
@@ -575,6 +591,7 @@ export function useJoinSession({
               joinStage.finish();
               let joinedSession = result.session;
               if (!joiningCastleSiege && selectedRole === "hider") {
+                activeJoinStage = "hider_role";
                 roleStage?.start();
                 const confirmed = await waitForServerHiderRole(joinedSession.id, user.uid);
                 roleStage?.finish();
@@ -602,6 +619,7 @@ export function useJoinSession({
               settled = true;
               claimed = true;
               setError(null);
+              activeJoinStage = "open_map";
               openStage.start();
               await enterJoinedSession(
                 joinedSession,

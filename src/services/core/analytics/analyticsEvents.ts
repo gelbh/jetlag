@@ -77,6 +77,12 @@ export type AnalyticsEventProps = {
     reason: JoinFailureReason;
     failureClass: JoinFailureClass;
     source: JoinFailureSource;
+    /** Client app version that attempted the join. */
+    clientVersion: string;
+    /** Host session app version when known (version_mismatch). */
+    hostVersion?: string;
+    /** Timed join stage that was active when the attempt failed. */
+    joinStage?: "sign_in" | "join" | "hider_role" | "open_map";
     /** Present when the join target session was already resolved. */
     gameId?: string;
   };
