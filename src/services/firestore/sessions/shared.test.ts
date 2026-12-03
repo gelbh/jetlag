@@ -26,9 +26,25 @@ vi.mock("@/services/core/time/serverClock", () => ({
 
 import {
   AUTH_FAILURE_MESSAGE,
+  isFirestorePermissionDenied,
   touchSessionLastActive,
   withPermissionDeniedAuthRetry,
 } from "./shared";
+
+describe("isFirestorePermissionDenied", () => {
+  it("matches FirebaseError and duck-typed code without instanceof", () => {
+    expect(
+      isFirestorePermissionDenied(
+        new FirebaseError("permission-denied", "Missing or insufficient permissions."),
+      ),
+    ).toBe(true);
+    expect(isFirestorePermissionDenied({ code: "permission-denied" })).toBe(true);
+    expect(isFirestorePermissionDenied({ code: "firestore/permission-denied" })).toBe(true);
+    expect(isFirestorePermissionDenied(new Error("Missing or insufficient permissions."))).toBe(
+      false,
+    );
+  });
+});
 
 describe("withPermissionDeniedAuthRetry", () => {
   beforeEach(() => {

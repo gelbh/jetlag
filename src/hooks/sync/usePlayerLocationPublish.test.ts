@@ -8,7 +8,10 @@ import {
 } from "@/services/session/playerLocationPublishGate";
 import { useSessionStore } from "@/state/sessionStore";
 import { resetTrailPointCacheForTests } from "./appendPlayerTrailPoint";
-import { usePlayerLocationPublish } from "./usePlayerLocationPublish";
+import {
+  resetLocationPermissionDeniedTagsForTests,
+  usePlayerLocationPublish,
+} from "./usePlayerLocationPublish";
 
 const { writePlayerLocation, appendPlayerTrailPoint, captureException } = vi.hoisted(() => ({
   writePlayerLocation: vi.fn<(...args: unknown[]) => Promise<void>>(),
@@ -74,9 +77,11 @@ function renderPublisher(initial: GeolocationReading) {
 describe("usePlayerLocationPublish", () => {
   beforeEach(() => {
     writePlayerLocation.mockReset();
-    appendPlayerTrailPoint.mockClear();
+    appendPlayerTrailPoint.mockReset();
+    appendPlayerTrailPoint.mockResolvedValue(undefined);
     captureException.mockClear();
     resetTrailPointCacheForTests();
+    resetLocationPermissionDeniedTagsForTests();
     useSessionStore.setState({ networkReachable: true });
   });
 
@@ -137,16 +142,41 @@ describe("usePlayerLocationPublish", () => {
     await waitFor(() => expect(captureException).toHaveBeenCalledWith(failure));
   });
 
-  it("ignores permission-denied failures", async () => {
+  it("tags the first permission-denied failure without unhandled rejection", async () => {
+    const error = new FirebaseError("permission-denied", "Missing or insufficient permissions.");
+    writePlayerLocation.mockRejectedValue(error);
+
+    const unhandled = vi.fn();
+    process.on("unhandledRejection", unhandled);
+    try {
+      renderPublisher(readingAt(53.1));
+      await waitFor(() => expect(writePlayerLocation).toHaveBeenCalled());
+      await flushMicrotasks();
+      await flushMicrotasks();
+
+      expect(unhandled).not.toHaveBeenCalled();
+      expect(captureException).toHaveBeenCalledExactlyOnceWith(error, {
+        firestore_op: "write:playerLocation",
+      });
+    } finally {
+      process.off("unhandledRejection", unhandled);
+    }
+  });
+
+  it("does not retag location permission-denied later in the same session", async () => {
     writePlayerLocation.mockRejectedValue(
       new FirebaseError("permission-denied", "Missing or insufficient permissions."),
     );
 
-    renderPublisher(readingAt(53.1));
-
-    await waitFor(() => expect(writePlayerLocation).toHaveBeenCalled());
+    const { rerender } = renderPublisher(readingAt(53.1));
     await flushMicrotasks();
-    expect(captureException).not.toHaveBeenCalled();
+    await flushMicrotasks();
+    expect(captureException).toHaveBeenCalledTimes(1);
+
+    rerender({ reading: readingAt(53.2) });
+    await flushMicrotasks();
+    await flushMicrotasks();
+    expect(captureException).toHaveBeenCalledTimes(1);
   });
 
   it("drops the held reading when unmounted before the ack", async () => {
