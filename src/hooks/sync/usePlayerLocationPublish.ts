@@ -9,7 +9,6 @@ import type {
 import { captureException } from "@/services/core/analytics/clientErrors";
 import { isFirebaseConfigured } from "@/services/core/firebase/firebase";
 import type { GeolocationReading } from "@/services/core/location/geolocation";
-import { commitWrite } from "@/services/firestore/commitWrite";
 import { isFirestorePermissionDenied } from "@/services/firestore/firestoreAnnotations";
 import { writePlayerLocation } from "@/services/firestore/firestoreSessionExtras";
 import { arePlayerLocationPublishesBlocked } from "@/services/session/playerLocationPublishGate";
@@ -138,12 +137,8 @@ export function usePlayerLocationPublish({
         }
       };
 
-      // commitWrite keeps the ack from becoming an unhandled rejection when
-      // callers only attach a one-sided .then or the SDK rejects after reload.
-      const { acknowledged } = commitWrite("location.publish", () =>
-        writePlayerLocation(next.sessionId, next),
-      );
-      void acknowledged.then(
+      // Both branches settle; never leave a floating rejection for GPS-cadence writes.
+      void writePlayerLocation(next.sessionId, next).then(
         () => settle(true),
         (error: unknown) => {
           settle(!isFirestorePermissionDenied(error));

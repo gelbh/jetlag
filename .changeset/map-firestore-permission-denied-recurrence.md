@@ -2,4 +2,4 @@
 "jetlag": patch
 ---
 
-tech: Catch /map location permission-denied writes through commitWrite and tag the caller once per session
+tech: Tag /map location permission-denied once per session and stop floating timer/sync rejections
