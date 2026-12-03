@@ -77,7 +77,8 @@ function renderPublisher(initial: GeolocationReading) {
 describe("usePlayerLocationPublish", () => {
   beforeEach(() => {
     writePlayerLocation.mockReset();
-    appendPlayerTrailPoint.mockClear();
+    appendPlayerTrailPoint.mockReset();
+    appendPlayerTrailPoint.mockResolvedValue(undefined);
     captureException.mockClear();
     resetTrailPointCacheForTests();
     resetLocationPermissionDeniedTagsForTests();
@@ -176,6 +177,24 @@ describe("usePlayerLocationPublish", () => {
     await flushMicrotasks();
     await flushMicrotasks();
     expect(captureException).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps trail and location permission-denied cooldowns separate", async () => {
+    const denial = new FirebaseError("permission-denied", "Missing or insufficient permissions.");
+    appendPlayerTrailPoint.mockRejectedValue(denial);
+    writePlayerLocation.mockRejectedValue(denial);
+
+    renderPublisher(readingAt(53.1));
+    await flushMicrotasks();
+    await flushMicrotasks();
+
+    expect(captureException).toHaveBeenCalledWith(denial, {
+      firestore_op: "write:playerTrail",
+    });
+    expect(captureException).toHaveBeenCalledWith(denial, {
+      firestore_op: "write:playerLocation",
+    });
+    expect(captureException).toHaveBeenCalledTimes(2);
   });
 
   it("retags permission-denied after the cooldown window", async () => {

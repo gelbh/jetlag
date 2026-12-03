@@ -30,6 +30,8 @@ function isLocationPublishOffline(): boolean {
   });
 }
 
+type LocationPublishOp = "write:playerLocation" | "write:playerTrail";
+
 const taggedPermissionDeniedAt = new Map<string, number>();
 const PERMISSION_DENIED_TAG_COOLDOWN_MS = 60_000;
 
@@ -38,14 +40,15 @@ export function resetLocationPermissionDeniedTagsForTests(): void {
   taggedPermissionDeniedAt.clear();
 }
 
-function reportPublishError(error: unknown, sessionId: string): void {
+function reportPublishError(error: unknown, sessionId: string, op: LocationPublishOp): void {
   if (isFirestorePermissionDenied(error)) {
-    const lastAt = taggedPermissionDeniedAt.get(sessionId) ?? 0;
+    const key = `${op}:${sessionId}`;
+    const lastAt = taggedPermissionDeniedAt.get(key) ?? 0;
     if (Date.now() - lastAt < PERMISSION_DENIED_TAG_COOLDOWN_MS) {
       return;
     }
-    taggedPermissionDeniedAt.set(sessionId, Date.now());
-    captureException(error, { firestore_op: "write:playerLocation" });
+    taggedPermissionDeniedAt.set(key, Date.now());
+    captureException(error, { firestore_op: op });
     return;
   }
   captureException(error);
@@ -143,7 +146,7 @@ export function usePlayerLocationPublish({
         () => settle(true),
         (error: unknown) => {
           settle(!isFirestorePermissionDenied(error));
-          reportPublishError(error, next.sessionId);
+          reportPublishError(error, next.sessionId, "write:playerLocation");
         },
       );
     };
@@ -164,6 +167,6 @@ export function usePlayerLocationPublish({
       uid,
       role,
       reading: { lat: reading.lat, lng: reading.lng, accuracyMeters },
-    }).catch((error: unknown) => reportPublishError(error, sessionId));
+    }).catch((error: unknown) => reportPublishError(error, sessionId, "write:playerTrail"));
   }, [enabled, reading, role, sessionId, uid]);
 }
