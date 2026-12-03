@@ -30,19 +30,21 @@ function isLocationPublishOffline(): boolean {
   });
 }
 
-const taggedPermissionDeniedSessions = new Set<string>();
+const taggedPermissionDeniedAt = new Map<string, number>();
+const PERMISSION_DENIED_TAG_COOLDOWN_MS = 60_000;
 
 /** @internal */
 export function resetLocationPermissionDeniedTagsForTests(): void {
-  taggedPermissionDeniedSessions.clear();
+  taggedPermissionDeniedAt.clear();
 }
 
 function reportPublishError(error: unknown, sessionId: string): void {
   if (isFirestorePermissionDenied(error)) {
-    if (taggedPermissionDeniedSessions.has(sessionId)) {
+    const lastAt = taggedPermissionDeniedAt.get(sessionId) ?? 0;
+    if (Date.now() - lastAt < PERMISSION_DENIED_TAG_COOLDOWN_MS) {
       return;
     }
-    taggedPermissionDeniedSessions.add(sessionId);
+    taggedPermissionDeniedAt.set(sessionId, Date.now());
     captureException(error, { firestore_op: "write:playerLocation" });
     return;
   }
