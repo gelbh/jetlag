@@ -131,7 +131,8 @@ describe("usePendingQuestionResolver", () => {
       expect(getPendingQuestionStatusFromServer).toHaveBeenCalledWith("session-1", "pq-photo");
     });
 
-    expect(getPendingQuestionStatus).toHaveBeenCalledTimes(1);
+    expect(getPendingQuestionStatus).toHaveBeenCalledTimes(2);
+    expect(getPendingQuestionStatusFromServer).toHaveBeenCalledWith("session-1", "pq-photo");
     expect(createAnnotation).not.toHaveBeenCalled();
     await waitFor(() => {
       expect(emitPhotoAnsweredActivity).toHaveBeenCalledTimes(1);
