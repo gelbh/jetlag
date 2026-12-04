@@ -228,6 +228,64 @@ describe("JoinSession", () => {
     expect(screen.getByRole("button", { name: /request access/i })).toBeInTheDocument();
   });
 
+  it("focuses and scrolls to the role code field after a role-code gate", async () => {
+    const scrollIntoView = vi.fn();
+    const originalScrollIntoView = Object.getOwnPropertyDescriptor(
+      HTMLElement.prototype,
+      "scrollIntoView",
+    );
+    Object.defineProperty(HTMLElement.prototype, "scrollIntoView", {
+      configurable: true,
+      writable: true,
+      value: scrollIntoView,
+    });
+    try {
+      joinMocks.firebaseConfigured = true;
+      joinMocks.joinRemoteSessionByCode.mockRejectedValue(
+        new Error("Enter the role code for that side.", {
+          cause: Object.assign(new Error("Role code is required."), {
+            code: "functions/invalid-argument",
+          }),
+        }),
+      );
+      previewState.value = {
+        ...previewState.value,
+        previewSession: createTestRemoteSession({
+          gameArea: JOIN_PREVIEW_PLACEHOLDER_AREA,
+          memberRoles: {},
+        }),
+      };
+
+      renderJoin();
+      fireEvent.change(screen.getByLabelText(/session code/i), { target: { value: "ABCD" } });
+      fireEvent.click(screen.getByRole("radio", { name: /^Seeker\./i }));
+      fireEvent.click(screen.getByRole("button", { name: /^join session$/i }));
+
+      await waitFor(() => {
+        expect(screen.getByLabelText(/role code/i)).toHaveFocus();
+      });
+      const roleCodeInput = screen.getByLabelText(/role code/i);
+      expect(scrollIntoView).toHaveBeenCalled();
+      expect(screen.getByText("Enter the role code for that side.")).toBeInTheDocument();
+      expect(roleCodeInput).toHaveAttribute("aria-invalid", "true");
+      expect(roleCodeInput).toHaveAttribute("aria-describedby", "join-session-role-code-error");
+      const gateError = screen.getByText("Enter the role code for that side.");
+      expect(
+        roleCodeInput.compareDocumentPosition(gateError) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+      expect(
+        screen.getByRole("button", { name: /^join session$/i }).compareDocumentPosition(gateError) &
+          Node.DOCUMENT_POSITION_PRECEDING,
+      ).toBeTruthy();
+    } finally {
+      if (originalScrollIntoView) {
+        Object.defineProperty(HTMLElement.prototype, "scrollIntoView", originalScrollIntoView);
+      } else {
+        Reflect.deleteProperty(HTMLElement.prototype, "scrollIntoView");
+      }
+    }
+  });
+
   it("shows Castle Siege details and seat picker without Continue", () => {
     previewState.value = {
       ...previewState.value,

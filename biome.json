@@ -20,7 +20,9 @@
       "!.worktrees",
       "!worker-configuration.d.ts",
       "!public/geo/gtfs/nyc.json",
-      "!public/geo/gtfs/sydney.json"
+      "!public/geo/gtfs/sydney.json",
+      "!.changeset/*.md",
+      ".changeset/README.md"
     ]
   },
   "formatter": {

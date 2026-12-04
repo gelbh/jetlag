@@ -154,12 +154,13 @@ export function FieldError({ children, id }: { children: ReactNode; id?: string 
   );
 }
 
-export function ErrorCallout({ children }: { children: ReactNode }) {
+export function ErrorCallout({ children, id }: { children: ReactNode; id?: string }) {
   if (children == null || children === false || children === "") {
     return null;
   }
   return (
     <Box
+      id={id}
       role="alert"
       style={{
         borderRadius: 12,

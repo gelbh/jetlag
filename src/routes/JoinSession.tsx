@@ -1,6 +1,6 @@
 import { Box, Stack, Text, TextInput } from "@mantine/core";
 import { useForm } from "@mantine/form";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { RolePicker } from "@/components/session/identity/RolePicker";
 import { EntryAsyncButton } from "@/components/ui/entry/EntryAsyncButton";
@@ -88,6 +88,8 @@ export function JoinSession() {
     needsRolePasscode,
     canRequestAccess,
     error,
+    roleCodeFocusToken,
+    roleCodeGateError,
     loading,
     joinBusy,
     requestBusy,
@@ -96,6 +98,7 @@ export function JoinSession() {
     runJoin,
     joinTask,
     onJoinValidationError,
+    clearRoleCodeGateFeedback,
     handleRequestAccess,
     handleCancelRequest,
     waitingLeaderCopy,
@@ -148,6 +151,30 @@ export function JoinSession() {
     : playerRole === "observer"
       ? "Ask the host for the observer code."
       : "Ask a teammate on that side for the role code.";
+
+  useEffect(() => {
+    if (!needsRolePasscode || roleCodeFocusToken === 0) {
+      return;
+    }
+    const input = document.getElementById("join-session-role-code");
+    if (!(input instanceof HTMLInputElement)) {
+      return;
+    }
+    input.scrollIntoView?.({ block: "center", behavior: "smooth" });
+    input.focus();
+  }, [needsRolePasscode, roleCodeFocusToken]);
+
+  useEffect(() => {
+    const input = document.getElementById("join-session-role-code");
+    if (!(input instanceof HTMLInputElement)) {
+      return;
+    }
+    if (roleCodeGateError) {
+      input.setAttribute("aria-describedby", "join-session-role-code-error");
+      return;
+    }
+    input.removeAttribute("aria-describedby");
+  }, [roleCodeGateError, needsRolePasscode]);
 
   return (
     <EntryRouteShell title="Join" centerBody>
@@ -273,24 +300,27 @@ export function JoinSession() {
                   {needsRolePasscode ? (
                     <Stack gap={8}>
                       <SectionLabel>{castleSiegeJoin ? "Seat code" : "Role code"}</SectionLabel>
-                      <InsetGroup error={Boolean(rolePasscodeError)}>
+                      <InsetGroup error={Boolean(rolePasscodeError || roleCodeGateError)}>
                         <TextInput
                           id="join-session-role-code"
                           aria-label={castleSiegeJoin ? "Seat code" : "Role code"}
-                          aria-invalid={Boolean(rolePasscodeError)}
                           {...rolePasscodeFieldProps}
-                          onChange={(event) =>
+                          onChange={(event) => {
                             form.setFieldValue(
                               "rolePasscode",
                               normalizeRolePasscode(event.currentTarget.value),
-                            )
-                          }
+                            );
+                            if (roleCodeGateError != null) {
+                              clearRoleCodeGateFeedback();
+                            }
+                          }}
                           maxLength={4}
                           placeholder="Team code"
                           autoCapitalize="characters"
                           autoCorrect="off"
                           spellCheck={false}
-                          error={undefined}
+                          error={rolePasscodeError || roleCodeGateError ? true : undefined}
+                          withErrorStyles={false}
                           styles={{
                             input: {
                               border: "none",
@@ -308,6 +338,11 @@ export function JoinSession() {
                         />
                       </InsetGroup>
                       <FieldError>{rolePasscodeError}</FieldError>
+                      {roleCodeGateError ? (
+                        <ErrorCallout id="join-session-role-code-error">
+                          {roleCodeGateError}
+                        </ErrorCallout>
+                      ) : null}
                       <Text size="xs" c="var(--color-field-ink-muted)" px={4}>
                         {passcodeHint}
                       </Text>
@@ -339,7 +374,9 @@ export function JoinSession() {
                       />
                     ) : null}
 
-                    <ErrorCallout>{error}</ErrorCallout>
+                    {error && error !== roleCodeGateError ? (
+                      <ErrorCallout>{error}</ErrorCallout>
+                    ) : null}
                   </Stack>
                 </>
               ) : null}

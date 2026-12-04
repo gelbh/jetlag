@@ -763,6 +763,16 @@ describe("useJoinSession", () => {
   });
 
   it("tracks join_failed with wrong_role_code as user_reject from the server", async () => {
+    mockUseJoinSessionPreview.mockReturnValue({
+      previewSession: createTestRemoteSession({
+        code: "ABCD",
+        gameArea: JOIN_PREVIEW_PLACEHOLDER_AREA,
+        memberRoles: {},
+      }),
+      previewPremium: false,
+      lookupLoading: false,
+      existingRole: null,
+    } as never);
     mockJoinRemoteSessionByCode.mockRejectedValue(
       new Error("Wrong role code.", {
         cause: Object.assign(new Error("Wrong role code. [403]"), {
@@ -782,6 +792,8 @@ describe("useJoinSession", () => {
     await waitFor(() => {
       expect(result.current.error).toBe("Wrong role code.");
     });
+    expect(result.current.roleCodeGateError).toBe("Wrong role code.");
+    expect(result.current.needsRolePasscode).toBe(true);
     expect(mockTrack).toHaveBeenCalledWith(
       "join_failed",
       joinFailedProps({
@@ -790,6 +802,7 @@ describe("useJoinSession", () => {
         failureClass: "user_reject",
         source: "server",
         joinStage: "join",
+        gameId: "remote-session-1",
       }),
     );
   });
@@ -860,9 +873,151 @@ describe("useJoinSession", () => {
     });
     expect(result.current.needsRolePasscode).toBe(true);
     expect(result.current.canRequestAccess).toBe(true);
+    expect(result.current.roleCodeGateError).toBe("Enter the role code for that side.");
+
+    act(() => {
+      result.current.clearRoleCodeGateFeedback();
+    });
+    expect(result.current.roleCodeGateError).toBeNull();
+    expect(result.current.error).toBeNull();
 
     rerender({ role: "hider" });
     expect(result.current.needsRolePasscode).toBe(false);
+  });
+
+  it("clears role-code gate feedback when the selected role changes", async () => {
+    mockUseJoinSessionPreview.mockReturnValue({
+      previewSession: createTestRemoteSession({
+        code: "ABCD",
+        gameArea: JOIN_PREVIEW_PLACEHOLDER_AREA,
+        memberRoles: {},
+      }),
+      previewPremium: false,
+      lookupLoading: false,
+      existingRole: null,
+    } as never);
+    mockJoinRemoteSessionByCode.mockRejectedValue(
+      new Error("Wrong role code.", {
+        cause: Object.assign(new Error("Wrong role code. [403]"), {
+          code: "functions/permission-denied",
+        }),
+      }),
+    );
+
+    const { result, rerender } = renderHook(
+      ({ role }: { role: PlayerRole }) =>
+        useJoinSession({ code: "ABCD", playerRole: role, rolePasscode: "WXYZ" }),
+      { initialProps: { role: "seeker" as PlayerRole } },
+    );
+
+    await act(async () => {
+      result.current.runJoin({ ...joinValues, rolePasscode: "WXYZ" });
+    });
+    await waitFor(() => {
+      expect(result.current.roleCodeGateError).toBe("Wrong role code.");
+    });
+
+    act(() => {
+      result.current.setError("Couldn't request access.");
+    });
+
+    rerender({ role: "hider" });
+    expect(result.current.roleCodeGateError).toBeNull();
+    expect(result.current.error).toBe("Couldn't request access.");
+  });
+
+  it("keeps Request access errors when clearing a role-code gate", async () => {
+    mockUseJoinSessionPreview.mockReturnValue({
+      previewSession: createTestRemoteSession({
+        code: "ABCD",
+        gameArea: JOIN_PREVIEW_PLACEHOLDER_AREA,
+        memberRoles: {},
+      }),
+      previewPremium: false,
+      lookupLoading: false,
+      existingRole: null,
+    } as never);
+    mockJoinRemoteSessionByCode.mockRejectedValue(
+      new Error("Enter the role code for that side.", {
+        cause: Object.assign(new Error("Role code is required."), {
+          code: "functions/invalid-argument",
+        }),
+      }),
+    );
+
+    const { result } = renderHook(() =>
+      useJoinSession({ code: "ABCD", playerRole: "seeker", rolePasscode: "" }),
+    );
+
+    await act(async () => {
+      result.current.runJoin(joinValues);
+    });
+    await waitFor(() => {
+      expect(result.current.roleCodeGateError).toBe("Enter the role code for that side.");
+    });
+
+    act(() => {
+      result.current.setError("Couldn't request access.");
+    });
+    act(() => {
+      result.current.clearRoleCodeGateFeedback();
+    });
+    expect(result.current.roleCodeGateError).toBeNull();
+    expect(result.current.error).toBe("Couldn't request access.");
+  });
+
+  it("blocks empty resubmit with client_gate after the server required a role code", async () => {
+    const previewSession = createTestRemoteSession({
+      code: "ABCD",
+      gameArea: JOIN_PREVIEW_PLACEHOLDER_AREA,
+      memberRoles: {},
+    });
+    mockUseJoinSessionPreview.mockReturnValue({
+      previewSession,
+      previewPremium: false,
+      lookupLoading: false,
+      existingRole: null,
+    } as never);
+    mockJoinRemoteSessionByCode.mockRejectedValue(
+      new Error("Enter the role code for that side.", {
+        cause: Object.assign(new Error("Role code is required."), {
+          code: "functions/invalid-argument",
+        }),
+      }),
+    );
+
+    const { result } = renderHook(() =>
+      useJoinSession({ code: "ABCD", playerRole: "seeker", rolePasscode: "" }),
+    );
+
+    await act(async () => {
+      result.current.runJoin(joinValues);
+    });
+
+    await waitFor(() => {
+      expect(result.current.needsRolePasscode).toBe(true);
+    });
+    expect(mockJoinRemoteSessionByCode).toHaveBeenCalledTimes(1);
+    mockTrack.mockClear();
+
+    await act(async () => {
+      result.current.runJoin(joinValues);
+    });
+
+    await waitFor(() => {
+      expect(result.current.error).toBe("Enter the role code for that side.");
+    });
+    expect(mockJoinRemoteSessionByCode).toHaveBeenCalledTimes(1);
+    expect(mockTrack).toHaveBeenCalledWith(
+      "join_failed",
+      joinFailedProps({
+        role: "seeker",
+        reason: "role_code_required",
+        failureClass: "expected_gate",
+        source: "client_gate",
+        gameId: previewSession.id,
+      }),
+    );
   });
 
   it("tracks join_failed once when the client blocks a blank code", async () => {

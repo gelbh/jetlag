@@ -166,6 +166,9 @@ export function useJoinSession({
 
   const [error, setError] = useState<string | null>(null);
   const [roleCodeRequiredByServer, setRoleCodeRequiredByServer] = useState(false);
+  const [roleCodeFocusToken, setRoleCodeFocusToken] = useState(0);
+  const [roleCodeGateError, setRoleCodeGateError] = useState<string | null>(null);
+  const roleCodeGateErrorRef = useRef<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [joinTask, setJoinTask] = useState<LoadTask | null>(null);
   const { isSubmitting, runLocked } = useSubmitLock();
@@ -223,7 +226,16 @@ export function useJoinSession({
   }, [onExistingCastleSiegeRole]);
 
   useEffect(() => {
+    roleCodeGateErrorRef.current = roleCodeGateError;
+  }, [roleCodeGateError]);
+
+  useEffect(() => {
     setRoleCodeRequiredByServer(false);
+    const gateError = roleCodeGateErrorRef.current;
+    if (gateError != null) {
+      setError((prev) => (prev === gateError ? null : prev));
+    }
+    setRoleCodeGateError(null);
   }, [playerRole, castleSiegeRole, code]);
 
   useEffect(() => {
@@ -435,8 +447,12 @@ export function useJoinSession({
         extras?: { hostVersion?: string },
       ) => {
         setError(message);
-        if (reason === "role_code_required") {
+        if (reason === "role_code_required" || reason === "wrong_role_code") {
           setRoleCodeRequiredByServer(true);
+          setRoleCodeGateError(message);
+          setRoleCodeFocusToken((token) => token + 1);
+        } else {
+          setRoleCodeGateError(null);
         }
         if (settled) {
           return;
@@ -471,18 +487,20 @@ export function useJoinSession({
         : selectedRole;
       if (
         !values.rolePasscode &&
-        (joiningCastleSiege
-          ? selectedSeat != null &&
-            existingCastleSiegeRole !== selectedSeat &&
-            isCastleSiegePasscodeRequired(previewSession, selectedSeat, myUid ?? undefined)
-          : existingRole !== selectedRole &&
-            isRolePasscodeRequired(previewSession, selectedRole, myUid ?? undefined))
+        (roleCodeRequiredByServer ||
+          (joiningCastleSiege
+            ? selectedSeat != null &&
+              existingCastleSiegeRole !== selectedSeat &&
+              isCastleSiegePasscodeRequired(previewSession, selectedSeat, myUid ?? undefined)
+            : existingRole !== selectedRole &&
+              isRolePasscodeRequired(previewSession, selectedRole, myUid ?? undefined)))
       ) {
         fail(ROLE_CODE_REQUIRED_COPY, joinAnalyticsRole, "role_code_required", "client_gate");
         return;
       }
       setLoading(true);
       setError(null);
+      setRoleCodeGateError(null);
       const task = createLoadTask({ label: "Joining session", cancellable: false });
       const signInStage = task.stage(JOIN_STAGES.signIn);
       const joinStage = task.stage(JOIN_STAGES.join);
@@ -622,6 +640,7 @@ export function useJoinSession({
               settled = true;
               claimed = true;
               setError(null);
+              setRoleCodeGateError(null);
               activeJoinStage = "open_map";
               openStage.start();
               await enterJoinedSession(
@@ -663,6 +682,12 @@ export function useJoinSession({
 
   const onJoinValidationError = (message: string) => {
     setError(message);
+    setRoleCodeGateError(null);
+  };
+
+  const clearRoleCodeGateFeedback = () => {
+    setError((prev) => (roleCodeGateError != null && prev === roleCodeGateError ? null : prev));
+    setRoleCodeGateError(null);
   };
 
   const handleRequestAccess = () =>
@@ -673,6 +698,7 @@ export function useJoinSession({
 
       setRequestBusy(true);
       setError(null);
+      setRoleCodeGateError(null);
 
       try {
         if (!isFirebaseConfigured()) {
@@ -723,6 +749,8 @@ export function useJoinSession({
     rolePasscodeOccupancyKnown,
     canRequestAccess,
     error,
+    roleCodeFocusToken,
+    roleCodeGateError,
     setError,
     loading,
     joinBusy,
@@ -732,6 +760,7 @@ export function useJoinSession({
     pendingRequest,
     runJoin,
     onJoinValidationError,
+    clearRoleCodeGateFeedback,
     handleRequestAccess,
     handleCancelRequest,
     waitingLeaderCopy,
