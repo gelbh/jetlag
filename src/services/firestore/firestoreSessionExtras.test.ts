@@ -15,13 +15,32 @@ const firestoreMocks = vi.hoisted(() => {
     updateDoc: vi.fn(async () => undefined),
     deleteDoc: vi.fn(async () => undefined),
     addDoc: vi.fn(async () => undefined),
-    getDocFromCache: vi.fn(async () => {
-      throw new Error("not cached");
-    }),
-    getDoc: vi.fn(async () => ({
-      exists: () => true,
-      data: () => ({ status: "walking" }),
-    })),
+    getDocFromCache: vi.fn(
+      async (): Promise<{
+        exists: () => boolean;
+        data: () => Record<string, unknown>;
+      }> => {
+        throw new Error("not cached");
+      },
+    ),
+    getDoc: vi.fn(
+      async (): Promise<{
+        exists: () => boolean;
+        data: () => Record<string, unknown>;
+      }> => ({
+        exists: () => true,
+        data: () => ({ status: "walking" }),
+      }),
+    ),
+    getDocFromServer: vi.fn(
+      async (): Promise<{
+        exists: () => boolean;
+        data: () => Record<string, unknown>;
+      }> => ({
+        exists: () => true,
+        data: () => ({ status: "resolved" }),
+      }),
+    ),
     getDocs: vi.fn(
       async (): Promise<{
         docs: Array<{ id: string; data: () => Record<string, unknown> }>;
@@ -51,6 +70,7 @@ vi.mock("firebase/firestore", () => ({
   doc: firestoreMocks.doc,
   getDoc: firestoreMocks.getDoc,
   getDocFromCache: firestoreMocks.getDocFromCache,
+  getDocFromServer: firestoreMocks.getDocFromServer,
   getDocs: firestoreMocks.getDocs,
   onSnapshot: vi.fn(),
   orderBy: vi.fn(),
@@ -77,6 +97,8 @@ import {
   cancelWalkingThermometersAfterIdentityHeal,
   cancelWalkingThermometersAndAnnounce,
   deletePlayerLocation,
+  getPendingQuestionStatus,
+  getPendingQuestionStatusFromServer,
   resetTrailPermissionDeniedTagsForTests,
   subscribeToSessionMessages,
   updatePendingQuestion,
@@ -112,6 +134,34 @@ function samplePendingQuestion(
     ...overrides,
   };
 }
+
+describe("pending question status reads", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it("prefers cache then getDoc for getPendingQuestionStatus", async () => {
+    firestoreMocks.getDocFromCache.mockResolvedValueOnce({
+      exists: () => true,
+      data: () => ({ status: "answered" }),
+    });
+
+    await expect(getPendingQuestionStatus("session-1", "pq-1")).resolves.toBe("answered");
+    expect(firestoreMocks.getDocFromCache).toHaveBeenCalled();
+    expect(firestoreMocks.getDocFromServer).not.toHaveBeenCalled();
+  });
+
+  it("reads getPendingQuestionStatusFromServer via getDocFromServer", async () => {
+    firestoreMocks.getDocFromServer.mockResolvedValueOnce({
+      exists: () => true,
+      data: () => ({ status: "resolved" }),
+    });
+
+    await expect(getPendingQuestionStatusFromServer("session-1", "pq-1")).resolves.toBe("resolved");
+    expect(firestoreMocks.getDocFromServer).toHaveBeenCalled();
+    expect(firestoreMocks.getDocFromCache).not.toHaveBeenCalled();
+  });
+});
 
 describe("firestoreSessionExtras writes", () => {
   beforeEach(() => {

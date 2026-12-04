@@ -87,6 +87,27 @@ describe("tagged captures", () => {
     });
   });
 
+  it("capturePendingResolveFailure forwards firestore_op", async () => {
+    resetAnalyticsForTests({ initialized: true });
+    const error = new Error("resolve failed");
+
+    capturePendingResolveFailure(error, {
+      toolType: "measuring",
+      pendingQuestionId: "q-2",
+      firestore_op: "write:pendingResolve",
+    });
+
+    await vi.waitFor(() => {
+      expect(posthogCaptureException).toHaveBeenCalledOnce();
+    });
+    expect(posthogCaptureException.mock.calls[0]?.[1]).toMatchObject({
+      pending_resolve_failed: "true",
+      toolType: "measuring",
+      pendingQuestionId: "q-2",
+      firestore_op: "write:pendingResolve",
+    });
+  });
+
   it("captureAuthBootstrapFailure tags bootstrap phase", async () => {
     resetAnalyticsForTests({ initialized: true });
     const error = new Error("auth boom");

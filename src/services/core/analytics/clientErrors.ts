@@ -67,12 +67,17 @@ export function capturePhotoUploadFailure(
 
 export function capturePendingResolveFailure(
   error: unknown,
-  context: { toolType: string; pendingQuestionId?: string },
+  context: {
+    toolType: string;
+    pendingQuestionId?: string;
+    firestore_op?: string;
+  },
 ): void {
   captureClientException(error, {
     pending_resolve_failed: "true",
     toolType: context.toolType,
     ...(context.pendingQuestionId ? { pendingQuestionId: context.pendingQuestionId } : {}),
+    ...(context.firestore_op ? { firestore_op: context.firestore_op } : {}),
   });
 }
 
