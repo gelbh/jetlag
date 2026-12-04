@@ -190,11 +190,11 @@ describe("usePendingQuestionResolver", () => {
     expect(capturePendingResolveFailure).not.toHaveBeenCalled();
   });
 
-  it("falls back to cache status when server race read fails so cancel cleanup still runs", async () => {
+  it("uses terminal cache status before server race read so cancel cleanup still runs", async () => {
     const { FirebaseError } = await import("firebase/app");
     const deleteAnnotation = vi.fn().mockResolvedValue(undefined);
     const radarPending: PendingQuestionRecord = {
-      id: "pq-radar-server-fail",
+      id: "pq-radar-cache-terminal",
       sessionId: "session-1",
       toolType: "radar",
       createdByUid: "seeker-1",
@@ -217,7 +217,7 @@ describe("usePendingQuestionResolver", () => {
     };
 
     createAnnotation.mockResolvedValue({
-      id: "pq-radar-server-fail",
+      id: "pq-radar-cache-terminal",
     } as AnnotationRecord);
     updatePendingQuestion.mockRejectedValue(
       new FirebaseError("permission-denied", "Missing or insufficient permissions."),
@@ -237,10 +237,11 @@ describe("usePendingQuestionResolver", () => {
     );
 
     await waitFor(() => {
-      expect(deleteAnnotation).toHaveBeenCalledWith("pq-radar-server-fail");
+      expect(deleteAnnotation).toHaveBeenCalledWith("pq-radar-cache-terminal");
     });
 
-    expect(getPendingQuestionStatusFromServer).toHaveBeenCalled();
+    expect(getPendingQuestionStatus).toHaveBeenCalledTimes(2);
+    expect(getPendingQuestionStatusFromServer).not.toHaveBeenCalled();
     expect(emitQuestionAnsweredActivity).not.toHaveBeenCalled();
   });
 
