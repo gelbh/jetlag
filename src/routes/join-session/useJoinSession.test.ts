@@ -862,6 +862,12 @@ describe("useJoinSession", () => {
     expect(result.current.canRequestAccess).toBe(true);
     expect(result.current.roleCodeGateError).toBe("Enter the role code for that side.");
 
+    act(() => {
+      result.current.clearRoleCodeGateFeedback();
+    });
+    expect(result.current.roleCodeGateError).toBeNull();
+    expect(result.current.error).toBeNull();
+
     rerender({ role: "hider" });
     expect(result.current.needsRolePasscode).toBe(false);
   });

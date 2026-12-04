@@ -678,6 +678,11 @@ export function useJoinSession({
     setRoleCodeGateError(null);
   };
 
+  const clearRoleCodeGateFeedback = () => {
+    setRoleCodeGateError(null);
+    setError(null);
+  };
+
   const handleRequestAccess = () =>
     void runLocked(async () => {
       if (!previewSession || requestAccessRole == null) {
@@ -747,6 +752,7 @@ export function useJoinSession({
     pendingRequest,
     runJoin,
     onJoinValidationError,
+    clearRoleCodeGateFeedback,
     handleRequestAccess,
     handleCancelRequest,
     waitingLeaderCopy,

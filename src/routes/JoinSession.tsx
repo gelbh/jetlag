@@ -98,6 +98,7 @@ export function JoinSession() {
     runJoin,
     joinTask,
     onJoinValidationError,
+    clearRoleCodeGateFeedback,
     handleRequestAccess,
     handleCancelRequest,
     waitingLeaderCopy,
@@ -304,12 +305,15 @@ export function JoinSession() {
                           id="join-session-role-code"
                           aria-label={castleSiegeJoin ? "Seat code" : "Role code"}
                           {...rolePasscodeFieldProps}
-                          onChange={(event) =>
+                          onChange={(event) => {
                             form.setFieldValue(
                               "rolePasscode",
                               normalizeRolePasscode(event.currentTarget.value),
-                            )
-                          }
+                            );
+                            if (roleCodeGateError != null) {
+                              clearRoleCodeGateFeedback();
+                            }
+                          }}
                           maxLength={4}
                           placeholder="Team code"
                           autoCapitalize="characters"
