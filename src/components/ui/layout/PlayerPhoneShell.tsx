@@ -1,5 +1,6 @@
 import { Box } from "@mantine/core";
 import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
+import { useHydrated } from "@/hooks/app/useHydrated";
 import { useLandscapeMapDominant } from "@/hooks/layout/useLandscapeMapDominant";
 import { PHONE_SHELL_MAX_WIDTH_PX } from "@/theme/phoneShell";
 import { PlayerPhoneShellPortalContext } from "./PlayerPhoneShellPortalContext";
@@ -11,7 +12,10 @@ import {
 export function PlayerPhoneShell({ children }: { children: ReactNode }) {
   const shellRef = useRef<HTMLDivElement>(null);
   const [portalTarget, setPortalTarget] = useState<HTMLElement | null>(null);
-  const phoneLandscape = useLandscapeMapDominant();
+  const hydrated = useHydrated();
+  const landscapeDominant = useLandscapeMapDominant();
+  // matchMedia during prerender can disagree with hydrateRoot's getServerSnapshot(false).
+  const phoneLandscape = hydrated && landscapeDominant;
 
   useLayoutEffect(() => {
     const el = shellRef.current;

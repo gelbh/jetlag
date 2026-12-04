@@ -128,9 +128,9 @@ export function Home() {
   const hydrated = useHydrated();
   const [permanentHint] = useState(expectsPermanentSignIn);
   const firebaseOn = isFirebaseConfigured();
-  // Same family as AccountSignInGate: ignore storage hint until hydrated so prerender matches
-  // first client paint. Until authReady: hint → signed-in chrome; else guest (no Friends flash).
-  const treatAsPermanent = firebaseOn && (isPermanent || (hydrated && !authReady && permanentHint));
+  // Auth and the storage hint can resolve before hydrateRoot; keep guest chrome on the shared
+  // first paint so prerendered Log in matches (AccountSignInGate gates the same way).
+  const treatAsPermanent = firebaseOn && hydrated && (isPermanent || (!authReady && permanentHint));
   const showGuestAuthEntry = firebaseOn && !treatAsPermanent;
   const showAccountFeatures = !firebaseOn || treatAsPermanent;
   const [changelogOpen, setChangelogOpen] = useState(false);
@@ -455,17 +455,19 @@ export function Home() {
           </Stack>
         </Container>
       </EntryScreenLayout>
-      <VersionChangelogSheet open={changelogOpen} onClose={() => setChangelogOpen(false)} />
       {hydrated ? (
-        <EntryConfirm
-          opened={leaveUpdatePrompt !== null}
-          title={leaveUpdatePrompt?.title ?? appUpdateCopy.leaveAndUpdateConfirmTitle}
-          consequence={leaveUpdatePrompt?.body ?? ""}
-          confirmLabel={appUpdateCopy.leaveAndUpdateAction}
-          busyLabel={appUpdateCopy.leaveAndUpdateBusy}
-          onConfirm={confirmLeaveAndUpdate}
-          onClose={dismissLeaveAndUpdatePrompt}
-        />
+        <>
+          <VersionChangelogSheet open={changelogOpen} onClose={() => setChangelogOpen(false)} />
+          <EntryConfirm
+            opened={leaveUpdatePrompt !== null}
+            title={leaveUpdatePrompt?.title ?? appUpdateCopy.leaveAndUpdateConfirmTitle}
+            consequence={leaveUpdatePrompt?.body ?? ""}
+            confirmLabel={appUpdateCopy.leaveAndUpdateAction}
+            busyLabel={appUpdateCopy.leaveAndUpdateBusy}
+            onConfirm={confirmLeaveAndUpdate}
+            onClose={dismissLeaveAndUpdatePrompt}
+          />
+        </>
       ) : null}
     </>
   );

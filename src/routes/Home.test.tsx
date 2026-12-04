@@ -243,6 +243,20 @@ describe("Home", () => {
     expect(screen.queryByRole("link", { name: "Account" })).not.toBeInTheDocument();
   });
 
+  it("ignores restored permanent auth before hydrate so More matches the prerender guest set", () => {
+    mockIsFirebaseConfigured.mockReturnValue(true);
+    mockUseHydrated.mockReturnValue(false);
+    mockExpectsPermanentSignIn.mockReturnValue(false);
+    mockUsePermanentAuthUser.mockReturnValue({
+      user: { uid: "u1", isAnonymous: false, email: "a@b.co" },
+      isPermanent: true,
+      authReady: true,
+    });
+    renderHome();
+    expect(screen.getByRole("link", { name: "Log in" })).toHaveAttribute("href", "/account");
+    expect(screen.queryByRole("link", { name: "Friends" })).not.toBeInTheDocument();
+  });
+
   it("continues a local session without remote verification", () => {
     useSessionStore.getState().setSession(createTestSession());
 
