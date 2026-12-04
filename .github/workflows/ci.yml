@@ -91,6 +91,8 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup-rust-wasm
+        with:
+          cache: "true"
       - run: cargo fmt --all -- --check
       - run: cargo clippy --locked -p jetlag-geometry-kernel -- -D warnings
       - run: cargo test --locked -p jetlag-geometry-kernel
@@ -105,6 +107,8 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup-rust-wasm
+        with:
+          cache: "true"
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
@@ -218,6 +222,8 @@ jobs:
       - if: ${{ needs.changes.outputs.release_pr == 'true' }}
         run: echo "Skipping full build on changeset-release PR."
       - uses: ./.github/actions/setup-rust-wasm
+        with:
+          cache: "true"
         if: ${{ needs.changes.outputs.code == 'true' && needs.changes.outputs.release_pr != 'true' }}
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         if: ${{ needs.changes.outputs.code == 'true' && needs.changes.outputs.release_pr != 'true' }}
@@ -289,6 +295,8 @@ jobs:
       - if: ${{ needs.changes.outputs.release_pr == 'true' }}
         run: echo "Skipping e2e on changeset-release PR."
       - uses: ./.github/actions/setup-rust-wasm
+        with:
+          cache: "true"
         if: ${{ needs.changes.outputs.code == 'true' && needs.changes.outputs.release_pr != 'true' }}
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v4
         if: ${{ needs.changes.outputs.code == 'true' && needs.changes.outputs.release_pr != 'true' }}
@@ -336,6 +344,8 @@ jobs:
       - if: ${{ needs.changes.outputs.release_pr == 'true' }}
         run: echo "Skipping Lighthouse on changeset-release PR."
       - uses: ./.github/actions/setup-rust-wasm
+        with:
+          cache: "true"
         if: ${{ needs.changes.outputs.code == 'true' && needs.changes.outputs.release_pr != 'true' }}
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         if: ${{ needs.changes.outputs.code == 'true' && needs.changes.outputs.release_pr != 'true' }}
