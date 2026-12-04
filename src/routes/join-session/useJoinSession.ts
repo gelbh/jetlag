@@ -226,6 +226,12 @@ export function useJoinSession({
 
   useEffect(() => {
     setRoleCodeRequiredByServer(false);
+    setRoleCodeGateError((gateError) => {
+      if (gateError != null) {
+        setError((prev) => (prev === gateError ? null : prev));
+      }
+      return null;
+    });
   }, [playerRole, castleSiegeRole, code]);
 
   useEffect(() => {

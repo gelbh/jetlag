@@ -872,6 +872,47 @@ describe("useJoinSession", () => {
     expect(result.current.needsRolePasscode).toBe(false);
   });
 
+  it("clears role-code gate feedback when the selected role changes", async () => {
+    mockUseJoinSessionPreview.mockReturnValue({
+      previewSession: createTestRemoteSession({
+        code: "ABCD",
+        gameArea: JOIN_PREVIEW_PLACEHOLDER_AREA,
+        memberRoles: {},
+      }),
+      previewPremium: false,
+      lookupLoading: false,
+      existingRole: null,
+    } as never);
+    mockJoinRemoteSessionByCode.mockRejectedValue(
+      new Error("Wrong role code.", {
+        cause: Object.assign(new Error("Wrong role code. [403]"), {
+          code: "functions/permission-denied",
+        }),
+      }),
+    );
+
+    const { result, rerender } = renderHook(
+      ({ role }: { role: PlayerRole }) =>
+        useJoinSession({ code: "ABCD", playerRole: role, rolePasscode: "WXYZ" }),
+      { initialProps: { role: "seeker" as PlayerRole } },
+    );
+
+    await act(async () => {
+      result.current.runJoin({ ...joinValues, rolePasscode: "WXYZ" });
+    });
+    await waitFor(() => {
+      expect(result.current.roleCodeGateError).toBe("Wrong role code.");
+    });
+
+    act(() => {
+      result.current.setError("Couldn't request access.");
+    });
+
+    rerender({ role: "hider" });
+    expect(result.current.roleCodeGateError).toBeNull();
+    expect(result.current.error).toBe("Couldn't request access.");
+  });
+
   it("keeps Request access errors when clearing a role-code gate", async () => {
     mockUseJoinSessionPreview.mockReturnValue({
       previewSession: createTestRemoteSession({
