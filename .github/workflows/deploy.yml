@@ -342,7 +342,7 @@ jobs:
             echo "::error::dist/_redirects conflicts with wrangler.jsonc SPA handling. Remove public/_redirects."
             exit 1
           fi
-          if ! grep -qiE 'uploaded|source maps' build.log; then
+          if ! grep -qF '[jetlag] PostHog sourcemaps uploaded' build.log; then
             echo "::error::Source map upload was not confirmed in build output. Production builds must upload maps to PostHog (POSTHOG_PERSONAL_API_KEY or POSTHOG_API_KEY + POSTHOG_PROJECT_ID via Doppler, plus @posthog/rollup-plugin)."
             exit 1
           fi

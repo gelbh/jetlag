@@ -1,8 +1,48 @@
 import { createRequire } from "node:module";
-import type { PluginOption } from "vite";
+import type { Plugin, PluginOption } from "vite";
 
 /** EU ingest host (matches worker `posthogProxy` / `functions/lib/posthog.mjs`). */
 export const POSTHOG_SOURCEMAP_HOST = "https://eu.i.posthog.com";
+
+export const POSTHOG_SOURCEMAPS_UPLOADED_LINE = "[jetlag] PostHog sourcemaps uploaded";
+
+const JS_CHUNK_RE = /\.(js|mjs|cjs)$/;
+const CHUNK_ID_COMMENT = "//# chunkId=";
+
+function hasPosthogChunkId(code: string): boolean {
+  if (code.includes("_posthogChunkIds")) return true;
+  let at = code.indexOf(CHUNK_ID_COMMENT);
+  while (at !== -1) {
+    if (at === 0 || code.charCodeAt(at - 1) === 10) return true;
+    at = code.indexOf(CHUNK_ID_COMMENT, at + CHUNK_ID_COMMENT.length);
+  }
+  return false;
+}
+
+function bundleHasUploadableChunk(
+  bundle: Record<string, { type: string; code?: string }>,
+): boolean {
+  for (const [fileName, item] of Object.entries(bundle)) {
+    if (item.type !== "chunk" || !JS_CHUNK_RE.test(fileName)) continue;
+    if (!hasPosthogChunkId(item.code ?? "")) continue;
+    if (Object.hasOwn(bundle, `${fileName}.map`)) return true;
+  }
+  return false;
+}
+
+function posthogSourcemapUploadLogPlugin(enabled: boolean): Plugin {
+  return {
+    name: "jetlag-posthog-sourcemap-upload-log",
+    writeBundle: {
+      order: "post",
+      sequential: true,
+      handler(_options, bundle) {
+        if (!enabled || !bundleHasUploadableChunk(bundle)) return;
+        console.log(POSTHOG_SOURCEMAPS_UPLOADED_LINE);
+      },
+    },
+  };
+}
 
 type PosthogRollupPluginFactory = (options: {
   personalApiKey: string;
@@ -45,6 +85,7 @@ function loadPosthogRollupPlugin(): PosthogRollupPluginFactory {
 export function createPosthogPlugins(opts: {
   appVersion: string;
   loadPlugin?: LoadPosthogRollupPlugin;
+  sourcemapsEnabled?: boolean;
 }): PluginOption[] {
   const personalApiKey =
     process.env.POSTHOG_PERSONAL_API_KEY?.trim() || process.env.POSTHOG_API_KEY?.trim();
@@ -54,6 +95,7 @@ export function createPosthogPlugins(opts: {
   }
 
   const host = process.env.POSTHOG_HOST?.trim() || POSTHOG_SOURCEMAP_HOST;
+  const sourcemapsEnabled = opts.sourcemapsEnabled ?? true;
 
   let posthogPlugin: PosthogRollupPluginFactory;
   try {
@@ -72,11 +114,12 @@ export function createPosthogPlugins(opts: {
       projectId,
       host,
       sourcemaps: {
-        enabled: true,
+        enabled: sourcemapsEnabled,
         releaseName: `jetlag@${opts.appVersion}`,
         releaseVersion: opts.appVersion,
         deleteAfterUpload: true,
       },
     }),
+    posthogSourcemapUploadLogPlugin(sourcemapsEnabled),
   ];
 }
