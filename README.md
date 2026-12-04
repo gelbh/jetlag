@@ -103,4 +103,7 @@ Unofficial fan companion for [Jet Lag: The Game](https://jetlagthegame.com/). No
 
 ## Contributing
 
+Light-only PRs (README / changelog / license paths) run a short lint gate instead of the full suite.
+
+
 Want to fix a bug or land a small improvement? See [CONTRIBUTING.md](CONTRIBUTING.md) for Node version, Doppler/`just` setup, tests, and changesets.
