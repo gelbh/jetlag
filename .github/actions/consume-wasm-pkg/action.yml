@@ -1,0 +1,48 @@
+name: Consume wasm pkg artifact
+description: >-
+  Fail closed when wasm-build failed or was cancelled, download wasm-pkg into
+  crates/jetlag-geometry-kernel/pkg/ on success, assert the kernel js entry,
+  and optionally export JETLAG_SKIP_WASM_BUILD for pipeline.mjs consumers.
+
+inputs:
+  wasm-build-result:
+    description: needs.wasm-build.result from the calling job
+    required: true
+  set-skip-env:
+    description: Write JETLAG_SKIP_WASM_BUILD to GITHUB_ENV (1 on success, else 0)
+    required: false
+    default: "true"
+
+runs:
+  using: composite
+  steps:
+    - name: Require wasm-build artifact
+      if: ${{ inputs.wasm-build-result == 'failure' || inputs.wasm-build-result == 'cancelled' }}
+      shell: bash
+      run: |
+        echo "wasm-build finished as ${{ inputs.wasm-build-result }}; not rebuilding the kernel"
+        exit 1
+    - name: Download wasm pkg
+      if: ${{ inputs.wasm-build-result == 'success' }}
+      uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      with:
+        name: wasm-pkg
+        path: crates/jetlag-geometry-kernel/pkg/
+    - name: Assert wasm kernel js
+      if: ${{ inputs.wasm-build-result == 'success' }}
+      shell: bash
+      run: |
+        kernel_js="crates/jetlag-geometry-kernel/pkg/jetlag_geometry_kernel.js"
+        if [[ ! -f "$kernel_js" ]]; then
+          echo "Downloaded wasm-pkg but $kernel_js is missing"
+          exit 1
+        fi
+    - name: Export JETLAG_SKIP_WASM_BUILD
+      if: ${{ inputs.set-skip-env == 'true' }}
+      shell: bash
+      run: |
+        if [[ "${{ inputs.wasm-build-result }}" == "success" ]]; then
+          echo "JETLAG_SKIP_WASM_BUILD=1" >> "$GITHUB_ENV"
+        else
+          echo "JETLAG_SKIP_WASM_BUILD=0" >> "$GITHUB_ENV"
+        fi
