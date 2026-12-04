@@ -95,6 +95,8 @@ jobs:
               - 'vite*.ts'
               - 'vitest*.ts'
               - 'wrangler.jsonc'
+              - 'postcss.config.cjs'
+              - 'worker-configuration.d.ts'
               - 'scripts/**'
               - '.github/workflows/ci.yml'
               - '.github/actions/consume-wasm-pkg/**'
