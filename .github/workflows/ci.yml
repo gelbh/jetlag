@@ -510,7 +510,20 @@ jobs:
 
   ci-ok:
     if: ${{ !cancelled() }}
-    needs: [changes, ci-light, unit, rust, node-unit, functions-unit, wasm-build, build, emulator, e2e, lighthouse]
+    needs:
+      [
+        changes,
+        ci-light,
+        unit,
+        rust,
+        node-unit,
+        functions-unit,
+        wasm-build,
+        build,
+        emulator,
+        e2e,
+        lighthouse,
+      ]
     runs-on: ubuntu-24.04
     timeout-minutes: 2
     steps:
