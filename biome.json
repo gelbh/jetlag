@@ -1,5 +1,5 @@
 {
-  "$schema": "https://biomejs.dev/schemas/2.5.15/schema.json",
+  "$schema": "https://biomejs.dev/schemas/2.6.9/schema.json",
   "vcs": {
     "enabled": true,
     "clientKind": "git",
@@ -36,21 +36,24 @@
     },
     "rules": {
       "preset": "recommended",
-      "nursery": {
-        "useExpect": "off"
-      },
+      "nursery": {},
       "a11y": "off",
       "correctness": {
         "noUnsafeOptionalChaining": "off",
         "noUnusedVariables": "off",
-        "useExhaustiveDependencies": "off"
+        "useExhaustiveDependencies": "off",
+        "noComponentHookFactories": "off"
       },
       "complexity": {
         "noFlatMapIdentity": "off",
         "noStaticOnlyClass": "off",
         "noUselessContinue": "off",
         "noUselessSwitchCase": "off",
-        "useOptionalChain": "off"
+        "useOptionalChain": "off",
+        "useMathMinMax": "off"
+      },
+      "performance": {
+        "useDomNodeTextContent": "off"
       },
       "style": {
         "noNonNullAssertion": "off",
@@ -66,7 +69,8 @@
         "noImplicitAnyLet": "off",
         "noNonNullAssertedOptionalChain": "off",
         "noShadowRestrictedNames": "off",
-        "useIterableCallbackReturn": "off"
+        "useIterableCallbackReturn": "off",
+        "useExpect": "off"
       }
     },
     "includes": [
@@ -152,7 +156,8 @@
           "correctness": {
             "noEmptyPattern": "off"
           },
-          "nursery": {
+          "nursery": {},
+          "suspicious": {
             "useExpect": "off",
             "noPlaywrightWaitForTimeout": "error",
             "noPlaywrightForceOption": "warn"
