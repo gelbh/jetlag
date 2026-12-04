@@ -2,9 +2,54 @@
 language: en-US
 
 reviews:
-  # Soft PR App: comment/summary trail only. Agent merge gate is CodeRabbit CLI (cr_gate).
+  # Policy B: risk-aware CodeRabbit-or-person (ruleset required approvals = 1).
+  # Do not set request_changes_workflow (legacy alias of auto_approvals.enabled).
   profile: assertive
-  request_changes_workflow: false
+  auto_review:
+    enabled: true
+    drafts: false
+    ignore_usernames:
+      - dependabot[bot]
+    ignore_title_keywords:
+      - WIP
+  auto_approvals:
+    enabled: true
+    max_merge_risk: low
+    allow_author_approval: false
+    approve_on_skipped_review: false
+    overrides:
+      - paths:
+          - .coderabbit.yaml
+          - firestore.rules
+          - firestore.indexes.json
+          - storage.rules
+          - firebase.json
+          - .firebaserc
+          - doppler.yaml
+          - wrangler.jsonc
+          - public/_headers
+          - scripts/deploy/**
+          - scripts/release/**
+          - functions/**
+          - src/domain/admin/**
+          - src/services/firestore/**
+          - worker/**
+          - .github/workflows/**
+          - .github/actions/**
+        enabled: false
+  merge_risk_instructions: |
+    Path overrides are the hard never-approve floor (this config, rules,
+    deploy/release manifests, Functions, Worker, admin, Firestore services,
+    CI). Rate everything else: high when offline queue / sync or game-rule
+    domain changes affect player safety, or when package.json / lockfile
+    changes deploy/release scripts or dependencies; low for docs,
+    DESIGN/PRODUCT copy, changesets, changelog sync, pure tests, and
+    formatting-only Biome/lint config (rule removals are at least moderate).
+  finishing_touches:
+    unit_tests:
+      enabled: false
+    simplify:
+      enabled: false
   # Pre-merge checks are on by default; disable checks that add status noise
   # without review value (title/commit-msg hooks cover conventions locally).
   pre_merge_checks:
