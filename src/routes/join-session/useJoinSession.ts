@@ -166,6 +166,7 @@ export function useJoinSession({
 
   const [error, setError] = useState<string | null>(null);
   const [roleCodeRequiredByServer, setRoleCodeRequiredByServer] = useState(false);
+  const [roleCodeFocusToken, setRoleCodeFocusToken] = useState(0);
   const [loading, setLoading] = useState(false);
   const [joinTask, setJoinTask] = useState<LoadTask | null>(null);
   const { isSubmitting, runLocked } = useSubmitLock();
@@ -437,6 +438,9 @@ export function useJoinSession({
         setError(message);
         if (reason === "role_code_required") {
           setRoleCodeRequiredByServer(true);
+          setRoleCodeFocusToken((token) => token + 1);
+        } else if (reason === "wrong_role_code") {
+          setRoleCodeFocusToken((token) => token + 1);
         }
         if (settled) {
           return;
@@ -471,12 +475,13 @@ export function useJoinSession({
         : selectedRole;
       if (
         !values.rolePasscode &&
-        (joiningCastleSiege
-          ? selectedSeat != null &&
-            existingCastleSiegeRole !== selectedSeat &&
-            isCastleSiegePasscodeRequired(previewSession, selectedSeat, myUid ?? undefined)
-          : existingRole !== selectedRole &&
-            isRolePasscodeRequired(previewSession, selectedRole, myUid ?? undefined))
+        (roleCodeRequiredByServer ||
+          (joiningCastleSiege
+            ? selectedSeat != null &&
+              existingCastleSiegeRole !== selectedSeat &&
+              isCastleSiegePasscodeRequired(previewSession, selectedSeat, myUid ?? undefined)
+            : existingRole !== selectedRole &&
+              isRolePasscodeRequired(previewSession, selectedRole, myUid ?? undefined)))
       ) {
         fail(ROLE_CODE_REQUIRED_COPY, joinAnalyticsRole, "role_code_required", "client_gate");
         return;
@@ -723,6 +728,7 @@ export function useJoinSession({
     rolePasscodeOccupancyKnown,
     canRequestAccess,
     error,
+    roleCodeFocusToken,
     setError,
     loading,
     joinBusy,

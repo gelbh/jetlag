@@ -1,6 +1,6 @@
 import { Box, Stack, Text, TextInput } from "@mantine/core";
 import { useForm } from "@mantine/form";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { RolePicker } from "@/components/session/identity/RolePicker";
 import { EntryAsyncButton } from "@/components/ui/entry/EntryAsyncButton";
@@ -88,6 +88,7 @@ export function JoinSession() {
     needsRolePasscode,
     canRequestAccess,
     error,
+    roleCodeFocusToken,
     loading,
     joinBusy,
     requestBusy,
@@ -148,6 +149,18 @@ export function JoinSession() {
     : playerRole === "observer"
       ? "Ask the host for the observer code."
       : "Ask a teammate on that side for the role code.";
+
+  useEffect(() => {
+    if (!needsRolePasscode || roleCodeFocusToken === 0) {
+      return;
+    }
+    const input = document.getElementById("join-session-role-code");
+    if (!(input instanceof HTMLInputElement)) {
+      return;
+    }
+    input.scrollIntoView?.({ block: "center", behavior: "smooth" });
+    input.focus();
+  }, [needsRolePasscode, roleCodeFocusToken]);
 
   return (
     <EntryRouteShell title="Join" centerBody>
@@ -273,11 +286,11 @@ export function JoinSession() {
                   {needsRolePasscode ? (
                     <Stack gap={8}>
                       <SectionLabel>{castleSiegeJoin ? "Seat code" : "Role code"}</SectionLabel>
-                      <InsetGroup error={Boolean(rolePasscodeError)}>
+                      <InsetGroup error={Boolean(rolePasscodeError || error)}>
                         <TextInput
                           id="join-session-role-code"
                           aria-label={castleSiegeJoin ? "Seat code" : "Role code"}
-                          aria-invalid={Boolean(rolePasscodeError)}
+                          aria-invalid={Boolean(rolePasscodeError || error)}
                           {...rolePasscodeFieldProps}
                           onChange={(event) =>
                             form.setFieldValue(
@@ -308,6 +321,7 @@ export function JoinSession() {
                         />
                       </InsetGroup>
                       <FieldError>{rolePasscodeError}</FieldError>
+                      {error ? <ErrorCallout>{error}</ErrorCallout> : null}
                       <Text size="xs" c="var(--color-field-ink-muted)" px={4}>
                         {passcodeHint}
                       </Text>
@@ -339,7 +353,7 @@ export function JoinSession() {
                       />
                     ) : null}
 
-                    <ErrorCallout>{error}</ErrorCallout>
+                    {!needsRolePasscode ? <ErrorCallout>{error}</ErrorCallout> : null}
                   </Stack>
                 </>
               ) : null}

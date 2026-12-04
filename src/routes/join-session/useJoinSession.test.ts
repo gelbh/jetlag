@@ -865,6 +865,60 @@ describe("useJoinSession", () => {
     expect(result.current.needsRolePasscode).toBe(false);
   });
 
+  it("blocks empty resubmit with client_gate after the server required a role code", async () => {
+    const previewSession = createTestRemoteSession({
+      code: "ABCD",
+      gameArea: JOIN_PREVIEW_PLACEHOLDER_AREA,
+      memberRoles: {},
+    });
+    mockUseJoinSessionPreview.mockReturnValue({
+      previewSession,
+      previewPremium: false,
+      lookupLoading: false,
+      existingRole: null,
+    } as never);
+    mockJoinRemoteSessionByCode.mockRejectedValue(
+      new Error("Enter the role code for that side.", {
+        cause: Object.assign(new Error("Role code is required."), {
+          code: "functions/invalid-argument",
+        }),
+      }),
+    );
+
+    const { result } = renderHook(() =>
+      useJoinSession({ code: "ABCD", playerRole: "seeker", rolePasscode: "" }),
+    );
+
+    await act(async () => {
+      result.current.runJoin(joinValues);
+    });
+
+    await waitFor(() => {
+      expect(result.current.needsRolePasscode).toBe(true);
+    });
+    expect(mockJoinRemoteSessionByCode).toHaveBeenCalledTimes(1);
+    mockTrack.mockClear();
+
+    await act(async () => {
+      result.current.runJoin(joinValues);
+    });
+
+    await waitFor(() => {
+      expect(result.current.error).toBe("Enter the role code for that side.");
+    });
+    expect(mockJoinRemoteSessionByCode).toHaveBeenCalledTimes(1);
+    expect(mockTrack).toHaveBeenCalledWith(
+      "join_failed",
+      joinFailedProps({
+        role: "seeker",
+        reason: "role_code_required",
+        failureClass: "expected_gate",
+        source: "client_gate",
+        gameId: previewSession.id,
+      }),
+    );
+  });
+
   it("tracks join_failed once when the client blocks a blank code", async () => {
     const previewSession = createTestRemoteSession({
       code: "ABCD",
