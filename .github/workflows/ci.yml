@@ -31,6 +31,7 @@ jobs:
       e2e: ${{ steps.slices.outputs.e2e }}
       emulator: ${{ steps.slices.outputs.emulator }}
       lighthouse: ${{ steps.slices.outputs.lighthouse }}
+      unmatched: ${{ steps.unmatched.outputs.unmatched }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -131,6 +132,22 @@ jobs:
               - '.github/workflows/ci.yml'
               - '.github/actions/consume-wasm-pkg/**'
               - '.github/actions/setup-playwright-chromium/**'
+      # Fail closed: code outside every slice still runs the full suite.
+      - id: unmatched
+        env:
+          CODE: ${{ steps.code.outputs.code }}
+          RUST: ${{ steps.slices.outputs.rust }}
+          FUNCTIONS: ${{ steps.slices.outputs.functions }}
+          FRONTEND: ${{ steps.slices.outputs.frontend }}
+          E2E: ${{ steps.slices.outputs.e2e }}
+          EMULATOR: ${{ steps.slices.outputs.emulator }}
+          LIGHTHOUSE: ${{ steps.slices.outputs.lighthouse }}
+        run: |
+          if [[ "$CODE" == "true" && "$RUST" != "true" && "$FUNCTIONS" != "true" && "$FRONTEND" != "true" && "$E2E" != "true" && "$EMULATOR" != "true" && "$LIGHTHOUSE" != "true" ]]; then
+            echo "unmatched=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "unmatched=false" >> "$GITHUB_OUTPUT"
+          fi
 
   ci-light:
     runs-on: ubuntu-24.04
@@ -154,7 +171,7 @@ jobs:
   rust:
     runs-on: ubuntu-24.04
     needs: [changes]
-    if: ${{ needs.changes.outputs.code == 'true' && needs.changes.outputs.release_pr != 'true' && needs.changes.outputs.rust == 'true' }}
+    if: ${{ needs.changes.outputs.code == 'true' && needs.changes.outputs.release_pr != 'true' && (needs.changes.outputs.rust == 'true' || needs.changes.outputs.unmatched == 'true') }}
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -170,8 +187,8 @@ jobs:
   wasm-build:
     runs-on: ubuntu-24.04
     needs: [changes]
-    # Consumers download wasm-pkg: node-unit and build (frontend||rust), e2e (e2e||frontend), lighthouse (lighthouse||frontend).
-    if: ${{ needs.changes.outputs.code == 'true' && needs.changes.outputs.release_pr != 'true' && (needs.changes.outputs.rust == 'true' || needs.changes.outputs.frontend == 'true' || needs.changes.outputs.e2e == 'true' || needs.changes.outputs.lighthouse == 'true') }}
+    # Consumers download wasm-pkg: node-unit and build (frontend||rust||unmatched), e2e (e2e||frontend||unmatched), lighthouse (lighthouse||frontend||unmatched).
+    if: ${{ needs.changes.outputs.code == 'true' && needs.changes.outputs.release_pr != 'true' && (needs.changes.outputs.rust == 'true' || needs.changes.outputs.frontend == 'true' || needs.changes.outputs.e2e == 'true' || needs.changes.outputs.lighthouse == 'true' || needs.changes.outputs.unmatched == 'true') }}
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -196,7 +213,7 @@ jobs:
   node-unit:
     runs-on: ubuntu-24.04
     needs: [changes, wasm-build]
-    if: ${{ !cancelled() && needs.changes.outputs.code == 'true' && needs.changes.outputs.release_pr != 'true' && (needs.changes.outputs.frontend == 'true' || needs.changes.outputs.rust == 'true') }}
+    if: ${{ !cancelled() && needs.changes.outputs.code == 'true' && needs.changes.outputs.release_pr != 'true' && (needs.changes.outputs.frontend == 'true' || needs.changes.outputs.rust == 'true' || needs.changes.outputs.unmatched == 'true') }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -246,7 +263,7 @@ jobs:
   functions-unit:
     runs-on: ubuntu-24.04
     needs: [changes]
-    if: ${{ needs.changes.outputs.code == 'true' && needs.changes.outputs.release_pr != 'true' && needs.changes.outputs.functions == 'true' }}
+    if: ${{ needs.changes.outputs.code == 'true' && needs.changes.outputs.release_pr != 'true' && (needs.changes.outputs.functions == 'true' || needs.changes.outputs.unmatched == 'true') }}
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -277,6 +294,7 @@ jobs:
           RUST_SLICE: ${{ needs.changes.outputs.rust }}
           FRONTEND_SLICE: ${{ needs.changes.outputs.frontend }}
           FUNCTIONS_SLICE: ${{ needs.changes.outputs.functions }}
+          UNMATCHED: ${{ needs.changes.outputs.unmatched }}
           CI_LIGHT: ${{ needs.ci-light.result }}
           RUST: ${{ needs.rust.result }}
           NODE_UNIT: ${{ needs.node-unit.result }}
@@ -292,11 +310,21 @@ jobs:
             esac
           done
           if [[ "$CODE" == "true" && "$RELEASE_PR" != "true" ]]; then
-            # node-unit if is frontend || rust so nested geometry perf still runs for kernel changes.
-            if [[ "$FRONTEND_SLICE" == "true" || "$RUST_SLICE" == "true" ]]; then
+            # node-unit if is frontend || rust || unmatched so nested geometry perf still runs for kernel changes.
+            if [[ "$FRONTEND_SLICE" == "true" || "$RUST_SLICE" == "true" || "$UNMATCHED" == "true" ]]; then
               NODE_SLICE=true
             else
               NODE_SLICE=false
+            fi
+            if [[ "$RUST_SLICE" == "true" || "$UNMATCHED" == "true" ]]; then
+              RUST_REQUIRED=true
+            else
+              RUST_REQUIRED=false
+            fi
+            if [[ "$FUNCTIONS_SLICE" == "true" || "$UNMATCHED" == "true" ]]; then
+              FUNCTIONS_REQUIRED=true
+            else
+              FUNCTIONS_REQUIRED=false
             fi
             require_when_slice() {
               name="$1"
@@ -307,9 +335,9 @@ jobs:
                 exit 1
               fi
             }
-            require_when_slice rust "$RUST_SLICE" "$RUST"
+            require_when_slice rust "$RUST_REQUIRED" "$RUST"
             require_when_slice node-unit "$NODE_SLICE" "$NODE_UNIT"
-            require_when_slice functions-unit "$FUNCTIONS_SLICE" "$FUNCTIONS_UNIT"
+            require_when_slice functions-unit "$FUNCTIONS_REQUIRED" "$FUNCTIONS_UNIT"
           fi
           if [[ "$RELEASE_PR" == "true" || ("$CODE" == "false") ]]; then
             if [[ "$CI_LIGHT" != "success" ]]; then
@@ -321,7 +349,7 @@ jobs:
   build:
     runs-on: ubuntu-24.04
     needs: [changes, wasm-build]
-    if: ${{ !cancelled() && ((needs.changes.outputs.code == 'true' && needs.changes.outputs.release_pr != 'true' && (needs.changes.outputs.frontend == 'true' || needs.changes.outputs.rust == 'true')) || needs.changes.outputs.release_pr == 'true' || (needs.changes.outputs.light == 'true' && needs.changes.outputs.code == 'false')) }}
+    if: ${{ !cancelled() && ((needs.changes.outputs.code == 'true' && needs.changes.outputs.release_pr != 'true' && (needs.changes.outputs.frontend == 'true' || needs.changes.outputs.rust == 'true' || needs.changes.outputs.unmatched == 'true')) || needs.changes.outputs.release_pr == 'true' || (needs.changes.outputs.light == 'true' && needs.changes.outputs.code == 'false')) }}
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -352,7 +380,7 @@ jobs:
   emulator:
     runs-on: ubuntu-24.04
     needs: [changes]
-    if: ${{ (needs.changes.outputs.code == 'true' && needs.changes.outputs.release_pr != 'true' && needs.changes.outputs.emulator == 'true') || needs.changes.outputs.release_pr == 'true' || (needs.changes.outputs.light == 'true' && needs.changes.outputs.code == 'false') }}
+    if: ${{ (needs.changes.outputs.code == 'true' && needs.changes.outputs.release_pr != 'true' && (needs.changes.outputs.emulator == 'true' || needs.changes.outputs.unmatched == 'true')) || needs.changes.outputs.release_pr == 'true' || (needs.changes.outputs.light == 'true' && needs.changes.outputs.code == 'false') }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -393,7 +421,7 @@ jobs:
   e2e:
     runs-on: ubuntu-24.04
     needs: [changes, wasm-build]
-    if: ${{ !cancelled() && ((needs.changes.outputs.code == 'true' && needs.changes.outputs.release_pr != 'true' && (needs.changes.outputs.e2e == 'true' || needs.changes.outputs.frontend == 'true')) || needs.changes.outputs.release_pr == 'true' || (needs.changes.outputs.light == 'true' && needs.changes.outputs.code == 'false')) }}
+    if: ${{ !cancelled() && ((needs.changes.outputs.code == 'true' && needs.changes.outputs.release_pr != 'true' && (needs.changes.outputs.e2e == 'true' || needs.changes.outputs.frontend == 'true' || needs.changes.outputs.unmatched == 'true')) || needs.changes.outputs.release_pr == 'true' || (needs.changes.outputs.light == 'true' && needs.changes.outputs.code == 'false')) }}
     # Gate-smoke + resilience on PR CI; full features suite is too hang-prone under emulators.
     timeout-minutes: 40
     steps:
@@ -443,7 +471,7 @@ jobs:
   lighthouse:
     runs-on: ubuntu-24.04
     needs: [changes, wasm-build]
-    if: ${{ !cancelled() && ((needs.changes.outputs.code == 'true' && needs.changes.outputs.release_pr != 'true' && (needs.changes.outputs.lighthouse == 'true' || needs.changes.outputs.frontend == 'true')) || needs.changes.outputs.release_pr == 'true' || (needs.changes.outputs.light == 'true' && needs.changes.outputs.code == 'false')) }}
+    if: ${{ !cancelled() && ((needs.changes.outputs.code == 'true' && needs.changes.outputs.release_pr != 'true' && (needs.changes.outputs.lighthouse == 'true' || needs.changes.outputs.frontend == 'true' || needs.changes.outputs.unmatched == 'true')) || needs.changes.outputs.release_pr == 'true' || (needs.changes.outputs.light == 'true' && needs.changes.outputs.code == 'false')) }}
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
