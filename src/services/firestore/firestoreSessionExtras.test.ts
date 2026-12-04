@@ -15,17 +15,32 @@ const firestoreMocks = vi.hoisted(() => {
     updateDoc: vi.fn(async () => undefined),
     deleteDoc: vi.fn(async () => undefined),
     addDoc: vi.fn(async () => undefined),
-    getDocFromCache: vi.fn(async () => {
-      throw new Error("not cached");
-    }),
-    getDoc: vi.fn(async () => ({
-      exists: () => true,
-      data: () => ({ status: "walking" }),
-    })),
-    getDocFromServer: vi.fn(async () => ({
-      exists: () => true,
-      data: () => ({ status: "resolved" }),
-    })),
+    getDocFromCache: vi.fn(
+      async (): Promise<{
+        exists: () => boolean;
+        data: () => Record<string, unknown>;
+      }> => {
+        throw new Error("not cached");
+      },
+    ),
+    getDoc: vi.fn(
+      async (): Promise<{
+        exists: () => boolean;
+        data: () => Record<string, unknown>;
+      }> => ({
+        exists: () => true,
+        data: () => ({ status: "walking" }),
+      }),
+    ),
+    getDocFromServer: vi.fn(
+      async (): Promise<{
+        exists: () => boolean;
+        data: () => Record<string, unknown>;
+      }> => ({
+        exists: () => true,
+        data: () => ({ status: "resolved" }),
+      }),
+    ),
     getDocs: vi.fn(
       async (): Promise<{
         docs: Array<{ id: string; data: () => Record<string, unknown> }>;
