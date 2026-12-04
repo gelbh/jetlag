@@ -533,7 +533,7 @@ describe("usePendingQuestionResolver", () => {
     expect(createAnnotation).not.toHaveBeenCalled();
   });
 
-  it("does not soft-delete known annotation when cache cancel loses to server resolve", async () => {
+  it("does not soft-delete known annotation on cache-only cancel", async () => {
     const { FirebaseError } = await import("firebase/app");
     const deleteAnnotation = vi.fn().mockResolvedValue(undefined);
     const radarPending: PendingQuestionRecord = {
@@ -579,12 +579,10 @@ describe("usePendingQuestionResolver", () => {
     );
 
     await waitFor(() => {
-      expect(getPendingQuestionStatusFromServer).toHaveBeenCalledWith(
-        "session-1",
-        "pq-radar-known-cache-cancel",
-      );
+      expect(updatePendingQuestion).toHaveBeenCalled();
     });
 
+    expect(getPendingQuestionStatusFromServer).not.toHaveBeenCalled();
     expect(deleteAnnotation).not.toHaveBeenCalled();
     expect(createAnnotation).not.toHaveBeenCalled();
   });
@@ -618,7 +616,7 @@ describe("usePendingQuestionResolver", () => {
     updatePendingQuestion.mockRejectedValue(
       new FirebaseError("permission-denied", "Missing or insufficient permissions."),
     );
-    getPendingQuestionStatus.mockResolvedValueOnce("answered").mockResolvedValueOnce("cancelled");
+    getPendingQuestionStatus.mockResolvedValue("answered");
     getPendingQuestionStatusFromServer.mockResolvedValue("cancelled");
 
     renderHook(() =>
@@ -638,6 +636,7 @@ describe("usePendingQuestionResolver", () => {
       expect(deleteAnnotation).toHaveBeenCalledWith("pq-radar-known-server-cancel");
     });
 
+    expect(getPendingQuestionStatusFromServer).toHaveBeenCalledTimes(1);
     expect(getPendingQuestionStatusFromServer).toHaveBeenCalledWith(
       "session-1",
       "pq-radar-known-server-cancel",

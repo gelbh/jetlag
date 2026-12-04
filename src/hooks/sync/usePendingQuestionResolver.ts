@@ -35,7 +35,11 @@ interface UsePendingQuestionResolverParams {
   knownAnnotationIds?: ReadonlySet<string>;
 }
 
-type TerminalWriteOutcome = "committed" | "already-resolved" | "already-cancelled";
+type TerminalWriteOutcome =
+  | "committed"
+  | "already-resolved"
+  | "already-cancelled"
+  | "already-cancelled-cached";
 
 type PendingResolveFirestoreOp =
   | "write:pendingAnnotation"
@@ -46,6 +50,10 @@ export const PENDING_RACE_SERVER_STATUS_TIMEOUT_MS = 5_000;
 
 function shouldEmitAnsweredActivity(outcome: TerminalWriteOutcome): boolean {
   return outcome === "committed" || outcome === "already-resolved";
+}
+
+function isCancelOutcome(outcome: TerminalWriteOutcome): boolean {
+  return outcome === "already-cancelled" || outcome === "already-cancelled-cached";
 }
 
 async function resolvePendingQuestion(
@@ -82,22 +90,6 @@ async function getPendingQuestionStatusFromServerWithTimeout(
   }
 }
 
-async function softDeleteAnnotationIfServerCancelled(
-  sessionId: string,
-  annotationId: string,
-  deleteAnnotation: ((id: string) => Promise<void>) | undefined,
-): Promise<void> {
-  if (!deleteAnnotation) {
-    return;
-  }
-  try {
-    const serverStatus = await getPendingQuestionStatusFromServer(sessionId, annotationId);
-    if (serverStatus === "cancelled") {
-      await deleteAnnotation(annotationId);
-    }
-  } catch {}
-}
-
 /**
  * Seeker resolve is often concurrent (multi-tab). Losing the race yields
  * permission-denied once status is already resolved/cancelled — treat as done
@@ -123,7 +115,7 @@ async function writePendingTerminalStatus(
       return "already-resolved";
     }
     if (cached === "cancelled") {
-      return "already-cancelled";
+      return "already-cancelled-cached";
     }
     let latest: string | null;
     try {
@@ -210,7 +202,9 @@ export function usePendingQuestionResolver({
               resolvedAnnotationId: pending.id,
             });
             if (knownOutcome === "already-cancelled") {
-              await softDeleteAnnotationIfServerCancelled(sessionId, pending.id, deleteAnnotation);
+              try {
+                await deleteAnnotation?.(pending.id);
+              } catch {}
             }
             return;
           }
@@ -226,7 +220,9 @@ export function usePendingQuestionResolver({
               resolvedAnnotationId: pending.id,
             });
             if (knownOutcome === "already-cancelled") {
-              await softDeleteAnnotationIfServerCancelled(sessionId, pending.id, deleteAnnotation);
+              try {
+                await deleteAnnotation?.(pending.id);
+              } catch {}
             }
             return;
           }
@@ -272,7 +268,7 @@ export function usePendingQuestionResolver({
             resolvedAnnotationId: created.id,
           });
 
-          if (outcome === "already-cancelled") {
+          if (isCancelOutcome(outcome)) {
             try {
               await deleteAnnotation?.(created.id);
             } catch {}
