@@ -65,7 +65,9 @@ jobs:
   ci-light:
     runs-on: ubuntu-24.04
     needs: [changes]
-    if: ${{ needs.changes.outputs.light == 'true' && needs.changes.outputs.code == 'false' }}
+    # Light-only PRs and changeset-release PRs (code=true but skip full suite).
+    if: ${{ needs.changes.outputs.release_pr == 'true' || (needs.changes.outputs.light == 'true' && needs.changes.outputs.code == 'false') }}
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -79,61 +81,42 @@ jobs:
       - run: npm run release:check
       - run: npm run test:changeset-map
 
-  unit:
+  rust:
     runs-on: ubuntu-24.04
     needs: [changes]
-    if: ${{ needs.changes.outputs.code == 'true' || (needs.changes.outputs.light == 'true' && needs.changes.outputs.code == 'false') }}
+    if: ${{ needs.changes.outputs.code == 'true' && needs.changes.outputs.release_pr != 'true' }}
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - if: ${{ needs.changes.outputs.light == 'true' && needs.changes.outputs.code == 'false' }}
-        run: echo "Skipping full suite on light-only PR; running lint gates."
-      # Release PRs bump package.json (code=true). Light-only PRs skip the full
-      # suite but still need required lint + release gates (ci-light is not a
-      # ruleset check).
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        if: ${{ needs.changes.outputs.release_pr == 'true' || (needs.changes.outputs.light == 'true' && needs.changes.outputs.code == 'false') }}
-        with:
-          node-version: 24
-          cache: npm
-      - if: ${{ needs.changes.outputs.release_pr == 'true' || (needs.changes.outputs.light == 'true' && needs.changes.outputs.code == 'false') }}
-        run: npm ci
-      - if: ${{ needs.changes.outputs.release_pr == 'true' || (needs.changes.outputs.light == 'true' && needs.changes.outputs.code == 'false') }}
-        run: npm run lint
-      - if: ${{ needs.changes.outputs.release_pr == 'true' || (needs.changes.outputs.light == 'true' && needs.changes.outputs.code == 'false') }}
-        run: npm run release:check
-      - if: ${{ needs.changes.outputs.release_pr == 'true' || (needs.changes.outputs.light == 'true' && needs.changes.outputs.code == 'false') }}
-        run: npm run test:changeset-map
       - uses: ./.github/actions/setup-rust-wasm
-        if: ${{ needs.changes.outputs.code == 'true' && needs.changes.outputs.release_pr != 'true' }}
-      - if: ${{ needs.changes.outputs.code == 'true' && needs.changes.outputs.release_pr != 'true' }}
-        run: cargo fmt --all -- --check
-      - if: ${{ needs.changes.outputs.code == 'true' && needs.changes.outputs.release_pr != 'true' }}
-        run: cargo clippy --locked -p jetlag-geometry-kernel -- -D warnings
-      - if: ${{ needs.changes.outputs.code == 'true' && needs.changes.outputs.release_pr != 'true' }}
-        run: cargo test --locked -p jetlag-geometry-kernel
+      - run: cargo fmt --all -- --check
+      - run: cargo clippy --locked -p jetlag-geometry-kernel -- -D warnings
+      - run: cargo test --locked -p jetlag-geometry-kernel
+
+  node-unit:
+    runs-on: ubuntu-24.04
+    needs: [changes]
+    if: ${{ needs.changes.outputs.code == 'true' && needs.changes.outputs.release_pr != 'true' }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-rust-wasm
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        if: ${{ needs.changes.outputs.code == 'true' && needs.changes.outputs.release_pr != 'true' }}
         with:
           node-version: 24
           cache: npm
-      - if: ${{ needs.changes.outputs.code == 'true' && needs.changes.outputs.release_pr != 'true' }}
-        run: npm ci
-      - if: ${{ needs.changes.outputs.code == 'true' && needs.changes.outputs.release_pr != 'true' }}
-        run: npm run wasm:build
-      - if: ${{ needs.changes.outputs.code == 'true' && needs.changes.outputs.release_pr != 'true' }}
-        run: npm run lint
-      - if: ${{ needs.changes.outputs.code == 'true' && needs.changes.outputs.release_pr != 'true' }}
-        run: npm run typecheck
-      - if: ${{ needs.changes.outputs.code == 'true' && needs.changes.outputs.release_pr != 'true' }}
-        run: npm run release:check
-      - if: ${{ needs.changes.outputs.code == 'true' && needs.changes.outputs.release_pr != 'true' }}
-        run: npm run test:changeset-map
-      - if: ${{ needs.changes.outputs.code == 'true' && needs.changes.outputs.release_pr != 'true' }}
-        run: npm run test:coverage
+      - run: npm ci
+      - run: npm run wasm:build
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run release:check
+      - run: npm run test:changeset-map
+      - run: npm run test:coverage
       - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v3
-        if: ${{ needs.changes.outputs.code == 'true' && needs.changes.outputs.release_pr != 'true' }}
         id: geometry
         with:
           filters: |
@@ -155,16 +138,77 @@ jobs:
               - 'vitest.shared.ts'
               - '.github/actions/setup-rust-wasm/action.yml'
       - name: Geometry perf gates
-        if: ${{ needs.changes.outputs.code == 'true' && needs.changes.outputs.release_pr != 'true' && steps.geometry.outputs.geometry == 'true' }}
+        if: ${{ steps.geometry.outputs.geometry == 'true' }}
         # Reuses pkg/ from wasm:build above (test:perf does not rebuild)
         run: npm run test:perf
-      - if: ${{ needs.changes.outputs.code == 'true' && needs.changes.outputs.release_pr != 'true' }}
-        run: npm run test:functions
+
+  functions-unit:
+    runs-on: ubuntu-24.04
+    needs: [changes]
+    if: ${{ needs.changes.outputs.code == 'true' && needs.changes.outputs.release_pr != 'true' }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            functions/package-lock.json
+      - name: Install and test functions
+        run: env -u npm_config_allow_scripts sh -c 'npm ci --prefix functions && npm test --prefix functions'
+
+  unit:
+    runs-on: ubuntu-24.04
+    needs: [changes, ci-light, rust, node-unit, functions-unit]
+    # !cancelled(): still run when needed jobs are skipped (light/release) or failed
+    # so the ruleset-required name reports; cancelled supersedes stay quiet.
+    if: ${{ !cancelled() && (needs.changes.outputs.code == 'true' || (needs.changes.outputs.light == 'true' && needs.changes.outputs.code == 'false')) }}
+    timeout-minutes: 5
+    steps:
+      - name: Require fan-in jobs success or skipped
+        env:
+          CODE: ${{ needs.changes.outputs.code }}
+          RELEASE_PR: ${{ needs.changes.outputs.release_pr }}
+          CI_LIGHT: ${{ needs.ci-light.result }}
+          RUST: ${{ needs.rust.result }}
+          NODE_UNIT: ${{ needs.node-unit.result }}
+          FUNCTIONS_UNIT: ${{ needs.functions-unit.result }}
+        run: |
+          for result in "$CI_LIGHT" "$RUST" "$NODE_UNIT" "$FUNCTIONS_UNIT"; do
+            case "$result" in
+              success|skipped) ;;
+              *)
+                echo "fan-in job finished as: $result"
+                exit 1
+                ;;
+            esac
+          done
+          if [[ "$CODE" == "true" && "$RELEASE_PR" != "true" ]]; then
+            for name_result in "rust:$RUST" "node-unit:$NODE_UNIT" "functions-unit:$FUNCTIONS_UNIT"; do
+              name="${name_result%%:*}"
+              result="${name_result#*:}"
+              if [[ "$result" != "success" ]]; then
+                echo "$name must succeed on full code PRs (got $result)"
+                exit 1
+              fi
+            done
+          fi
+          if [[ "$RELEASE_PR" == "true" || ("$CODE" == "false") ]]; then
+            if [[ "$CI_LIGHT" != "success" ]]; then
+              echo "ci-light must succeed on light/release PRs (got $CI_LIGHT)"
+              exit 1
+            fi
+          fi
 
   build:
     runs-on: ubuntu-24.04
     needs: [changes]
     if: ${{ needs.changes.outputs.code == 'true' || (needs.changes.outputs.light == 'true' && needs.changes.outputs.code == 'false') }}
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -193,6 +237,7 @@ jobs:
     runs-on: ubuntu-24.04
     needs: [changes]
     if: ${{ needs.changes.outputs.code == 'true' || (needs.changes.outputs.light == 'true' && needs.changes.outputs.code == 'false') }}
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -231,7 +276,7 @@ jobs:
 
   e2e:
     runs-on: ubuntu-24.04
-    needs: [changes, unit]
+    needs: [changes]
     if: ${{ needs.changes.outputs.code == 'true' || (needs.changes.outputs.light == 'true' && needs.changes.outputs.code == 'false') }}
     # Gate-smoke + resilience on PR CI; full features suite is too hang-prone under emulators.
     timeout-minutes: 40
@@ -281,6 +326,7 @@ jobs:
     runs-on: ubuntu-24.04
     needs: [changes]
     if: ${{ needs.changes.outputs.code == 'true' || (needs.changes.outputs.light == 'true' && needs.changes.outputs.code == 'false') }}
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
