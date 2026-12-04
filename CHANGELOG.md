@@ -6,6 +6,19 @@
 
 - Geometry kernel (G5e): production always uses the WASM geometry kernel; client localStorage/env override removed. Wasm dispatch failures rethrow instead of silent TypeScript fail-soft.
 
+## 1.12.7 - 2026-12-04
+
+### Fixes
+
+- Show map Retry when WebGL shader compile fails
+- Seeker pending-resolve race reads status from the server, not a stale cache
+
+### Technical
+
+- Enrich join_failed with clientVersion, hostVersion, and joinStage
+- Tag /map location and trail permission-denied once per session; timer failures toast
+- Matching: station Overpass fetch uses separate rail and bus caps (same as hiding zones) so one tag family cannot fill a single 250 limit
+
 ## 1.12.6 - 2026-11-11
 
 ### Fixes
