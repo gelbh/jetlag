@@ -246,6 +246,38 @@ describe("usePendingQuestionResolver", () => {
     expect(emitQuestionAnsweredActivity).not.toHaveBeenCalled();
   });
 
+  it("captures original write error when race cache is answered and server read fails", async () => {
+    const { FirebaseError } = await import("firebase/app");
+    const writeError = new FirebaseError(
+      "permission-denied",
+      "Missing or insufficient permissions.",
+    );
+    updatePendingQuestion.mockRejectedValue(writeError);
+    getPendingQuestionStatus.mockResolvedValue("answered");
+    getPendingQuestionStatusFromServer.mockRejectedValue(new Error("unavailable"));
+
+    renderHook(() =>
+      usePendingQuestionResolver({
+        sessionId: "session-1",
+        enabled: true,
+        pendingQuestions: [photoPending],
+        createAnnotation,
+        gameArea,
+      }),
+    );
+
+    await waitFor(() => {
+      expect(capturePendingResolveFailure).toHaveBeenCalledWith(writeError, {
+        toolType: "photo",
+        pendingQuestionId: "pq-photo",
+        firestore_op: "write:pendingResolve",
+      });
+    });
+
+    expect(getPendingQuestionStatusFromServer).toHaveBeenCalled();
+    expect(emitPhotoAnsweredActivity).not.toHaveBeenCalled();
+  });
+
   it("tags create_annotation when annotation write fails", async () => {
     const radarPending: PendingQuestionRecord = {
       id: "pq-radar-tag",

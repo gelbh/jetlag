@@ -166,10 +166,15 @@ export function usePendingQuestionResolver({
           if (isKnownAnnotationForPending(pending, knownAnnotationIdsRef.current)) {
             annotationAlreadyKnown = true;
             firestoreOp = "write:pendingResolve";
-            await writePendingTerminalStatus(sessionId, pending.id, {
+            const knownOutcome = await writePendingTerminalStatus(sessionId, pending.id, {
               status: "resolved",
               resolvedAnnotationId: pending.id,
             });
+            if (knownOutcome === "already-cancelled") {
+              try {
+                await deleteAnnotation?.(pending.id);
+              } catch {}
+            }
             return;
           }
 
@@ -179,10 +184,15 @@ export function usePendingQuestionResolver({
           if (isKnownAnnotationForPending(pending, knownAnnotationIdsRef.current)) {
             annotationAlreadyKnown = true;
             firestoreOp = "write:pendingResolve";
-            await writePendingTerminalStatus(sessionId, pending.id, {
+            const knownOutcome = await writePendingTerminalStatus(sessionId, pending.id, {
               status: "resolved",
               resolvedAnnotationId: pending.id,
             });
+            if (knownOutcome === "already-cancelled") {
+              try {
+                await deleteAnnotation?.(pending.id);
+              } catch {}
+            }
             return;
           }
 
@@ -252,6 +262,11 @@ export function usePendingQuestionResolver({
           // After annotation write OR known existing annotation, complete to resolved
           // (not cancel) to avoid orphan shade + cancelled Q.
           const failedOp = firestoreOp;
+          capturePendingResolveFailure(error, {
+            toolType: pending.toolType,
+            pendingQuestionId: pending.id,
+            ...(failedOp ? { firestore_op: failedOp } : {}),
+          });
           const shouldComplete =
             annotationCreated ||
             annotationAlreadyKnown ||
@@ -270,11 +285,6 @@ export function usePendingQuestionResolver({
               });
             } catch {}
           }
-          capturePendingResolveFailure(error, {
-            toolType: pending.toolType,
-            pendingQuestionId: pending.id,
-            ...(failedOp ? { firestore_op: failedOp } : {}),
-          });
         }
       })();
     }
