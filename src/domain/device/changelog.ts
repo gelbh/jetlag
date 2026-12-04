@@ -1,4 +1,4 @@
-export const APP_VERSION = "1.12.7";
+export const APP_VERSION = "1.12.8";
 
 export interface ChangelogEntry {
   version: string;
@@ -10,6 +10,18 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "1.12.8",
+    date: "2026-12-04",
+    sections: [
+      {
+        title: "Fixes",
+        items: [
+          "Focus the role code field and show the join error next to it after a role-code gate",
+        ],
+      },
+    ],
+  },
   {
     version: "1.12.7",
     date: "2026-12-04",

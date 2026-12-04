@@ -6,6 +6,12 @@
 
 - Geometry kernel (G5e): production always uses the WASM geometry kernel; client localStorage/env override removed. Wasm dispatch failures rethrow instead of silent TypeScript fail-soft.
 
+## 1.12.8 - 2026-12-04
+
+### Fixes
+
+- Focus the role code field and show the join error next to it after a role-code gate
+
 ## 1.12.7 - 2026-12-04
 
 ### Fixes
