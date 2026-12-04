@@ -44,13 +44,54 @@ function firstSentence(text: string): string {
   return match?.[0].trim() ?? "";
 }
 
+function withIssueName(name: string | undefined, detail: string): string {
+  const trimmed = name?.trim();
+  if (!trimmed || detail === trimmed || detail.startsWith(`${trimmed}:`)) {
+    return detail;
+  }
+  return `${trimmed}: ${detail}`;
+}
+
+function firstClientErrorMessage(incident: IncidentRecord): string {
+  for (const error of incident.diagnostics?.lastClientErrors ?? []) {
+    const message = error.message?.trim();
+    if (message) {
+      return message;
+    }
+  }
+  return "";
+}
+
+function isBarePosthogNote(note: string, name: string): boolean {
+  if (!note || note === name) {
+    return true;
+  }
+  const match = note.match(/^PostHog alert(?: \(reopened\))?: (.+)$/);
+  if (!match) {
+    return false;
+  }
+  const label = match[1];
+  if (label === name) {
+    return true;
+  }
+  const origin = label.match(/^(.+?) \([^)]*\)$/);
+  return origin?.[1] === name;
+}
+
 export function incidentSummary(incident: IncidentRecord): string {
-  return (
-    incident.playerNote?.trim() ||
-    incident.posthogIssue?.name ||
-    firstSentence(incident.adminPrompt ?? "") ||
-    NO_NOTE
-  );
+  const issue = incident.posthogIssue;
+  const description = issue?.description?.trim();
+  if (description) {
+    return withIssueName(issue?.name, description);
+  }
+
+  const note = incident.playerNote?.trim() ?? "";
+  const errorMessage = firstClientErrorMessage(incident);
+  if (issue && errorMessage && isBarePosthogNote(note, issue.name)) {
+    return withIssueName(issue.name, errorMessage);
+  }
+
+  return note || issue?.name || firstSentence(incident.adminPrompt ?? "") || NO_NOTE;
 }
 
 function incidentRow(incident: IncidentRecord, nowMs: number): NeedsYouRow {

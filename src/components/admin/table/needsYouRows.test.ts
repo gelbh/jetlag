@@ -66,6 +66,41 @@ describe("toNeedsYouRows", () => {
     expect(row.appVersion).toBe("0.9.5");
   });
 
+  it("prefers the PostHog description over a type-only alert note", () => {
+    const description = "Cannot read properties of undefined (reading 'lat')";
+    const [row] = toNeedsYouRows(
+      [
+        incident({
+          playerNote: "PostHog alert: TypeError",
+          posthogIssue: { id: "i", name: "TypeError", url: null, description },
+        }),
+      ],
+      [],
+      opts,
+    );
+    expect(row.summary).toBe(`TypeError: ${description}`);
+    expect(row.summary).not.toBe("PostHog alert: TypeError");
+  });
+
+  it("uses the first client error message when the issue has no description", () => {
+    const [row] = toNeedsYouRows(
+      [
+        incident({
+          playerNote: "PostHog alert: TypeError",
+          posthogIssue: { id: "i", name: "TypeError", url: null },
+          diagnostics: {
+            ...incident().diagnostics,
+            lastClientErrors: [{ name: "TypeError", message: "map camera threw", at }],
+          },
+        }),
+      ],
+      [],
+      opts,
+    );
+    expect(row.summary).toBe("TypeError: map camera threw");
+    expect(row.summary).not.toBe("PostHog alert: TypeError");
+  });
+
   it("falls back to the PostHog alert name", () => {
     const [row] = toNeedsYouRows(
       [
