@@ -82,6 +82,11 @@ function loadPosthogRollupPlugin(): PosthogRollupPluginFactory {
  * Env: `POSTHOG_PERSONAL_API_KEY` or `POSTHOG_API_KEY`, `POSTHOG_PROJECT_ID`,
  * optional `POSTHOG_HOST` (defaults to EU ingest).
  */
+function isTruthyDryRunFlag(value: string | undefined): boolean {
+  const trimmed = value?.trim().toLowerCase();
+  return trimmed === "1" || trimmed === "true" || trimmed === "yes";
+}
+
 export function createPosthogPlugins(opts: {
   appVersion: string;
   loadPlugin?: LoadPosthogRollupPlugin;
@@ -92,6 +97,15 @@ export function createPosthogPlugins(opts: {
   const projectId = process.env.POSTHOG_PROJECT_ID?.trim();
   if (!(personalApiKey && projectId)) {
     return [];
+  }
+
+  if (
+    isTruthyDryRunFlag(process.env.HOG_DRY_RUN) ||
+    isTruthyDryRunFlag(process.env.POSTHOG_CLI_DRY_RUN)
+  ) {
+    throw new Error(
+      "PostHog source-map upload dry-run is not allowed when upload secrets are set (unset HOG_DRY_RUN and POSTHOG_CLI_DRY_RUN).",
+    );
   }
 
   const host = process.env.POSTHOG_HOST?.trim() || POSTHOG_SOURCEMAP_HOST;

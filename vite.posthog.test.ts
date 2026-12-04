@@ -17,6 +17,8 @@ const ENV_KEYS = [
   "POSTHOG_API_KEY",
   "POSTHOG_PROJECT_ID",
   "POSTHOG_HOST",
+  "HOG_DRY_RUN",
+  "POSTHOG_CLI_DRY_RUN",
 ] as const;
 
 describe("createPosthogPlugins", () => {
@@ -77,6 +79,20 @@ describe("createPosthogPlugins", () => {
         },
       }),
     ).toThrow(/@posthog\/rollup-plugin could not be loaded/);
+  });
+
+  it("throws when secrets are set and PostHog CLI dry-run is active", () => {
+    clearPosthogEnv();
+    process.env.POSTHOG_PERSONAL_API_KEY = "phx_test";
+    process.env.POSTHOG_PROJECT_ID = "232295";
+    process.env.POSTHOG_CLI_DRY_RUN = "1";
+
+    expect(() =>
+      createPosthogPlugins({
+        appVersion: "1.2.3",
+        loadPlugin: () => () => ({ name: "posthog-stub" }),
+      }),
+    ).toThrow(/dry-run is not allowed/);
   });
 
   it("enables upload with deleteAfterUpload when secrets and plugin are available", () => {
