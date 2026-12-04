@@ -42,7 +42,6 @@ export const MapDraftLayer = memo(function MapDraftLayer({
   overlays,
   onMarkerActivate,
 }: MapDraftLayerProps) {
-  const c = MAP_ANNOTATION_COLORS;
   const [openPopupId, setOpenPopupId] = useState<string | null>(null);
   const openMarker = overlays.find(
     (overlay): overlay is Extract<MapDraftOverlay, { kind: "marker" }> =>
@@ -89,14 +88,14 @@ export const MapDraftLayer = memo(function MapDraftLayer({
         lat,
         lng,
         radiusPx: overlay.style?.markerRadius ?? 8,
-        fillColor: overlay.style?.fillColor ?? c.pin,
-        borderColor: overlay.style?.color ?? c.strokeLight,
+        fillColor: overlay.style?.fillColor ?? MAP_ANNOTATION_COLORS.pin,
+        borderColor: overlay.style?.color ?? MAP_ANNOTATION_COLORS.strokeLight,
         borderWidth: overlay.style?.weight ?? 2,
         hitId: overlay.id,
         hitKind: overlay.popup ? "draft-marker" : "draft-marker-no-popup",
       };
     });
-  }, [c.pin, c.strokeLight, circleMarkers]);
+  }, [circleMarkers]);
 
   const activateMarker = useCallback(
     (overlayId: string) => {
@@ -149,11 +148,11 @@ export const MapDraftLayer = memo(function MapDraftLayer({
                 id={`draft-poly-${overlay.id}`}
                 data={overlay.feature}
                 fill={{
-                  fillColor: overlay.style?.fillColor ?? c.boundary,
+                  fillColor: overlay.style?.fillColor ?? MAP_ANNOTATION_COLORS.boundary,
                   fillOpacity: overlay.style?.fillOpacity ?? 0.2,
                 }}
                 line={{
-                  color: overlay.style?.color ?? c.boundary,
+                  color: overlay.style?.color ?? MAP_ANNOTATION_COLORS.boundary,
                   width,
                   opacity: overlay.style?.opacity ?? 1,
                   dashArray: cssPxDashToMapLibre(overlay.style?.dashArray, width),
@@ -176,11 +175,11 @@ export const MapDraftLayer = memo(function MapDraftLayer({
                 id={`draft-circle-${overlay.id}`}
                 data={feature}
                 fill={{
-                  fillColor: overlay.style?.fillColor ?? c.radar,
+                  fillColor: overlay.style?.fillColor ?? MAP_ANNOTATION_COLORS.radar,
                   fillOpacity: overlay.style?.fillOpacity ?? 0.08,
                 }}
                 line={{
-                  color: overlay.style?.color ?? c.radar,
+                  color: overlay.style?.color ?? MAP_ANNOTATION_COLORS.radar,
                   width,
                   opacity: overlay.style?.opacity ?? 1,
                   dashArray: cssPxDashToMapLibre(overlay.style?.dashArray, width),
@@ -196,7 +195,7 @@ export const MapDraftLayer = memo(function MapDraftLayer({
                 id={`draft-line-${overlay.id}`}
                 data={draftPolylineFeature(overlay.positions)}
                 line={{
-                  color: overlay.style?.color ?? c.thermometerAxis,
+                  color: overlay.style?.color ?? MAP_ANNOTATION_COLORS.thermometerAxis,
                   width,
                   opacity: overlay.style?.opacity ?? 1,
                   dashArray: cssPxDashToMapLibre(overlay.style?.dashArray, width),
