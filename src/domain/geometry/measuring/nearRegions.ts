@@ -7,7 +7,6 @@ import turfLength from "@turf/length";
 import nearestPointOnLine from "@turf/nearest-point-on-line";
 import simplify from "@turf/simplify";
 import Flatbush from "flatbush";
-import { around as geoflatbushAround } from "geoflatbush";
 import type { Feature, LineString, MultiPolygon, Polygon } from "geojson";
 import type { GameArea } from "../../map/annotations";
 import {
@@ -118,8 +117,7 @@ function candidateSegmentIndices(point: LatLngTuple, prepared: PreparedLinearSeg
     return [];
   }
 
-  return geoflatbushAround(
-    spatialIndex,
+  return spatialIndex.neighbors(
     point[1],
     point[0],
     Math.min(COASTLINE_CANDIDATE_LIMIT, segments.length),
