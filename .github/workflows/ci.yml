@@ -97,11 +97,11 @@ jobs:
       - run: cargo clippy --locked -p jetlag-geometry-kernel -- -D warnings
       - run: cargo test --locked -p jetlag-geometry-kernel
 
-  node-unit:
+  wasm-build:
     runs-on: ubuntu-24.04
     needs: [changes]
     if: ${{ needs.changes.outputs.code == 'true' && needs.changes.outputs.release_pr != 'true' }}
-    timeout-minutes: 30
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -115,6 +115,31 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run wasm:build
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: wasm-pkg
+          path: crates/jetlag-geometry-kernel/pkg/
+          retention-days: 3
+          if-no-files-found: error
+
+  node-unit:
+    runs-on: ubuntu-24.04
+    needs: [changes, wasm-build]
+    if: ${{ !cancelled() && (needs.changes.outputs.code == 'true' && needs.changes.outputs.release_pr != 'true') }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/consume-wasm-pkg
+        with:
+          wasm-build-result: ${{ needs.wasm-build.result }}
+          set-skip-env: "false"
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
       - run: npm run lint
       - run: npm run typecheck
       - run: npm run release:check
@@ -141,9 +166,10 @@ jobs:
               - 'vitest.config.ts'
               - 'vitest.shared.ts'
               - '.github/actions/setup-rust-wasm/action.yml'
+              - '.github/actions/consume-wasm-pkg/action.yml'
       - name: Geometry perf gates
         if: ${{ steps.geometry.outputs.geometry == 'true' }}
-        # Reuses pkg/ from wasm:build above (test:perf does not rebuild)
+        # Reuses wasm-pkg artifact (test:perf does not rebuild)
         run: npm run test:perf
 
   functions-unit:
@@ -210,8 +236,8 @@ jobs:
 
   build:
     runs-on: ubuntu-24.04
-    needs: [changes]
-    if: ${{ needs.changes.outputs.code == 'true' || (needs.changes.outputs.light == 'true' && needs.changes.outputs.code == 'false') }}
+    needs: [changes, wasm-build]
+    if: ${{ !cancelled() && (needs.changes.outputs.code == 'true' || (needs.changes.outputs.light == 'true' && needs.changes.outputs.code == 'false')) }}
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -221,10 +247,10 @@ jobs:
         run: echo "Skipping full suite on light-only PR."
       - if: ${{ needs.changes.outputs.release_pr == 'true' }}
         run: echo "Skipping full build on changeset-release PR."
-      - uses: ./.github/actions/setup-rust-wasm
-        with:
-          cache: "true"
+      - uses: ./.github/actions/consume-wasm-pkg
         if: ${{ needs.changes.outputs.code == 'true' && needs.changes.outputs.release_pr != 'true' }}
+        with:
+          wasm-build-result: ${{ needs.wasm-build.result }}
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         if: ${{ needs.changes.outputs.code == 'true' && needs.changes.outputs.release_pr != 'true' }}
         with:
@@ -282,8 +308,8 @@ jobs:
 
   e2e:
     runs-on: ubuntu-24.04
-    needs: [changes]
-    if: ${{ needs.changes.outputs.code == 'true' || (needs.changes.outputs.light == 'true' && needs.changes.outputs.code == 'false') }}
+    needs: [changes, wasm-build]
+    if: ${{ !cancelled() && (needs.changes.outputs.code == 'true' || (needs.changes.outputs.light == 'true' && needs.changes.outputs.code == 'false')) }}
     # Gate-smoke + resilience on PR CI; full features suite is too hang-prone under emulators.
     timeout-minutes: 40
     steps:
@@ -294,10 +320,10 @@ jobs:
         run: echo "Skipping full suite on light-only PR."
       - if: ${{ needs.changes.outputs.release_pr == 'true' }}
         run: echo "Skipping e2e on changeset-release PR."
-      - uses: ./.github/actions/setup-rust-wasm
-        with:
-          cache: "true"
+      - uses: ./.github/actions/consume-wasm-pkg
         if: ${{ needs.changes.outputs.code == 'true' && needs.changes.outputs.release_pr != 'true' }}
+        with:
+          wasm-build-result: ${{ needs.wasm-build.result }}
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v4
         if: ${{ needs.changes.outputs.code == 'true' && needs.changes.outputs.release_pr != 'true' }}
         with:
@@ -323,7 +349,7 @@ jobs:
       - if: ${{ needs.changes.outputs.code == 'true' && needs.changes.outputs.release_pr != 'true' }}
         run: npx firebase emulators:exec --project demo-jetlag --only auth,firestore,storage "npm run test:e2e:gate-smoke && E2E_SKIP_BUILD=1 npm run test:e2e:resilience"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: ${{ needs.changes.outputs.code == 'true' && needs.changes.outputs.release_pr != 'true' && failure() }}
+        if: ${{ needs.changes.outputs.code == 'true' && needs.changes.outputs.release_pr != 'true' && needs.wasm-build.result == 'success' && failure() }}
         with:
           name: playwright-report-e2e
           path: |
@@ -332,8 +358,8 @@ jobs:
 
   lighthouse:
     runs-on: ubuntu-24.04
-    needs: [changes]
-    if: ${{ needs.changes.outputs.code == 'true' || (needs.changes.outputs.light == 'true' && needs.changes.outputs.code == 'false') }}
+    needs: [changes, wasm-build]
+    if: ${{ !cancelled() && (needs.changes.outputs.code == 'true' || (needs.changes.outputs.light == 'true' && needs.changes.outputs.code == 'false')) }}
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -343,10 +369,10 @@ jobs:
         run: echo "Skipping full suite on light-only PR."
       - if: ${{ needs.changes.outputs.release_pr == 'true' }}
         run: echo "Skipping Lighthouse on changeset-release PR."
-      - uses: ./.github/actions/setup-rust-wasm
-        with:
-          cache: "true"
+      - uses: ./.github/actions/consume-wasm-pkg
         if: ${{ needs.changes.outputs.code == 'true' && needs.changes.outputs.release_pr != 'true' }}
+        with:
+          wasm-build-result: ${{ needs.wasm-build.result }}
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         if: ${{ needs.changes.outputs.code == 'true' && needs.changes.outputs.release_pr != 'true' }}
         with:
@@ -361,7 +387,7 @@ jobs:
       - if: ${{ needs.changes.outputs.code == 'true' && needs.changes.outputs.release_pr != 'true' }}
         run: npm run test:lighthouse
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: ${{ needs.changes.outputs.code == 'true' && needs.changes.outputs.release_pr != 'true' && always() }}
+        if: ${{ needs.changes.outputs.code == 'true' && needs.changes.outputs.release_pr != 'true' && needs.wasm-build.result == 'success' && always() }}
         with:
           name: lighthouse-results
           path: .lighthouseci
