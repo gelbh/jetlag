@@ -1,8 +1,11 @@
-import { renderHook, waitFor } from "@testing-library/react";
+import { act, renderHook, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { AnnotationRecord, GameArea } from "../../domain/map/annotations";
 import type { PendingQuestionRecord } from "../../domain/session/activity/sessionChat";
-import { usePendingQuestionResolver } from "./usePendingQuestionResolver";
+import {
+  PENDING_RACE_SERVER_STATUS_TIMEOUT_MS,
+  usePendingQuestionResolver,
+} from "./usePendingQuestionResolver";
 
 const updatePendingQuestion = vi.fn();
 const getPendingQuestionStatus = vi.fn();
@@ -528,6 +531,155 @@ describe("usePendingQuestionResolver", () => {
     });
 
     expect(createAnnotation).not.toHaveBeenCalled();
+  });
+
+  it("does not soft-delete known annotation when cache cancel loses to server resolve", async () => {
+    const { FirebaseError } = await import("firebase/app");
+    const deleteAnnotation = vi.fn().mockResolvedValue(undefined);
+    const radarPending: PendingQuestionRecord = {
+      id: "pq-radar-known-cache-cancel",
+      sessionId: "session-1",
+      toolType: "radar",
+      createdByUid: "seeker-1",
+      createdAt: "2026-01-01T00:00:00.000Z",
+      status: "answered",
+      placement: {
+        geometryJson: JSON.stringify({
+          type: "Feature",
+          properties: {},
+          geometry: { type: "Point", coordinates: [-0.15, 51.45] },
+        }),
+        metadata: { radiusKm: 1 },
+      },
+      replyOptions: [
+        { id: "yes", label: "Yes" },
+        { id: "no", label: "No" },
+      ],
+      promptText: "Radar?",
+      answer: "yes",
+    };
+
+    updatePendingQuestion.mockRejectedValue(
+      new FirebaseError("permission-denied", "Missing or insufficient permissions."),
+    );
+    getPendingQuestionStatus.mockResolvedValueOnce("answered").mockResolvedValueOnce("cancelled");
+    getPendingQuestionStatusFromServer.mockResolvedValue("resolved");
+
+    renderHook(() =>
+      usePendingQuestionResolver({
+        sessionId: "session-1",
+        enabled: true,
+        pendingQuestions: [radarPending],
+        createAnnotation,
+        deleteAnnotation,
+        gameArea,
+        knownAnnotationIdsKey: "pq-radar-known-cache-cancel",
+        knownAnnotationIds: new Set(["pq-radar-known-cache-cancel"]),
+      }),
+    );
+
+    await waitFor(() => {
+      expect(getPendingQuestionStatusFromServer).toHaveBeenCalledWith(
+        "session-1",
+        "pq-radar-known-cache-cancel",
+      );
+    });
+
+    expect(deleteAnnotation).not.toHaveBeenCalled();
+    expect(createAnnotation).not.toHaveBeenCalled();
+  });
+
+  it("soft-deletes known annotation only after server confirms cancel", async () => {
+    const { FirebaseError } = await import("firebase/app");
+    const deleteAnnotation = vi.fn().mockResolvedValue(undefined);
+    const radarPending: PendingQuestionRecord = {
+      id: "pq-radar-known-server-cancel",
+      sessionId: "session-1",
+      toolType: "radar",
+      createdByUid: "seeker-1",
+      createdAt: "2026-01-01T00:00:00.000Z",
+      status: "answered",
+      placement: {
+        geometryJson: JSON.stringify({
+          type: "Feature",
+          properties: {},
+          geometry: { type: "Point", coordinates: [-0.15, 51.45] },
+        }),
+        metadata: { radiusKm: 1 },
+      },
+      replyOptions: [
+        { id: "yes", label: "Yes" },
+        { id: "no", label: "No" },
+      ],
+      promptText: "Radar?",
+      answer: "yes",
+    };
+
+    updatePendingQuestion.mockRejectedValue(
+      new FirebaseError("permission-denied", "Missing or insufficient permissions."),
+    );
+    getPendingQuestionStatus.mockResolvedValueOnce("answered").mockResolvedValueOnce("cancelled");
+    getPendingQuestionStatusFromServer.mockResolvedValue("cancelled");
+
+    renderHook(() =>
+      usePendingQuestionResolver({
+        sessionId: "session-1",
+        enabled: true,
+        pendingQuestions: [radarPending],
+        createAnnotation,
+        deleteAnnotation,
+        gameArea,
+        knownAnnotationIdsKey: "pq-radar-known-server-cancel",
+        knownAnnotationIds: new Set(["pq-radar-known-server-cancel"]),
+      }),
+    );
+
+    await waitFor(() => {
+      expect(deleteAnnotation).toHaveBeenCalledWith("pq-radar-known-server-cancel");
+    });
+
+    expect(getPendingQuestionStatusFromServer).toHaveBeenCalledWith(
+      "session-1",
+      "pq-radar-known-server-cancel",
+    );
+    expect(createAnnotation).not.toHaveBeenCalled();
+  });
+
+  it("captures denied write when server race read exceeds timeout", async () => {
+    const { FirebaseError } = await import("firebase/app");
+    const writeError = new FirebaseError(
+      "permission-denied",
+      "Missing or insufficient permissions.",
+    );
+    updatePendingQuestion.mockRejectedValue(writeError);
+    getPendingQuestionStatus.mockResolvedValue("answered");
+    getPendingQuestionStatusFromServer.mockImplementation(() => new Promise(() => {}));
+
+    vi.useFakeTimers();
+    try {
+      renderHook(() =>
+        usePendingQuestionResolver({
+          sessionId: "session-1",
+          enabled: true,
+          pendingQuestions: [photoPending],
+          createAnnotation,
+          gameArea,
+        }),
+      );
+
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(PENDING_RACE_SERVER_STATUS_TIMEOUT_MS);
+      });
+
+      expect(capturePendingResolveFailure).toHaveBeenCalledWith(writeError, {
+        toolType: "photo",
+        pendingQuestionId: "pq-photo",
+        firestore_op: "write:pendingResolve",
+      });
+      expect(emitPhotoAnsweredActivity).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("completes to resolved when known-id status write fails", async () => {
