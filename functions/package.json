@@ -23,6 +23,9 @@
   },
   "overrides": {
     "protobufjs": "^7.6.5",
-    "uuid": "^11.1.1"
+    "uuid": "^11.1.1",
+    "websocket-driver": "0.8.3",
+    "cross-spawn": "7.1.2",
+    "fast-xml-parser": "5.12.1"
   }
 }
