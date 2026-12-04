@@ -167,6 +167,7 @@ export function useJoinSession({
   const [error, setError] = useState<string | null>(null);
   const [roleCodeRequiredByServer, setRoleCodeRequiredByServer] = useState(false);
   const [roleCodeFocusToken, setRoleCodeFocusToken] = useState(0);
+  const [roleCodeGateError, setRoleCodeGateError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [joinTask, setJoinTask] = useState<LoadTask | null>(null);
   const { isSubmitting, runLocked } = useSubmitLock();
@@ -438,9 +439,13 @@ export function useJoinSession({
         setError(message);
         if (reason === "role_code_required") {
           setRoleCodeRequiredByServer(true);
+          setRoleCodeGateError(message);
           setRoleCodeFocusToken((token) => token + 1);
         } else if (reason === "wrong_role_code") {
+          setRoleCodeGateError(message);
           setRoleCodeFocusToken((token) => token + 1);
+        } else {
+          setRoleCodeGateError(null);
         }
         if (settled) {
           return;
@@ -488,6 +493,7 @@ export function useJoinSession({
       }
       setLoading(true);
       setError(null);
+      setRoleCodeGateError(null);
       const task = createLoadTask({ label: "Joining session", cancellable: false });
       const signInStage = task.stage(JOIN_STAGES.signIn);
       const joinStage = task.stage(JOIN_STAGES.join);
@@ -627,6 +633,7 @@ export function useJoinSession({
               settled = true;
               claimed = true;
               setError(null);
+              setRoleCodeGateError(null);
               activeJoinStage = "open_map";
               openStage.start();
               await enterJoinedSession(
@@ -668,6 +675,7 @@ export function useJoinSession({
 
   const onJoinValidationError = (message: string) => {
     setError(message);
+    setRoleCodeGateError(null);
   };
 
   const handleRequestAccess = () =>
@@ -729,6 +737,7 @@ export function useJoinSession({
     canRequestAccess,
     error,
     roleCodeFocusToken,
+    roleCodeGateError,
     setError,
     loading,
     joinBusy,

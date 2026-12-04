@@ -89,6 +89,7 @@ export function JoinSession() {
     canRequestAccess,
     error,
     roleCodeFocusToken,
+    roleCodeGateError,
     loading,
     joinBusy,
     requestBusy,
@@ -161,6 +162,18 @@ export function JoinSession() {
     input.scrollIntoView?.({ block: "center", behavior: "smooth" });
     input.focus();
   }, [needsRolePasscode, roleCodeFocusToken]);
+
+  useEffect(() => {
+    const input = document.getElementById("join-session-role-code");
+    if (!(input instanceof HTMLInputElement)) {
+      return;
+    }
+    if (error) {
+      input.setAttribute("aria-describedby", "join-session-role-code-error");
+      return;
+    }
+    input.removeAttribute("aria-describedby");
+  }, [error, needsRolePasscode]);
 
   return (
     <EntryRouteShell title="Join" centerBody>
@@ -286,11 +299,10 @@ export function JoinSession() {
                   {needsRolePasscode ? (
                     <Stack gap={8}>
                       <SectionLabel>{castleSiegeJoin ? "Seat code" : "Role code"}</SectionLabel>
-                      <InsetGroup error={Boolean(rolePasscodeError || error)}>
+                      <InsetGroup error={Boolean(rolePasscodeError || roleCodeGateError)}>
                         <TextInput
                           id="join-session-role-code"
                           aria-label={castleSiegeJoin ? "Seat code" : "Role code"}
-                          aria-invalid={Boolean(rolePasscodeError || error)}
                           {...rolePasscodeFieldProps}
                           onChange={(event) =>
                             form.setFieldValue(
@@ -303,7 +315,8 @@ export function JoinSession() {
                           autoCapitalize="characters"
                           autoCorrect="off"
                           spellCheck={false}
-                          error={undefined}
+                          error={rolePasscodeError || roleCodeGateError ? true : undefined}
+                          withErrorStyles={false}
                           styles={{
                             input: {
                               border: "none",
@@ -321,7 +334,9 @@ export function JoinSession() {
                         />
                       </InsetGroup>
                       <FieldError>{rolePasscodeError}</FieldError>
-                      {error ? <ErrorCallout>{error}</ErrorCallout> : null}
+                      {error ? (
+                        <ErrorCallout id="join-session-role-code-error">{error}</ErrorCallout>
+                      ) : null}
                       <Text size="xs" c="var(--color-field-ink-muted)" px={4}>
                         {passcodeHint}
                       </Text>
