@@ -6,13 +6,21 @@ import { usePendingQuestionResolver } from "./usePendingQuestionResolver";
 
 const updatePendingQuestion = vi.fn();
 const getPendingQuestionStatus = vi.fn();
+const getPendingQuestionStatusFromServer = vi.fn();
 const createAnnotation = vi.fn();
 const emitPhotoAnsweredActivity = vi.fn();
 const emitQuestionAnsweredActivity = vi.fn();
+const capturePendingResolveFailure = vi.fn();
 
 vi.mock("../../services/firestore/firestoreSessionExtras", () => ({
   updatePendingQuestion: (...args: unknown[]) => updatePendingQuestion(...args),
   getPendingQuestionStatus: (...args: unknown[]) => getPendingQuestionStatus(...args),
+  getPendingQuestionStatusFromServer: (...args: unknown[]) =>
+    getPendingQuestionStatusFromServer(...args),
+}));
+
+vi.mock("../../services/core/analytics/clientErrors", () => ({
+  capturePendingResolveFailure: (...args: unknown[]) => capturePendingResolveFailure(...args),
 }));
 
 vi.mock("../../services/session/emitSessionActivity", async () => {
@@ -62,10 +70,13 @@ describe("usePendingQuestionResolver", () => {
   beforeEach(() => {
     updatePendingQuestion.mockReset();
     getPendingQuestionStatus.mockReset();
+    getPendingQuestionStatusFromServer.mockReset();
     createAnnotation.mockReset();
     emitPhotoAnsweredActivity.mockReset();
     emitQuestionAnsweredActivity.mockReset();
+    capturePendingResolveFailure.mockReset();
     getPendingQuestionStatus.mockResolvedValue("answered");
+    getPendingQuestionStatusFromServer.mockResolvedValue("answered");
   });
 
   it("resolves photo questions without creating annotations", async () => {
@@ -99,7 +110,8 @@ describe("usePendingQuestionResolver", () => {
     updatePendingQuestion.mockRejectedValue(
       new FirebaseError("permission-denied", "Missing or insufficient permissions."),
     );
-    getPendingQuestionStatus.mockResolvedValueOnce("answered").mockResolvedValueOnce("resolved");
+    getPendingQuestionStatus.mockResolvedValue("answered");
+    getPendingQuestionStatusFromServer.mockResolvedValue("resolved");
 
     renderHook(() =>
       usePendingQuestionResolver({
@@ -116,9 +128,10 @@ describe("usePendingQuestionResolver", () => {
     });
 
     await waitFor(() => {
-      expect(getPendingQuestionStatus).toHaveBeenCalledTimes(2);
+      expect(getPendingQuestionStatusFromServer).toHaveBeenCalledWith("session-1", "pq-photo");
     });
 
+    expect(getPendingQuestionStatus).toHaveBeenCalledTimes(1);
     expect(createAnnotation).not.toHaveBeenCalled();
     await waitFor(() => {
       expect(emitPhotoAnsweredActivity).toHaveBeenCalledTimes(1);
@@ -130,7 +143,8 @@ describe("usePendingQuestionResolver", () => {
     updatePendingQuestion.mockRejectedValue(
       new FirebaseError("permission-denied", "Missing or insufficient permissions."),
     );
-    getPendingQuestionStatus.mockResolvedValueOnce("answered").mockResolvedValueOnce("cancelled");
+    getPendingQuestionStatus.mockResolvedValue("answered");
+    getPendingQuestionStatusFromServer.mockResolvedValue("cancelled");
 
     renderHook(() =>
       usePendingQuestionResolver({
@@ -143,11 +157,83 @@ describe("usePendingQuestionResolver", () => {
     );
 
     await waitFor(() => {
-      expect(getPendingQuestionStatus).toHaveBeenCalledTimes(2);
+      expect(getPendingQuestionStatusFromServer).toHaveBeenCalledWith("session-1", "pq-photo");
     });
 
     expect(createAnnotation).not.toHaveBeenCalled();
     expect(emitPhotoAnsweredActivity).not.toHaveBeenCalled();
+  });
+
+  it("uses server status in race fallback when cache would still show answered", async () => {
+    const { FirebaseError } = await import("firebase/app");
+    updatePendingQuestion.mockRejectedValue(
+      new FirebaseError("permission-denied", "Missing or insufficient permissions."),
+    );
+    getPendingQuestionStatus.mockResolvedValue("answered");
+    getPendingQuestionStatusFromServer.mockResolvedValue("resolved");
+
+    renderHook(() =>
+      usePendingQuestionResolver({
+        sessionId: "session-1",
+        enabled: true,
+        pendingQuestions: [photoPending],
+        createAnnotation,
+        gameArea,
+      }),
+    );
+
+    await waitFor(() => {
+      expect(emitPhotoAnsweredActivity).toHaveBeenCalledTimes(1);
+    });
+
+    expect(getPendingQuestionStatusFromServer).toHaveBeenCalledTimes(1);
+    expect(capturePendingResolveFailure).not.toHaveBeenCalled();
+  });
+
+  it("tags create_annotation when annotation write fails", async () => {
+    const radarPending: PendingQuestionRecord = {
+      id: "pq-radar-tag",
+      sessionId: "session-1",
+      toolType: "radar",
+      createdByUid: "seeker-1",
+      createdAt: "2026-01-01T00:00:00.000Z",
+      status: "answered",
+      placement: {
+        geometryJson: JSON.stringify({
+          type: "Feature",
+          properties: {},
+          geometry: { type: "Point", coordinates: [-0.15, 51.45] },
+        }),
+        metadata: { radiusKm: 1 },
+      },
+      replyOptions: [
+        { id: "yes", label: "Yes" },
+        { id: "no", label: "No" },
+      ],
+      promptText: "Radar?",
+      answer: "yes",
+    };
+    const boom = new Error("annotation write failed");
+    createAnnotation.mockRejectedValue(boom);
+    updatePendingQuestion.mockResolvedValue(undefined);
+
+    renderHook(() =>
+      usePendingQuestionResolver({
+        sessionId: "session-1",
+        enabled: true,
+        pendingQuestions: [radarPending],
+        createAnnotation,
+        gameArea,
+      }),
+    );
+
+    await waitFor(() => {
+      expect(capturePendingResolveFailure).toHaveBeenCalledWith(boom, {
+        toolType: "radar",
+        pendingQuestionId: "pq-radar-tag",
+        firestore_op: "write:pendingAnnotation",
+      });
+    });
   });
 
   it("skips answered questions created before session reset", async () => {
@@ -568,7 +654,8 @@ describe("usePendingQuestionResolver", () => {
     updatePendingQuestion.mockRejectedValue(
       new FirebaseError("permission-denied", "Missing or insufficient permissions."),
     );
-    getPendingQuestionStatus.mockResolvedValueOnce("answered").mockResolvedValueOnce("cancelled");
+    getPendingQuestionStatus.mockResolvedValue("answered");
+    getPendingQuestionStatusFromServer.mockResolvedValue("cancelled");
 
     renderHook(() =>
       usePendingQuestionResolver({
@@ -585,6 +672,10 @@ describe("usePendingQuestionResolver", () => {
       expect(deleteAnnotation).toHaveBeenCalledWith("pq-radar-cancel-race");
     });
 
+    expect(getPendingQuestionStatusFromServer).toHaveBeenCalledWith(
+      "session-1",
+      "pq-radar-cancel-race",
+    );
     expect(emitQuestionAnsweredActivity).not.toHaveBeenCalled();
   });
 });

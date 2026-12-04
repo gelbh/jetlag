@@ -6,6 +6,7 @@ import { isStaleAfterReset } from "../../domain/session/meta/sessionReset";
 import { capturePendingResolveFailure } from "../../services/core/analytics/clientErrors";
 import {
   getPendingQuestionStatus,
+  getPendingQuestionStatusFromServer,
   updatePendingQuestion,
 } from "../../services/firestore/firestoreSessionExtras";
 import { isFirestorePermissionDenied } from "../../services/firestore/sessions/shared";
@@ -35,6 +36,11 @@ interface UsePendingQuestionResolverParams {
 }
 
 type TerminalWriteOutcome = "committed" | "already-resolved" | "already-cancelled";
+
+type PendingResolveFirestoreOp =
+  | "write:pendingAnnotation"
+  | "write:pendingResolve"
+  | "write:pendingCancel";
 
 function shouldEmitAnsweredActivity(outcome: TerminalWriteOutcome): boolean {
   return outcome === "committed" || outcome === "already-resolved";
@@ -73,7 +79,7 @@ async function writePendingTerminalStatus(
     if (!isFirestorePermissionDenied(error)) {
       throw error;
     }
-    const latest = await getPendingQuestionStatus(sessionId, pendingId);
+    const latest = await getPendingQuestionStatusFromServer(sessionId, pendingId);
     if (latest === "resolved") {
       return "already-resolved";
     }
@@ -130,6 +136,7 @@ export function usePendingQuestionResolver({
       void (async () => {
         let annotationCreated = false;
         let annotationAlreadyKnown = false;
+        let firestoreOp: PendingResolveFirestoreOp | undefined;
         try {
           if (isStaleAfterReset(pending.createdAt, sessionResetAt)) {
             return;
@@ -146,6 +153,7 @@ export function usePendingQuestionResolver({
           // (reload wipe → empty set must not lock us into a rebuild).
           if (isKnownAnnotationForPending(pending, knownAnnotationIdsRef.current)) {
             annotationAlreadyKnown = true;
+            firestoreOp = "write:pendingResolve";
             await writePendingTerminalStatus(sessionId, pending.id, {
               status: "resolved",
               resolvedAnnotationId: pending.id,
@@ -158,6 +166,7 @@ export function usePendingQuestionResolver({
           // Hydration may have landed during geometry work — complete without write.
           if (isKnownAnnotationForPending(pending, knownAnnotationIdsRef.current)) {
             annotationAlreadyKnown = true;
+            firestoreOp = "write:pendingResolve";
             await writePendingTerminalStatus(sessionId, pending.id, {
               status: "resolved",
               resolvedAnnotationId: pending.id,
@@ -167,6 +176,7 @@ export function usePendingQuestionResolver({
 
           if (!annotation) {
             if (pending.toolType === "photo") {
+              firestoreOp = "write:pendingResolve";
               const outcome = await writePendingTerminalStatus(sessionId, pending.id, {
                 status: "resolved",
               });
@@ -184,6 +194,7 @@ export function usePendingQuestionResolver({
               return;
             }
 
+            firestoreOp = "write:pendingCancel";
             await writePendingTerminalStatus(sessionId, pending.id, {
               status: "cancelled",
             });
@@ -191,12 +202,14 @@ export function usePendingQuestionResolver({
           }
 
           // Stable id so concurrent seekers/observers overwrite one doc, not two.
+          firestoreOp = "write:pendingAnnotation";
           const created = await createAnnotation({
             ...annotation,
             id: pending.id,
           });
           annotationCreated = true;
 
+          firestoreOp = "write:pendingResolve";
           const outcome = await writePendingTerminalStatus(sessionId, pending.id, {
             status: "resolved",
             resolvedAnnotationId: created.id,
@@ -226,6 +239,7 @@ export function usePendingQuestionResolver({
           // resolvingRef clears when sessionId changes, allowing one bounded retry.
           // After annotation write OR known existing annotation, complete to resolved
           // (not cancel) to avoid orphan shade + cancelled Q.
+          const failedOp = firestoreOp;
           const shouldComplete =
             annotationCreated ||
             annotationAlreadyKnown ||
@@ -247,6 +261,7 @@ export function usePendingQuestionResolver({
           capturePendingResolveFailure(error, {
             toolType: pending.toolType,
             pendingQuestionId: pending.id,
+            ...(failedOp ? { firestore_op: failedOp } : {}),
           });
         }
       })();

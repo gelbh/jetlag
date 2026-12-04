@@ -6,6 +6,7 @@ import {
   doc,
   getDoc,
   getDocFromCache,
+  getDocFromServer,
   getDocs,
   onSnapshot,
   orderBy,
@@ -77,17 +78,34 @@ function pendingQuestionsCollection(sessionId: string) {
   return collection(getFirestoreDb(), "sessions", sessionId, "pendingQuestions");
 }
 
+function statusFromPendingQuestionSnapshot(snapshot: {
+  exists: () => boolean;
+  data: () => Record<string, unknown> | undefined;
+}): string | null {
+  if (!snapshot.exists()) {
+    return null;
+  }
+  const status = snapshot.data()?.status;
+  return typeof status === "string" ? status : null;
+}
+
 export async function getPendingQuestionStatus(
   sessionId: string,
   questionId: string,
 ): Promise<string | null> {
   const ref = doc(pendingQuestionsCollection(sessionId), questionId);
   const snapshot = await getDocFromCache(ref).catch(() => getDoc(ref));
-  if (!snapshot.exists()) {
-    return null;
-  }
-  const status = snapshot.data()?.status;
-  return typeof status === "string" ? status : null;
+  return statusFromPendingQuestionSnapshot(snapshot);
+}
+
+/** Server read for race fallbacks; do not use for hot-path status checks. */
+export async function getPendingQuestionStatusFromServer(
+  sessionId: string,
+  questionId: string,
+): Promise<string | null> {
+  const ref = doc(pendingQuestionsCollection(sessionId), questionId);
+  const snapshot = await getDocFromServer(ref);
+  return statusFromPendingQuestionSnapshot(snapshot);
 }
 
 function hidingZonesCollection(sessionId: string) {
