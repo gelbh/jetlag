@@ -169,7 +169,6 @@ export function useJoinSession({
   const [roleCodeFocusToken, setRoleCodeFocusToken] = useState(0);
   const [roleCodeGateError, setRoleCodeGateError] = useState<string | null>(null);
   const roleCodeGateErrorRef = useRef<string | null>(null);
-  roleCodeGateErrorRef.current = roleCodeGateError;
   const [loading, setLoading] = useState(false);
   const [joinTask, setJoinTask] = useState<LoadTask | null>(null);
   const { isSubmitting, runLocked } = useSubmitLock();
@@ -225,6 +224,10 @@ export function useJoinSession({
   useEffect(() => {
     onExistingCastleSiegeRoleRef.current = onExistingCastleSiegeRole;
   }, [onExistingCastleSiegeRole]);
+
+  useEffect(() => {
+    roleCodeGateErrorRef.current = roleCodeGateError;
+  }, [roleCodeGateError]);
 
   useEffect(() => {
     setRoleCodeRequiredByServer(false);
