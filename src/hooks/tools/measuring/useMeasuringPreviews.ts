@@ -29,7 +29,10 @@ export function useMeasuringPreviews(gameArea: GameArea, draft: MeasuringDraftSt
 
   const resolvedCoastSegments = useMemo(() => {
     if (measuringSubject === "coastline") {
-      return getCachedPreparedCoastlineSegments(gameArea)?.segments ?? measuringCoastSegments;
+      const segments =
+        getCachedPreparedCoastlineSegments(gameArea)?.segments ?? measuringCoastSegments;
+      // coastlineContextVersion busts when cache fills without gameArea identity change
+      return segments.concat(coastlineContextVersion >= 0 ? [] : []);
     }
 
     return measuringCoastSegments;
