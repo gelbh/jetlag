@@ -763,6 +763,16 @@ describe("useJoinSession", () => {
   });
 
   it("tracks join_failed with wrong_role_code as user_reject from the server", async () => {
+    mockUseJoinSessionPreview.mockReturnValue({
+      previewSession: createTestRemoteSession({
+        code: "ABCD",
+        gameArea: JOIN_PREVIEW_PLACEHOLDER_AREA,
+        memberRoles: {},
+      }),
+      previewPremium: false,
+      lookupLoading: false,
+      existingRole: null,
+    } as never);
     mockJoinRemoteSessionByCode.mockRejectedValue(
       new Error("Wrong role code.", {
         cause: Object.assign(new Error("Wrong role code. [403]"), {
@@ -782,6 +792,8 @@ describe("useJoinSession", () => {
     await waitFor(() => {
       expect(result.current.error).toBe("Wrong role code.");
     });
+    expect(result.current.roleCodeGateError).toBe("Wrong role code.");
+    expect(result.current.needsRolePasscode).toBe(true);
     expect(mockTrack).toHaveBeenCalledWith(
       "join_failed",
       joinFailedProps({
@@ -790,6 +802,7 @@ describe("useJoinSession", () => {
         failureClass: "user_reject",
         source: "server",
         joinStage: "join",
+        gameId: "remote-session-1",
       }),
     );
   });
