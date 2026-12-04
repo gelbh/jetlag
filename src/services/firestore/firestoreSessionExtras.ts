@@ -98,7 +98,6 @@ export async function getPendingQuestionStatus(
   return statusFromPendingQuestionSnapshot(snapshot);
 }
 
-/** Server read for race fallbacks; do not use for hot-path status checks. */
 export async function getPendingQuestionStatusFromServer(
   sessionId: string,
   questionId: string,
