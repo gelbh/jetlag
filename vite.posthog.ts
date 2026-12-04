@@ -16,15 +16,36 @@ type PosthogRollupPluginFactory = (options: {
   };
 }) => PluginOption;
 
+export type LoadPosthogRollupPlugin = () => PosthogRollupPluginFactory;
+
+function loadPosthogRollupPlugin(): PosthogRollupPluginFactory {
+  const require = createRequire(import.meta.url);
+  const mod: unknown = require("@posthog/rollup-plugin");
+  if (typeof mod === "function") {
+    return mod as PosthogRollupPluginFactory;
+  }
+  if (
+    mod &&
+    typeof mod === "object" &&
+    "default" in mod &&
+    typeof (mod as { default: unknown }).default === "function"
+  ) {
+    return (mod as { default: PosthogRollupPluginFactory }).default;
+  }
+  throw new Error("@posthog/rollup-plugin export is not a plugin factory");
+}
+
 /**
  * Env-gated PostHog source-map upload.
- * No secrets → []. Secrets present but `@posthog/rollup-plugin` missing → []
- * (install the optional CI dep when enabling upload).
+ * No secrets → []. Secrets present but plugin unloadable → throw (fail the build).
  *
  * Env: `POSTHOG_PERSONAL_API_KEY` or `POSTHOG_API_KEY`, `POSTHOG_PROJECT_ID`,
  * optional `POSTHOG_HOST` (defaults to EU ingest).
  */
-export function createPosthogPlugins(opts: { appVersion: string }): PluginOption[] {
+export function createPosthogPlugins(opts: {
+  appVersion: string;
+  loadPlugin?: LoadPosthogRollupPlugin;
+}): PluginOption[] {
   const personalApiKey =
     process.env.POSTHOG_PERSONAL_API_KEY?.trim() || process.env.POSTHOG_API_KEY?.trim();
   const projectId = process.env.POSTHOG_PROJECT_ID?.trim();
@@ -36,22 +57,13 @@ export function createPosthogPlugins(opts: { appVersion: string }): PluginOption
 
   let posthogPlugin: PosthogRollupPluginFactory;
   try {
-    const require = createRequire(import.meta.url);
-    const mod: unknown = require("@posthog/rollup-plugin");
-    if (typeof mod === "function") {
-      posthogPlugin = mod as PosthogRollupPluginFactory;
-    } else if (
-      mod &&
-      typeof mod === "object" &&
-      "default" in mod &&
-      typeof (mod as { default: unknown }).default === "function"
-    ) {
-      posthogPlugin = (mod as { default: PosthogRollupPluginFactory }).default;
-    } else {
-      return [];
-    }
-  } catch {
-    return [];
+    posthogPlugin = (opts.loadPlugin ?? loadPosthogRollupPlugin)();
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : String(error);
+    throw new Error(
+      `PostHog source-map upload is configured (API key + project id) but @posthog/rollup-plugin could not be loaded: ${detail}`,
+      { cause: error instanceof Error ? error : undefined },
+    );
   }
 
   return [
