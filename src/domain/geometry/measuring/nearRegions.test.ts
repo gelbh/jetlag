@@ -291,15 +291,37 @@ describe("unionBufferedFeaturesInSlices fail-closed", () => {
 });
 
 describe("nearestPointToCoastlines indexed vs brute parity", () => {
-  it("matches at high latitude with >32 segments and a planar-close geodesic-far decoy", () => {
+  it("keeps a geodesic-near line that planar neighbors would drop at high latitude", () => {
     const query: [number, number] = [70, 0];
-    const gameArea = polygonAround(-5, 65, 60, 75);
-    const trueNearest = shortSegment(0.02, 70.01);
-    // Large Δlng looks far in planar degrees at high lat for fillers; decoy is planar-near
-    // (small Δlng/Δlat) but farther by great-circle than trueNearest.
-    const decoy = shortSegment(0.5, 70.2);
-    const fillers = Array.from({ length: 40 }, (_, i) => shortSegment(10 + i, 70));
-    const segments = [trueNearest, decoy, ...fillers];
+    const gameArea = polygonAround(-1, 69, 1, 71);
+    // Planar-far / geodesic-near (~3.8 km): excluded by Flatbush.neighbors top-32.
+    const trueNearest: Feature<LineString> = {
+      type: "Feature",
+      properties: {},
+      geometry: {
+        type: "LineString",
+        coordinates: [
+          [0.1, 70],
+          [0.11, 70],
+        ],
+      },
+    };
+    // 40 planar-closer / geodesic-farther fillers (~5.6 km+).
+    const fillers = Array.from({ length: 40 }, (_, i) => {
+      const lat = 70.05 + i * 0.0001;
+      return {
+        type: "Feature" as const,
+        properties: {},
+        geometry: {
+          type: "LineString" as const,
+          coordinates: [
+            [0, lat],
+            [0.01, lat],
+          ],
+        },
+      };
+    });
+    const segments = [trueNearest, ...fillers];
     expect(segments.length).toBeGreaterThan(32);
 
     const prepared = prepareMeasuringLineSegments(segments, gameArea);
@@ -309,18 +331,40 @@ describe("nearestPointToCoastlines indexed vs brute parity", () => {
     const brute = nearestPointToCoastlines(query, segments);
     expect(indexed).not.toBeNull();
     expect(brute).not.toBeNull();
+    expect(indexed!.distanceMeters).toBeLessThan(5_000);
     expect(indexed!.distanceMeters).toBeCloseTo(brute!.distanceMeters, 6);
     expect(indexed!.point[0]).toBeCloseTo(brute!.point[0], 6);
     expect(indexed!.point[1]).toBeCloseTo(brute!.point[1], 6);
   });
 
-  it("matches near the antimeridian with >32 segments and a planar-close decoy", () => {
-    const query: [number, number] = [0, 179.9];
-    const gameArea = polygonAround(150, -5, 180, 5);
-    const trueNearest = shortSegment(179.95, 0.01, 0.02);
-    const decoy = shortSegment(160, 1.5);
-    const fillers = Array.from({ length: 40 }, (_, i) => shortSegment(151 + i * 0.5, 3));
-    const segments = [trueNearest, decoy, ...fillers];
+  it("matches across the antimeridian when the nearest line is on the opposite side", () => {
+    const query: [number, number] = [0, 179.7];
+    const gameArea: GameArea = {
+      type: "MultiPolygon",
+      coordinates: [
+        [
+          [
+            [170, -5],
+            [180, -5],
+            [180, 5],
+            [170, 5],
+            [170, -5],
+          ],
+        ],
+        [
+          [
+            [-180, -5],
+            [-170, -5],
+            [-170, 5],
+            [-180, 5],
+            [-180, -5],
+          ],
+        ],
+      ],
+    };
+    const trueNearest = shortSegment(-179.8, 0.01, 0.05);
+    const fillers = Array.from({ length: 40 }, (_, i) => shortSegment(171 + i * 0.15, 2));
+    const segments = [trueNearest, ...fillers];
     expect(segments.length).toBeGreaterThan(32);
 
     const prepared = prepareMeasuringLineSegments(segments, gameArea);

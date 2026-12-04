@@ -6,7 +6,6 @@ import intersect from "@turf/intersect";
 import turfLength from "@turf/length";
 import nearestPointOnLine from "@turf/nearest-point-on-line";
 import simplify from "@turf/simplify";
-import Flatbush from "flatbush";
 import type { Feature, LineString, MultiPolygon, Polygon } from "geojson";
 import type { GameArea } from "../../map/annotations";
 import {
@@ -35,7 +34,6 @@ type SegmentBoundingBox = {
 export interface PreparedLinearSegments {
   segments: Feature<LineString>[];
   boundingBoxes: SegmentBoundingBox[];
-  spatialIndex: Flatbush | null;
 }
 
 const MIN_MEASURING_SEGMENT_LENGTH_METERS = 5;
@@ -96,32 +94,23 @@ export function prepareMeasuringLineSegments(
   return {
     segments: preparedSegments,
     boundingBoxes,
-    spatialIndex: boundingBoxes.length > 0 ? buildSegmentSpatialIndex(boundingBoxes) : null,
   };
-}
-
-function buildSegmentSpatialIndex(boundingBoxes: SegmentBoundingBox[]): Flatbush {
-  const index = new Flatbush(boundingBoxes.length);
-  for (const box of boundingBoxes) {
-    index.add(box.west, box.south, box.east, box.north);
-  }
-  index.finish();
-  return index;
 }
 
 const COASTLINE_CANDIDATE_LIMIT = 32;
 
 function candidateSegmentIndices(point: LatLngTuple, prepared: PreparedLinearSegments): number[] {
-  const { segments, spatialIndex } = prepared;
-  if (segments.length === 0 || !spatialIndex) {
+  const { segments, boundingBoxes } = prepared;
+  if (segments.length === 0) {
     return [];
   }
 
-  return spatialIndex.neighbors(
-    point[1],
-    point[0],
-    Math.min(COASTLINE_CANDIDATE_LIMIT, segments.length),
-  );
+  const limit = Math.min(COASTLINE_CANDIDATE_LIMIT, segments.length);
+  return boundingBoxes
+    .map((box, index) => ({ index, distance: bboxMinDistanceMeters(box, point) }))
+    .sort((left, right) => left.distance - right.distance)
+    .slice(0, limit)
+    .map(({ index }) => index);
 }
 
 export function nearestPointToCoastlines(
