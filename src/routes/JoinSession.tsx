@@ -169,12 +169,12 @@ export function JoinSession() {
     if (!(input instanceof HTMLInputElement)) {
       return;
     }
-    if (error) {
+    if (roleCodeGateError) {
       input.setAttribute("aria-describedby", "join-session-role-code-error");
       return;
     }
     input.removeAttribute("aria-describedby");
-  }, [error, needsRolePasscode]);
+  }, [roleCodeGateError, needsRolePasscode]);
 
   return (
     <EntryRouteShell title="Join" centerBody>
@@ -338,8 +338,10 @@ export function JoinSession() {
                         />
                       </InsetGroup>
                       <FieldError>{rolePasscodeError}</FieldError>
-                      {error ? (
-                        <ErrorCallout id="join-session-role-code-error">{error}</ErrorCallout>
+                      {roleCodeGateError ? (
+                        <ErrorCallout id="join-session-role-code-error">
+                          {roleCodeGateError}
+                        </ErrorCallout>
                       ) : null}
                       <Text size="xs" c="var(--color-field-ink-muted)" px={4}>
                         {passcodeHint}
@@ -372,7 +374,9 @@ export function JoinSession() {
                       />
                     ) : null}
 
-                    {!needsRolePasscode ? <ErrorCallout>{error}</ErrorCallout> : null}
+                    {error && error !== roleCodeGateError ? (
+                      <ErrorCallout>{error}</ErrorCallout>
+                    ) : null}
                   </Stack>
                 </>
               ) : null}

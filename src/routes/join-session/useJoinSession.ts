@@ -679,8 +679,8 @@ export function useJoinSession({
   };
 
   const clearRoleCodeGateFeedback = () => {
+    setError((prev) => (roleCodeGateError != null && prev === roleCodeGateError ? null : prev));
     setRoleCodeGateError(null);
-    setError(null);
   };
 
   const handleRequestAccess = () =>
@@ -691,6 +691,7 @@ export function useJoinSession({
 
       setRequestBusy(true);
       setError(null);
+      setRoleCodeGateError(null);
 
       try {
         if (!isFirebaseConfigured()) {

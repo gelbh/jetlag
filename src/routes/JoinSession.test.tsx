@@ -269,12 +269,12 @@ describe("JoinSession", () => {
       expect(screen.getByText("Enter the role code for that side.")).toBeInTheDocument();
       expect(roleCodeInput).toHaveAttribute("aria-invalid", "true");
       expect(roleCodeInput).toHaveAttribute("aria-describedby", "join-session-role-code-error");
-      const error = screen.getByText("Enter the role code for that side.");
+      const gateError = screen.getByText("Enter the role code for that side.");
       expect(
-        roleCodeInput.compareDocumentPosition(error) & Node.DOCUMENT_POSITION_FOLLOWING,
+        roleCodeInput.compareDocumentPosition(gateError) & Node.DOCUMENT_POSITION_FOLLOWING,
       ).toBeTruthy();
       expect(
-        screen.getByRole("button", { name: /^join session$/i }).compareDocumentPosition(error) &
+        screen.getByRole("button", { name: /^join session$/i }).compareDocumentPosition(gateError) &
           Node.DOCUMENT_POSITION_PRECEDING,
       ).toBeTruthy();
     } finally {

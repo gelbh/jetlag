@@ -872,6 +872,46 @@ describe("useJoinSession", () => {
     expect(result.current.needsRolePasscode).toBe(false);
   });
 
+  it("keeps Request access errors when clearing a role-code gate", async () => {
+    mockUseJoinSessionPreview.mockReturnValue({
+      previewSession: createTestRemoteSession({
+        code: "ABCD",
+        gameArea: JOIN_PREVIEW_PLACEHOLDER_AREA,
+        memberRoles: {},
+      }),
+      previewPremium: false,
+      lookupLoading: false,
+      existingRole: null,
+    } as never);
+    mockJoinRemoteSessionByCode.mockRejectedValue(
+      new Error("Enter the role code for that side.", {
+        cause: Object.assign(new Error("Role code is required."), {
+          code: "functions/invalid-argument",
+        }),
+      }),
+    );
+
+    const { result } = renderHook(() =>
+      useJoinSession({ code: "ABCD", playerRole: "seeker", rolePasscode: "" }),
+    );
+
+    await act(async () => {
+      result.current.runJoin(joinValues);
+    });
+    await waitFor(() => {
+      expect(result.current.roleCodeGateError).toBe("Enter the role code for that side.");
+    });
+
+    act(() => {
+      result.current.setError("Couldn't request access.");
+    });
+    act(() => {
+      result.current.clearRoleCodeGateFeedback();
+    });
+    expect(result.current.roleCodeGateError).toBeNull();
+    expect(result.current.error).toBe("Couldn't request access.");
+  });
+
   it("blocks empty resubmit with client_gate after the server required a role code", async () => {
     const previewSession = createTestRemoteSession({
       code: "ABCD",
