@@ -9,7 +9,38 @@ import {
   buildLocationNearRegion,
   coastlineSegmentsFingerprint,
   distanceBetweenPoints,
+  nearestPointToCoastlines,
+  prepareMeasuringLineSegments,
 } from "./nearRegions";
+
+function shortSegment(lng: number, lat: number, dLng = 0.01): Feature<LineString> {
+  return {
+    type: "Feature",
+    properties: {},
+    geometry: {
+      type: "LineString",
+      coordinates: [
+        [lng, lat],
+        [lng + dLng, lat],
+      ],
+    },
+  };
+}
+
+function polygonAround(west: number, south: number, east: number, north: number): GameArea {
+  return {
+    type: "Polygon",
+    coordinates: [
+      [
+        [west, south],
+        [east, south],
+        [east, north],
+        [west, north],
+        [west, south],
+      ],
+    ],
+  };
+}
 
 const sampleGameArea: GameArea = {
   type: "Polygon",
@@ -256,5 +287,95 @@ describe("unionBufferedFeaturesInSlices fail-closed", () => {
       sampleGameArea,
     );
     expect(result).toBeNull();
+  });
+});
+
+describe("nearestPointToCoastlines indexed vs brute parity", () => {
+  it("keeps a geodesic-near line that planar neighbors would drop at high latitude", () => {
+    const query: [number, number] = [70, 0];
+    const gameArea = polygonAround(-1, 69, 1, 71);
+    // Planar-far / geodesic-near (~3.8 km): excluded by Flatbush.neighbors top-32.
+    const trueNearest: Feature<LineString> = {
+      type: "Feature",
+      properties: {},
+      geometry: {
+        type: "LineString",
+        coordinates: [
+          [0.1, 70],
+          [0.11, 70],
+        ],
+      },
+    };
+    // 40 planar-closer / geodesic-farther fillers (~5.6 km+).
+    const fillers = Array.from({ length: 40 }, (_, i) => {
+      const lat = 70.05 + i * 0.0001;
+      return {
+        type: "Feature" as const,
+        properties: {},
+        geometry: {
+          type: "LineString" as const,
+          coordinates: [
+            [0, lat],
+            [0.01, lat],
+          ],
+        },
+      };
+    });
+    const segments = [trueNearest, ...fillers];
+    expect(segments.length).toBeGreaterThan(32);
+
+    const prepared = prepareMeasuringLineSegments(segments, gameArea);
+    expect(prepared.segments.length).toBeGreaterThan(32);
+
+    const indexed = nearestPointToCoastlines(query, segments, prepared);
+    const brute = nearestPointToCoastlines(query, segments);
+    expect(indexed).not.toBeNull();
+    expect(brute).not.toBeNull();
+    expect(indexed!.distanceMeters).toBeLessThan(5_000);
+    expect(indexed!.distanceMeters).toBeCloseTo(brute!.distanceMeters, 6);
+    expect(indexed!.point[0]).toBeCloseTo(brute!.point[0], 6);
+    expect(indexed!.point[1]).toBeCloseTo(brute!.point[1], 6);
+  });
+
+  it("matches across the antimeridian when the nearest line is on the opposite side", () => {
+    const query: [number, number] = [0, 179.7];
+    const gameArea: GameArea = {
+      type: "MultiPolygon",
+      coordinates: [
+        [
+          [
+            [170, -5],
+            [180, -5],
+            [180, 5],
+            [170, 5],
+            [170, -5],
+          ],
+        ],
+        [
+          [
+            [-180, -5],
+            [-170, -5],
+            [-170, 5],
+            [-180, 5],
+            [-180, -5],
+          ],
+        ],
+      ],
+    };
+    const trueNearest = shortSegment(-179.8, 0.01, 0.05);
+    const fillers = Array.from({ length: 40 }, (_, i) => shortSegment(171 + i * 0.15, 2));
+    const segments = [trueNearest, ...fillers];
+    expect(segments.length).toBeGreaterThan(32);
+
+    const prepared = prepareMeasuringLineSegments(segments, gameArea);
+    expect(prepared.segments.length).toBeGreaterThan(32);
+
+    const indexed = nearestPointToCoastlines(query, segments, prepared);
+    const brute = nearestPointToCoastlines(query, segments);
+    expect(indexed).not.toBeNull();
+    expect(brute).not.toBeNull();
+    expect(indexed!.distanceMeters).toBeCloseTo(brute!.distanceMeters, 6);
+    expect(indexed!.point[0]).toBeCloseTo(brute!.point[0], 6);
+    expect(indexed!.point[1]).toBeCloseTo(brute!.point[1], 6);
   });
 });

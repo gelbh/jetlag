@@ -7,7 +7,6 @@ import turfLength from "@turf/length";
 import nearestPointOnLine from "@turf/nearest-point-on-line";
 import simplify from "@turf/simplify";
 import Flatbush from "flatbush";
-import { around as geoflatbushAround } from "geoflatbush";
 import type { Feature, LineString, MultiPolygon, Polygon } from "geojson";
 import type { GameArea } from "../../map/annotations";
 import {
@@ -23,6 +22,7 @@ import {
   unionDiskSpecs,
 } from "../kernel";
 import { unionPolygonFeaturesInSlices } from "../progressive/unionSlices";
+import { geoAroundFlatbush } from "./geoAroundFlatbush";
 import { dispatchGeodesicLineBuffer } from "./geodesicLineBuffer";
 import { resolveLinearNearRegionCoarseDivisions } from "./seaLevel";
 
@@ -118,7 +118,7 @@ function candidateSegmentIndices(point: LatLngTuple, prepared: PreparedLinearSeg
     return [];
   }
 
-  return geoflatbushAround(
+  return geoAroundFlatbush(
     spatialIndex,
     point[1],
     point[0],
