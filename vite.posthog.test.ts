@@ -19,6 +19,7 @@ const ENV_KEYS = [
   "POSTHOG_HOST",
   "HOG_DRY_RUN",
   "POSTHOG_CLI_DRY_RUN",
+  "HOG_NO_FAIL",
 ] as const;
 
 describe("createPosthogPlugins", () => {
@@ -93,6 +94,48 @@ describe("createPosthogPlugins", () => {
         loadPlugin: () => () => ({ name: "posthog-stub" }),
       }),
     ).toThrow(/dry-run is not allowed/);
+  });
+
+  it("throws when secrets are set and dry-run is on", () => {
+    clearPosthogEnv();
+    process.env.POSTHOG_PERSONAL_API_KEY = "phx_test";
+    process.env.POSTHOG_PROJECT_ID = "232295";
+    process.env.HOG_DRY_RUN = "on";
+
+    expect(() =>
+      createPosthogPlugins({
+        appVersion: "1.2.3",
+        loadPlugin: () => () => ({ name: "posthog-stub" }),
+      }),
+    ).toThrow(/dry-run is not allowed/);
+  });
+
+  it("throws when secrets are set and HOG_NO_FAIL is active", () => {
+    clearPosthogEnv();
+    process.env.POSTHOG_PERSONAL_API_KEY = "phx_test";
+    process.env.POSTHOG_PROJECT_ID = "232295";
+    process.env.HOG_NO_FAIL = "1";
+
+    expect(() =>
+      createPosthogPlugins({
+        appVersion: "1.2.3",
+        loadPlugin: () => () => ({ name: "posthog-stub" }),
+      }),
+    ).toThrow(/HOG_NO_FAIL/);
+  });
+
+  it("forces HOG_NO_FAIL off so posthog.json cli.noFail cannot suppress upload failures", () => {
+    clearPosthogEnv();
+    process.env.POSTHOG_PERSONAL_API_KEY = "phx_test";
+    process.env.POSTHOG_PROJECT_ID = "232295";
+    delete process.env.HOG_NO_FAIL;
+
+    createPosthogPlugins({
+      appVersion: "1.2.3",
+      loadPlugin: () => () => ({ name: "posthog-stub" }),
+    });
+
+    expect(process.env.HOG_NO_FAIL).toBe("0");
   });
 
   it("enables upload with deleteAfterUpload when secrets and plugin are available", () => {
