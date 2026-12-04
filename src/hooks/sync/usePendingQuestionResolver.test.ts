@@ -190,6 +190,60 @@ describe("usePendingQuestionResolver", () => {
     expect(capturePendingResolveFailure).not.toHaveBeenCalled();
   });
 
+  it("falls back to cache status when server race read fails so cancel cleanup still runs", async () => {
+    const { FirebaseError } = await import("firebase/app");
+    const deleteAnnotation = vi.fn().mockResolvedValue(undefined);
+    const radarPending: PendingQuestionRecord = {
+      id: "pq-radar-server-fail",
+      sessionId: "session-1",
+      toolType: "radar",
+      createdByUid: "seeker-1",
+      createdAt: "2026-01-01T00:00:00.000Z",
+      status: "answered",
+      placement: {
+        geometryJson: JSON.stringify({
+          type: "Feature",
+          properties: {},
+          geometry: { type: "Point", coordinates: [-0.15, 51.45] },
+        }),
+        metadata: { radiusKm: 1 },
+      },
+      replyOptions: [
+        { id: "yes", label: "Yes" },
+        { id: "no", label: "No" },
+      ],
+      promptText: "Radar?",
+      answer: "yes",
+    };
+
+    createAnnotation.mockResolvedValue({
+      id: "pq-radar-server-fail",
+    } as AnnotationRecord);
+    updatePendingQuestion.mockRejectedValue(
+      new FirebaseError("permission-denied", "Missing or insufficient permissions."),
+    );
+    getPendingQuestionStatus.mockResolvedValueOnce("answered").mockResolvedValueOnce("cancelled");
+    getPendingQuestionStatusFromServer.mockRejectedValue(new Error("unavailable"));
+
+    renderHook(() =>
+      usePendingQuestionResolver({
+        sessionId: "session-1",
+        enabled: true,
+        pendingQuestions: [radarPending],
+        createAnnotation,
+        deleteAnnotation,
+        gameArea,
+      }),
+    );
+
+    await waitFor(() => {
+      expect(deleteAnnotation).toHaveBeenCalledWith("pq-radar-server-fail");
+    });
+
+    expect(getPendingQuestionStatusFromServer).toHaveBeenCalled();
+    expect(emitQuestionAnsweredActivity).not.toHaveBeenCalled();
+  });
+
   it("tags create_annotation when annotation write fails", async () => {
     const radarPending: PendingQuestionRecord = {
       id: "pq-radar-tag",

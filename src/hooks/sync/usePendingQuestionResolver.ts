@@ -79,7 +79,13 @@ async function writePendingTerminalStatus(
     if (!isFirestorePermissionDenied(error)) {
       throw error;
     }
-    const latest = await getPendingQuestionStatusFromServer(sessionId, pendingId);
+    let latest: string | null;
+    try {
+      latest = await getPendingQuestionStatusFromServer(sessionId, pendingId);
+    } catch {
+      // Server unreachable: cache may already show the winning terminal status.
+      latest = await getPendingQuestionStatus(sessionId, pendingId);
+    }
     if (latest === "resolved") {
       return "already-resolved";
     }
