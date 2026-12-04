@@ -4,16 +4,16 @@ Repo automation lives under eight domains. Shared helpers go in `lib/` only.
 
 ## Domains
 
-| Domain | Role |
-|--------|------|
-| `build/` | Vite/dist pipeline, crawl artifacts, prerender, budgets |
-| `release/` | Changelog normalize/sync, GitHub release, release check |
-| `lighthouse/` | LHCI runner, preview server, route helpers |
-| `geo/` | Pack geo fill, boundaries, GTFS, borders, bboxes |
-| `dev/` | Local/emulator shells, geometry gates |
-| `flags/` | Region flag sync (+ `flag-overrides/`) |
-| `ci/` | Dependabot batch, PR title lint |
-| `deploy/` | Production deploy |
+| Domain        | Role                                                    |
+| ------------- | ------------------------------------------------------- |
+| `build/`      | Vite/dist pipeline, crawl artifacts, prerender, budgets |
+| `release/`    | Changelog normalize/sync, GitHub release, release check |
+| `lighthouse/` | LHCI runner, preview server, route helpers              |
+| `geo/`        | Pack geo fill, boundaries, GTFS, borders, bboxes        |
+| `dev/`        | Local/emulator shells, geometry gates                   |
+| `flags/`      | Region flag sync (+ `flag-overrides/`)                  |
+| `ci/`         | Dependabot batch, PR title lint                         |
+| `deploy/`     | Production deploy                                       |
 
 `lib/` is support-only (shared spawn/helpers). Do not add product scripts there. Do not invent a ninth domain without revising `.superpowers/specs/2026-10-23-scripts-taxonomy-cleanup-design.md`.
 

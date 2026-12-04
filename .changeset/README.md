@@ -20,11 +20,11 @@ Pick `jetlag`, choose patch / minor / major, then write one bullet per line in t
 
 ## Bullet prefixes (required for sectioning)
 
-| Prefix | In-app section |
-|--------|----------------|
-| `fix:` | Fixes |
-| `improve:` or `improvement:` | Improvements |
-| `tech:` or `technical:` | Technical |
+| Prefix                       | In-app section |
+| ---------------------------- | -------------- |
+| `fix:`                       | Fixes          |
+| `improve:` or `improvement:` | Improvements   |
+| `tech:` or `technical:`      | Technical      |
 
 Unprefixed lines default to **Technical** on patch-only bumps and **Improvements** on minor/major.
 
@@ -32,8 +32,8 @@ Example:
 
 ```md
 ---
-"jetlag": patch
----
+
+## "jetlag": patch
 
 fix: Measuring shade stays after confirm when the region is too large to store
 improve: Full-bleed hunt tool deck spacing
