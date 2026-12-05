@@ -279,6 +279,10 @@ export function AdminDeskTable({
   const rootRef = useRef<HTMLDivElement>(null);
   const onSessions = tab === "sessions";
   const [needsSelectedKeys, setNeedsSelectedKeys] = useState<Set<string>>(() => new Set());
+  const visibleNeedsKeys = new Set(tables.needsRows.map((row) => row.key));
+  const needsSelection = onSessions
+    ? new Set<string>()
+    : new Set([...needsSelectedKeys].filter((key) => visibleNeedsKeys.has(key)));
 
   useEffect(() => {
     rootRef.current
@@ -289,19 +293,6 @@ export function AdminDeskTable({
   useEffect(() => {
     if (onSessions) setNeedsSelectedKeys(new Set());
   }, [onSessions]);
-
-  useEffect(() => {
-    const visible = new Set(tables.needsRows.map((row) => row.key));
-    setNeedsSelectedKeys((prev) => {
-      let changed = false;
-      const next = new Set<string>();
-      for (const key of prev) {
-        if (visible.has(key)) next.add(key);
-        else changed = true;
-      }
-      return changed ? next : prev;
-    });
-  }, [tables.needsRows]);
 
   const tabs = (
     <DeskTabs
@@ -406,7 +397,7 @@ export function AdminDeskTable({
           <>
             <NeedsYouBulkBar
               rows={tables.needsRows}
-              selectedKeys={needsSelectedKeys}
+              selectedKeys={needsSelection}
               onSelectionChange={setNeedsSelectedKeys}
             />
             <AdminDataTable
@@ -420,7 +411,7 @@ export function AdminDeskTable({
               rowMuted={(row) => !row.open}
               empty={<NeedsYouEmpty tables={tables} loading={needsLoading} error={needsError} />}
               selection={{
-                selectedKeys: needsSelectedKeys,
+                selectedKeys: needsSelection,
                 onChange: setNeedsSelectedKeys,
               }}
             />
