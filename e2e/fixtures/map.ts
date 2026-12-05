@@ -245,10 +245,19 @@ export async function selectDrawTool(page: Page, toolName: "Pin" | "Zone") {
     }
   });
   await page.getByRole("menuitemradio", { name: toolName }).click();
-  // setActiveTool is deferred past paint; wait for the panel before map clicks.
-  const ready =
+  // setActiveTool is deferred past paint; wait for mount, expand peek, then copy.
+  const instruction =
     toolName === "Pin"
       ? page.getByText(/Tap the map to place a note/i)
       : page.getByText(/Tap the map to add vertices/i);
-  await expect(ready).toBeVisible({ timeout: 15_000 });
+  const expand = page.getByRole("button", { name: /Expand .+ panel/i });
+  await expect
+    .poll(async () => (await instruction.count()) > 0 || (await expand.count()) > 0, {
+      timeout: 15_000,
+    })
+    .toBe(true);
+  if (await expand.isVisible().catch(() => false)) {
+    await expand.click();
+  }
+  await expect(instruction).toBeVisible({ timeout: 15_000 });
 }

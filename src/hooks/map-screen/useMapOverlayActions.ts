@@ -1,4 +1,5 @@
 import { useCallback } from "react";
+import { cancelPendingMapToolSelection } from "../../domain/map/scheduleMapToolSelection";
 import type { MapSheetOverlay } from "../../hooks/map/useMapOverlayState";
 import type { MapTool } from "../../state/sessionStore";
 
@@ -27,6 +28,7 @@ export function useMapOverlayActions({
 }: UseMapOverlayActionsOptions) {
   const openOverlay = useCallback(
     (sheet: MapSheetOverlay) => {
+      cancelPendingMapToolSelection();
       resetToolDrafts();
       setActiveTool("none");
       setAwaitingPlacement(false);
