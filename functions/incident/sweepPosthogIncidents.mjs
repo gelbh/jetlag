@@ -146,16 +146,23 @@ export async function sweepPosthogIncidents(db, deps) {
     const target = posthogStatus ? TARGET_STATUS[posthogStatus] : undefined;
     if (!target) {
       if (lookup.body) {
-        const enriched = enrichPosthogIssueFromBody(data.posthogIssue, lookup.body);
-        if (!posthogIssueEqual(data.posthogIssue, enriched)) {
-          try {
-            // Leave updatedAt alone so daily enrich does not crowd the desk's
-            // orderBy(updatedAt).limit(50) window ahead of player reports.
-            await db.collection("incidents").doc(doc.id).update({ posthogIssue: enriched });
-          } catch (error) {
-            const detail = error instanceof Error ? error.message : String(error);
-            console.warn("[sweepPosthogIncidents] enrich failed:", doc.id, detail);
+        try {
+          const ref = db.collection("incidents").doc(doc.id);
+          // Re-read before write so a delayed GET cannot clobber newer metadata
+          // from an overlapping sweep (null/missing fields keep stored values).
+          const fresh = await ref.get();
+          const current = fresh.exists ? (fresh.data()?.posthogIssue ?? data.posthogIssue) : null;
+          if (current && typeof current.id === "string") {
+            const enriched = enrichPosthogIssueFromBody(current, lookup.body);
+            if (!posthogIssueEqual(current, enriched)) {
+              // Leave updatedAt alone so daily enrich does not crowd the desk's
+              // orderBy(updatedAt).limit(50) window ahead of player reports.
+              await ref.update({ posthogIssue: enriched });
+            }
           }
+        } catch (error) {
+          const detail = error instanceof Error ? error.message : String(error);
+          console.warn("[sweepPosthogIncidents] enrich failed:", doc.id, detail);
         }
       }
       counts.skipped += 1;

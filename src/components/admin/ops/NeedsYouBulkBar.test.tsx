@@ -1,5 +1,5 @@
-import { fireEvent, screen, waitFor } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { IncidentDiagnostics, IncidentRecord } from "@/domain/incident/incidentTypes";
 import { POSTHOG_ALERT_TRIAGE_PROMPT_EMPTY } from "@/domain/incident/posthogAlertTriagePrompt";
 import { renderWithAppUi } from "@/test/renderWithAppUi";
@@ -90,6 +90,10 @@ describe("NeedsYouCopyTriageButton", () => {
 });
 
 describe("NeedsYouBulkBar", () => {
+  afterEach(() => {
+    cleanup();
+  });
+
   it("renders nothing until a PostHog selection exists", () => {
     renderWithAppUi(
       <NeedsYouBulkBar
@@ -194,6 +198,54 @@ describe("NeedsYouBulkBar", () => {
       />,
     );
     expect(screen.queryByRole("button", { name: "Suppress…" })).toBeNull();
+  });
+
+  it("clears a pending confirm when the selection disappears", async () => {
+    const posthogA = posthogIncident("posthog-a");
+    const { rerender } = renderWithAppUi(
+      <NeedsYouBulkBar
+        rows={[rowFor(posthogA)]}
+        selectedKeys={new Set([`incident:${posthogA.id}`])}
+        onSelectionChange={() => {}}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Suppress…" }));
+    expect(await screen.findByRole("button", { name: "Suppress" })).toBeInTheDocument();
+    rerender(
+      <NeedsYouBulkBar
+        rows={[rowFor(posthogA)]}
+        selectedKeys={new Set()}
+        onSelectionChange={() => {}}
+      />,
+    );
+    await waitFor(() => expect(screen.queryByRole("button", { name: "Suppress" })).toBeNull());
+  });
+
+  it("ignores selection updates from an unmounted bulk operation", async () => {
+    let resolveUpdate: (value: { status: string }) => void = () => {};
+    const updateStatusFn = vi.fn(
+      () =>
+        new Promise<{ status: string }>((resolve) => {
+          resolveUpdate = resolve;
+        }),
+    );
+    const onSelectionChange = vi.fn();
+    const posthogA = posthogIncident("posthog-a");
+    const { unmount } = renderWithAppUi(
+      <NeedsYouBulkBar
+        rows={[rowFor(posthogA)]}
+        selectedKeys={new Set([`incident:${posthogA.id}`])}
+        onSelectionChange={onSelectionChange}
+        updateStatusFn={updateStatusFn}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Suppress…" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Suppress" }));
+    await waitFor(() => expect(updateStatusFn).toHaveBeenCalled());
+    unmount();
+    resolveUpdate({ status: "dismissed" });
+    await Promise.resolve();
+    expect(onSelectionChange).not.toHaveBeenCalled();
   });
 
   it("exposes the empty prompt constant for callers", () => {

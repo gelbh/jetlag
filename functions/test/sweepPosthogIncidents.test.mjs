@@ -232,6 +232,47 @@ test("sweep persists enrich fields when the issue stays open", async () => {
   assert.ok(fetch.calls.every((call) => call.init?.method !== "PATCH"));
 });
 
+test("enrich re-reads current posthogIssue so a delayed GET cannot clobber newer metadata", async () => {
+  const db = mockDb({
+    "posthog-a": alertIncident("a", {
+      posthogIssue: { id: "a", name: "TypeError", url: null },
+    }),
+  });
+  let release;
+  const gate = new Promise((resolve) => {
+    release = resolve;
+  });
+  const fetch = async () => {
+    await gate;
+    return {
+      ok: true,
+      status: 200,
+      json: async () => ({ status: "active", description: null }),
+    };
+  };
+  const sweep = sweepPosthogIncidents(db, { apiKey: "k", fetch, now });
+  db._incidents.set("posthog-a", {
+    ...db._incidents.get("posthog-a"),
+    posthogIssue: {
+      id: "a",
+      name: "TypeError",
+      url: null,
+      description: "newer from overlapping sweep",
+      firstSeen: "2026-11-01T00:00:00.000Z",
+      lastSeen: "2026-11-02T00:00:00.000Z",
+      occurrences: 12,
+    },
+  });
+  release();
+  const result = await sweep;
+  assert.deepEqual(result, { checked: 1, resolved: 0, dismissed: 0, skipped: 1 });
+  assert.equal(
+    db._incidents.get("posthog-a").posthogIssue.description,
+    "newer from overlapping sweep",
+  );
+  assert.equal(db._incidents.get("posthog-a").posthogIssue.occurrences, 12);
+});
+
 test("retrieve-shaped active body keeps ingest description and skips no-op enrich write", async () => {
   const db = mockDb({
     "posthog-a": alertIncident("a", {

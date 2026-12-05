@@ -109,11 +109,28 @@ export function NeedsYouBulkBar({
   const [pending, setPending] = useState<BulkCloseAction | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ tone: "ok" | "error"; text: string } | null>(null);
+  const aliveRef = useRef(true);
+  const opRef = useRef(0);
 
   const actionable = actionablePosthogIncidents(rows, selectedKeys);
   const selectionCount = actionable.length;
 
+  useEffect(() => {
+    aliveRef.current = true;
+    return () => {
+      aliveRef.current = false;
+      opRef.current += 1;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (selectionCount === 0 && pending) {
+      setPending(null);
+    }
+  }, [selectionCount, pending]);
+
   const runBulk = async (action: BulkCloseAction) => {
+    const op = ++opRef.current;
     setBusy(true);
     setMessage(null);
     const status = action === "suppress" ? "dismissed" : "resolved";
@@ -128,6 +145,9 @@ export function NeedsYouBulkBar({
         fail += 1;
         failedKeys.add(`incident:${incident.id}`);
       }
+    }
+    if (!aliveRef.current || op !== opRef.current) {
+      return;
     }
     setBusy(false);
     setPending(null);
@@ -155,7 +175,7 @@ export function NeedsYouBulkBar({
     setPending(action);
   };
 
-  if (selectionCount === 0 && !message) {
+  if (selectionCount === 0 && !message && !busy) {
     return null;
   }
 
