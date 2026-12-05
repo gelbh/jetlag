@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { expandBoundingBox } from "@/domain/geometry/gameArea/gameAreaBounds";
 import * as overpassClient from "../../core/overpass/overpassClient";
-import { clearGeographicFeatureCacheForTests } from "../cache";
+import { ABANDON_GRACE_MS, clearGeographicFeatureCacheForTests } from "../cache";
 import { formatOverpassBbox } from "./query";
 import { clearBundledPoiCacheForTests } from "./regionPackPoi";
 import {
@@ -331,6 +331,62 @@ describe("tentacle overpass", () => {
       "Science Museum",
       "British Museum",
     ]);
+  });
+
+  it("forwards options.signal into enrich Overpass when createEnrichTask is absent", async () => {
+    const controller = new AbortController();
+    let overpassSignal: AbortSignal | undefined;
+    const overpassStarted = new Promise<void>((resolveStarted) => {
+      vi.spyOn(overpassClient, "queryOverpass").mockImplementation((_ql, load) => {
+        overpassSignal = load?.signal;
+        resolveStarted();
+        return new Promise(() => {});
+      });
+    });
+
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL) => {
+        if (String(input) === "/geo/london/poi/museum.json") {
+          return {
+            ok: true,
+            json: async () => ({
+              category: "museum",
+              source: "wikidata",
+              places: [
+                {
+                  id: "Q6373",
+                  name: "British Museum",
+                  lat: 51.5,
+                  lng: -0.12,
+                },
+              ],
+            }),
+          };
+        }
+        throw new Error(`Unexpected fetch: ${String(input)}`);
+      }),
+    );
+
+    const enrich = vi.fn();
+    const pois = await fetchTentaclePois([51.5, -0.12], 1609.344, "museum", {
+      regionPackId: "london",
+      onEnrich: enrich,
+      signal: controller.signal,
+      priority: "background",
+    });
+
+    expect(pois).toHaveLength(1);
+    await overpassStarted;
+    expect(overpassSignal).toBeInstanceOf(AbortSignal);
+    expect(overpassSignal?.aborted).toBe(false);
+
+    // getOrFetchCached aborts the owned flight only after abandon grace.
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    controller.abort();
+    await vi.advanceTimersByTimeAsync(ABANDON_GRACE_MS);
+    expect(overpassSignal?.aborted).toBe(true);
+    vi.useRealTimers();
   });
 
   it("awaits Overpass when the tentacle bundle is empty", async () => {
