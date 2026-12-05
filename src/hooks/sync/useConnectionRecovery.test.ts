@@ -37,7 +37,8 @@ describe("useConnectionRecovery — Firestore network cycle", () => {
   beforeEach(() => {
     vi.useFakeTimers();
     vi.setSystemTime(1_000_000);
-    cycleFirestoreNetwork.mockClear();
+    cycleFirestoreNetwork.mockReset();
+    cycleFirestoreNetwork.mockResolvedValue(true);
     vi.stubGlobal("navigator", { ...navigator, onLine: true });
     useSessionStore.setState({ sessionFromCache: false });
     useWriteLedgerStore.setState({ entries: {} });
@@ -111,6 +112,20 @@ describe("useConnectionRecovery — Firestore network cycle", () => {
     expect(cycleFirestoreNetwork).toHaveBeenCalledTimes(1);
 
     await act(() => vi.advanceTimersByTimeAsync(1));
+    expect(cycleFirestoreNetwork).toHaveBeenCalledTimes(2);
+  });
+
+  it("does not treat a failed cycle as a completed cycle", async () => {
+    cycleFirestoreNetwork.mockResolvedValueOnce(false);
+    const { rerender, props } = render();
+    setFromCache(true);
+
+    await act(() => vi.advanceTimersByTimeAsync(STUCK_CACHE_MS));
+    expect(cycleFirestoreNetwork).toHaveBeenCalledTimes(1);
+
+    rerender({ ...props, reachable: false });
+    rerender({ ...props, reachable: true });
+    await act(() => vi.advanceTimersByTimeAsync(0));
     expect(cycleFirestoreNetwork).toHaveBeenCalledTimes(2);
   });
 });

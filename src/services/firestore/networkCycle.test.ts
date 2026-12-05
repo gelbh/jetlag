@@ -53,6 +53,16 @@ describe("cycleFirestoreNetwork", () => {
     await expect(done).resolves.toBe(true);
   });
 
+  it("returns false when every enable attempt fails", async () => {
+    enableNetwork.mockImplementation(() => Promise.reject(new Error("offline")));
+    const done = cycleFirestoreNetwork();
+    await vi.advanceTimersByTimeAsync(0);
+    await vi.advanceTimersByTimeAsync(1_000);
+    await vi.advanceTimersByTimeAsync(3_000);
+    await expect(done).resolves.toBe(false);
+    expect(enableNetwork).toHaveBeenCalledTimes(3);
+  });
+
   it("drops an overlapping call", async () => {
     let releaseDisable: (() => void) | undefined;
     disableNetwork.mockImplementationOnce(

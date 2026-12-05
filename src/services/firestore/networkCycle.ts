@@ -11,14 +11,15 @@ function sleep(ms: number): Promise<void> {
   });
 }
 
-async function enableWithRetry(db: ReturnType<typeof getFirestoreDb>): Promise<void> {
+async function enableWithRetry(db: ReturnType<typeof getFirestoreDb>): Promise<boolean> {
   for (const delayMs of ENABLE_RETRY_DELAYS_MS) {
     if (delayMs > 0) await sleep(delayMs);
     try {
       await enableNetwork(db);
-      return;
+      return true;
     } catch {}
   }
+  return false;
 }
 
 /**
@@ -28,17 +29,18 @@ async function enableWithRetry(db: ReturnType<typeof getFirestoreDb>): Promise<v
  *
  * Re-enable always runs once a cycle starts, with retries, and overlapping
  * calls are dropped so no stray disable lands between another cycle's
- * disable and enable. Resolves `false` when skipped.
+ * disable and enable. Resolves `false` when skipped or every enable attempt fails.
  */
 export async function cycleFirestoreNetwork(): Promise<boolean> {
   if (cycling) return false;
   cycling = true;
   const db = getFirestoreDb();
+  let enabled = false;
   try {
     await disableNetwork(db).catch(() => {});
   } finally {
-    await enableWithRetry(db);
+    enabled = await enableWithRetry(db);
     cycling = false;
   }
-  return true;
+  return enabled;
 }
