@@ -246,6 +246,22 @@ describe("classifyClientExceptionEvent", () => {
     expect(classifyClientExceptionEvent({ message })).toBe("send");
   });
 
+  it("drops Unable to preload CSS (deploy stale asset noise)", () => {
+    expect(
+      classifyClientExceptionEvent(
+        exc(
+          "Error",
+          "Unable to preload CSS for https://jetlag.gelbhart.dev/assets/SupportAgentChat-DfmcHTMl.css",
+        ),
+      ),
+    ).toBe("drop");
+    expect(
+      classifyClientExceptionEvent({
+        message: "Unable to preload CSS for /assets/a.css",
+      }),
+    ).toBe("drop");
+  });
+
   it("keeps module script import failure and WebKit Load failed", () => {
     expect(
       classifyClientExceptionEvent(exc("TypeError", "Importing a module script failed.")),
