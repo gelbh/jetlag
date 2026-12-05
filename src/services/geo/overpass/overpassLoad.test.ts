@@ -55,4 +55,18 @@ describe("enrichInBackground", () => {
     expect(called).toBe(false);
     expect(task.getSnapshot().status).toBe("failed");
   });
+
+  it("passes fallbackLoad when no createTask is provided", async () => {
+    const controller = new AbortController();
+    const seen = await new Promise<AbortSignal | undefined>((resolve) => {
+      enrichInBackground(
+        undefined,
+        { kind: "fetch", label: "Searching map data", historyKey: "test:enrich" },
+        async (load) => load.signal,
+        resolve,
+        { signal: controller.signal, priority: "background" },
+      );
+    });
+    expect(seen).toBe(controller.signal);
+  });
 });

@@ -86,9 +86,10 @@ export function enrichInBackground<T>(
   spec: StageSpec,
   run: (load: OverpassLoad) => Promise<T>,
   onDone: (value: T) => void,
+  fallbackLoad: OverpassLoad = {},
 ): void {
   const task = createTask?.();
-  const load = overpassLoadFromTask(task, spec);
+  const load = task ? overpassLoadFromTask(task, spec) : fallbackLoad;
   const work = task ? runLoadTask(task, () => run(load)) : run(load);
   void work.then(onDone).catch(() => {
     // Soft-fail Overpass enrich; keep the bundle result.

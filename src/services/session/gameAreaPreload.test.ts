@@ -11,6 +11,7 @@ import { fetchLandmassFeaturesInArea } from "../geo/overpass/landmassFeatures";
 import { fetchPreparedMeasuringLinearSegments } from "../geo/overpass/measuringLinearFeatures";
 import { fetchMeasuringPlacesInArea } from "../geo/overpass/measuringPlaces";
 import * as playAreaCategoryPresenceProbe from "../geo/overpass/playAreaCategoryPresenceProbe";
+import { fetchStaticTransit } from "../transit/transitStatic";
 import {
   abortActiveGameAreaPreload,
   gameAreaPreloadKey,
@@ -271,6 +272,12 @@ describe("gameAreaPreload", () => {
     expect(fetchedAdminLevels).not.toContain(4);
     expect(fetchedAdminLevels).not.toContain(6);
     expect(fetchedAdminLevels).toEqual(expect.arrayContaining([8, 9]));
+    expect(fetchAdminDivisionFeaturesInArea).toHaveBeenCalledWith(
+      DUBLIN_CITY_GAME_AREA,
+      expect.any(Number),
+      expect.any(String),
+      expect.objectContaining({ priority: "background", signal: expect.any(AbortSignal) }),
+    );
 
     const fetchedLinearKinds = vi
       .mocked(fetchPreparedMeasuringLinearSegments)
@@ -294,9 +301,13 @@ describe("gameAreaPreload", () => {
         category,
         [],
         "dublin",
-        { priority: "background" },
+        { priority: "background", signal: expect.any(AbortSignal) },
       );
     }
+    expect(fetchStaticTransit).toHaveBeenCalledWith(
+      DUBLIN_CITY_GAME_AREA,
+      expect.objectContaining({ priority: "background", signal: expect.any(AbortSignal) }),
+    );
   });
 
   it("preloads measuring categories with australia state subregionId", async () => {
@@ -320,7 +331,7 @@ describe("gameAreaPreload", () => {
         category,
         [],
         "australia",
-        { priority: "background", subregionId: "nsw" },
+        { priority: "background", signal: expect.any(AbortSignal), subregionId: "nsw" },
       );
     }
   });
@@ -447,6 +458,44 @@ describe("gameAreaPreload", () => {
       durationMs: expect.any(Number),
     });
     expect(trackLazy).toHaveBeenCalledTimes(2);
+  });
+
+  it("passes the run AbortSignal into the admin probe and aborts it on teardown", async () => {
+    let probeSignal: AbortSignal | undefined;
+    let releaseProbe: (
+      counts: ReturnType<typeof adminDivisionAvailability.emptyAdminDivisionCounts>,
+    ) => void = () => {};
+    vi.spyOn(adminDivisionAvailability, "probeAdminDivisionCounts").mockImplementation(
+      async (_gameArea, _custom, _region, load) => {
+        probeSignal = load?.signal;
+        return await new Promise((resolve) => {
+          releaseProbe = resolve;
+        });
+      },
+    );
+
+    try {
+      const run = preloadGameAreaCachesAsync(DUBLIN_CITY_GAME_AREA);
+      await vi.waitFor(() => {
+        expect(adminDivisionAvailability.probeAdminDivisionCounts).toHaveBeenCalled();
+      });
+      expect(probeSignal).toBeInstanceOf(AbortSignal);
+      expect(probeSignal?.aborted).toBe(false);
+
+      abortActiveGameAreaPreload();
+      expect(probeSignal?.aborted).toBe(true);
+
+      releaseProbe(adminDivisionAvailability.emptyAdminDivisionCounts());
+      await run;
+
+      expect(trackLazy).toHaveBeenCalledWith(
+        "game_area_preload_finished",
+        expect.objectContaining({ outcome: "aborted" }),
+      );
+    } finally {
+      // spyOn returns the existing module vi.fn, so restoreAllMocks leaves this implementation in place.
+      vi.mocked(adminDivisionAvailability.probeAdminDivisionCounts).mockReset();
+    }
   });
 
   it("pauses while the tab is hidden and resumes when it is visible again", async () => {

@@ -87,6 +87,7 @@ export type FetchMeasuringPlacesOptions = {
   onEnrich?: (places: MeasuringPlace[]) => void;
   /** Pool lane when no task drives the load, e.g. "background" for preload. */
   priority?: LoadPriority;
+  signal?: AbortSignal;
   /** Pack subregion (e.g. Australia `stateId`) for bandwidth-scoped POI slices. */
   subregionId?: string;
 } & PackThenOverpassProgress &
@@ -259,14 +260,22 @@ export async function fetchMeasuringPlacesInArea(
   };
 
   if (bundledPlaces.length > 0 && options?.onEnrich) {
-    enrichInBackground(options.createEnrichTask, searchSpec, mergeWithOverpass, (merged) => {
-      options.onEnrich?.(merged);
-    });
+    enrichInBackground(
+      options.createEnrichTask,
+      searchSpec,
+      mergeWithOverpass,
+      (merged) => {
+        options.onEnrich?.(merged);
+      },
+      { priority: options.priority, signal: options.signal },
+    );
     return bundledPlaces;
   }
 
   return mergeWithOverpass(
-    task ? overpassLoadFromTask(task, searchSpec) : { priority: options?.priority },
+    task
+      ? overpassLoadFromTask(task, searchSpec)
+      : { priority: options?.priority, signal: options?.signal },
   );
 }
 
