@@ -158,12 +158,12 @@ export async function capturePosthogException(input) {
     }
 
     if (typeof client.captureExceptionImmediate === "function") {
-      await client.captureExceptionImmediate(error, distinctId, properties);
+      await client.captureExceptionImmediate(error, { distinctId, properties });
       return;
     }
 
     if (typeof client.captureException === "function") {
-      client.captureException(error, distinctId, properties);
+      client.captureException(error, { distinctId, properties });
       if (typeof client.flush === "function") {
         await client.flush();
       }

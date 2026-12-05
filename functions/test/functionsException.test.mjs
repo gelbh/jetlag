@@ -232,8 +232,8 @@ test("captureFunctionsExceptionAsync sends unexpected errors to PostHog", async 
   const { captureFunctionsExceptionAsync } = await import("../lib/functionsException.mjs");
   const calls = [];
   setFunctionsExceptionClientForTests({
-    captureExceptionImmediate: async (error, distinctId, properties) => {
-      calls.push({ error, distinctId, properties });
+    captureExceptionImmediate: async (error, options) => {
+      calls.push({ error, distinctId: options.distinctId, properties: options.properties });
     },
   });
   const boom = new Error("unexpected boom");
@@ -250,8 +250,8 @@ test("captureFunctionsExceptionAsync skips leave non-member only for the deploye
   const { captureFunctionsExceptionAsync } = await import("../lib/functionsException.mjs");
   const calls = [];
   setFunctionsExceptionClientForTests({
-    captureExceptionImmediate: async (error, distinctId, properties) => {
-      calls.push({ error, distinctId, properties });
+    captureExceptionImmediate: async (error, options) => {
+      calls.push({ error, distinctId: options.distinctId, properties: options.properties });
     },
   });
   const previous = process.env.K_SERVICE;
@@ -480,8 +480,8 @@ test("withFunctionsExceptionHandler stamps session_id from callable request data
   const { withFunctionsExceptionHandler } = await import("../lib/functionsException.mjs");
   const calls = [];
   setFunctionsExceptionClientForTests({
-    captureExceptionImmediate: async (error, distinctId, properties) => {
-      calls.push({ error, distinctId, properties });
+    captureExceptionImmediate: async (error, options) => {
+      calls.push({ error, distinctId: options.distinctId, properties: options.properties });
     },
   });
   const boom = new Error("callable boom");
@@ -502,8 +502,8 @@ test("withFunctionsExceptionHandler omits session_id when request data has none"
   const { withFunctionsExceptionHandler } = await import("../lib/functionsException.mjs");
   const calls = [];
   setFunctionsExceptionClientForTests({
-    captureExceptionImmediate: async (error, distinctId, properties) => {
-      calls.push({ error, distinctId, properties });
+    captureExceptionImmediate: async (error, options) => {
+      calls.push({ error, distinctId: options.distinctId, properties: options.properties });
     },
   });
   const boom = new Error("callable boom");

@@ -100,8 +100,8 @@ describe("posthog helper", () => {
       error: new Error("x"),
       properties: { function_name: "proxy" },
       clientImpl: {
-        captureExceptionImmediate: async (error, distinctId, properties) => {
-          calls.push({ error, distinctId, properties });
+        captureExceptionImmediate: async (error, options) => {
+          calls.push({ error, distinctId: options.distinctId, properties: options.properties });
         },
       },
     });

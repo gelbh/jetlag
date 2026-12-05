@@ -26,15 +26,17 @@ describe("captureWorkerException", () => {
     await settled();
 
     expect(ctx.waitUntil).toHaveBeenCalledTimes(1);
-    const [error, distinctId, properties] = client.captureExceptionImmediate.mock.calls[0];
+    const [error, options] = client.captureExceptionImmediate.mock.calls[0];
     expect((error as Error).message).toBe("boom in ****");
-    expect(distinctId).toBe(WORKER_EXCEPTION_DISTINCT_ID);
-    expect(properties).toEqual({
-      $process_person_profile: false,
-      runtime: "cloudflare-worker",
-      method: "POST",
-      path: "/join/****",
-      cf_ray: "ray-1",
+    expect(options).toEqual({
+      distinctId: WORKER_EXCEPTION_DISTINCT_ID,
+      properties: {
+        $process_person_profile: false,
+        runtime: "cloudflare-worker",
+        method: "POST",
+        path: "/join/****",
+        cf_ray: "ray-1",
+      },
     });
   });
 
