@@ -32,6 +32,7 @@ const VIEW_TRANSITION_ABORTED =
   /Transition was aborted because of invalid state|Transition was skipped|Skipping view transition because document visibility state has become hidden|Skipped ViewTransition due to document being hidden/i;
 const APP_CHECK_INVALID_SESSION = /Invalid session .*: Invalid input/i;
 export const JOIN_PERMISSION_DENIED_MESSAGE = "Join permission denied";
+export const MAP_WEBGL_CONTEXT_LOST_MESSAGE = "map_webgl_context_lost";
 
 export const EXPECTED_JOIN_UX_MESSAGES = [
   "Wrong role code.",
@@ -74,7 +75,7 @@ export type ClientExceptionEventLike = {
   level?: string;
 };
 
-export type ClientExceptionDisposition = "drop" | "send" | "meter_quota";
+export type ClientExceptionDisposition = "drop" | "send" | "meter_quota" | "meter_webgl";
 
 function isGenericClientNoiseMessage(message: string): boolean {
   return (
@@ -157,6 +158,10 @@ export function classifyClientExceptionEvent(
       return "drop";
     }
 
+    if (value === MAP_WEBGL_CONTEXT_LOST_MESSAGE) {
+      return "meter_webgl";
+    }
+
     if (isGenericClientNoiseMessage(value)) {
       return "drop";
     }
@@ -165,6 +170,9 @@ export function classifyClientExceptionEvent(
   if (typeof event.message === "string") {
     if (event.message === JOIN_PERMISSION_DENIED_MESSAGE) {
       return "drop";
+    }
+    if (event.message === MAP_WEBGL_CONTEXT_LOST_MESSAGE) {
+      return "meter_webgl";
     }
     if (isGenericClientNoiseMessage(event.message)) {
       return "drop";
@@ -175,8 +183,8 @@ export function classifyClientExceptionEvent(
 }
 
 /**
- * Apply disposition. Mutates `event` in place for meter_quota (fingerprint/level)
- * so callers can return the same object reference.
+ * Apply disposition. Mutates `event` in place for meter_quota / meter_webgl
+ * (fingerprint/level) so callers can return the same object reference.
  */
 export function applyClientExceptionDisposition<T extends ClientExceptionEventLike>(
   event: T,
@@ -193,6 +201,11 @@ export function applyClientExceptionDisposition<T extends ClientExceptionEventLi
         return null;
       }
       event.fingerprint = ["storage-quota-exceeded"];
+      event.level = "warning";
+      return event;
+    }
+    case "meter_webgl": {
+      event.fingerprint = [MAP_WEBGL_CONTEXT_LOST_MESSAGE];
       event.level = "warning";
       return event;
     }
