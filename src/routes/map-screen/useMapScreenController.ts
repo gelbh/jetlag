@@ -14,6 +14,10 @@ import {
   PANEL_PADDING_EXTRA_PX,
   type PlacementViewportFrame,
 } from "../../domain/map/placementCamera";
+import {
+  deferMapToolAnalytics,
+  scheduleMapToolSelection,
+} from "../../domain/map/scheduleMapToolSelection";
 import { tentacleDraftPoiIdFromOverlayId } from "../../domain/map/tentacleDraftOverlay";
 import { resolveToolDockEnabled } from "../../domain/session/rules";
 import { useToolPanelChrome } from "../../hooks/chrome/useToolPanelChrome";
@@ -451,12 +455,16 @@ export function useMapScreenController() {
         return;
       }
 
-      resetToolDrafts();
-      dismissTransientUi();
-      setMapError(null);
-      setActiveTool(tool);
+      scheduleMapToolSelection(() => {
+        resetToolDrafts();
+        dismissTransientUi();
+        setMapError(null);
+        setActiveTool(tool);
+      });
       if (tool !== "none") {
-        track(ANALYTICS_EVENTS.map_tool_used, { tool });
+        deferMapToolAnalytics(() => {
+          track(ANALYTICS_EVENTS.map_tool_used, { tool });
+        });
       }
     },
     [awaitHiderAnswer, dismissTransientUi, resetToolDrafts, session, setActiveTool, setMapError],
