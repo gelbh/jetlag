@@ -213,6 +213,22 @@ describe("measuring places", () => {
     expect(query).not.toContain("aerodrome:type");
   });
 
+  it("forwards options.signal into the Overpass load when no task drives the fetch", async () => {
+    vi.restoreAllMocks();
+    const controller = new AbortController();
+    const queryOverpass = vi
+      .spyOn(overpassClient, "queryOverpass")
+      .mockResolvedValue({ elements: [] });
+
+    await fetchMeasuringPlacesInArea(sampleGameArea, "commercial_airport", [], undefined, {
+      priority: "background",
+      signal: controller.signal,
+    });
+
+    const loadArg = queryOverpass.mock.calls.at(-1)?.[1] as { signal?: AbortSignal } | undefined;
+    expect(loadArg?.signal).toBe(controller.signal);
+  });
+
   it("falls through to Overpass when GTFS measuring stations are empty", async () => {
     vi.spyOn(gtfsPlayAreaStations, "fetchGtfsMeasuringStationsForPlayArea").mockResolvedValue(null);
     const queryOverpass = vi.spyOn(overpassClient, "queryOverpass").mockResolvedValue({

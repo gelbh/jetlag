@@ -87,6 +87,7 @@ export type FetchMeasuringPlacesOptions = {
   onEnrich?: (places: MeasuringPlace[]) => void;
   /** Pool lane when no task drives the load, e.g. "background" for preload. */
   priority?: LoadPriority;
+  signal?: AbortSignal;
   /** Pack subregion (e.g. Australia `stateId`) for bandwidth-scoped POI slices. */
   subregionId?: string;
 } & PackThenOverpassProgress &
@@ -266,7 +267,9 @@ export async function fetchMeasuringPlacesInArea(
   }
 
   return mergeWithOverpass(
-    task ? overpassLoadFromTask(task, searchSpec) : { priority: options?.priority },
+    task
+      ? overpassLoadFromTask(task, searchSpec)
+      : { priority: options?.priority, signal: options?.signal },
   );
 }
 
