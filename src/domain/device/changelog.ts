@@ -1,4 +1,4 @@
-export const APP_VERSION = "1.12.8";
+export const APP_VERSION = "1.12.9";
 
 export interface ChangelogEntry {
   version: string;
@@ -10,6 +10,31 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "1.12.9",
+    date: "2026-12-05",
+    sections: [
+      {
+        title: "Fixes",
+        items: [
+          "cancel game-area preload Overpass work promptly when the session tears down",
+          "cancel category presence Overpass probe when the last preload waiter leaves",
+          "Keep map area preload running when leaving the map without ending the session",
+        ],
+      },
+      {
+        title: "Improvements",
+        items: ["Map tool slots respond before heavy tool UI mounts"],
+      },
+      {
+        title: "Technical",
+        items: [
+          "Admin Needs-you can enrich PostHog alert summaries, multi-select Suppress/Resolve synced to PostHog, and copy an agent triage prompt.",
+          "Upload production PostHog source maps during deploy builds",
+        ],
+      },
+    ],
+  },
   {
     version: "1.12.8",
     date: "2026-12-04",
