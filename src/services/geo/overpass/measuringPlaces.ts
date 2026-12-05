@@ -260,9 +260,15 @@ export async function fetchMeasuringPlacesInArea(
   };
 
   if (bundledPlaces.length > 0 && options?.onEnrich) {
-    enrichInBackground(options.createEnrichTask, searchSpec, mergeWithOverpass, (merged) => {
-      options.onEnrich?.(merged);
-    });
+    enrichInBackground(
+      options.createEnrichTask,
+      searchSpec,
+      mergeWithOverpass,
+      (merged) => {
+        options.onEnrich?.(merged);
+      },
+      { priority: options.priority, signal: options.signal },
+    );
     return bundledPlaces;
   }
 
