@@ -140,6 +140,19 @@ describe("NeedsYouBulkBar", () => {
     expect(onSelectionChange).toHaveBeenCalledWith(new Set(["incident:posthog-b"]));
   });
 
+  it("ignores closed PostHog rows in the actionable selection", () => {
+    const closed = posthogIncident("posthog-closed");
+    const closedRow = { ...rowFor(closed), open: false };
+    renderWithAppUi(
+      <NeedsYouBulkBar
+        rows={[closedRow]}
+        selectedKeys={new Set([closedRow.key])}
+        onSelectionChange={() => {}}
+      />,
+    );
+    expect(screen.queryByRole("button", { name: "Suppress…" })).toBeNull();
+  });
+
   it("hides bulk actions when selection has no PostHog incidents", () => {
     renderWithAppUi(
       <NeedsYouBulkBar

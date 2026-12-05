@@ -26,7 +26,7 @@ function actionablePosthogIncidents(
   keys: ReadonlySet<string>,
 ): IncidentRecord[] {
   return rows.flatMap((row) => {
-    if (!keys.has(row.key) || row.kind !== "incident" || !row.incident?.posthogIssue) {
+    if (!keys.has(row.key) || row.kind !== "incident" || !row.open || !row.incident?.posthogIssue) {
       return [];
     }
     return [row.incident];
