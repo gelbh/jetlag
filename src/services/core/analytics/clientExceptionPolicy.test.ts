@@ -322,6 +322,24 @@ describe("classifyClientExceptionEvent", () => {
       classifyClientExceptionEvent(exc("TypeError", "Failed to fetch dynamically imported module")),
     ).toBe("send");
   });
+
+  it("meters map_webgl_context_lost with stable fingerprint", () => {
+    expect(classifyClientExceptionEvent(exc("Error", "map_webgl_context_lost"))).toBe(
+      "meter_webgl",
+    );
+    expect(classifyClientExceptionEvent({ message: "map_webgl_context_lost" })).toBe("meter_webgl");
+  });
+
+  it("does not meter near-miss or unrelated WebGL messages", () => {
+    expect(classifyClientExceptionEvent(exc("Error", "map_webgl_context_lost: foo"))).toBe("send");
+    expect(classifyClientExceptionEvent(exc("Error", "WebGL context lost"))).toBe("send");
+    expect(classifyClientExceptionEvent(exc("Error", "Failed to initialize WebGL"))).toBe("send");
+    expect(classifyClientExceptionEvent({ message: "map_webgl_context_lost: foo" })).toBe("send");
+  });
+
+  it("keeps resume_shell_unresponsive as send", () => {
+    expect(classifyClientExceptionEvent(exc("Error", "resume_shell_unresponsive"))).toBe("send");
+  });
 });
 
 describe("applyClientExceptionDisposition", () => {
@@ -340,5 +358,13 @@ describe("applyClientExceptionDisposition", () => {
       () => QUOTA_SAMPLE_RATE + 0.01,
     );
     expect(above).toBeNull();
+  });
+
+  it("applies meter_webgl fingerprint without sampling", () => {
+    const event = exc("Error", "map_webgl_context_lost");
+    const sent = applyClientExceptionDisposition(event, "meter_webgl", () => 0.99);
+    expect(sent).not.toBeNull();
+    expect(sent?.fingerprint).toEqual(["map_webgl_context_lost"]);
+    expect(sent?.level).toBe("warning");
   });
 });
