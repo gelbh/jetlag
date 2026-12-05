@@ -147,6 +147,7 @@ export function useAdminDeskTables({
     prefsFor,
     sessionRows,
     needsRows,
+    incidents,
     needsOpenCount,
     clearSearch: () => setQuery(""),
     clearChips: () => {
