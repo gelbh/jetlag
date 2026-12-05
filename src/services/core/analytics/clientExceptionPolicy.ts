@@ -1,3 +1,4 @@
+import { isUnableToPreloadCssMessage } from "@/domain/device/updates/unableToPreloadCss";
 import { isMapLibreShaderCompileFailure } from "@/domain/map/mapLibreShaderCompileFailure";
 import { isExpectedSessionLeaveMessage } from "../../session/sessionLeaveErrors";
 import { isHtml2CanvasUnsupportedColorMessage } from "../capture/html2canvasErrors";
@@ -12,6 +13,7 @@ import {
   isIdbIndexWithoutTransactionMessage,
   isRecaptchaOtTypeErrorMessage,
   isRecaptchaTimeoutMessage,
+  isSafariFirebaseTQueryNoiseMessage,
 } from "../network/clientNoiseErrors";
 
 export const QUOTA_SAMPLE_RATE = 0.05;
@@ -92,7 +94,9 @@ function isGenericClientNoiseMessage(message: string): boolean {
     isBrowserExtensionNoiseMessage(message) ||
     isAppCheckSoftFailureMessage(message) ||
     FIREBASE_CALLABLE_INTERNAL_ZERO.test(message) ||
-    isMapLibreShaderCompileFailure(message)
+    isMapLibreShaderCompileFailure(message) ||
+    isUnableToPreloadCssMessage(message) ||
+    isSafariFirebaseTQueryNoiseMessage(message)
   );
 }
 

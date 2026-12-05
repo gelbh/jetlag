@@ -1,5 +1,6 @@
 import { isChunkLoadError, wasChunkReloadDeferred } from "./chunkLoadRecovery";
 import { reloadForChunkLoadError } from "./lazyWithChunkRetry";
+import { isUnableToPreloadCssMessage } from "./unableToPreloadCss";
 
 type PreloadErrorRecoveryDeps = {
   target?: EventTarget;
@@ -16,7 +17,7 @@ const nextTask = (run: () => void) => {
 export function isPreloadLoadFailure(payload: unknown): boolean {
   return (
     isChunkLoadError(payload) ||
-    (payload instanceof Error && payload.message.startsWith("Unable to preload CSS"))
+    (payload instanceof Error && isUnableToPreloadCssMessage(payload.message))
   );
 }
 
