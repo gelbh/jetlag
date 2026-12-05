@@ -4,7 +4,7 @@ import type { IncidentDiagnostics, IncidentRecord } from "@/domain/incident/inci
 import { POSTHOG_ALERT_TRIAGE_PROMPT_EMPTY } from "@/domain/incident/posthogAlertTriagePrompt";
 import { renderWithAppUi } from "@/test/renderWithAppUi";
 import type { NeedsYouRow } from "../table/needsYouRows";
-import { NeedsYouBulkBar } from "./NeedsYouBulkBar";
+import { NeedsYouBulkBar, NeedsYouCopyTriageButton } from "./NeedsYouBulkBar";
 
 function diagnostics(): IncidentDiagnostics {
   return {
@@ -67,34 +67,39 @@ function rowFor(incident: IncidentRecord, kind: NeedsYouRow["kind"] = "incident"
   };
 }
 
-describe("NeedsYouBulkBar", () => {
+describe("NeedsYouCopyTriageButton", () => {
   it("copies the triage prompt for visible open PostHog alerts", async () => {
     const copyFn = vi.fn().mockResolvedValue(true);
     const incident = posthogIncident("posthog-1");
-    renderWithAppUi(
-      <NeedsYouBulkBar
-        rows={[rowFor(incident)]}
-        selectedKeys={new Set()}
-        onSelectionChange={() => {}}
-        copyFn={copyFn}
-      />,
-    );
+    renderWithAppUi(<NeedsYouCopyTriageButton rows={[rowFor(incident)]} copyFn={copyFn} />);
     fireEvent.click(screen.getByRole("button", { name: "Copy agent triage prompt" }));
     await waitFor(() => expect(copyFn).toHaveBeenCalled());
     expect(String(copyFn.mock.calls[0]?.[0])).toContain("posthog-1");
     expect(String(copyFn.mock.calls[0]?.[0])).toContain("boom");
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Copy agent triage prompt" })).toHaveTextContent(
+        "Copied",
+      ),
+    );
   });
 
   it("disables copy when there are no visible open PostHog alerts", () => {
+    renderWithAppUi(<NeedsYouCopyTriageButton rows={[]} copyFn={async () => true} />);
+    expect(screen.getByRole("button", { name: "Copy agent triage prompt" })).toBeDisabled();
+  });
+});
+
+describe("NeedsYouBulkBar", () => {
+  it("renders nothing until a PostHog selection exists", () => {
     renderWithAppUi(
       <NeedsYouBulkBar
-        rows={[]}
+        rows={[rowFor(posthogIncident("posthog-1"))]}
         selectedKeys={new Set()}
         onSelectionChange={() => {}}
-        copyFn={async () => true}
       />,
     );
-    expect(screen.getByRole("button", { name: "Copy agent triage prompt" })).toBeDisabled();
+    expect(screen.queryByRole("button", { name: "Suppress…" })).toBeNull();
+    expect(screen.queryByText(/selected/)).toBeNull();
   });
 
   it("counts only PostHog rows in the selection label", () => {

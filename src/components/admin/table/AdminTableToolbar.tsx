@@ -24,6 +24,8 @@ export interface AdminTableToolbarProps {
   onTierChange?(tier: string | null): void;
   hasIncident?: boolean;
   onHasIncidentChange?(on: boolean): void;
+  /** Optional controls in the right cluster, before Columns / Density. */
+  actions?: ReactNode;
   picker: ReactNode;
   density: "comfortable" | "compact";
   onDensityChange(density: "comfortable" | "compact"): void;
@@ -120,6 +122,7 @@ export function AdminTableToolbar({
   onTierChange = noop,
   hasIncident = false,
   onHasIncidentChange = noop,
+  actions,
   picker,
   density,
   onDensityChange,
@@ -159,6 +162,7 @@ export function AdminTableToolbar({
         </>
       )}
       <Box style={{ flex: 1 }} />
+      {actions}
       {picker}
       <Button
         variant="default"

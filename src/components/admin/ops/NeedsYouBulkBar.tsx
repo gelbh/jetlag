@@ -1,5 +1,5 @@
-import { Alert, Box, Button, Group, Text } from "@mantine/core";
-import { useState } from "react";
+import { Alert, Box, Button, Group } from "@mantine/core";
+import { useEffect, useRef, useState } from "react";
 import type { IncidentRecord } from "@/domain/incident/incidentTypes";
 import {
   buildPosthogAlertTriagePrompt,
@@ -8,7 +8,15 @@ import {
 import { copyToClipboard } from "@/platform/copyToClipboard";
 import { updateIncidentStatus } from "@/services/incident/incidentApi";
 import { AdminConfirm } from "../shared/AdminConfirm";
+import { DESK_HAIRLINE, RAISED_BG } from "../shared/adminSurface";
 import type { NeedsYouRow } from "../table/needsYouRows";
+
+const ACTION_BTN = {
+  h: 32,
+  fz: 13,
+  radius: 12,
+  size: "compact-sm" as const,
+};
 
 export type BulkCloseAction = "suppress" | "resolve";
 
@@ -33,26 +41,75 @@ function actionablePosthogIncidents(
   });
 }
 
+export function NeedsYouCopyTriageButton({
+  rows,
+  copyFn = copyToClipboard,
+}: {
+  rows: readonly NeedsYouRow[];
+  copyFn?: typeof copyToClipboard;
+}) {
+  const [feedback, setFeedback] = useState<"idle" | "ok" | "error">("idle");
+  const resetTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(
+    () => () => {
+      if (resetTimer.current) clearTimeout(resetTimer.current);
+    },
+    [],
+  );
+
+  const promptCorpus = visiblePosthogIncidents(rows);
+  const prompt = buildPosthogAlertTriagePrompt(promptCorpus);
+  const promptEmpty = prompt === POSTHOG_ALERT_TRIAGE_PROMPT_EMPTY;
+
+  const onCopy = async () => {
+    if (resetTimer.current) clearTimeout(resetTimer.current);
+    const copied = await copyFn(prompt);
+    setFeedback(copied ? "ok" : "error");
+    resetTimer.current = setTimeout(() => setFeedback("idle"), 1600);
+  };
+
+  const label =
+    feedback === "ok" ? "Copied" : feedback === "error" ? "Copy failed" : "Copy triage prompt";
+
+  return (
+    <Button
+      type="button"
+      variant="default"
+      size="compact-sm"
+      h={32}
+      fz={13}
+      radius={12}
+      disabled={promptEmpty}
+      aria-label="Copy agent triage prompt"
+      title={
+        promptEmpty
+          ? "No open PostHog alerts in this list"
+          : `Copy triage prompt for ${promptCorpus.length} open PostHog alert${promptCorpus.length === 1 ? "" : "s"}`
+      }
+      onClick={() => void onCopy()}
+      style={{ background: RAISED_BG, color: "var(--color-ink)" }}
+    >
+      {label}
+    </Button>
+  );
+}
+
 export function NeedsYouBulkBar({
   rows,
   selectedKeys,
   onSelectionChange,
   updateStatusFn = updateIncidentStatus,
-  copyFn = copyToClipboard,
 }: {
   rows: readonly NeedsYouRow[];
   selectedKeys: ReadonlySet<string>;
   onSelectionChange(next: Set<string>): void;
   updateStatusFn?: typeof updateIncidentStatus;
-  copyFn?: typeof copyToClipboard;
 }) {
   const [pending, setPending] = useState<BulkCloseAction | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ tone: "ok" | "error"; text: string } | null>(null);
 
-  const promptCorpus = visiblePosthogIncidents(rows);
-  const prompt = buildPosthogAlertTriagePrompt(promptCorpus);
-  const promptEmpty = prompt === POSTHOG_ALERT_TRIAGE_PROMPT_EMPTY;
   const actionable = actionablePosthogIncidents(rows, selectedKeys);
   const selectionCount = actionable.length;
 
@@ -86,16 +143,6 @@ export function NeedsYouBulkBar({
     });
   };
 
-  const onCopy = async () => {
-    setMessage(null);
-    const copied = await copyFn(prompt);
-    setMessage(
-      copied
-        ? { tone: "ok", text: "Triage prompt copied." }
-        : { tone: "error", text: "Could not copy the triage prompt." },
-    );
-  };
-
   const onBulkClick = (action: BulkCloseAction) => {
     setMessage(null);
     if (actionable.length === 0) {
@@ -108,47 +155,95 @@ export function NeedsYouBulkBar({
     setPending(action);
   };
 
+  if (selectionCount === 0 && !message) {
+    return null;
+  }
+
   return (
-    <Box px={12} py={8} style={{ borderBottom: "0.5px solid var(--color-rule)" }}>
-      <Group gap="xs" wrap="wrap" align="center">
-        <Button
-          type="button"
-          variant="default"
-          size="compact-sm"
-          disabled={promptEmpty}
-          onClick={() => void onCopy()}
-        >
-          Copy agent triage prompt
-        </Button>
-        {selectionCount > 0 ? (
-          <>
-            <Text size="sm" c="var(--color-ink-muted)">
+    <Box
+      role="toolbar"
+      aria-label="Selection actions"
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        gap: 8,
+        padding: "10px 14px",
+        borderBottom: DESK_HAIRLINE,
+        background:
+          selectionCount > 0
+            ? "color-mix(in oklch, var(--color-flag-soft) 70%, var(--color-canvas))"
+            : undefined,
+      }}
+    >
+      {selectionCount > 0 ? (
+        <Group gap={10} wrap="wrap" align="center" justify="space-between">
+          <Group gap={10} wrap="wrap" align="center">
+            <Box
+              component="span"
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                height: 28,
+                padding: "0 10px",
+                borderRadius: 14,
+                border: DESK_HAIRLINE,
+                background: "var(--color-surface-deep)",
+                color: "var(--color-ink)",
+                fontSize: 13,
+                fontWeight: 600,
+                fontVariantNumeric: "tabular-nums",
+                whiteSpace: "nowrap",
+              }}
+            >
               {selectionCount} selected
-            </Text>
+            </Box>
+            <Box
+              aria-hidden
+              style={{
+                width: 1,
+                height: 20,
+                background: "color-mix(in oklch, var(--color-rule) 80%, transparent)",
+              }}
+            />
             <Button
               type="button"
-              variant="default"
-              size="compact-sm"
+              variant="filled"
+              color="flag"
               disabled={busy}
               onClick={() => onBulkClick("suppress")}
+              {...ACTION_BTN}
             >
               Suppress…
             </Button>
             <Button
               type="button"
               variant="default"
-              size="compact-sm"
               disabled={busy}
               onClick={() => onBulkClick("resolve")}
+              {...ACTION_BTN}
+              style={{ background: RAISED_BG, color: "var(--color-ink)" }}
             >
               Resolve…
             </Button>
-          </>
-        ) : null}
-      </Group>
+          </Group>
+          <Button
+            type="button"
+            variant="subtle"
+            color="gray"
+            disabled={busy}
+            onClick={() => {
+              setMessage(null);
+              onSelectionChange(new Set());
+            }}
+            {...ACTION_BTN}
+            style={{ color: "var(--color-ink-secondary)" }}
+          >
+            Clear
+          </Button>
+        </Group>
+      ) : null}
       {message ? (
         <Alert
-          mt={8}
           color={message.tone === "error" ? "halt" : "trail"}
           role={message.tone === "error" ? "alert" : "status"}
           py={6}

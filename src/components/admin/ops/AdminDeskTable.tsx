@@ -8,7 +8,7 @@ import { AdminColumnPicker } from "../table/AdminColumnPicker";
 import { AdminDataTable } from "../table/AdminDataTable";
 import { AdminTableToolbar, MenuChip, ToggleChip } from "../table/AdminTableToolbar";
 import type { NeedsYouRow } from "../table/needsYouRows";
-import { NeedsYouBulkBar } from "./NeedsYouBulkBar";
+import { NeedsYouBulkBar, NeedsYouCopyTriageButton } from "./NeedsYouBulkBar";
 import type { AdminDeskTables } from "./useAdminDeskTables";
 
 const PHASE_OPTIONS = [
@@ -355,6 +355,7 @@ export function AdminDeskTable({
             onQueryChange={tables.setQuery}
             searchPlaceholder="Search code or summary"
             chips={<NeedsYouChips tables={tables} />}
+            actions={<NeedsYouCopyTriageButton rows={tables.needsRows} />}
             picker={
               <AdminColumnPicker
                 columns={tables.needsColumns}
