@@ -287,11 +287,9 @@ export function usePendingQuestionResolver({
             });
           }
         } catch (error) {
-          // Soft-fail: cancel once and keep the in-flight guard so reload/effect
-          // loops cannot re-enter resolve (tentacle/measuring OOM thrash). On reconnect,
-          // resolvingRef clears when sessionId changes, allowing one bounded retry.
-          // After annotation write OR known existing annotation, complete to resolved
-          // (not cancel) to avoid orphan shade + cancelled Q.
+          // Successful terminal write keeps the guard (tentacle/measuring OOM).
+          // Rejection ends the lease so a later effect can retry. Known or created
+          // annotations complete to resolved, not cancel (orphan shade).
           const failedOp = firestoreOp;
           capturePendingResolveFailure(error, {
             toolType: pending.toolType,
@@ -302,19 +300,23 @@ export function usePendingQuestionResolver({
             annotationCreated ||
             annotationAlreadyKnown ||
             isKnownAnnotationForPending(pending, knownAnnotationIdsRef.current);
+          const writeTerminalOrEndLease = async (patch: {
+            status: "resolved" | "cancelled";
+            resolvedAnnotationId?: string;
+          }) => {
+            try {
+              await writePendingTerminalStatus(sessionId, pending.id, patch);
+            } catch {
+              resolvingRef.current.delete(pending.id);
+            }
+          };
           if (shouldComplete) {
-            try {
-              await writePendingTerminalStatus(sessionId, pending.id, {
-                status: "resolved",
-                resolvedAnnotationId: pending.id,
-              });
-            } catch {}
+            await writeTerminalOrEndLease({
+              status: "resolved",
+              resolvedAnnotationId: pending.id,
+            });
           } else {
-            try {
-              await writePendingTerminalStatus(sessionId, pending.id, {
-                status: "cancelled",
-              });
-            } catch {}
+            await writeTerminalOrEndLease({ status: "cancelled" });
           }
         }
       })();

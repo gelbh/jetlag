@@ -485,6 +485,60 @@ describe("usePendingQuestionResolver", () => {
     ).toHaveLength(1);
   });
 
+  it("retries resolve when soft-fail terminal write rejects", async () => {
+    const radarPending: PendingQuestionRecord = {
+      id: "pq-radar-lease",
+      sessionId: "session-1",
+      toolType: "radar",
+      createdByUid: "seeker-1",
+      createdAt: "2026-01-01T00:00:00.000Z",
+      status: "answered",
+      placement: {
+        geometryJson: JSON.stringify({
+          type: "Feature",
+          properties: {},
+          geometry: { type: "Point", coordinates: [-0.15, 51.45] },
+        }),
+        metadata: { radiusKm: 1 },
+      },
+      replyOptions: [
+        { id: "yes", label: "Yes" },
+        { id: "no", label: "No" },
+      ],
+      promptText: "Radar?",
+      answer: "yes",
+    };
+
+    updatePendingQuestion.mockRejectedValue(new Error("terminal boom"));
+    createAnnotation.mockRejectedValue(new Error("resolve boom"));
+
+    const { rerender } = renderHook(
+      ({ pendingQuestions }) =>
+        usePendingQuestionResolver({
+          sessionId: "session-1",
+          enabled: true,
+          pendingQuestions,
+          createAnnotation,
+          gameArea,
+        }),
+      { initialProps: { pendingQuestions: [radarPending] } },
+    );
+
+    await waitFor(() => {
+      expect(updatePendingQuestion).toHaveBeenCalledWith("session-1", "pq-radar-lease", {
+        status: "cancelled",
+      });
+    });
+
+    expect(createAnnotation).toHaveBeenCalledTimes(1);
+
+    rerender({ pendingQuestions: [{ ...radarPending }] });
+
+    await waitFor(() => {
+      expect(createAnnotation).toHaveBeenCalledTimes(2);
+    });
+  });
+
   it("completes to resolved when annotation id already known", async () => {
     const radarPending: PendingQuestionRecord = {
       id: "pq-radar-known",
