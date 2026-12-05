@@ -222,10 +222,10 @@ describe("NeedsYouBulkBar", () => {
   });
 
   it("ignores selection updates from an unmounted bulk operation", async () => {
-    let resolveUpdate: (value: { status: string }) => void = () => {};
+    let resolveUpdate: (value: { status: "dismissed" }) => void = () => {};
     const updateStatusFn = vi.fn(
       () =>
-        new Promise<{ status: string }>((resolve) => {
+        new Promise<{ status: "dismissed" }>((resolve) => {
           resolveUpdate = resolve;
         }),
     );
