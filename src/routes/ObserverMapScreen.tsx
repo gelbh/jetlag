@@ -10,7 +10,10 @@ import { fallbackGameArea } from "../domain/geometry/gameArea/geometry";
 import { LOCAL_SESSION_ID } from "../domain/map/annotations";
 import { useAppNavigate } from "../hooks/navigation/useAppNavigate";
 import { AppNavigate } from "../navigation/AppNavigate";
-import { clearSessionLocalArtifacts } from "../services/session/sessionCleanup";
+import {
+  clearSessionLocalArtifacts,
+  teardownSessionUiState,
+} from "../services/session/sessionCleanup";
 import { useAnnotationStore } from "../state/annotationStore";
 import { useSessionStore } from "../state/sessionStore";
 import { ObserverMapScreenChrome } from "./observer-map-screen/ObserverMapScreenChrome";
@@ -26,6 +29,7 @@ export function ObserverMapScreen() {
 
   const handleLeave = useCallback(async () => {
     const sessionId = controller.session?.id;
+    teardownSessionUiState();
     if (sessionId && sessionId !== LOCAL_SESSION_ID) {
       await clearSessionLocalArtifacts(sessionId);
     }

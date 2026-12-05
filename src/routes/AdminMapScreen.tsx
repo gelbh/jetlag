@@ -23,7 +23,10 @@ import { usePlayerLocationsSync } from "../hooks/session/useSessionExtrasSync";
 import { useSessionNotices } from "../hooks/session/useSessionNotices";
 import { AppNavigate } from "../navigation/AppNavigate";
 import { adminModerateSession } from "../services/admin/adminModeration";
-import { clearSessionLocalArtifacts } from "../services/session/sessionCleanup";
+import {
+  clearSessionLocalArtifacts,
+  teardownSessionUiState,
+} from "../services/session/sessionCleanup";
 import { useAnnotationStore } from "../state/annotationStore";
 import { useMapStore, useSessionStore } from "../state/sessionStore";
 import { AdminDiagnosticsOverlay } from "./admin-map-screen/AdminDiagnosticsOverlay";
@@ -73,6 +76,7 @@ export function AdminMapScreen({ embeddedMonitor = false }: { embeddedMonitor?: 
 
   const handleLeave = useCallback(async () => {
     const sessionId = controller.session?.id;
+    teardownSessionUiState();
     if (sessionId && sessionId !== LOCAL_SESSION_ID) {
       await clearSessionLocalArtifacts(sessionId);
     }

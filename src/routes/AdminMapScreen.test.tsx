@@ -5,6 +5,17 @@ import { createTestSession } from "../test/fixtures/sessions";
 import { renderWithRouter } from "../test/renderWithRouter";
 import { AdminMapScreen } from "./AdminMapScreen";
 
+const teardownSessionUiState = vi.hoisted(() => vi.fn());
+
+vi.mock("../services/session/sessionCleanup", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../services/session/sessionCleanup")>();
+  return {
+    ...actual,
+    teardownSessionUiState,
+    clearSessionLocalArtifacts: vi.fn(async () => undefined),
+  };
+});
+
 vi.mock("../services/admin/adminModeration", () => ({
   adminModerateSession: vi.fn().mockResolvedValue(undefined),
 }));
@@ -132,6 +143,15 @@ describe("AdminMapScreen", () => {
     mockedUseObserverMapScreen.mockReturnValue(mockController());
     mockedUseAdminMapWideLayout.mockReturnValue(false);
     vi.mocked(adminModerateSession).mockClear();
+    teardownSessionUiState.mockClear();
+  });
+
+  it("tears down session UI when leaving the admin monitor", async () => {
+    renderWithRouter(<AdminMapScreen />, { route: "/map" });
+    fireEvent.click(screen.getByRole("button", { name: "Leave admin monitor" }));
+    await waitFor(() => {
+      expect(teardownSessionUiState).toHaveBeenCalledTimes(1);
+    });
   });
 
   it("keeps phone sheets and moderation overlay in compact layout", () => {
