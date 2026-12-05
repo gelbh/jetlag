@@ -14,6 +14,11 @@ export interface AdminColumn<Row> {
   sortValue?(row: Row): number | string | null;
 }
 
+export interface AdminDataTableSelection {
+  selectedKeys: ReadonlySet<string>;
+  onChange(next: Set<string>): void;
+}
+
 export interface AdminDataTableProps<Row> {
   columns: AdminColumn<Row>[];
   rows: Row[];
@@ -25,6 +30,7 @@ export interface AdminDataTableProps<Row> {
   rowMuted?(row: Row): boolean;
   empty?: ReactNode;
   footer?: ReactNode;
+  selection?: AdminDataTableSelection;
 }
 
 const cellSeparator = "0.5px solid color-mix(in oklch, var(--color-rule) 30%, transparent)";
@@ -63,6 +69,7 @@ export function AdminDataTable<Row>({
   rowMuted,
   empty,
   footer,
+  selection,
 }: AdminDataTableProps<Row>) {
   const byId = new Map(columns.map((column) => [column.id, column]));
   const visible = prefs.visible.flatMap((id) => {
@@ -71,6 +78,13 @@ export function AdminDataTable<Row>({
   });
   const sorted = prefs.sort ? sortAdminRows(rows, byId.get(prefs.sort.id), prefs.sort.dir) : rows;
   const rowHeight = prefs.density === "compact" ? 40 : 48;
+  const visibleKeys = sorted.map((row) => rowKey(row));
+  const allVisibleSelected =
+    Boolean(selection) &&
+    visibleKeys.length > 0 &&
+    visibleKeys.every((key) => selection!.selectedKeys.has(key));
+  const someVisibleSelected =
+    Boolean(selection) && visibleKeys.some((key) => selection!.selectedKeys.has(key));
 
   const cycleSort = (id: string) => {
     const current = prefs.sort;
@@ -90,6 +104,46 @@ export function AdminDataTable<Row>({
     }
   };
 
+  const toggleKey = (key: string) => {
+    if (!selection) return;
+    const next = new Set(selection.selectedKeys);
+    if (next.has(key)) next.delete(key);
+    else next.add(key);
+    selection.onChange(next);
+  };
+
+  const toggleAllVisible = () => {
+    if (!selection) return;
+    const next = new Set(selection.selectedKeys);
+    if (allVisibleSelected) {
+      for (const key of visibleKeys) next.delete(key);
+    } else {
+      for (const key of visibleKeys) next.add(key);
+    }
+    selection.onChange(next);
+  };
+
+  const checkboxCell = (content: ReactNode, index: number, opts?: { header?: boolean }) => (
+    <Box
+      component={opts?.header ? "th" : "td"}
+      scope={opts?.header ? "col" : undefined}
+      style={{
+        position: opts?.header ? "sticky" : undefined,
+        top: opts?.header ? 0 : undefined,
+        zIndex: opts?.header ? 1 : undefined,
+        background: opts?.header ? "var(--color-surface-panel)" : undefined,
+        height: opts?.header ? 34 : rowHeight,
+        width: 36,
+        padding: "0 8px",
+        borderBottom: DESK_HAIRLINE,
+        borderLeft: index > 0 ? cellSeparator : undefined,
+        verticalAlign: "middle",
+      }}
+    >
+      {content}
+    </Box>
+  );
+
   return (
     <Box style={{ flex: 1, minHeight: 0, overflow: "auto" }}>
       <Box
@@ -103,9 +157,26 @@ export function AdminDataTable<Row>({
       >
         <thead>
           <tr>
+            {selection
+              ? checkboxCell(
+                  <input
+                    type="checkbox"
+                    aria-label="Select all visible rows"
+                    checked={allVisibleSelected}
+                    ref={(el) => {
+                      if (el) el.indeterminate = someVisibleSelected && !allVisibleSelected;
+                    }}
+                    onChange={toggleAllVisible}
+                    onClick={(event) => event.stopPropagation()}
+                  />,
+                  0,
+                  { header: true },
+                )
+              : null}
             {visible.map((column, index) => {
               const sortable = Boolean(column.sortValue);
               const active = prefs.sort?.id === column.id ? prefs.sort : null;
+              const borderIndex = selection ? index + 1 : index;
               return (
                 <Box
                   component="th"
@@ -123,7 +194,7 @@ export function AdminDataTable<Row>({
                     height: 34,
                     padding: 0,
                     borderBottom: DESK_HAIRLINE,
-                    borderLeft: index > 0 ? cellSeparator : undefined,
+                    borderLeft: borderIndex > 0 ? cellSeparator : undefined,
                     textAlign: column.numeric ? "right" : "left",
                     fontSize: 11,
                     fontWeight: 600,
@@ -175,6 +246,7 @@ export function AdminDataTable<Row>({
             const key = rowKey(row);
             const selected = key === selectedKey;
             const muted = rowMuted?.(row) ?? false;
+            const checked = selection?.selectedKeys.has(key) ?? false;
             return (
               <Box
                 component="tr"
@@ -186,26 +258,53 @@ export function AdminDataTable<Row>({
                 onKeyDown={(event: KeyboardEvent) => onRowKey(event, row)}
                 style={{ cursor: "pointer" }}
               >
-                {visible.map((column, index) => (
+                {selection ? (
                   <Box
                     component="td"
-                    key={column.id}
                     style={{
                       height: rowHeight,
-                      padding: "0 10px",
+                      width: 36,
+                      padding: "0 8px",
                       borderBottom: DESK_HAIRLINE,
-                      borderLeft: index > 0 ? cellSeparator : undefined,
-                      whiteSpace: "nowrap",
-                      textAlign: column.numeric ? "right" : "left",
-                      color: muted ? "var(--color-ink-muted)" : "var(--color-ink-secondary)",
+                      verticalAlign: "middle",
                       background: selected ? "var(--color-flag-soft)" : undefined,
-                      boxShadow:
-                        selected && index === 0 ? "inset 3px 0 0 var(--color-flag)" : undefined,
+                      boxShadow: selected ? "inset 3px 0 0 var(--color-flag)" : undefined,
                     }}
                   >
-                    {column.render(row)}
+                    <input
+                      type="checkbox"
+                      aria-label={`Select row ${key}`}
+                      checked={checked}
+                      onChange={() => toggleKey(key)}
+                      onClick={(event) => event.stopPropagation()}
+                    />
                   </Box>
-                ))}
+                ) : null}
+                {visible.map((column, index) => {
+                  const borderIndex = selection ? index + 1 : index;
+                  return (
+                    <Box
+                      component="td"
+                      key={column.id}
+                      style={{
+                        height: rowHeight,
+                        padding: "0 10px",
+                        borderBottom: DESK_HAIRLINE,
+                        borderLeft: borderIndex > 0 ? cellSeparator : undefined,
+                        whiteSpace: "nowrap",
+                        textAlign: column.numeric ? "right" : "left",
+                        color: muted ? "var(--color-ink-muted)" : "var(--color-ink-secondary)",
+                        background: selected ? "var(--color-flag-soft)" : undefined,
+                        boxShadow:
+                          selected && !selection && index === 0
+                            ? "inset 3px 0 0 var(--color-flag)"
+                            : undefined,
+                      }}
+                    >
+                      {column.render(row)}
+                    </Box>
+                  );
+                })}
               </Box>
             );
           })}
