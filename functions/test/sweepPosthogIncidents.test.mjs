@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  enrichPosthogIssueFromBody,
   POSTHOG_SWEEP_AUTH_FAILED,
   POSTHOG_SWEEP_MAX_PER_RUN,
   POSTHOG_SWEEP_UID,
@@ -125,6 +126,18 @@ test("sweep closes resolved and suppressed issues, leaves active and missing one
     fetch.calls[0].url,
     "https://eu.posthog.com/api/projects/232295/error_tracking/issues/a/",
   );
+});
+
+test("enrich keeps only PostHog EU issue URLs", () => {
+  const existing = { id: "a", name: "TypeError", url: null };
+  const kept = enrichPosthogIssueFromBody(existing, {
+    url: "https://eu.posthog.com/project/1/error_tracking/fingerprint/fp",
+  });
+  assert.equal(kept.url, "https://eu.posthog.com/project/1/error_tracking/fingerprint/fp");
+  const dropped = enrichPosthogIssueFromBody(existing, {
+    url: "https://evil.example/phish",
+  });
+  assert.equal(dropped.url, null);
 });
 
 test("sweep only queries open docs and ignores player reports", async () => {

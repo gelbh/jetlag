@@ -7,6 +7,8 @@ export const POSTHOG_SWEEP_MAX_PER_RUN = 50;
 export const POSTHOG_SWEEP_AUTH_FAILED = "POSTHOG_SWEEP_AUTH_FAILED";
 
 const FETCH_TIMEOUT_MS = 2_000;
+/** Same allowlist as ingestPosthogAlert (desk “PostHog issue” links). */
+const POSTHOG_ISSUE_URL_PREFIX = "https://eu.posthog.com/";
 
 /** PostHog issue status → incident status. Anything unmapped leaves the incident open. */
 const TARGET_STATUS = {
@@ -38,7 +40,7 @@ export function enrichPosthogIssueFromBody(existing, body) {
   if (typeof body.name === "string" && body.name.trim()) {
     next.name = body.name;
   }
-  if (typeof body.url === "string" && body.url.startsWith("https://")) {
+  if (typeof body.url === "string" && body.url.startsWith(POSTHOG_ISSUE_URL_PREFIX)) {
     next.url = body.url;
   }
   if (typeof body.description === "string") {

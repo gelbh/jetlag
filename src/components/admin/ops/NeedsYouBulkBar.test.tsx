@@ -202,10 +202,11 @@ describe("NeedsYouBulkBar", () => {
 
   it("clears a pending confirm when the selection disappears", async () => {
     const posthogA = posthogIncident("posthog-a");
+    const selected = new Set([`incident:${posthogA.id}`]);
     const { rerender } = renderWithAppUi(
       <NeedsYouBulkBar
         rows={[rowFor(posthogA)]}
-        selectedKeys={new Set([`incident:${posthogA.id}`])}
+        selectedKeys={selected}
         onSelectionChange={() => {}}
       />,
     );
@@ -219,6 +220,16 @@ describe("NeedsYouBulkBar", () => {
       />,
     );
     await waitFor(() => expect(screen.queryByRole("button", { name: "Suppress" })).toBeNull());
+    rerender(
+      <NeedsYouBulkBar
+        rows={[rowFor(posthogA)]}
+        selectedKeys={selected}
+        onSelectionChange={() => {}}
+      />,
+    );
+    await waitFor(() => expect(screen.queryByRole("button", { name: "Suppress" })).toBeNull());
+    fireEvent.click(screen.getByRole("button", { name: "Suppress…" }));
+    expect(await screen.findByRole("button", { name: "Suppress" })).toBeInTheDocument();
   });
 
   it("ignores selection updates from an unmounted bulk operation", async () => {
