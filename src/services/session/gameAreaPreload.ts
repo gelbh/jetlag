@@ -27,24 +27,99 @@ import { fetchMeasuringPlacesInArea } from "../geo/overpass/measuringPlaces";
 import { probePlayAreaCategoryCounts } from "../geo/overpass/playAreaCategoryPresenceProbe";
 import { fetchStaticTransit } from "../transit/transitStatic";
 
-let categoryProbe: { gameAreaKey: string; promise: Promise<CategoryPresenceCounts> } | null = null;
+type CategoryProbeFlight = {
+  gameAreaKey: string;
+  controller: AbortController;
+  promise: Promise<CategoryPresenceCounts>;
+  waiters: number;
+  settled: boolean;
+};
 
-async function warmCategoryPresenceCounts(gameArea: GameArea, gameAreaKey: string): Promise<void> {
-  if (categoryProbe?.gameAreaKey !== gameAreaKey) {
-    const entry = {
+let categoryProbe: CategoryProbeFlight | null = null;
+
+function categoryProbeAbortReason(signal: AbortSignal): unknown {
+  return signal.reason ?? new DOMException("Aborted", "AbortError");
+}
+
+async function warmCategoryPresenceCounts(
+  gameArea: GameArea,
+  gameAreaKey: string,
+  signal: AbortSignal,
+): Promise<void> {
+  if (signal.aborted) {
+    return;
+  }
+
+  let entry = categoryProbe;
+  if (!entry || entry.gameAreaKey !== gameAreaKey || entry.controller.signal.aborted) {
+    const controller = new AbortController();
+    const flight: CategoryProbeFlight = {
       gameAreaKey,
-      promise: probePlayAreaCategoryCounts(gameArea, playAreaCategoryPresenceProbeSpecs()),
+      controller,
+      promise: probePlayAreaCategoryCounts(gameArea, playAreaCategoryPresenceProbeSpecs(), {
+        signal: controller.signal,
+      }),
+      waiters: 0,
+      settled: false,
     };
-    categoryProbe = entry;
-    entry.promise.catch(() => {
-      if (categoryProbe === entry) {
-        categoryProbe = null;
-      }
-    });
+    categoryProbe = flight;
+    entry = flight;
+    flight.promise.then(
+      () => {
+        flight.settled = true;
+      },
+      () => {
+        flight.settled = true;
+        if (categoryProbe === flight) {
+          categoryProbe = null;
+        }
+      },
+    );
   }
 
   try {
-    const counts = await categoryProbe.promise;
+    const counts = await new Promise<CategoryPresenceCounts>((resolve, reject) => {
+      let attached = true;
+      const detach = (abandon: boolean) => {
+        if (!attached) {
+          return;
+        }
+        attached = false;
+        entry.waiters -= 1;
+        if (abandon && entry.waiters === 0 && !entry.settled && !entry.controller.signal.aborted) {
+          entry.controller.abort(categoryProbeAbortReason(signal));
+        }
+      };
+
+      entry.waiters += 1;
+      if (signal.aborted) {
+        detach(true);
+        reject(categoryProbeAbortReason(signal));
+        return;
+      }
+
+      const onAbort = () => {
+        detach(true);
+        reject(categoryProbeAbortReason(signal));
+      };
+      signal.addEventListener("abort", onAbort, { once: true });
+      entry.promise.then(
+        (value) => {
+          signal.removeEventListener("abort", onAbort);
+          if (attached) {
+            detach(false);
+            resolve(value);
+          }
+        },
+        (error: unknown) => {
+          signal.removeEventListener("abort", onAbort);
+          if (attached) {
+            detach(false);
+            reject(error);
+          }
+        },
+      );
+    });
     usePreloadStore.getState().setCategoryPresenceCounts(gameAreaKey, counts);
   } catch {
     // Soft-fail: leave categoryPresenceCounts unset so resolve stays available until reactive.
@@ -209,10 +284,20 @@ interface PreloadRun {
 
 let activeRun: PreloadRun | null = null;
 
+function clearCategoryProbeIfIdle(): void {
+  if (!categoryProbe || categoryProbe.waiters > 0) {
+    return;
+  }
+  if (!categoryProbe.settled && !categoryProbe.controller.signal.aborted) {
+    categoryProbe.controller.abort();
+  }
+  categoryProbe = null;
+}
+
 export function abortActiveGameAreaPreload(): void {
   activeRun?.controller.abort();
   activeRun = null;
-  categoryProbe = null;
+  clearCategoryProbeIfIdle();
 }
 
 function preloadRunIdentity(
@@ -315,7 +400,7 @@ async function runGameAreaPreload(
     store.recordSuccess(gameAreaKey);
     tally.completedJobs += 1;
 
-    await warmCategoryPresenceCounts(gameArea, gameAreaKey);
+    await warmCategoryPresenceCounts(gameArea, gameAreaKey, signal);
     if (signal.aborted) {
       return;
     }
@@ -340,6 +425,7 @@ let activeCriticalTask: LoadTask | null = null;
 export function abortCriticalGameAreaPreload(): void {
   activeCriticalTask?.cancel();
   activeCriticalTask = null;
+  clearCategoryProbeIfIdle();
 }
 
 const CRITICAL_PROBE_STAGE: StageSpec = {
@@ -400,7 +486,7 @@ export async function preloadCriticalGameAreaCaches(
   }
   usePreloadStore.getState().setAdminDivisionCounts(gameAreaKey, counts);
   categoryStage.start();
-  await warmCategoryPresenceCounts(gameArea, gameAreaKey);
+  await warmCategoryPresenceCounts(gameArea, gameAreaKey, task.signal);
   categoryStage.finish();
   store.recordCriticalJob(gameAreaKey, "success");
 

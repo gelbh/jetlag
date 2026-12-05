@@ -94,6 +94,24 @@ describe("probePlayAreaCategoryCounts", () => {
     expect(counts).toEqual({ zoo: 3, museum: 7 });
   });
 
+  it("forwards load.signal into queryOverpass", async () => {
+    const controller = new AbortController();
+    const queryOverpass = vi.spyOn(overpassClient, "queryOverpass").mockResolvedValue({
+      elements: [{ type: "count", tags: { total: "1" } }],
+    });
+
+    await probePlayAreaCategoryCounts(
+      sampleGameArea,
+      [{ id: "zoo", selectors: ["[tourism=zoo]"] }],
+      { signal: controller.signal },
+    );
+
+    expect(queryOverpass).toHaveBeenCalledWith(
+      expect.any(String),
+      expect.objectContaining({ signal: controller.signal }),
+    );
+  });
+
   it("skips empty-selector specs and does not invent zeros for them", async () => {
     vi.spyOn(overpassClient, "queryOverpass").mockResolvedValue({
       elements: [

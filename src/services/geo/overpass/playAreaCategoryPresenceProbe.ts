@@ -1,6 +1,7 @@
 import { type BoundingBox, gameAreaToBoundingBox } from "@/domain/geometry/gameArea/gameAreaBounds";
 import type { GameArea } from "@/domain/map/annotations";
 import { queryOverpass } from "../../core/overpass/overpassClient";
+import type { OverpassLoad } from "./overpassLoad";
 import { formatOverpassBbox, OVERPASS_JSON_QUERY_HEADER } from "./queryHelpers";
 
 export type PlayAreaCategoryPresenceSpec = {
@@ -76,6 +77,7 @@ function parseCountTotal(element: OverpassCountElement): number {
 export async function probePlayAreaCategoryCounts(
   gameArea: GameArea,
   specs: readonly PlayAreaCategoryPresenceSpec[],
+  load?: Pick<OverpassLoad, "signal">,
 ): Promise<Record<string, number>> {
   const active = emittedSpecs(specs);
   if (active.length === 0) {
@@ -83,7 +85,7 @@ export async function probePlayAreaCategoryCounts(
   }
 
   const ql = buildPlayAreaCategoryPresenceQuery(gameAreaToBoundingBox(gameArea), specs);
-  const payload = await queryOverpass<OverpassCountPayload>(ql);
+  const payload = await queryOverpass<OverpassCountPayload>(ql, { signal: load?.signal });
 
   if (typeof payload.remark === "string" && isOverpassRuntimeRemark(payload.remark)) {
     throw new Error(`Overpass presence probe failed: ${payload.remark}`);

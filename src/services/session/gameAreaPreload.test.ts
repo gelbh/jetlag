@@ -14,6 +14,7 @@ import * as playAreaCategoryPresenceProbe from "../geo/overpass/playAreaCategory
 import { fetchStaticTransit } from "../transit/transitStatic";
 import {
   abortActiveGameAreaPreload,
+  abortCriticalGameAreaPreload,
   gameAreaPreloadKey,
   preloadCriticalGameAreaCaches,
   preloadGameAreaCachesAsync,
@@ -78,9 +79,13 @@ vi.mock("../geo/overpass/playAreaCategoryPresenceProbe", async (importOriginal) 
 describe("gameAreaPreload", () => {
   beforeEach(() => {
     abortActiveGameAreaPreload();
+    abortCriticalGameAreaPreload();
     vi.useRealTimers();
     vi.restoreAllMocks();
     vi.clearAllMocks();
+    vi.mocked(adminDivisionAvailability.probeAdminDivisionCounts).mockResolvedValue(
+      adminDivisionAvailability.emptyAdminDivisionCounts(),
+    );
     vi.mocked(playAreaCategoryPresenceProbe.probePlayAreaCategoryCounts).mockResolvedValue({});
     usePreloadStore.setState({
       activeGameAreaKey: null,
@@ -222,6 +227,120 @@ describe("gameAreaPreload", () => {
     await Promise.all([main, critical]);
 
     expect(playAreaCategoryPresenceProbe.probePlayAreaCategoryCounts).toHaveBeenCalledTimes(1);
+  });
+
+  it("reuses a successful category probe when main starts after critical finishes", async () => {
+    vi.useFakeTimers();
+    vi.spyOn(adminDivisionAvailability, "probeAdminDivisionCounts").mockResolvedValue(
+      adminDivisionAvailability.emptyAdminDivisionCounts(),
+    );
+    vi.mocked(playAreaCategoryPresenceProbe.probePlayAreaCategoryCounts).mockResolvedValue({
+      museum: 2,
+    });
+
+    await preloadCriticalGameAreaCaches(DUBLIN_CITY_GAME_AREA);
+    expect(playAreaCategoryPresenceProbe.probePlayAreaCategoryCounts).toHaveBeenCalledTimes(1);
+
+    const main = preloadGameAreaCachesAsync(DUBLIN_CITY_GAME_AREA);
+    await vi.runAllTimersAsync();
+    await main;
+
+    expect(playAreaCategoryPresenceProbe.probePlayAreaCategoryCounts).toHaveBeenCalledTimes(1);
+    expect(usePreloadStore.getState().categoryPresenceCounts).toEqual({ museum: 2 });
+  });
+
+  it("does not abort the shared category probe when only the main run aborts", async () => {
+    let probeSignal: AbortSignal | undefined;
+    let releaseProbe: (counts: Record<string, number>) => void = () => {};
+    vi.spyOn(playAreaCategoryPresenceProbe, "probePlayAreaCategoryCounts").mockImplementation(
+      async (_gameArea, _specs, load) => {
+        probeSignal = load?.signal;
+        return await new Promise((resolve) => {
+          releaseProbe = resolve;
+        });
+      },
+    );
+    vi.spyOn(adminDivisionAvailability, "probeAdminDivisionCounts").mockResolvedValue(
+      adminDivisionAvailability.emptyAdminDivisionCounts(),
+    );
+
+    const main = preloadGameAreaCachesAsync(DUBLIN_CITY_GAME_AREA);
+    const critical = preloadCriticalGameAreaCaches(DUBLIN_CITY_GAME_AREA);
+    await vi.waitFor(() => {
+      expect(playAreaCategoryPresenceProbe.probePlayAreaCategoryCounts).toHaveBeenCalled();
+    });
+    expect(probeSignal).toBeInstanceOf(AbortSignal);
+    expect(probeSignal?.aborted).toBe(false);
+
+    abortActiveGameAreaPreload();
+    expect(probeSignal?.aborted).toBe(false);
+
+    releaseProbe({});
+    await Promise.all([main, critical]);
+    expect(playAreaCategoryPresenceProbe.probePlayAreaCategoryCounts).toHaveBeenCalledTimes(1);
+  });
+
+  it("aborts the shared category probe when the last waiter cancels", async () => {
+    let probeSignal: AbortSignal | undefined;
+    let releaseProbe: (counts: Record<string, number>) => void = () => {};
+    vi.spyOn(playAreaCategoryPresenceProbe, "probePlayAreaCategoryCounts").mockImplementation(
+      async (_gameArea, _specs, load) => {
+        probeSignal = load?.signal;
+        return await new Promise((resolve) => {
+          releaseProbe = resolve;
+        });
+      },
+    );
+    vi.spyOn(adminDivisionAvailability, "probeAdminDivisionCounts").mockResolvedValue(
+      adminDivisionAvailability.emptyAdminDivisionCounts(),
+    );
+
+    const main = preloadGameAreaCachesAsync(DUBLIN_CITY_GAME_AREA);
+    const critical = preloadCriticalGameAreaCaches(DUBLIN_CITY_GAME_AREA);
+    await vi.waitFor(() => {
+      expect(playAreaCategoryPresenceProbe.probePlayAreaCategoryCounts).toHaveBeenCalled();
+    });
+    expect(probeSignal?.aborted).toBe(false);
+
+    abortActiveGameAreaPreload();
+    expect(probeSignal?.aborted).toBe(false);
+
+    abortCriticalGameAreaPreload();
+    expect(probeSignal?.aborted).toBe(true);
+
+    releaseProbe({});
+    await Promise.all([main, critical]);
+  });
+
+  it("skips the category probe when critical aborts before warm", async () => {
+    vi.spyOn(adminDivisionAvailability, "probeAdminDivisionCounts").mockImplementation(
+      async (_gameArea, _custom, _region, load) =>
+        await new Promise((_resolve, reject) => {
+          const signal = load?.signal;
+          if (signal?.aborted) {
+            reject(signal.reason ?? new DOMException("Aborted", "AbortError"));
+            return;
+          }
+          signal?.addEventListener(
+            "abort",
+            () => {
+              reject(signal.reason ?? new DOMException("Aborted", "AbortError"));
+            },
+            { once: true },
+          );
+        }),
+    );
+    vi.spyOn(playAreaCategoryPresenceProbe, "probePlayAreaCategoryCounts").mockResolvedValue({});
+
+    const critical = preloadCriticalGameAreaCaches(DUBLIN_CITY_GAME_AREA);
+    await vi.waitFor(() => {
+      expect(adminDivisionAvailability.probeAdminDivisionCounts).toHaveBeenCalled();
+    });
+
+    abortCriticalGameAreaPreload();
+    await critical;
+
+    expect(playAreaCategoryPresenceProbe.probePlayAreaCategoryCounts).not.toHaveBeenCalled();
   });
 
   it("never preloads landmass Overpass on background or critical paths", async () => {
