@@ -24,7 +24,6 @@ export interface AdminTableToolbarProps {
   onTierChange?(tier: string | null): void;
   hasIncident?: boolean;
   onHasIncidentChange?(on: boolean): void;
-  /** Optional controls in the right cluster, before Columns / Density. */
   actions?: ReactNode;
   picker: ReactNode;
   density: "comfortable" | "compact";
