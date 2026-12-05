@@ -54,22 +54,18 @@ export function useCardRewardReconciler(params: {
   const onExhaustedRef = useRef(onExhausted);
   onExhaustedRef.current = onExhausted;
 
-  const appliedRef = useRef(new Set<string>());
   const markedRef = useRef(new Set<string>());
   const exhaustedRef = useRef(new Set<string>());
   const attemptsRef = useRef(new Map<string, number>());
-  const needsPickRef = useRef(new Map<string, boolean>());
   const inFlightRef = useRef(new Set<string>());
   const sessionRef = useRef(sessionId);
   const [retryTick, setRetryTick] = useState(0);
 
   if (sessionRef.current !== sessionId) {
     sessionRef.current = sessionId;
-    appliedRef.current.clear();
     markedRef.current.clear();
     exhaustedRef.current.clear();
     attemptsRef.current.clear();
-    needsPickRef.current.clear();
     inFlightRef.current.clear();
   }
 
@@ -111,33 +107,8 @@ export function useCardRewardReconciler(params: {
         }
         inFlightRef.current.add(question.id);
         try {
-          if (!appliedRef.current.has(question.id)) {
-            let result: AnswerRewardResult;
-            try {
-              result = await applyRef.current(
-                question.toolType,
-                question.cardDraw,
-                question.cardKeep,
-              );
-            } catch (error) {
-              if (recordFailure(question.id, error)) {
-                shouldRetry = true;
-              }
-              continue;
-            }
-            if (result?.granted === false) {
-              continue;
-            }
-            if (!result?.granted) {
-              if (recordFailure(question.id, new Error("card reward reconcile missed"))) {
-                shouldRetry = true;
-              }
-              continue;
-            }
-            appliedRef.current.add(question.id);
-            needsPickRef.current.set(question.id, result.needsPick);
-          }
-
+          // Claim first so a reload cannot double-draw if apply succeeds and a
+          // later marker write would have failed.
           try {
             await updatePendingQuestion(sessionId, question.id, { cardReward: "granted" });
           } catch (error) {
@@ -147,10 +118,59 @@ export function useCardRewardReconciler(params: {
             continue;
           }
 
+          let result: AnswerRewardResult;
+          try {
+            result = await applyRef.current(
+              question.toolType,
+              question.cardDraw,
+              question.cardKeep,
+            );
+          } catch (error) {
+            try {
+              await updatePendingQuestion(sessionId, question.id, { cardReward: "owed" });
+            } catch (revertError) {
+              captureException(revertError, {
+                firestore_op: "write:cardRewardRevert",
+                pendingQuestionId: question.id,
+              });
+            }
+            if (recordFailure(question.id, error)) {
+              shouldRetry = true;
+            }
+            continue;
+          }
+
+          if (result?.granted === false) {
+            try {
+              await updatePendingQuestion(sessionId, question.id, { cardReward: "owed" });
+            } catch (revertError) {
+              captureException(revertError, {
+                firestore_op: "write:cardRewardRevert",
+                pendingQuestionId: question.id,
+              });
+            }
+            continue;
+          }
+
+          if (!result?.granted) {
+            try {
+              await updatePendingQuestion(sessionId, question.id, { cardReward: "owed" });
+            } catch (revertError) {
+              captureException(revertError, {
+                firestore_op: "write:cardRewardRevert",
+                pendingQuestionId: question.id,
+              });
+            }
+            if (recordFailure(question.id, new Error("card reward reconcile missed"))) {
+              shouldRetry = true;
+            }
+            continue;
+          }
+
           markedRef.current.add(question.id);
           onGrantedRef.current({
             questionId: question.id,
-            needsPick: needsPickRef.current.get(question.id) ?? false,
+            needsPick: result.needsPick,
           });
         } finally {
           inFlightRef.current.delete(question.id);

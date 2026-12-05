@@ -103,7 +103,7 @@ describe("useCardRewardReconciler", () => {
     });
 
     await waitFor(() => expect(updatePendingQuestion).toHaveBeenCalledTimes(1));
-    expect(order).toEqual(["apply", "grant"]);
+    expect(order).toEqual(["grant", "apply"]);
     expect(apply).toHaveBeenCalledWith("radar", 2, 1);
     expect(updatePendingQuestion).toHaveBeenCalledWith("session-1", "pq-1", {
       cardReward: "granted",
@@ -166,7 +166,7 @@ describe("useCardRewardReconciler", () => {
     expect(disabled.applyAnswerReward).not.toHaveBeenCalled();
   });
 
-  it("leaves the marker owed when a pick already blocks the reward", async () => {
+  it("claims then reverts to owed when a pick already blocks the reward", async () => {
     const applyAnswerReward = vi
       .fn()
       .mockResolvedValueOnce(reward(false, true))
@@ -174,7 +174,12 @@ describe("useCardRewardReconciler", () => {
     const { rerender, onExhausted } = renderReconciler([owedQuestion()], { applyAnswerReward });
 
     await waitFor(() => expect(applyAnswerReward).toHaveBeenCalledTimes(1));
-    expect(updatePendingQuestion).not.toHaveBeenCalled();
+    expect(updatePendingQuestion).toHaveBeenCalledWith("session-1", "pq-1", {
+      cardReward: "granted",
+    });
+    expect(updatePendingQuestion).toHaveBeenCalledWith("session-1", "pq-1", {
+      cardReward: "owed",
+    });
     expect(onExhausted).not.toHaveBeenCalled();
 
     rerender({
@@ -182,8 +187,10 @@ describe("useCardRewardReconciler", () => {
       economyRevision: 1,
       enabled: true,
     });
-    await waitFor(() => expect(updatePendingQuestion).toHaveBeenCalledTimes(1));
-    expect(applyAnswerReward).toHaveBeenCalledTimes(2);
+    await waitFor(() => expect(applyAnswerReward).toHaveBeenCalledTimes(2));
+    expect(updatePendingQuestion).toHaveBeenCalledWith("session-1", "pq-1", {
+      cardReward: "granted",
+    });
   });
 
   it("surfaces one error after the attempt budget and does not grant again", async () => {
@@ -200,12 +207,27 @@ describe("useCardRewardReconciler", () => {
     expect(apply).toHaveBeenCalledTimes(CARD_REWARD_ATTEMPT_BUDGET);
     expect(onExhausted).toHaveBeenCalledWith("pq-1");
     expect(captureException).toHaveBeenCalled();
-    expect(updatePendingQuestion).not.toHaveBeenCalled();
+    expect(updatePendingQuestion).toHaveBeenCalled();
 
     await act(async () => {
       await Promise.resolve();
     });
     expect(apply).toHaveBeenCalledTimes(CARD_REWARD_ATTEMPT_BUDGET);
+  });
+
+  it("claims the marker before applying so a failed grant write cannot double-draw", async () => {
+    const order: string[] = [];
+    const applyAnswerReward = vi.fn(async () => {
+      order.push("apply");
+      return reward(true, false);
+    });
+    updatePendingQuestion.mockImplementation(async () => {
+      order.push("grant");
+    });
+    renderReconciler([owedQuestion()], { applyAnswerReward });
+    await waitFor(() => expect(applyAnswerReward).toHaveBeenCalledTimes(1));
+    expect(order[0]).toBe("grant");
+    expect(order[1]).toBe("apply");
   });
 
   it("still grants an owed marker after the question is already resolved", async () => {

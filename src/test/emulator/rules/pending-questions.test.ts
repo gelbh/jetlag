@@ -372,6 +372,20 @@ describe("firestore.rules — batched question asks", () => {
     await assertSucceeds(hiderGrantFrom("owed", "resolved"));
   });
 
+  it("allows the hider to revert cardReward from granted to owed", async () => {
+    await assertSucceeds(hiderGrantFrom("owed", "answered"));
+    await assertSucceeds(
+      rules.testEnv
+        .authenticatedContext("hider-1")
+        .firestore()
+        .collection("sessions")
+        .doc("session-1")
+        .collection("pendingQuestions")
+        .doc("pq-1")
+        .update({ cardReward: "owed" }),
+    );
+  });
+
   it("denies cardReward granted unless the marker is owed", async () => {
     await assertFails(hiderGrantFrom("skipped", "answered"));
     await rules.testEnv.clearFirestore();

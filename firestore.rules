@@ -1238,6 +1238,13 @@ service cloud.firestore {
           && request.resource.data.cardReward == 'granted'
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['cardReward'])
         ) || (
+          // Revert claim when applyAnswerReward blocks (pending pick) or fails.
+          isHiderMember(sessionId)
+          && resource.data.cardReward == 'granted'
+          && resource.data.status in ['answered', 'resolved']
+          && request.resource.data.cardReward == 'owed'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['cardReward'])
+        ) || (
           // Randomize: status cancel, optionally with the rolled option. Veto: sticky { kind: 'veto' } answer.
           isHiderMember(sessionId)
           && resource.data.status == 'pending'
