@@ -24,6 +24,17 @@ function isOwedReward(question: PendingQuestionRecord): boolean {
   );
 }
 
+async function revertCardRewardOwed(sessionId: string, questionId: string): Promise<void> {
+  try {
+    await updatePendingQuestion(sessionId, questionId, { cardReward: "owed" });
+  } catch (revertError) {
+    captureException(revertError, {
+      firestore_op: "write:cardRewardRevert",
+      pendingQuestionId: questionId,
+    });
+  }
+}
+
 export function useCardRewardReconciler(params: {
   sessionId: string | null;
   enabled: boolean;
@@ -56,17 +67,25 @@ export function useCardRewardReconciler(params: {
 
   const markedRef = useRef(new Set<string>());
   const exhaustedRef = useRef(new Set<string>());
+  const waitingPickRef = useRef(new Set<string>());
   const attemptsRef = useRef(new Map<string, number>());
   const inFlightRef = useRef(new Set<string>());
   const sessionRef = useRef(sessionId);
+  const economyRevisionRef = useRef(economyRevision);
   const [retryTick, setRetryTick] = useState(0);
 
   if (sessionRef.current !== sessionId) {
     sessionRef.current = sessionId;
     markedRef.current.clear();
     exhaustedRef.current.clear();
+    waitingPickRef.current.clear();
     attemptsRef.current.clear();
     inFlightRef.current.clear();
+  }
+
+  if (economyRevisionRef.current !== economyRevision) {
+    economyRevisionRef.current = economyRevision;
+    waitingPickRef.current.clear();
   }
 
   useEffect(() => {
@@ -78,7 +97,8 @@ export function useCardRewardReconciler(params: {
       (question) =>
         isOwedReward(question) &&
         !markedRef.current.has(question.id) &&
-        !exhaustedRef.current.has(question.id),
+        !exhaustedRef.current.has(question.id) &&
+        !waitingPickRef.current.has(question.id),
     );
     if (owed.length === 0) {
       return;
@@ -102,7 +122,7 @@ export function useCardRewardReconciler(params: {
     void (async () => {
       let shouldRetry = false;
       for (const question of owed) {
-        if (inFlightRef.current.has(question.id)) {
+        if (inFlightRef.current.has(question.id) || waitingPickRef.current.has(question.id)) {
           continue;
         }
         inFlightRef.current.add(question.id);
@@ -126,14 +146,7 @@ export function useCardRewardReconciler(params: {
               question.cardKeep,
             );
           } catch (error) {
-            try {
-              await updatePendingQuestion(sessionId, question.id, { cardReward: "owed" });
-            } catch (revertError) {
-              captureException(revertError, {
-                firestore_op: "write:cardRewardRevert",
-                pendingQuestionId: question.id,
-              });
-            }
+            await revertCardRewardOwed(sessionId, question.id);
             if (recordFailure(question.id, error)) {
               shouldRetry = true;
             }
@@ -141,26 +154,13 @@ export function useCardRewardReconciler(params: {
           }
 
           if (result?.granted === false) {
-            try {
-              await updatePendingQuestion(sessionId, question.id, { cardReward: "owed" });
-            } catch (revertError) {
-              captureException(revertError, {
-                firestore_op: "write:cardRewardRevert",
-                pendingQuestionId: question.id,
-              });
-            }
+            waitingPickRef.current.add(question.id);
+            await revertCardRewardOwed(sessionId, question.id);
             continue;
           }
 
           if (!result?.granted) {
-            try {
-              await updatePendingQuestion(sessionId, question.id, { cardReward: "owed" });
-            } catch (revertError) {
-              captureException(revertError, {
-                firestore_op: "write:cardRewardRevert",
-                pendingQuestionId: question.id,
-              });
-            }
+            await revertCardRewardOwed(sessionId, question.id);
             if (recordFailure(question.id, new Error("card reward reconcile missed"))) {
               shouldRetry = true;
             }
@@ -183,6 +183,6 @@ export function useCardRewardReconciler(params: {
         });
       }
     })();
-    // economyRevision retriggers a blocked pick once the hand moves on.
+    // economyRevision clears waitingPickRef and retriggers after the hand moves.
   }, [enabled, economyRevision, pendingQuestions, retryTick, sessionId]);
 }

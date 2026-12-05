@@ -182,6 +182,17 @@ describe("useCardRewardReconciler", () => {
     });
     expect(onExhausted).not.toHaveBeenCalled();
 
+    // Snapshot churn after revert must not re-claim until the hand moves.
+    rerender({
+      pendingQuestions: [owedQuestion()],
+      economyRevision: 0,
+      enabled: true,
+    });
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(applyAnswerReward).toHaveBeenCalledTimes(1);
+
     rerender({
       pendingQuestions: [owedQuestion()],
       economyRevision: 1,
