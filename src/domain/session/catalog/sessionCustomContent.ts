@@ -1,5 +1,5 @@
 import type { LatLngTuple } from "../../geometry/gameArea/geometry";
-import { type PoiPinCategoryId, parsePoiPinCategory } from "../../map/poiPinCategories";
+import { type PoiPinCategoryId, parsePoiPinCategory } from "../../map/annotations/poiPinCategories";
 import type { MatchingCategoryId } from "../../questions/matchingQuestions";
 
 export type MatchingAdminLevel = 4 | 6 | 8 | 9;

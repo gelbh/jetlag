@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { createTestPinAnnotation } from "../../test/fixtures/sessions";
-import { MATCHING_CATEGORIES } from "../questions/matching/matchingCatalog";
-import { TENTACLE_LOCATION_CATEGORY_IDS } from "../questions/tentacleQuestions";
+import { createTestPinAnnotation } from "../../../test/fixtures/sessions";
+import { MATCHING_CATEGORIES } from "../../questions/matching/matchingCatalog";
+import { TENTACLE_LOCATION_CATEGORY_IDS } from "../../questions/tentacleQuestions";
 import {
   POI_PIN_CATEGORIES,
   type PoiPinCategoryId,

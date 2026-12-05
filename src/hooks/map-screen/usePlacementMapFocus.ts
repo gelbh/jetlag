@@ -7,8 +7,8 @@ import {
 import { gameAreaToBoundingBox } from "../../domain/geometry/gameArea/gameAreaBounds";
 import type { LatLngTuple } from "../../domain/geometry/gameArea/geometry";
 import type { GameArea } from "../../domain/map/annotations";
+import type { MapDraftOverlay } from "../../domain/map/annotations/mapDraftOverlay";
 import type { MapBoundsExpression } from "../../domain/map/mapBounds";
-import type { MapDraftOverlay } from "../../domain/map/mapDraftOverlay";
 import {
   computePlacementCameraTarget,
   type PlacementCameraDraftState,

@@ -1,6 +1,6 @@
 import type { FeatureCollection, LineString } from "geojson";
 import { memo, useCallback, useMemo, useState } from "react";
-import { MAP_ANNOTATION_COLORS } from "@/domain/map/mapAnnotationColors";
+import { MAP_ANNOTATION_COLORS } from "@/domain/map/annotations/mapAnnotationColors";
 import type {
   TransitRealtimeSnapshot,
   TransitRouteMode,

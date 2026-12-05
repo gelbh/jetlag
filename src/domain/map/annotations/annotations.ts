@@ -1,52 +1,52 @@
 import type { Feature, LineString, MultiPolygon, Point, Polygon } from "geojson";
-import type { GameOutcome } from "../game/foundHider";
-import type { PoiCandidateSource, PoiConfirmStatus } from "../geo/poiCandidate";
-import type { MatchingAnswer, MatchingCategoryId } from "../questions/matchingQuestions";
-import { matchingQuestionLabel } from "../questions/matchingQuestions";
+import type { GameOutcome } from "../../game/foundHider";
+import type { PoiCandidateSource, PoiConfirmStatus } from "../../geo/poiCandidate";
+import type { MatchingAnswer, MatchingCategoryId } from "../../questions/matchingQuestions";
+import { matchingQuestionLabel } from "../../questions/matchingQuestions";
 import type {
   MeasuringAnswer,
   MeasuringLocationCategory,
   MeasuringSubject,
-} from "../questions/measuringQuestions";
-import { measuringQuestionLabel } from "../questions/measuringQuestions";
-import { radarAnnotationSummary } from "../questions/radarQuestions";
-import type { TentacleExtendedCategoryId } from "../questions/tentacleQuestions";
-import { tentacleAnnotationSummary } from "../questions/tentacleQuestions";
+} from "../../questions/measuringQuestions";
+import { measuringQuestionLabel } from "../../questions/measuringQuestions";
+import { radarAnnotationSummary } from "../../questions/radarQuestions";
+import type { TentacleExtendedCategoryId } from "../../questions/tentacleQuestions";
+import { tentacleAnnotationSummary } from "../../questions/tentacleQuestions";
 import type {
   ThermometerAnswer,
   ThermometerDistanceOptionMiles,
-} from "../questions/thermometerQuestions";
-import { thermometerQuestionPrompt } from "../questions/thermometerQuestions";
-import type { RegionPackId } from "../regions/regionPack";
-import type { CastleSiegeArena } from "../session/castleSiege/arena";
-import type { CastleSiegeDials } from "../session/castleSiege/dials";
-import type { SessionMode } from "../session/castleSiege/mode";
+} from "../../questions/thermometerQuestions";
+import { thermometerQuestionPrompt } from "../../questions/thermometerQuestions";
+import type { RegionPackId } from "../../regions/regionPack";
+import type { CastleSiegeArena } from "../../session/castleSiege/arena";
+import type { CastleSiegeDials } from "../../session/castleSiege/dials";
+import type { SessionMode } from "../../session/castleSiege/mode";
 import type {
   CastleSiegeBorderLine,
   CastleSiegeCoinAssignment,
-} from "../session/castleSiege/pregame";
-import type { CastleSiegeRoles } from "../session/castleSiege/teamRole";
-import type { SessionCustomMeasureGeometry } from "../session/catalog/customMeasureGeometry";
+} from "../../session/castleSiege/pregame";
+import type { CastleSiegeRoles } from "../../session/castleSiege/teamRole";
+import type { SessionCustomMeasureGeometry } from "../../session/catalog/customMeasureGeometry";
 import type {
   CustomMatchingAreasByLevel,
   SessionCustomCategory,
   SessionCustomLocationPin,
-} from "../session/catalog/sessionCustomContent";
-import type { EndGameTruthAnchor } from "../session/hiding/endGameTruthAnchors";
-import type { MemberRoles } from "../session/players/playerRole";
-import type { RoleGates } from "../session/players/roleGates";
-import type { GameSize } from "../session/size/gameSize";
-import type { DistanceUnit } from "./distance";
-import { DEFAULT_RADIUS_METERS } from "./distance";
-import type { MapTool } from "./mapToolTypes";
+} from "../../session/catalog/sessionCustomContent";
+import type { EndGameTruthAnchor } from "../../session/hiding/endGameTruthAnchors";
+import type { MemberRoles } from "../../session/players/playerRole";
+import type { RoleGates } from "../../session/players/roleGates";
+import type { GameSize } from "../../session/size/gameSize";
+import type { DistanceUnit } from "../distance";
+import { DEFAULT_RADIUS_METERS } from "../distance";
+import type { MapTool } from "../mapToolTypes";
+import type { TransitStationFilter } from "../transit";
 import type { PoiPinCategoryId } from "./poiPinCategories";
-import type { TransitStationFilter } from "./transit";
 
-export type { SessionMode } from "../session/castleSiege/mode";
-export type { CastleSiegeRoles, CastleSiegeTeamRole } from "../session/castleSiege/teamRole";
-export type { EndGameTruthAnchor } from "../session/hiding/endGameTruthAnchors";
-export type { MemberRoles, PlayerRole } from "../session/players/playerRole";
-export type { GameSize } from "../session/size/gameSize";
+export type { SessionMode } from "../../session/castleSiege/mode";
+export type { CastleSiegeRoles, CastleSiegeTeamRole } from "../../session/castleSiege/teamRole";
+export type { EndGameTruthAnchor } from "../../session/hiding/endGameTruthAnchors";
+export type { MemberRoles, PlayerRole } from "../../session/players/playerRole";
+export type { GameSize } from "../../session/size/gameSize";
 
 /** Must match `validAnnotationType` in firestore.rules (drift-guarded by a unit test). */
 export const ANNOTATION_TYPES = [
@@ -277,12 +277,12 @@ export function createAnnotationId(): string {
   return `ann-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
 }
 
-export type { GameOutcome } from "../game/foundHider";
+export type { GameOutcome } from "../../game/foundHider";
 export {
   foundHiderBlocked,
   isFoundHiderPending,
   isRoundComplete,
-} from "../game/foundHider";
+} from "../../game/foundHider";
 export { isActive } from "./annotationActive";
 export {
   annotationSupportsGeometryEdit,

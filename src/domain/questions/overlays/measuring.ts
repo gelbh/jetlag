@@ -7,9 +7,9 @@ import {
   type MeasuringRegionInput,
 } from "../../geometry/measuring/measuringRegions";
 import type { GameArea } from "../../map/annotations";
-import { MAP_ANNOTATION_COLORS } from "../../map/mapAnnotationColors";
+import { MAP_ANNOTATION_COLORS } from "../../map/annotations/mapAnnotationColors";
+import type { MapDraftOverlay } from "../../map/annotations/mapDraftOverlay";
 import type { MapStyle, StreetBasemap } from "../../map/mapBasemaps";
-import type { MapDraftOverlay } from "../../map/mapDraftOverlay";
 import type { PendingQuestionRecord } from "../../session/activity/sessionChat";
 import { measuringPlacesFromMetadata } from "../measuringPlacesFromMetadata";
 import { type OverlayBuildResult, pushBoundaryOverlay } from "./shared";

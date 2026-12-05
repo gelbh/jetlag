@@ -1,7 +1,7 @@
 import type { Feature, MultiPolygon, Polygon } from "geojson";
 import { eliminationFeatureForAnnotation } from "../../geometry/adapter/eliminationMask";
-import { isActive } from "../../map/annotationActive";
 import type { AnnotationRecord, GameArea } from "../../map/annotations";
+import { isActive } from "../../map/annotations/annotationActive";
 import type { PendingQuestionRecord } from "../../session/activity/sessionChat";
 import { resolvePendingAnnotationFromReply } from "../questionResolution/resolvePendingAnnotationFromReply";
 

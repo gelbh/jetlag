@@ -7,8 +7,8 @@ import { POLYGON_PERSIST_OVER_BUDGET_MESSAGE } from "../../geometry/progressive/
 import exysHospitalTentacle from "../../geometry/tentacle/fixtures/exysHospitalTentacle.json";
 import { TENTACLE_POI_MAX } from "../../geometry/tentacle/tentacleGeometryBudgets";
 import type { GameArea, TentaclePoi } from "../../map/annotations";
+import { MAP_ANNOTATION_COLORS } from "../../map/annotations/mapAnnotationColors";
 import { milesToMeters } from "../../map/distance";
-import { MAP_ANNOTATION_COLORS } from "../../map/mapAnnotationColors";
 import type { PendingQuestionRecord } from "../../session/activity/sessionChat";
 import { matchingAnswerFromReplyId, resolveMatchingPendingQuestion } from "./matching";
 import { measuringAnswerFromReplyId, resolveMeasuringPendingQuestion } from "./measuring";

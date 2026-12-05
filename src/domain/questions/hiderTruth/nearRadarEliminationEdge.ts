@@ -4,8 +4,8 @@ import {
   lineEndpointsFromFeature,
   pointFromGeometryFeature,
 } from "../../geometry/gameArea/geometryParsing";
-import { isActive } from "../../map/annotationActive";
 import { type AnnotationRecord, pointToolRadiusFromMetadata } from "../../map/annotations";
+import { isActive } from "../../map/annotations/annotationActive";
 
 export const NEAR_ELIMINATION_EDGE_METERS = 50;
 

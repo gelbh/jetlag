@@ -5,8 +5,8 @@ import {
   prepareMeasuringLineSegments,
 } from "../../geometry/measuring/geometryMeasuring";
 import type { MeasuringRegionInput } from "../../geometry/measuring/measuringRegions";
-import { isActive } from "../../map/annotationActive";
 import type { AnnotationMetadata, AnnotationRecord, GameArea } from "../../map/annotations";
+import { isActive } from "../../map/annotations/annotationActive";
 import type { PendingQuestionRecord } from "../../session/activity/sessionChat";
 import { measuringPlacesFromMetadata } from "../measuringPlacesFromMetadata";
 import { isMeasuringLinearLocation } from "../measuringQuestions";

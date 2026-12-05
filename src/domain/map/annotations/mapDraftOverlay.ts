@@ -1,5 +1,5 @@
 import type { Feature, Polygon as GeoPolygon, MultiPolygon } from "geojson";
-import type { LatLngTuple } from "../geometry/gameArea/geometry";
+import type { LatLngTuple } from "../../geometry/gameArea/geometry";
 
 export interface MapDraftOverlayStyle {
   color?: string;

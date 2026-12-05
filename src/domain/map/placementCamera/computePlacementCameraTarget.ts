@@ -1,7 +1,7 @@
 import { type BoundingBox, gameAreaToBoundingBox } from "../../geometry/gameArea/gameAreaBounds";
 import type { LatLngTuple } from "../../geometry/gameArea/geometry";
 import { radarInsideFromAnswer } from "../../questions";
-import type { MapDraftOverlay } from "../mapDraftOverlay";
+import type { MapDraftOverlay } from "../annotations/mapDraftOverlay";
 import {
   approximatePlayAreaContextMinZoom,
   boundingBoxToBoundsExpression,

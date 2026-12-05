@@ -3,7 +3,7 @@ import type { Feature, Polygon as GeoPolygon, LineString, MultiPolygon, Point } 
 import { memo, useMemo } from "react";
 import type { LatLngTuple } from "@/domain/geometry/gameArea/geometry";
 import type { AnnotationRecord, GameArea } from "@/domain/map/annotations";
-import { MAP_ANNOTATION_COLORS } from "@/domain/map/mapAnnotationColors";
+import { MAP_ANNOTATION_COLORS } from "@/domain/map/annotations/mapAnnotationColors";
 import { buildGeometryEditModel, type GeometryEditModel } from "../helpers/buildGeometryEditModel";
 import { cssPxDashToMapLibre } from "../helpers/cssPxDashToMapLibre";
 import { MapLibreGeoJsonOverlay } from "../helpers/MapLibreGeoJsonOverlay";

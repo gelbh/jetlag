@@ -3,8 +3,8 @@ import type { BoundingBox } from "../../geometry/gameArea/gameAreaBounds";
 import type { LatLngTuple } from "../../geometry/gameArea/geometry";
 import type { RadarAnswer, ThermometerAnswer } from "../../questions";
 import type { GameArea } from "../annotations";
+import type { MapDraftOverlay } from "../annotations/mapDraftOverlay";
 import type { MapBoundsExpression } from "../mapBounds";
-import type { MapDraftOverlay } from "../mapDraftOverlay";
 import type { MapTool } from "../mapToolTypes";
 
 export type PlacementPhase =

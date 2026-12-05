@@ -2,8 +2,8 @@ import type { Feature, Point } from "geojson";
 import { yesNoAnswerOptions } from "../../../components/tools/shared/answers/binaryAnswerOptions";
 import type { LatLngTuple } from "../../../domain/geometry/gameArea/geometry";
 import type { AnnotationRecord } from "../../../domain/map/annotations";
+import { MAP_ANNOTATION_COLORS } from "../../../domain/map/annotations/mapAnnotationColors";
 import type { DistanceUnit } from "../../../domain/map/distance";
-import { MAP_ANNOTATION_COLORS } from "../../../domain/map/mapAnnotationColors";
 import {
   isRadarDistanceOptionUsed,
   isRadarRadiusAllowedForGameSize,

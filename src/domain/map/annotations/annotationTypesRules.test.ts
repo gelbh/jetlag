@@ -3,7 +3,7 @@ import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { ANNOTATION_TYPES } from "./annotations";
 
-const ROOT = resolve(import.meta.dirname, "../../..");
+const ROOT = resolve(import.meta.dirname, "../../../..");
 
 function rulesAnnotationTypes(): string[] {
   const rules = readFileSync(resolve(ROOT, "firestore.rules"), "utf8");

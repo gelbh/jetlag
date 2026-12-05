@@ -11,11 +11,11 @@ import { EMPTY_GEOJSON_FEATURES } from "../../domain/geometry/masks/emptyFeature
 import type { PolygonLodPhase } from "../../domain/geometry/progressive/polygonLod";
 import { buildTentaclePoiAnswerEliminationRegion } from "../../domain/geometry/tentacle/tentacleGeometry";
 import type { GameArea, TentaclePoi } from "../../domain/map/annotations";
-import { MAP_ANNOTATION_COLORS } from "../../domain/map/mapAnnotationColors";
+import { MAP_ANNOTATION_COLORS } from "../../domain/map/annotations/mapAnnotationColors";
+import { getBoundaryPreviewStyle } from "../../domain/map/annotations/mapBoundaryOverlayStyle";
+import type { MapDraftOverlay } from "../../domain/map/annotations/mapDraftOverlay";
+import { tentacleDraftOverlayId } from "../../domain/map/annotations/tentacleDraftOverlay";
 import type { MapStyle, StreetBasemap } from "../../domain/map/mapBasemaps";
-import { getBoundaryPreviewStyle } from "../../domain/map/mapBoundaryOverlayStyle";
-import type { MapDraftOverlay } from "../../domain/map/mapDraftOverlay";
-import { tentacleDraftOverlayId } from "../../domain/map/tentacleDraftOverlay";
 import {
   type RadarAnswer,
   radarShadedInsideFromAnswer,

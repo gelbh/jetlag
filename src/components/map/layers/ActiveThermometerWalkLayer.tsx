@@ -1,8 +1,8 @@
 import { useMemo } from "react";
 import type { LatLngTuple } from "@/domain/geometry/gameArea/geometry";
 import { distanceBetweenPoints } from "@/domain/geometry/gameArea/geometry";
+import { MAP_ANNOTATION_COLORS } from "@/domain/map/annotations/mapAnnotationColors";
 import { type DistanceUnit, formatThermometerWalkProgress } from "@/domain/map/distance";
-import { MAP_ANNOTATION_COLORS } from "@/domain/map/mapAnnotationColors";
 import { getBasemapSurface } from "@/domain/map/mapBasemaps";
 import { cssPxDashToMapLibre } from "../helpers/cssPxDashToMapLibre";
 import { MapLibreGeoJsonOverlay } from "../helpers/MapLibreGeoJsonOverlay";

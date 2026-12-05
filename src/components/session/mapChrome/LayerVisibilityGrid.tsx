@@ -1,6 +1,6 @@
 import { Box } from "@mantine/core";
 import { InsetGroup } from "@/components/ui/entry/entryChrome";
-import { MAP_ANNOTATION_COLORS } from "@/domain/map/mapAnnotationColors";
+import { MAP_ANNOTATION_COLORS } from "@/domain/map/annotations/mapAnnotationColors";
 import type { LayerVisibility } from "@/state/sessionStore";
 import { SettingsToggleRow } from "../settings/SettingsToggleRow";
 

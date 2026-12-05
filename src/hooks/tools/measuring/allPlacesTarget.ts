@@ -1,7 +1,7 @@
 import type { MeasuringPlace } from "@/domain/geo/types";
 import { distanceBetweenPoints, type LatLngTuple } from "@/domain/geometry/gameArea/geometry";
 import type { AnnotationRecord } from "@/domain/map/annotations";
-import { poiPinsForCategory } from "@/domain/map/poiPinCategories";
+import { poiPinsForCategory } from "@/domain/map/annotations/poiPinCategories";
 import {
   type MeasuringFromKind,
   type MeasuringLocationCategory,

@@ -3,8 +3,8 @@ import {
   parseGeometryJson,
   pointFromGeometryFeature,
 } from "../../geometry/gameArea/geometryParsing";
+import { MAP_ANNOTATION_COLORS } from "../../map/annotations/mapAnnotationColors";
 import { DEFAULT_RADIUS_METERS } from "../../map/distance";
-import { MAP_ANNOTATION_COLORS } from "../../map/mapAnnotationColors";
 import type { PendingQuestionRecord } from "../../session/activity/sessionChat";
 import type { OverlayBuildResult } from "./shared";
 

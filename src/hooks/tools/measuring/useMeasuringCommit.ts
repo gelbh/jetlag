@@ -4,7 +4,7 @@ import { persistSlimMeasuringGeometry } from "@/domain/geometry/measuring/measur
 import { buildMeasuringRegions } from "@/domain/geometry/measuring/measuringRegions";
 import { persistEliminationOrDeferPoint } from "@/domain/geometry/progressive/persistEliminationOrDeferPoint";
 import { type AnnotationRecord, isActive } from "@/domain/map/annotations";
-import { MAP_ANNOTATION_COLORS } from "@/domain/map/mapAnnotationColors";
+import { MAP_ANNOTATION_COLORS } from "@/domain/map/annotations/mapAnnotationColors";
 import {
   measuringFromKind,
   measuringFromKindUseCount,

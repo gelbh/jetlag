@@ -1,8 +1,8 @@
 import type { Feature, Polygon as GeoPolygon, LineString, MultiPolygon, Point } from "geojson";
 import type { LatLngTuple } from "@/domain/geometry/gameArea/geometry";
 import type { AnnotationRecord, GameArea } from "@/domain/map/annotations";
+import { MAP_ANNOTATION_COLORS } from "@/domain/map/annotations/mapAnnotationColors";
 import { DEFAULT_RADIUS_METERS } from "@/domain/map/distance";
-import { MAP_ANNOTATION_COLORS } from "@/domain/map/mapAnnotationColors";
 
 export type GeometryEditModel =
   | {

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { MapLibreGeoJsonOverlay } from "@/components/map/helpers/MapLibreGeoJsonOverlay";
 import type { LatLngTuple } from "@/domain/geometry/gameArea/geometry";
-import { MAP_ANNOTATION_COLORS } from "@/domain/map/mapAnnotationColors";
+import { MAP_ANNOTATION_COLORS } from "@/domain/map/annotations/mapAnnotationColors";
 import { HIDING_ZONE_PIN_CHOSEN_MS, resolvePinCircleRadius } from "./hidingZoneDraftPinTravel";
 
 export type HidingZoneDraftCenterPinProps = {

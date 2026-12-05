@@ -1,10 +1,10 @@
 import turfCircle from "@turf/circle";
 import { point as turfPoint } from "@turf/helpers";
 import { deserializeMatchingFeatures } from "@/domain/geo/matchingAdapters";
-import { isActive } from "../../map/annotationActive";
 import type { AnnotationRecord, GameArea } from "../../map/annotations";
+import { isActive } from "../../map/annotations/annotationActive";
+import { MAP_ANNOTATION_COLORS } from "../../map/annotations/mapAnnotationColors";
 import { DEFAULT_RADIUS_METERS } from "../../map/distance";
-import { MAP_ANNOTATION_COLORS } from "../../map/mapAnnotationColors";
 import { answeredRadarCircle } from "../../questions/hiderTruth/nearRadarEliminationEdge";
 import { measuringPlacesFromMetadata } from "../../questions/measuringPlacesFromMetadata";
 import { thermometerShadedSide } from "../../questions/thermometerQuestions";

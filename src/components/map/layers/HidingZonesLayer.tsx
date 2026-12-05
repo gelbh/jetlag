@@ -3,7 +3,7 @@ import type { Feature, Polygon as GeoPolygon } from "geojson";
 import { Fragment, useMemo } from "react";
 import type { LatLngTuple } from "@/domain/geometry/gameArea/geometry";
 import type { AnnotationRecord, GameArea, SessionRecord } from "@/domain/map/annotations";
-import { MAP_ANNOTATION_COLORS } from "@/domain/map/mapAnnotationColors";
+import { MAP_ANNOTATION_COLORS } from "@/domain/map/annotations/mapAnnotationColors";
 import { isNearMeasuringEliminationEdge } from "@/domain/questions/hiderTruth/measuring";
 import {
   isNearRadarEliminationEdge,

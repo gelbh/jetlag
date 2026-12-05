@@ -3,7 +3,7 @@ import { useCallback, useRef, useState } from "react";
 import { DrawPanel } from "../../components/tools/DrawPanel";
 import type { LatLngTuple } from "../../domain/geometry/gameArea/geometry";
 import type { AnnotationRecord } from "../../domain/map/annotations";
-import { MAP_ANNOTATION_COLORS } from "../../domain/map/mapAnnotationColors";
+import { MAP_ANNOTATION_COLORS } from "../../domain/map/annotations/mapAnnotationColors";
 
 const MIN_STROKE_POINTS = 2;
 const MIN_SAMPLE_DELTA = 0.00004;

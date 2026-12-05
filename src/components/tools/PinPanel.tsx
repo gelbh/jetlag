@@ -2,7 +2,7 @@ import {
   POI_PIN_CATEGORIES,
   type PoiPinCategoryId,
   parsePoiPinCategory,
-} from "../../domain/map/poiPinCategories";
+} from "../../domain/map/annotations/poiPinCategories";
 import { SimpleSelectField } from "../ui/forms/GroupedSelectField";
 import { TextAreaField } from "../ui/forms/TextAreaField";
 

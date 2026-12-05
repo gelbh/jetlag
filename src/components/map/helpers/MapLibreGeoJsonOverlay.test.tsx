@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 import type { Polygon } from "geojson";
 import { describe, expect, it, vi } from "vitest";
 import { MOTION_MAP_SHADE_MS } from "@/domain/device/motion/motionTokens";
-import { MAP_ANNOTATION_COLORS } from "@/domain/map/mapAnnotationColors";
+import { MAP_ANNOTATION_COLORS } from "@/domain/map/annotations/mapAnnotationColors";
 import { MapLibreGeoJsonOverlay } from "./MapLibreGeoJsonOverlay";
 import { circleMarkerCollection } from "./mapMarkerFeatures";
 import { polygonGeometryFeature } from "./polygonGeometryFeature";

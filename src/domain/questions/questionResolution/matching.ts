@@ -6,7 +6,7 @@ import {
 import { persistEliminationOrDeferPoint } from "../../geometry/progressive/persistEliminationOrDeferPoint";
 import { persistSlimPolygonFeature } from "../../geometry/progressive/persistSlim";
 import type { AnnotationRecord, GameArea } from "../../map/annotations";
-import { MAP_ANNOTATION_COLORS } from "../../map/mapAnnotationColors";
+import { MAP_ANNOTATION_COLORS } from "../../map/annotations/mapAnnotationColors";
 import type { PendingQuestionRecord } from "../../session/activity/sessionChat";
 import { deferredPointFromPendingPlacement } from "../deferredSeekerPoint";
 import type { MatchingAnswer } from "../matchingQuestions";

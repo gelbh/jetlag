@@ -1,5 +1,5 @@
-import type { LatLngTuple } from "../geometry/kernel/types";
-import { BASE_MEASURING_CATALOG } from "../questions/measuring/measuringCatalog";
+import type { LatLngTuple } from "../../geometry/kernel/types";
+import { BASE_MEASURING_CATALOG } from "../../questions/measuring/measuringCatalog";
 import type { AnnotationRecord } from "./annotations";
 
 type PointMeasuringOption = Extract<

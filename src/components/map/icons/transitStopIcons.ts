@@ -1,4 +1,4 @@
-import { MAP_ANNOTATION_COLORS } from "@/domain/map/mapAnnotationColors";
+import { MAP_ANNOTATION_COLORS } from "@/domain/map/annotations/mapAnnotationColors";
 import type { TransitRouteMode } from "@/domain/map/transit";
 
 const MODE_COLORS: Record<TransitRouteMode, string> = {

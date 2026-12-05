@@ -17,8 +17,8 @@ import { previewBasemapPois } from "@/services/geo/maplibre/previewBasemapPois";
 import { useMapStore } from "@/state/mapStore";
 import type { LatLngTuple } from "../../domain/geometry/gameArea/geometry";
 import { isActive } from "../../domain/map/annotations";
+import { poiPinsForCategory } from "../../domain/map/annotations/poiPinCategories";
 import { formatDistance } from "../../domain/map/distance";
-import { poiPinsForCategory } from "../../domain/map/poiPinCategories";
 import {
   defaultMatchingCategoryId,
   firstAvailableMatchingCategoryId,

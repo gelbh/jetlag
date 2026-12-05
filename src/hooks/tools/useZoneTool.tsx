@@ -3,7 +3,7 @@ import { ZonePanel } from "../../components/tools/ZonePanel";
 import type { LatLngTuple } from "../../domain/geometry/gameArea/geometry";
 import { clipMaskToGameArea, type PolygonFeature } from "../../domain/geometry/kernel";
 import type { AnnotationRecord, GameArea } from "../../domain/map/annotations";
-import { MAP_ANNOTATION_COLORS } from "../../domain/map/mapAnnotationColors";
+import { MAP_ANNOTATION_COLORS } from "../../domain/map/annotations/mapAnnotationColors";
 
 export const ZONE_OUTSIDE_PLAY_AREA_MESSAGE = "That zone doesn't overlap the play area.";
 

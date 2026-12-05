@@ -1,10 +1,10 @@
 import type { ExpressionSpecification } from "maplibre-gl";
+import type { MapStyle, StreetBasemap } from "../mapBasemaps";
+import { getBasemapSurface } from "../mapBasemaps";
+import type { MapPathOptions } from "../mapPathOptions";
+import { computeZoomAdaptiveWeight, quantizeWeight } from "../zoomAdaptiveStrokeWeight";
 import { MAP_ANNOTATION_COLORS } from "./mapAnnotationColors";
-import type { MapStyle, StreetBasemap } from "./mapBasemaps";
-import { getBasemapSurface } from "./mapBasemaps";
 import type { MapDraftOverlayStyle } from "./mapDraftOverlay";
-import type { MapPathOptions } from "./mapPathOptions";
-import { computeZoomAdaptiveWeight, quantizeWeight } from "./zoomAdaptiveStrokeWeight";
 
 const ADMIN_LEVEL_STROKE_WEIGHT: Record<number, number> = {
   4: 2.5,

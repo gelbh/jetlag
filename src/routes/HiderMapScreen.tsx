@@ -45,7 +45,7 @@ import {
   isFoundHiderPending,
   LOCAL_SESSION_ID,
 } from "../domain/map/annotations";
-import { MAP_ANNOTATION_COLORS } from "../domain/map/mapAnnotationColors";
+import { MAP_ANNOTATION_COLORS } from "../domain/map/annotations/mapAnnotationColors";
 import type { MapViewportBounds } from "../domain/map/transitViewport";
 import { resolveHiderTruthReference } from "../domain/questions/hiderTruth/resolveHiderTruthReference";
 import {

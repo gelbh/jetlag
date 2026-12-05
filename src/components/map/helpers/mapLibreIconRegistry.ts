@@ -1,6 +1,6 @@
 import type { Map as MapLibreMap } from "maplibre-gl";
 import { useEffect } from "react";
-import { MAP_ANNOTATION_COLORS } from "@/domain/map/mapAnnotationColors";
+import { MAP_ANNOTATION_COLORS } from "@/domain/map/annotations/mapAnnotationColors";
 import type { TransitRouteMode } from "@/domain/map/transit";
 import { transitStopDivIcon } from "../icons/transitStopIcons";
 import { userLocationIconHtml } from "../icons/userLocationIconHtml";

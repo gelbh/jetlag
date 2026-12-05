@@ -3,8 +3,8 @@ import { filterConfirmedTentaclePois } from "../../domain/geo/poiCandidateAdapte
 import type { MeasuringPlace } from "../../domain/geo/types";
 import type { LatLngTuple } from "../../domain/geometry/gameArea/geometry";
 import type { AnnotationRecord, GameArea, TentaclePoi } from "../../domain/map/annotations";
+import { poiPinsForCategory } from "../../domain/map/annotations/poiPinCategories";
 import type { DistanceUnit } from "../../domain/map/distance";
-import { poiPinsForCategory } from "../../domain/map/poiPinCategories";
 import {
   applyMeasuringFromKind,
   isMeasuringLinearLocation,

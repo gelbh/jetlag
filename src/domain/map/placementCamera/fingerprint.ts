@@ -1,7 +1,7 @@
 import type { Position } from "geojson";
 import type { LatLngTuple } from "../../geometry/gameArea/geometry";
 import { boundingBoxFromPositions } from "../../questions/overlays/draftOverlayBounds";
-import type { MapDraftOverlay } from "../mapDraftOverlay";
+import type { MapDraftOverlay } from "../annotations/mapDraftOverlay";
 import type { MapTool } from "../mapToolTypes";
 import type { PlacementPhase } from "./types";
 
