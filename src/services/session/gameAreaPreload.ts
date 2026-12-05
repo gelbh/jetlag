@@ -24,6 +24,7 @@ import {
 } from "../geo/overpass/adminDivisionAvailability";
 import { fetchAdminDivisionFeaturesInArea } from "../geo/overpass/adminDivisionBoundaries";
 import { fetchMeasuringPlacesInArea } from "../geo/overpass/measuringPlaces";
+import type { OverpassLoad } from "../geo/overpass/overpassLoad";
 import { probePlayAreaCategoryCounts } from "../geo/overpass/playAreaCategoryPresenceProbe";
 import { fetchStaticTransit } from "../transit/transitStatic";
 
@@ -71,7 +72,9 @@ export function preloadMeasuringCategoriesForTests(): readonly MeasuringLocation
 }
 
 /** Preload shares the Overpass pool with user questions but never holds more than one slot. */
-const BACKGROUND_LANE = { priority: "background" } as const;
+function backgroundLane(signal: AbortSignal): Pick<OverpassLoad, "priority" | "signal"> {
+  return { priority: "background", signal };
+}
 
 export function gameAreaPreloadKey(gameArea: GameArea): string {
   return JSON.stringify(gameArea.coordinates);
@@ -79,24 +82,24 @@ export function gameAreaPreloadKey(gameArea: GameArea): string {
 
 function buildPreloadJobs(
   gameArea: GameArea,
-  customMatchingAreas?: CustomMatchingAreasByLevel,
-  regionPackId?: RegionPackId,
+  customMatchingAreas: CustomMatchingAreasByLevel | undefined,
+  regionPackId: RegionPackId | undefined,
+  signal: AbortSignal,
   options?: { includeAdminProbe?: boolean; subregionId?: string },
 ): Array<() => Promise<unknown>> {
-  const jobs: Array<() => Promise<unknown>> = [() => fetchStaticTransit(gameArea, BACKGROUND_LANE)];
+  const lane = backgroundLane(signal);
+  const jobs: Array<() => Promise<unknown>> = [() => fetchStaticTransit(gameArea, lane)];
   const measuringOptions = {
-    ...BACKGROUND_LANE,
+    ...lane,
     ...(options?.subregionId ? { subregionId: options.subregionId } : {}),
   };
 
   if (options?.includeAdminProbe !== false) {
     jobs.push(() =>
-      probeAdminDivisionCounts(gameArea, customMatchingAreas, regionPackId, BACKGROUND_LANE).then(
-        (counts) => {
-          usePreloadStore.getState().setAdminDivisionCounts(gameAreaPreloadKey(gameArea), counts);
-          return counts;
-        },
-      ),
+      probeAdminDivisionCounts(gameArea, customMatchingAreas, regionPackId, lane).then((counts) => {
+        usePreloadStore.getState().setAdminDivisionCounts(gameAreaPreloadKey(gameArea), counts);
+        return counts;
+      }),
     );
   }
 
@@ -106,7 +109,7 @@ function buildPreloadJobs(
         gameArea,
         adminLevel,
         customMatchingAreas?.[adminLevel as MatchingAdminLevel],
-        BACKGROUND_LANE,
+        lane,
       ),
     );
   }
@@ -278,7 +281,7 @@ async function runGameAreaPreload(
   subregionId: string | undefined,
   signal: AbortSignal,
 ): Promise<void> {
-  const jobs = buildPreloadJobs(gameArea, customMatchingAreas, regionPackId, {
+  const jobs = buildPreloadJobs(gameArea, customMatchingAreas, regionPackId, signal, {
     includeAdminProbe: false,
     subregionId,
   });
@@ -301,7 +304,7 @@ async function runGameAreaPreload(
         gameArea,
         customMatchingAreas,
         regionPackId,
-        BACKGROUND_LANE,
+        backgroundLane(signal),
       );
     } catch {
       counts = allAdminDivisionLevelsError();
