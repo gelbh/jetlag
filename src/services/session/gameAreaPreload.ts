@@ -72,7 +72,7 @@ export function preloadMeasuringCategoriesForTests(): readonly MeasuringLocation
 }
 
 /** Preload shares the Overpass pool with user questions but never holds more than one slot. */
-function backgroundLane(signal: AbortSignal): Pick<OverpassLoad, "priority" | "signal"> {
+function backgroundLane(signal: AbortSignal): { priority: "background"; signal: AbortSignal } {
   return { priority: "background", signal };
 }
 
