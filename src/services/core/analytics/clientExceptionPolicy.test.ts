@@ -155,6 +155,23 @@ describe("classifyClientExceptionEvent", () => {
     ).toBe("drop");
   });
 
+  it("drops MapLibre shader-compile failures (PostHog inbox shader noise)", () => {
+    expect(classifyClientExceptionEvent(exc("Error", "Could not compile fragment shader: "))).toBe(
+      "drop",
+    );
+    expect(
+      classifyClientExceptionEvent(exc("Error", "Could not compile vertex shader: oops")),
+    ).toBe("drop");
+    expect(classifyClientExceptionEvent({ message: "Could not compile fragment shader: " })).toBe(
+      "drop",
+    );
+  });
+
+  it("sends unrelated WebGL / map errors", () => {
+    expect(classifyClientExceptionEvent(exc("Error", "Failed to initialize WebGL"))).toBe("send");
+    expect(classifyClientExceptionEvent(exc("Error", "style load failed"))).toBe("send");
+  });
+
   it("sends Firestore missing-or-insufficient-permissions (reopened)", () => {
     expect(
       classifyClientExceptionEvent(exc("FirebaseError", "Missing or insufficient permissions.")),

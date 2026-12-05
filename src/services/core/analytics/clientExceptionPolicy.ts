@@ -1,3 +1,4 @@
+import { isMapLibreShaderCompileFailure } from "@/domain/map/mapLibreShaderCompileFailure";
 import { isExpectedSessionLeaveMessage } from "../../session/sessionLeaveErrors";
 import { isHtml2CanvasUnsupportedColorMessage } from "../capture/html2canvasErrors";
 import {
@@ -88,7 +89,8 @@ function isGenericClientNoiseMessage(message: string): boolean {
     isExpectedJoinUxMessage(message) ||
     isBrowserExtensionNoiseMessage(message) ||
     isAppCheckSoftFailureMessage(message) ||
-    FIREBASE_CALLABLE_INTERNAL_ZERO.test(message)
+    FIREBASE_CALLABLE_INTERNAL_ZERO.test(message) ||
+    isMapLibreShaderCompileFailure(message)
   );
 }
 
