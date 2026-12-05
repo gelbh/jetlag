@@ -8,7 +8,6 @@ import { gameAreaToBoundingBox } from "../../domain/geometry/gameArea/gameAreaBo
 import type { LatLngTuple } from "../../domain/geometry/gameArea/geometry";
 import type { GameArea } from "../../domain/map/annotations";
 import type { MapDraftOverlay } from "../../domain/map/annotations/mapDraftOverlay";
-import type { MapBoundsExpression } from "../../domain/map/mapBounds";
 import {
   computePlacementCameraTarget,
   type PlacementCameraDraftState,
@@ -18,7 +17,8 @@ import {
   shouldReframeWithHysteresis,
   toMapBounds,
   WALK_REFRAME_INTERVAL_MS,
-} from "../../domain/map/placementCamera";
+} from "../../domain/map/camera/placementCamera";
+import type { MapBoundsExpression } from "../../domain/map/mapBounds";
 import type { MapTool } from "../../state/sessionStore";
 
 function draftAnchorForTool(tool: MapTool, draft: PlacementCameraDraftState): LatLngTuple | null {

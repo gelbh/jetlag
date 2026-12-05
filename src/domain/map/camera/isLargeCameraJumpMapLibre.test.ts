@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   MAP_CAMERA_LARGE_JUMP_CENTER_FRACTION,
   MAP_CAMERA_LARGE_JUMP_ZOOM_DELTA,
-} from "../device/motion/motionTokens";
+} from "../../device/motion/motionTokens";
 import { isLargeCameraJumpMapLibre } from "./isLargeCameraJumpMapLibre";
 
 const VIEWPORT_WIDTH_PX = 800;

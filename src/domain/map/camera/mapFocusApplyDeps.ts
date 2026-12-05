@@ -1,4 +1,4 @@
-import type { MapBoundsExpression } from "./mapBounds";
+import type { MapBoundsExpression } from "../mapBounds";
 
 export type MapFocusFitBoundsMode = "once" | "always";
 

@@ -5,8 +5,8 @@ import {
   type MapDraftOverlaySources,
 } from "@/hooks/map-screen/useMapDraftOverlays";
 import { DUBLIN_CITY_GAME_AREA } from "@/test/fixtures/dublinGameArea";
-import { gameAreaToPolygon, safeDifference } from "../../geometry/gameArea/geometry";
-import { toMapBounds } from "../mapBounds";
+import { gameAreaToPolygon, safeDifference } from "../../../geometry/gameArea/geometry";
+import { toMapBounds } from "../../mapBounds";
 import {
   type CameraTarget,
   computePlacementCameraTarget,

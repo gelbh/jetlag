@@ -10,11 +10,11 @@ import {
   PANEL_PEEK_HEIGHT_PX,
 } from "../../domain/device/motion/motionTokens";
 import { tentacleDraftPoiIdFromOverlayId } from "../../domain/map/annotations/tentacleDraftOverlay";
-import { isQuestionDockTool } from "../../domain/map/mapTools";
 import {
   PANEL_PADDING_EXTRA_PX,
   type PlacementViewportFrame,
-} from "../../domain/map/placementCamera";
+} from "../../domain/map/camera/placementCamera";
+import { isQuestionDockTool } from "../../domain/map/mapTools";
 import {
   deferMapToolAnalytics,
   scheduleMapToolSelection,

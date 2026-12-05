@@ -1,4 +1,4 @@
-export { toMapBounds } from "../mapBounds";
+export { toMapBounds } from "../../mapBounds";
 
 export {
   approximatePlayAreaContextMinZoom,

@@ -1,15 +1,15 @@
 import bbox from "@turf/bbox";
 import type { Feature, MultiPolygon, Polygon } from "geojson";
-import { haversineMeters } from "../../geometry/gameArea/distance";
+import { haversineMeters } from "../../../geometry/gameArea/distance";
 import {
   type BoundingBox,
   gameAreaToBoundingBox,
   normalizeBoundingBox,
-} from "../../geometry/gameArea/gameAreaBounds";
-import type { LatLngTuple } from "../../geometry/gameArea/geometry";
-import type { GameArea } from "../annotations";
-import type { MapBoundsExpression } from "../mapBounds";
-import { boundingBoxToBoundsExpression } from "../mapBounds";
+} from "../../../geometry/gameArea/gameAreaBounds";
+import type { LatLngTuple } from "../../../geometry/gameArea/geometry";
+import type { GameArea } from "../../annotations";
+import type { MapBoundsExpression } from "../../mapBounds";
+import { boundingBoxToBoundsExpression } from "../../mapBounds";
 import {
   PADDING_FRACTION,
   PADDING_MAX_METERS,
@@ -143,7 +143,7 @@ export function boundsForPlayArea(gameArea: GameArea): MapBoundsExpression {
   return boundingBoxToBoundsExpression(gameAreaToBoundingBox(gameArea));
 }
 
-export { boundingBoxToBoundsExpression } from "../mapBounds";
+export { boundingBoxToBoundsExpression } from "../../mapBounds";
 
 export function approximatePlayAreaContextMinZoom(
   gameArea: GameArea,

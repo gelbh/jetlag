@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { MapDraftOverlay } from "../annotations/mapDraftOverlay";
+import type { MapDraftOverlay } from "../../annotations/mapDraftOverlay";
 import { placementCameraFingerprint } from "./fingerprint";
 
 const markerOverlay = (id: string, point: [number, number]): MapDraftOverlay => ({

@@ -1,7 +1,7 @@
 import { act, renderHook } from "@testing-library/react";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import type { MapDraftOverlay } from "../../domain/map/annotations/mapDraftOverlay";
-import { placementCameraDraftFromOverlaySources } from "../../domain/map/placementCamera";
+import { placementCameraDraftFromOverlaySources } from "../../domain/map/camera/placementCamera";
 import { DUBLIN_CITY_GAME_AREA } from "../../test/fixtures/dublinGameArea";
 import { buildMapDraftOverlays } from "./useMapDraftOverlays";
 import { usePlacementMapFocus } from "./usePlacementMapFocus";

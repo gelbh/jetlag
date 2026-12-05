@@ -1,8 +1,8 @@
 import type { Position } from "geojson";
-import type { LatLngTuple } from "../../geometry/gameArea/geometry";
-import { boundingBoxFromPositions } from "../../questions/overlays/draftOverlayBounds";
-import type { MapDraftOverlay } from "../annotations/mapDraftOverlay";
-import type { MapTool } from "../mapToolTypes";
+import type { LatLngTuple } from "../../../geometry/gameArea/geometry";
+import { boundingBoxFromPositions } from "../../../questions/overlays/draftOverlayBounds";
+import type { MapDraftOverlay } from "../../annotations/mapDraftOverlay";
+import type { MapTool } from "../../mapToolTypes";
 import type { PlacementPhase } from "./types";
 
 function isVolatileWalkOverlay(overlay: MapDraftOverlay): boolean {

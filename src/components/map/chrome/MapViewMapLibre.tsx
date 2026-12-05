@@ -12,22 +12,22 @@ import "@/styles/map-touch-gestures.css";
 import mapLibreWorkerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
 import { mapLibreRuntimeOptions } from "@/domain/device/perf/mapLibreRuntimeOptions";
 import { isUsableMapBounds } from "@/domain/geometry/gameArea/geometry";
-import { choosePlacementCameraMotion } from "@/domain/map/choosePlacementCameraMotion";
-import { computeFramedCenterZoomMapLibre } from "@/domain/map/computeFramedCenterZoomMapLibre";
+import { choosePlacementCameraMotion } from "@/domain/map/camera/choosePlacementCameraMotion";
+import { computeFramedCenterZoomMapLibre } from "@/domain/map/camera/computeFramedCenterZoomMapLibre";
+import { focusBoundsToLngLatBounds } from "@/domain/map/camera/focusBoundsToLngLatBounds";
+import { isLargeCameraJumpMapLibre } from "@/domain/map/camera/isLargeCameraJumpMapLibre";
+import { MAP_CAMERA_HOME_ORIENTATION } from "@/domain/map/camera/mapCameraHome";
+import { mapFocusApplyDependencyKeys } from "@/domain/map/camera/mapFocusApplyDeps";
+import { shouldApplyMapFocus } from "@/domain/map/camera/mapFocusPolicy";
+import { resolveMapPitchDegrees } from "@/domain/map/camera/resolveMapPitchDegrees";
+import { stopMapCameraEase } from "@/domain/map/camera/stopMapCameraEase";
 import { DEFAULT_MAP_CENTER, DEFAULT_MAP_LNGLAT } from "@/domain/map/defaultMapCenter";
-import { focusBoundsToLngLatBounds } from "@/domain/map/focusBoundsToLngLatBounds";
-import { isLargeCameraJumpMapLibre } from "@/domain/map/isLargeCameraJumpMapLibre";
 import { getBasemapSurface, getMapLibreStyle } from "@/domain/map/mapBasemaps";
-import { MAP_CAMERA_HOME_ORIENTATION } from "@/domain/map/mapCameraHome";
-import { mapFocusApplyDependencyKeys } from "@/domain/map/mapFocusApplyDeps";
-import { shouldApplyMapFocus } from "@/domain/map/mapFocusPolicy";
 import {
   attachMapLibreShaderCompileWindowListener,
   isMapLibreShaderCompileFailure,
 } from "@/domain/map/mapLibreShaderCompileFailure";
 import { attachMapWebGlContextLostListener } from "@/domain/map/mapWebGlContextLoss";
-import { resolveMapPitchDegrees } from "@/domain/map/resolveMapPitchDegrees";
-import { stopMapCameraEase } from "@/domain/map/stopMapCameraEase";
 import { useMotionProfile } from "@/hooks/motion/useMotionProfile";
 import { captureMapWebGlContextLostOnce } from "@/services/core/analytics/clientErrors";
 import { registerMapLibreMap } from "@/services/geo/maplibre/mapLibreMapRegistry";

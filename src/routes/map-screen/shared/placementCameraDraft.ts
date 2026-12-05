@@ -1,4 +1,4 @@
-import type { PlacementCameraDraftState } from "@/domain/map/placementCamera";
+import type { PlacementCameraDraftState } from "@/domain/map/camera/placementCamera";
 
 type ToolDraftSlice = {
   radar: {

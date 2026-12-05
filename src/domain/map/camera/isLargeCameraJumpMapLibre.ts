@@ -2,7 +2,7 @@ import type { LngLatLike, Map as MapLibreMap } from "maplibre-gl";
 import {
   MAP_CAMERA_LARGE_JUMP_CENTER_FRACTION,
   MAP_CAMERA_LARGE_JUMP_ZOOM_DELTA,
-} from "../device/motion/motionTokens";
+} from "../../device/motion/motionTokens";
 
 /** MapLibre equivalent of {@link isLargeCameraJump} (same thresholds). */
 export function isLargeCameraJumpMapLibre(
