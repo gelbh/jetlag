@@ -245,4 +245,10 @@ export async function selectDrawTool(page: Page, toolName: "Pin" | "Zone") {
     }
   });
   await page.getByRole("menuitemradio", { name: toolName }).click();
+  // setActiveTool is deferred past paint; wait for the panel before map clicks.
+  const ready =
+    toolName === "Pin"
+      ? page.getByText(/Tap the map to place a note/i)
+      : page.getByText(/Tap the map to add vertices/i);
+  await expect(ready).toBeVisible({ timeout: 15_000 });
 }
