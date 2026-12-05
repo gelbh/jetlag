@@ -162,6 +162,43 @@ describe("coastline lookup", () => {
     });
   });
 
+  it("forwards options.signal into enrich Overpass when createEnrichTask is absent", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => ({
+        ok: true,
+        json: async () => ({
+          source: "overpass",
+          segments: [packSegment],
+        }),
+      })),
+    );
+
+    const controller = new AbortController();
+    const queryOverpass = vi
+      .spyOn(overpassClient, "queryOverpass")
+      .mockImplementation(() => new Promise(() => {}));
+
+    const enrich = vi.fn();
+    const prepared = await fetchPreparedCoastlineSegments(sampleGameArea, {
+      regionPackId: "dublin",
+      onEnrich: enrich,
+      signal: controller.signal,
+      priority: "background",
+    });
+
+    expect(prepared.segments).toHaveLength(1);
+    await vi.waitFor(() => {
+      expect(queryOverpass).toHaveBeenCalled();
+    });
+    const overpassSignal = queryOverpass.mock.calls.at(-1)?.[1]?.signal;
+    expect(overpassSignal).toBe(controller.signal);
+    expect(overpassSignal?.aborted).toBe(false);
+
+    controller.abort();
+    expect(overpassSignal?.aborted).toBe(true);
+  });
+
   it("filters dropped pack loops before merging Overpass coastline", async () => {
     const harbourLoop: Feature<LineString> = {
       type: "Feature",

@@ -1,6 +1,7 @@
 import { expandBoundingBox } from "@/domain/geometry/gameArea/gameAreaBounds";
 import { distanceBetweenPoints, type LatLngTuple } from "@/domain/geometry/gameArea/geometry";
 import type { TentaclePoi } from "@/domain/map/annotations";
+import type { LoadPriority } from "@/domain/progress/progressTree";
 import {
   type TentacleExtendedCategoryId,
   tentacleCategoryOverpassSelectors,
@@ -232,6 +233,8 @@ export type FetchTentaclePoisOptions = {
   /** Pack subregion (e.g. Australia `stateId`) for bandwidth-scoped POI slices. */
   subregionId?: string;
   onEnrich?: (pois: TentaclePoi[]) => void;
+  priority?: LoadPriority;
+  signal?: AbortSignal;
 } & PackThenOverpassProgress;
 
 function withManualPins(mergedOverpass: TentaclePoi[], pinPois: TentaclePoi[]): TentaclePoi[] {
@@ -324,11 +327,21 @@ export async function fetchTentaclePois(
   };
 
   if (bundledPois.length > 0 && options?.onEnrich) {
-    enrichInBackground(options.createEnrichTask, searchSpec, mergeWithOverpass, (merged) => {
-      options.onEnrich?.(merged);
-    });
+    enrichInBackground(
+      options.createEnrichTask,
+      searchSpec,
+      mergeWithOverpass,
+      (merged) => {
+        options.onEnrich?.(merged);
+      },
+      { priority: options.priority, signal: options.signal },
+    );
     return withManualPins(bundledPois, pinPois);
   }
 
-  return mergeWithOverpass(overpassLoadFromTask(task, searchSpec));
+  return mergeWithOverpass(
+    task
+      ? overpassLoadFromTask(task, searchSpec)
+      : { priority: options?.priority, signal: options?.signal },
+  );
 }

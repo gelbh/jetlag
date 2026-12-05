@@ -8,7 +8,7 @@ import {
   prepareMeasuringLineSegments,
 } from "@/domain/geometry/measuring/geometryMeasuring";
 import type { GameArea } from "@/domain/map/annotations";
-import type { ProgressNode } from "@/domain/progress/progressTree";
+import type { LoadPriority, ProgressNode } from "@/domain/progress/progressTree";
 import type { RegionPackId } from "@/domain/regions/regionPack";
 import { yieldToMain } from "../../core/progress/yieldToMain";
 import {
@@ -35,6 +35,8 @@ import { loadBundledCoastlinePack, mergeCoastlineSegments } from "./regionPackCo
 export interface FetchCoastlineOptions extends PackThenOverpassProgress {
   regionPackId?: RegionPackId;
   onEnrich?: (prepared: PreparedLinearSegments) => void;
+  priority?: LoadPriority;
+  signal?: AbortSignal;
 }
 
 export function buildCoastlineQueryForBbox(bbox: OverpassBbox): string {
@@ -165,12 +167,15 @@ export async function fetchPreparedCoastlineSegments(
         return merged;
       },
       (merged) => options.onEnrich?.(merged),
+      { priority: options.priority, signal: options.signal },
     );
     return prepared;
   }
 
   const prepareNode = task?.stage(COASTLINE_SEGMENTS_STAGE);
-  const load = overpassLoadFromTask(task, searchSpec);
+  const load = task
+    ? overpassLoadFromTask(task, searchSpec)
+    : { priority: options?.priority, signal: options?.signal };
   return getOrFetchCached(
     coastlineSegmentsCacheKey(gameArea),
     (context) =>
