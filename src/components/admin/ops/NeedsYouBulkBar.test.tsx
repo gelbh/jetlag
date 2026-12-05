@@ -68,15 +68,14 @@ function rowFor(incident: IncidentRecord, kind: NeedsYouRow["kind"] = "incident"
 }
 
 describe("NeedsYouBulkBar", () => {
-  it("copies the triage prompt for open PostHog alerts", async () => {
+  it("copies the triage prompt for visible open PostHog alerts", async () => {
     const copyFn = vi.fn().mockResolvedValue(true);
     const incident = posthogIncident("posthog-1");
     renderWithAppUi(
       <NeedsYouBulkBar
         rows={[rowFor(incident)]}
         selectedKeys={new Set()}
-        incidents={[incident]}
-        onSelectionClear={() => {}}
+        onSelectionChange={() => {}}
         copyFn={copyFn}
       />,
     );
@@ -86,20 +85,32 @@ describe("NeedsYouBulkBar", () => {
     expect(String(copyFn.mock.calls[0]?.[0])).toContain("boom");
   });
 
-  it("disables copy when there are no open PostHog alerts", () => {
+  it("disables copy when there are no visible open PostHog alerts", () => {
     renderWithAppUi(
       <NeedsYouBulkBar
         rows={[]}
         selectedKeys={new Set()}
-        incidents={[]}
-        onSelectionClear={() => {}}
+        onSelectionChange={() => {}}
         copyFn={async () => true}
       />,
     );
     expect(screen.getByRole("button", { name: "Copy agent triage prompt" })).toBeDisabled();
   });
 
-  it("bulk suppress updates only PostHog incidents and continues after a failure", async () => {
+  it("counts only PostHog rows in the selection label", () => {
+    const posthogA = posthogIncident("posthog-a");
+    const player = playerIncident("player-1");
+    renderWithAppUi(
+      <NeedsYouBulkBar
+        rows={[rowFor(posthogA), rowFor(player)]}
+        selectedKeys={new Set([`incident:${posthogA.id}`, `incident:${player.id}`])}
+        onSelectionChange={() => {}}
+      />,
+    );
+    expect(screen.getByText("1 selected")).toBeInTheDocument();
+  });
+
+  it("bulk suppress updates only PostHog incidents and keeps failed keys selected", async () => {
     const updateStatusFn = vi
       .fn()
       .mockResolvedValueOnce({ status: "dismissed" })
@@ -107,15 +118,14 @@ describe("NeedsYouBulkBar", () => {
     const posthogA = posthogIncident("posthog-a");
     const posthogB = posthogIncident("posthog-b");
     const player = playerIncident("player-1");
-    const clear = vi.fn();
+    const onSelectionChange = vi.fn();
     renderWithAppUi(
       <NeedsYouBulkBar
         rows={[rowFor(posthogA), rowFor(posthogB), rowFor(player)]}
         selectedKeys={
           new Set([`incident:${posthogA.id}`, `incident:${posthogB.id}`, `incident:${player.id}`])
         }
-        incidents={[posthogA, posthogB, player]}
-        onSelectionClear={clear}
+        onSelectionChange={onSelectionChange}
         updateStatusFn={updateStatusFn}
       />,
     );
@@ -127,27 +137,22 @@ describe("NeedsYouBulkBar", () => {
     expect(updateStatusFn).toHaveBeenCalledWith("posthog-b", "dismissed");
     expect(updateStatusFn).not.toHaveBeenCalledWith("player-1", expect.anything());
     await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("1 updated, 1 failed"));
-    expect(clear).toHaveBeenCalled();
+    expect(onSelectionChange).toHaveBeenCalledWith(new Set(["incident:posthog-b"]));
   });
 
-  it("toasts when selection has no PostHog incidents", () => {
-    const updateStatusFn = vi.fn();
+  it("hides bulk actions when selection has no PostHog incidents", () => {
     renderWithAppUi(
       <NeedsYouBulkBar
         rows={[rowFor(playerIncident("player-1"))]}
         selectedKeys={new Set(["incident:player-1"])}
-        incidents={[playerIncident("player-1")]}
-        onSelectionClear={() => {}}
-        updateStatusFn={updateStatusFn}
+        onSelectionChange={() => {}}
       />,
     );
-    fireEvent.click(screen.getByRole("button", { name: "Suppress…" }));
-    expect(updateStatusFn).not.toHaveBeenCalled();
-    expect(screen.getByRole("alert")).toHaveTextContent("Select at least one PostHog alert");
+    expect(screen.queryByRole("button", { name: "Suppress…" })).toBeNull();
+    expect(screen.queryByText(/selected/)).toBeNull();
   });
 
-  it("skips preload rows in bulk", () => {
-    const updateStatusFn = vi.fn();
+  it("hides bulk actions for preload-only selection", () => {
     const incident = posthogIncident("posthog-1");
     const preloadRow: NeedsYouRow = {
       key: "preload:req-1",
@@ -167,13 +172,10 @@ describe("NeedsYouBulkBar", () => {
       <NeedsYouBulkBar
         rows={[preloadRow]}
         selectedKeys={new Set(["preload:req-1"])}
-        incidents={[incident]}
-        onSelectionClear={() => {}}
-        updateStatusFn={updateStatusFn}
+        onSelectionChange={() => {}}
       />,
     );
-    fireEvent.click(screen.getByRole("button", { name: "Suppress…" }));
-    expect(updateStatusFn).not.toHaveBeenCalled();
+    expect(screen.queryByRole("button", { name: "Suppress…" })).toBeNull();
   });
 
   it("exposes the empty prompt constant for callers", () => {

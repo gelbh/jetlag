@@ -290,6 +290,19 @@ export function AdminDeskTable({
     if (onSessions) setNeedsSelectedKeys(new Set());
   }, [onSessions]);
 
+  useEffect(() => {
+    const visible = new Set(tables.needsRows.map((row) => row.key));
+    setNeedsSelectedKeys((prev) => {
+      let changed = false;
+      const next = new Set<string>();
+      for (const key of prev) {
+        if (visible.has(key)) next.add(key);
+        else changed = true;
+      }
+      return changed ? next : prev;
+    });
+  }, [tables.needsRows]);
+
   const tabs = (
     <DeskTabs
       tab={tab}
@@ -394,8 +407,7 @@ export function AdminDeskTable({
             <NeedsYouBulkBar
               rows={tables.needsRows}
               selectedKeys={needsSelectedKeys}
-              incidents={tables.incidents}
-              onSelectionClear={() => setNeedsSelectedKeys(new Set())}
+              onSelectionChange={setNeedsSelectedKeys}
             />
             <AdminDataTable
               columns={tables.needsColumns}

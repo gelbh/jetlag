@@ -92,7 +92,17 @@ test("sweep closes resolved and suppressed issues, leaves active and missing one
   const db = mockDb({
     "posthog-a": alertIncident("a"),
     "posthog-b": alertIncident("b"),
-    "posthog-c": alertIncident("c"),
+    "posthog-c": alertIncident("c", {
+      posthogIssue: {
+        id: "c",
+        name: "TypeError",
+        url: null,
+        description: "kept from ingest",
+        firstSeen: "2026-01-01T00:00:00.000Z",
+        lastSeen: "2026-01-02T00:00:00.000Z",
+        occurrences: 3,
+      },
+    }),
     "posthog-d": alertIncident("d"),
   });
   const fetch = fakeFetch({ a: "resolved", b: "suppressed", c: "active" });
@@ -105,10 +115,9 @@ test("sweep closes resolved and suppressed issues, leaves active and missing one
   assert.equal(db._incidents.get("posthog-c").status, "open");
   assert.equal(db._incidents.get("posthog-d").status, "open");
   assert.equal(db._updates.filter((update) => update.status).length, 2);
-  assert.equal(db._incidents.get("posthog-c").posthogIssue.description, null);
-  assert.equal(db._incidents.get("posthog-c").posthogIssue.firstSeen, null);
-  assert.equal(db._incidents.get("posthog-c").posthogIssue.lastSeen, null);
-  assert.equal("occurrences" in db._incidents.get("posthog-c").posthogIssue, false);
+  assert.equal(db._incidents.get("posthog-c").posthogIssue.description, "kept from ingest");
+  assert.equal(db._incidents.get("posthog-c").posthogIssue.firstSeen, "2026-01-01T00:00:00.000Z");
+  assert.equal(db._incidents.get("posthog-c").posthogIssue.occurrences, 3);
   assert.equal("description" in db._incidents.get("posthog-d").posthogIssue, false);
   assert.ok(db._messages.every((m) => m.createdByUid === POSTHOG_SWEEP_UID));
   assert.equal(fetch.calls[0].init.headers.Authorization, "Bearer phx_test");

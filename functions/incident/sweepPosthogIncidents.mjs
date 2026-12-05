@@ -16,19 +16,44 @@ const TARGET_STATUS = {
 };
 
 /**
+ * Merge PostHog GET body into stored `posthogIssue`. Absent keys keep existing values;
+ * present valid values overwrite; explicit `null` clears string fields.
+ *
  * @param {Record<string, unknown>} existing
  * @param {Record<string, unknown>} body
  */
 export function enrichPosthogIssueFromBody(existing, body) {
   const next = {
     id: existing.id,
-    name: typeof body.name === "string" && body.name.trim() ? body.name : existing.name,
+    name: existing.name,
     url: existing.url ?? null,
-    description: typeof body.description === "string" ? body.description : null,
-    firstSeen: typeof body.first_seen === "string" ? body.first_seen : null,
-    lastSeen: typeof body.last_seen === "string" ? body.last_seen : null,
+    description: existing.description ?? null,
+    firstSeen: existing.firstSeen ?? null,
+    lastSeen: existing.lastSeen ?? null,
   };
-  if (typeof body.occurrences === "number" && Number.isFinite(body.occurrences)) {
+  if (typeof existing.occurrences === "number" && Number.isFinite(existing.occurrences)) {
+    next.occurrences = existing.occurrences;
+  }
+  if ("name" in body && typeof body.name === "string" && body.name.trim()) {
+    next.name = body.name;
+  }
+  if ("url" in body) {
+    next.url = typeof body.url === "string" && body.url.startsWith("https://") ? body.url : null;
+  }
+  if ("description" in body) {
+    next.description = typeof body.description === "string" ? body.description : null;
+  }
+  if ("first_seen" in body) {
+    next.firstSeen = typeof body.first_seen === "string" ? body.first_seen : null;
+  }
+  if ("last_seen" in body) {
+    next.lastSeen = typeof body.last_seen === "string" ? body.last_seen : null;
+  }
+  if (
+    "occurrences" in body &&
+    typeof body.occurrences === "number" &&
+    Number.isFinite(body.occurrences)
+  ) {
     next.occurrences = body.occurrences;
   }
   return next;

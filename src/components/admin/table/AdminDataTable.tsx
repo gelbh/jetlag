@@ -85,6 +85,7 @@ export function AdminDataTable<Row>({
     visibleKeys.every((key) => selection!.selectedKeys.has(key));
   const someVisibleSelected =
     Boolean(selection) && visibleKeys.some((key) => selection!.selectedKeys.has(key));
+  const accentOnFirstDataCell = selection == null;
 
   const cycleSort = (id: string) => {
     const current = prefs.sort;
@@ -123,20 +124,26 @@ export function AdminDataTable<Row>({
     selection.onChange(next);
   };
 
-  const checkboxCell = (content: ReactNode, index: number, opts?: { header?: boolean }) => (
+  const leadingCell = (content: ReactNode, opts: { header: boolean; openSelected?: boolean }) => (
     <Box
-      component={opts?.header ? "th" : "td"}
-      scope={opts?.header ? "col" : undefined}
+      component={opts.header ? "th" : "td"}
+      scope={opts.header ? "col" : undefined}
       style={{
-        position: opts?.header ? "sticky" : undefined,
-        top: opts?.header ? 0 : undefined,
-        zIndex: opts?.header ? 1 : undefined,
-        background: opts?.header ? "var(--color-surface-panel)" : undefined,
-        height: opts?.header ? 34 : rowHeight,
+        position: opts.header ? "sticky" : undefined,
+        top: opts.header ? 0 : undefined,
+        zIndex: opts.header ? 1 : undefined,
+        background: opts.header
+          ? "var(--color-surface-panel)"
+          : opts.openSelected
+            ? "var(--color-flag-soft)"
+            : undefined,
+        boxShadow:
+          !opts.header && opts.openSelected ? "inset 3px 0 0 var(--color-flag)" : undefined,
+        height: opts.header ? 34 : rowHeight,
         width: 36,
         padding: "0 8px",
         borderBottom: DESK_HAIRLINE,
-        borderLeft: index > 0 ? cellSeparator : undefined,
+        borderRight: cellSeparator,
         verticalAlign: "middle",
       }}
     >
@@ -158,7 +165,7 @@ export function AdminDataTable<Row>({
         <thead>
           <tr>
             {selection
-              ? checkboxCell(
+              ? leadingCell(
                   <input
                     type="checkbox"
                     aria-label="Select all visible rows"
@@ -169,14 +176,12 @@ export function AdminDataTable<Row>({
                     onChange={toggleAllVisible}
                     onClick={(event) => event.stopPropagation()}
                   />,
-                  0,
                   { header: true },
                 )
               : null}
             {visible.map((column, index) => {
               const sortable = Boolean(column.sortValue);
               const active = prefs.sort?.id === column.id ? prefs.sort : null;
-              const borderIndex = selection ? index + 1 : index;
               return (
                 <Box
                   component="th"
@@ -194,7 +199,7 @@ export function AdminDataTable<Row>({
                     height: 34,
                     padding: 0,
                     borderBottom: DESK_HAIRLINE,
-                    borderLeft: borderIndex > 0 ? cellSeparator : undefined,
+                    borderLeft: index > 0 ? cellSeparator : undefined,
                     textAlign: column.numeric ? "right" : "left",
                     fontSize: 11,
                     fontWeight: 600,
@@ -258,53 +263,40 @@ export function AdminDataTable<Row>({
                 onKeyDown={(event: KeyboardEvent) => onRowKey(event, row)}
                 style={{ cursor: "pointer" }}
               >
-                {selection ? (
+                {selection
+                  ? leadingCell(
+                      <input
+                        type="checkbox"
+                        aria-label={`Select row ${key}`}
+                        checked={checked}
+                        onChange={() => toggleKey(key)}
+                        onClick={(event) => event.stopPropagation()}
+                      />,
+                      { header: false, openSelected: selected },
+                    )
+                  : null}
+                {visible.map((column, index) => (
                   <Box
                     component="td"
+                    key={column.id}
                     style={{
                       height: rowHeight,
-                      width: 36,
-                      padding: "0 8px",
+                      padding: "0 10px",
                       borderBottom: DESK_HAIRLINE,
-                      verticalAlign: "middle",
+                      borderLeft: index > 0 ? cellSeparator : undefined,
+                      whiteSpace: "nowrap",
+                      textAlign: column.numeric ? "right" : "left",
+                      color: muted ? "var(--color-ink-muted)" : "var(--color-ink-secondary)",
                       background: selected ? "var(--color-flag-soft)" : undefined,
-                      boxShadow: selected ? "inset 3px 0 0 var(--color-flag)" : undefined,
+                      boxShadow:
+                        selected && accentOnFirstDataCell && index === 0
+                          ? "inset 3px 0 0 var(--color-flag)"
+                          : undefined,
                     }}
                   >
-                    <input
-                      type="checkbox"
-                      aria-label={`Select row ${key}`}
-                      checked={checked}
-                      onChange={() => toggleKey(key)}
-                      onClick={(event) => event.stopPropagation()}
-                    />
+                    {column.render(row)}
                   </Box>
-                ) : null}
-                {visible.map((column, index) => {
-                  const borderIndex = selection ? index + 1 : index;
-                  return (
-                    <Box
-                      component="td"
-                      key={column.id}
-                      style={{
-                        height: rowHeight,
-                        padding: "0 10px",
-                        borderBottom: DESK_HAIRLINE,
-                        borderLeft: borderIndex > 0 ? cellSeparator : undefined,
-                        whiteSpace: "nowrap",
-                        textAlign: column.numeric ? "right" : "left",
-                        color: muted ? "var(--color-ink-muted)" : "var(--color-ink-secondary)",
-                        background: selected ? "var(--color-flag-soft)" : undefined,
-                        boxShadow:
-                          selected && !selection && index === 0
-                            ? "inset 3px 0 0 var(--color-flag)"
-                            : undefined,
-                      }}
-                    >
-                      {column.render(row)}
-                    </Box>
-                  );
-                })}
+                ))}
               </Box>
             );
           })}

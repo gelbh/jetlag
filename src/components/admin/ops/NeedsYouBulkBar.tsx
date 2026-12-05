@@ -12,7 +12,19 @@ import type { NeedsYouRow } from "../table/needsYouRows";
 
 export type BulkCloseAction = "suppress" | "resolve";
 
-function eligiblePosthogIncidents(rows: readonly NeedsYouRow[], keys: ReadonlySet<string>) {
+function visiblePosthogIncidents(rows: readonly NeedsYouRow[]): IncidentRecord[] {
+  return rows.flatMap((row) => {
+    if (row.kind !== "incident" || !row.incident?.posthogIssue || !row.open) {
+      return [];
+    }
+    return [row.incident];
+  });
+}
+
+function actionablePosthogIncidents(
+  rows: readonly NeedsYouRow[],
+  keys: ReadonlySet<string>,
+): IncidentRecord[] {
   return rows.flatMap((row) => {
     if (!keys.has(row.key) || row.kind !== "incident" || !row.incident?.posthogIssue) {
       return [];
@@ -24,15 +36,13 @@ function eligiblePosthogIncidents(rows: readonly NeedsYouRow[], keys: ReadonlySe
 export function NeedsYouBulkBar({
   rows,
   selectedKeys,
-  incidents,
-  onSelectionClear,
+  onSelectionChange,
   updateStatusFn = updateIncidentStatus,
   copyFn = copyToClipboard,
 }: {
   rows: readonly NeedsYouRow[];
   selectedKeys: ReadonlySet<string>;
-  incidents: readonly IncidentRecord[];
-  onSelectionClear(): void;
+  onSelectionChange(next: Set<string>): void;
   updateStatusFn?: typeof updateIncidentStatus;
   copyFn?: typeof copyToClipboard;
 }) {
@@ -40,10 +50,11 @@ export function NeedsYouBulkBar({
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ tone: "ok" | "error"; text: string } | null>(null);
 
-  const prompt = buildPosthogAlertTriagePrompt(incidents);
+  const promptCorpus = visiblePosthogIncidents(rows);
+  const prompt = buildPosthogAlertTriagePrompt(promptCorpus);
   const promptEmpty = prompt === POSTHOG_ALERT_TRIAGE_PROMPT_EMPTY;
-  const eligible = eligiblePosthogIncidents(rows, selectedKeys);
-  const selectionCount = selectedKeys.size;
+  const actionable = actionablePosthogIncidents(rows, selectedKeys);
+  const selectionCount = actionable.length;
 
   const runBulk = async (action: BulkCloseAction) => {
     setBusy(true);
@@ -51,17 +62,19 @@ export function NeedsYouBulkBar({
     const status = action === "suppress" ? "dismissed" : "resolved";
     let ok = 0;
     let fail = 0;
-    for (const incident of eligible) {
+    const failedKeys = new Set<string>();
+    for (const incident of actionable) {
       try {
         await updateStatusFn(incident.id, status);
         ok += 1;
       } catch {
         fail += 1;
+        failedKeys.add(`incident:${incident.id}`);
       }
     }
     setBusy(false);
     setPending(null);
-    onSelectionClear();
+    onSelectionChange(failedKeys);
     setMessage({
       tone: fail > 0 ? "error" : "ok",
       text:
@@ -85,7 +98,7 @@ export function NeedsYouBulkBar({
 
   const onBulkClick = (action: BulkCloseAction) => {
     setMessage(null);
-    if (eligible.length === 0) {
+    if (actionable.length === 0) {
       setMessage({
         tone: "error",
         text: "Select at least one PostHog alert incident.",
@@ -146,7 +159,7 @@ export function NeedsYouBulkBar({
       <AdminConfirm
         opened={pending === "suppress"}
         title="Suppress selected PostHog alerts?"
-        consequence={`Suppress ${eligible.length} issue${eligible.length === 1 ? "" : "s"} in PostHog and dismiss ${eligible.length === 1 ? "it" : "them"} on the desk.`}
+        consequence={`Suppress ${actionable.length} issue${actionable.length === 1 ? "" : "s"} in PostHog and dismiss ${actionable.length === 1 ? "it" : "them"} on the desk.`}
         confirmLabel="Suppress"
         busyLabel="Suppressing…"
         destructive
@@ -156,7 +169,7 @@ export function NeedsYouBulkBar({
       <AdminConfirm
         opened={pending === "resolve"}
         title="Resolve selected PostHog alerts?"
-        consequence={`Mark ${eligible.length} issue${eligible.length === 1 ? "" : "s"} resolved in PostHog and on the desk. Recurrence can reopen.`}
+        consequence={`Mark ${actionable.length} issue${actionable.length === 1 ? "" : "s"} resolved in PostHog and on the desk. Recurrence can reopen.`}
         confirmLabel="Resolve"
         busyLabel="Resolving…"
         onConfirm={() => runBulk("resolve")}
