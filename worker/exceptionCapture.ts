@@ -43,11 +43,10 @@ export function captureWorkerException(
   };
   const send = Promise.resolve()
     .then(() =>
-      (clientImpl ?? getClient(apiKey)).captureExceptionImmediate(
-        scrubTelemetryError(error),
-        WORKER_EXCEPTION_DISTINCT_ID,
+      (clientImpl ?? getClient(apiKey)).captureExceptionImmediate(scrubTelemetryError(error), {
+        distinctId: WORKER_EXCEPTION_DISTINCT_ID,
         properties,
-      ),
+      }),
     )
     .catch(() => {});
   ctx.waitUntil(send);
