@@ -10,7 +10,7 @@ export default defineConfig({
       "**/vitest.shared.ts",
       "**/vite.resolve-shared.ts",
       "**/vite.config.ts",
-      "**/package.json",
+      "package.json",
       "**/src/test/setup.ts",
     ],
     coverage: {
