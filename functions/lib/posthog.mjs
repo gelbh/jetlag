@@ -4,7 +4,7 @@ import { PostHog } from "posthog-node";
 
 export const posthogProjectApiKey = defineSecret("POSTHOG_PROJECT_API_KEY");
 
-/** Read-only personal API key (`error_tracking:read`, project 232295) for the incident sweep. */
+/** Personal API key for project 232295 (sweep read + desk PATCH needs `error_tracking:write`). */
 export const posthogPersonalApiKey = defineSecret("POSTHOG_PERSONAL_API_KEY");
 
 /** Must match worker upstream host (eu.i.posthog.com). */

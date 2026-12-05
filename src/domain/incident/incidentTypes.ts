@@ -106,6 +106,10 @@ export interface IncidentPosthogIssue {
   id: string;
   name: string;
   url: string | null;
+  description?: string | null;
+  firstSeen?: string | null;
+  lastSeen?: string | null;
+  occurrences?: number | null;
 }
 
 export interface IncidentRecord {

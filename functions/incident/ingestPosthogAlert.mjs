@@ -94,6 +94,7 @@ export async function ingestPosthogAlert(db, payload, deps) {
   const request = alert.path ? [alert.method, alert.path].filter(Boolean).join(" ") : null;
   const origin = alert.runtime ? [alert.runtime, request].filter(Boolean).join(" ") : null;
   const label = origin ? `${alert.name} (${origin})` : alert.name;
+  const noteLabel = alert.description ? `${label}: ${alert.description}` : label;
   const diagnostics = {
     appVersion: "unknown",
     route: (alert.runtime && request) || "posthog",
@@ -117,7 +118,7 @@ export async function ingestPosthogAlert(db, payload, deps) {
     reportedAt: nowIso,
   };
   const reopened = alert.trigger === POSTHOG_ALERT_TRIGGER_REOPENED;
-  const playerNote = `${reopened ? "PostHog alert (reopened)" : "PostHog alert"}: ${label}`;
+  const playerNote = `${reopened ? "PostHog alert (reopened)" : "PostHog alert"}: ${noteLabel}`;
   const adminPrompt = buildAdminPrompt({ incidentId, status, playerNote, diagnostics });
 
   const incidentRef = db.collection("incidents").doc(incidentId);
@@ -154,7 +155,12 @@ export async function ingestPosthogAlert(db, payload, deps) {
       playerNote,
       diagnostics,
       adminPrompt,
-      posthogIssue: { id: alert.issueId, name: alert.name, url: alert.issueUrl },
+      posthogIssue: {
+        id: alert.issueId,
+        name: alert.name,
+        url: alert.issueUrl,
+        ...(alert.description ? { description: alert.description } : {}),
+      },
       triage: { outcome: "admin", reason: "posthog_alert" },
       email: { requestedAt: nowIso, subject: `Jet Lag PostHog issue: ${label}` },
     });

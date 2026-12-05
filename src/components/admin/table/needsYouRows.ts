@@ -44,13 +44,40 @@ function firstSentence(text: string): string {
   return match?.[0].trim() ?? "";
 }
 
+function withIssueName(name: string | undefined, detail: string): string {
+  const trimmed = name?.trim();
+  if (!trimmed || detail === trimmed || detail.startsWith(`${trimmed}:`)) {
+    return detail;
+  }
+  return `${trimmed}: ${detail}`;
+}
+
+function firstClientErrorMessage(incident: IncidentRecord): string {
+  for (const error of incident.diagnostics?.lastClientErrors ?? []) {
+    const message = error.message?.trim();
+    if (message) {
+      return message;
+    }
+  }
+  return "";
+}
+
 export function incidentSummary(incident: IncidentRecord): string {
-  return (
-    incident.playerNote?.trim() ||
-    incident.posthogIssue?.name ||
-    firstSentence(incident.adminPrompt ?? "") ||
-    NO_NOTE
-  );
+  const issue = incident.posthogIssue;
+  if (issue) {
+    const description = issue.description?.trim();
+    if (description) {
+      return withIssueName(issue.name, description);
+    }
+    const errorMessage = firstClientErrorMessage(incident);
+    if (errorMessage) {
+      return withIssueName(issue.name, errorMessage);
+    }
+    return issue.name?.trim() || NO_NOTE;
+  }
+
+  const note = incident.playerNote?.trim() ?? "";
+  return note || firstSentence(incident.adminPrompt ?? "") || NO_NOTE;
 }
 
 function incidentRow(incident: IncidentRecord, nowMs: number): NeedsYouRow {

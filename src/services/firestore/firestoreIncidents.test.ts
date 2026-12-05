@@ -19,6 +19,52 @@ describe("deserializeIncidentFromFirestore posthogIssue", () => {
     });
   });
 
+  it("keeps enrich fields, including explicit nulls", () => {
+    const record = deserializeIncidentFromFirestore("posthog-iss-enrich", {
+      ...base,
+      posthogIssue: {
+        id: "iss-1",
+        name: "TypeError",
+        url: "https://eu.posthog.com/project/1/x",
+        description: "Cannot read properties of undefined (reading 'lat')",
+        firstSeen: "2026-10-01T00:00:00.000Z",
+        lastSeen: "2026-10-11T11:59:00.000Z",
+        occurrences: 12,
+      },
+    });
+    expect(record?.posthogIssue).toEqual({
+      id: "iss-1",
+      name: "TypeError",
+      url: "https://eu.posthog.com/project/1/x",
+      description: "Cannot read properties of undefined (reading 'lat')",
+      firstSeen: "2026-10-01T00:00:00.000Z",
+      lastSeen: "2026-10-11T11:59:00.000Z",
+      occurrences: 12,
+    });
+
+    const nulled = deserializeIncidentFromFirestore("posthog-iss-null", {
+      ...base,
+      posthogIssue: {
+        id: "iss-1",
+        name: "TypeError",
+        url: null,
+        description: null,
+        firstSeen: null,
+        lastSeen: null,
+        occurrences: null,
+      },
+    });
+    expect(nulled?.posthogIssue).toEqual({
+      id: "iss-1",
+      name: "TypeError",
+      url: null,
+      description: null,
+      firstSeen: null,
+      lastSeen: null,
+      occurrences: null,
+    });
+  });
+
   it("drops non-https links and malformed issues", () => {
     expect(
       deserializeIncidentFromFirestore("a", {

@@ -1,5 +1,5 @@
 import { Alert, Box, Button, Group, Skeleton, Stack, Text } from "@mantine/core";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { AdminTableTab } from "@/domain/admin/adminTablePrefs";
 import type { AdminSessionSummary } from "@/services/admin/adminSessions";
 import { AdminRegion } from "../shared/AdminRegion";
@@ -8,6 +8,7 @@ import { AdminColumnPicker } from "../table/AdminColumnPicker";
 import { AdminDataTable } from "../table/AdminDataTable";
 import { AdminTableToolbar, MenuChip, ToggleChip } from "../table/AdminTableToolbar";
 import type { NeedsYouRow } from "../table/needsYouRows";
+import { NeedsYouBulkBar, NeedsYouCopyTriageButton } from "./NeedsYouBulkBar";
 import type { AdminDeskTables } from "./useAdminDeskTables";
 
 const PHASE_OPTIONS = [
@@ -277,12 +278,21 @@ export function AdminDeskTable({
 }: AdminDeskTableProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const onSessions = tab === "sessions";
+  const [needsSelectedKeys, setNeedsSelectedKeys] = useState<Set<string>>(() => new Set());
+  const visibleNeedsKeys = new Set(tables.needsRows.map((row) => row.key));
+  const needsSelection = onSessions
+    ? new Set<string>()
+    : new Set([...needsSelectedKeys].filter((key) => visibleNeedsKeys.has(key)));
 
   useEffect(() => {
     rootRef.current
       ?.querySelector<HTMLElement>('tr[aria-current="true"]')
       ?.scrollIntoView?.({ block: "nearest" });
   }, [selectedKey, tab]);
+
+  useEffect(() => {
+    if (onSessions) setNeedsSelectedKeys(new Set());
+  }, [onSessions]);
 
   const tabs = (
     <DeskTabs
@@ -345,6 +355,7 @@ export function AdminDeskTable({
             onQueryChange={tables.setQuery}
             searchPlaceholder="Search code or summary"
             chips={<NeedsYouChips tables={tables} />}
+            actions={<NeedsYouCopyTriageButton rows={tables.needsRows} />}
             picker={
               <AdminColumnPicker
                 columns={tables.needsColumns}
@@ -384,17 +395,28 @@ export function AdminDeskTable({
             footer={<LoadMore list={list} />}
           />
         ) : (
-          <AdminDataTable
-            columns={tables.needsColumns}
-            rows={tables.needsRows}
-            rowKey={(row) => row.key}
-            prefs={tables.needsPrefs}
-            onPrefsChange={tables.setNeedsPrefs}
-            selectedKey={selectedKey}
-            onOpen={onOpenNeeds}
-            rowMuted={(row) => !row.open}
-            empty={<NeedsYouEmpty tables={tables} loading={needsLoading} error={needsError} />}
-          />
+          <>
+            <NeedsYouBulkBar
+              rows={tables.needsRows}
+              selectedKeys={needsSelection}
+              onSelectionChange={setNeedsSelectedKeys}
+            />
+            <AdminDataTable
+              columns={tables.needsColumns}
+              rows={tables.needsRows}
+              rowKey={(row) => row.key}
+              prefs={tables.needsPrefs}
+              onPrefsChange={tables.setNeedsPrefs}
+              selectedKey={selectedKey}
+              onOpen={onOpenNeeds}
+              rowMuted={(row) => !row.open}
+              empty={<NeedsYouEmpty tables={tables} loading={needsLoading} error={needsError} />}
+              selection={{
+                selectedKeys: needsSelection,
+                onChange: setNeedsSelectedKeys,
+              }}
+            />
+          </>
         )}
       </Stack>
     </AdminRegion>

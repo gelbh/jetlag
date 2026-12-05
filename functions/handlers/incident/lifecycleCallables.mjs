@@ -8,6 +8,7 @@ import { createIncidentHandler } from "../../incident/createIncident.mjs";
 import { launchCursorHotfixForIncident } from "../../incident/launchCursorHotfix.mjs";
 import { launchIncidentCursorAgentHandler } from "../../incident/launchIncidentCursorAgent.mjs";
 import { notifyReporterResolved } from "../../incident/notifyReporterResolved.mjs";
+import { patchPosthogIssueStatus } from "../../incident/posthogIssueStatus.mjs";
 import { postIncidentMessageHandler } from "../../incident/postIncidentMessage.mjs";
 import { publishIncidentHotfixHandler } from "../../incident/publishIncidentHotfix.mjs";
 import { sendIncidentEmail } from "../../incident/sendIncidentEmail.mjs";
@@ -22,6 +23,7 @@ import {
   incidentEmailSecret,
   incidentWorkerBaseUrl,
   mapIncidentError,
+  posthogPersonalApiKey,
   posthogProjectApiKey,
 } from "./shared.mjs";
 
@@ -131,7 +133,7 @@ export const applyIncidentMitigation = onCall(
 
 export const updateIncidentStatus = onCall(
   {
-    secrets: [posthogProjectApiKey, incidentEmailSecret],
+    secrets: [posthogProjectApiKey, posthogPersonalApiKey, incidentEmailSecret],
     enforceAppCheck,
   },
   withFunctionsExceptionHandler(async (request) => {
@@ -153,6 +155,10 @@ export const updateIncidentStatus = onCall(
           uid: request.auth.uid,
         },
         {
+          posthogSync: {
+            patch: patchPosthogIssueStatus,
+            apiKey: posthogPersonalApiKey.value(),
+          },
           notifyReporterResolved: (args) =>
             notifyReporterResolved(db, args, {
               getUserEmail: async (uid) => {

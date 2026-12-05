@@ -198,3 +198,145 @@ test("notify throw does not reject handler", async () => {
   );
   assert.equal(result.status, "resolved");
 });
+
+test("dismiss with posthogSync object PATCHes suppressed then updates", async () => {
+  const db = mockDb({
+    status: "open",
+    posthogIssue: { id: "iss-1", name: "TypeError", url: null },
+  });
+  const patches = [];
+  const result = await updateIncidentStatusHandler(
+    db,
+    { incidentId: "inc-1", status: "dismissed", uid: "admin-1" },
+    {
+      posthogSync: {
+        apiKey: "phx",
+        patch: async (args) => {
+          patches.push(args);
+        },
+      },
+    },
+  );
+  assert.equal(result.status, "dismissed");
+  assert.deepEqual(patches, [{ apiKey: "phx", issueId: "iss-1", status: "suppressed" }]);
+});
+
+test("resolve with posthogSync object PATCHes resolved then updates", async () => {
+  const db = mockDb({
+    status: "open",
+    posthogIssue: { id: "iss-1", name: "TypeError", url: null },
+  });
+  const patches = [];
+  const result = await updateIncidentStatusHandler(
+    db,
+    { incidentId: "inc-1", status: "resolved", uid: "admin-1" },
+    {
+      posthogSync: {
+        apiKey: "phx",
+        patch: async (args) => {
+          patches.push(args);
+        },
+      },
+    },
+  );
+  assert.equal(result.status, "resolved");
+  assert.deepEqual(patches, [{ apiKey: "phx", issueId: "iss-1", status: "resolved" }]);
+});
+
+test("non-404 PATCH failure leaves the incident unchanged", async () => {
+  const db = mockDb({
+    status: "open",
+    posthogIssue: { id: "iss-1", name: "TypeError", url: null },
+  });
+  const boom = Object.assign(new Error("forbidden"), { status: 403 });
+  await assert.rejects(
+    () =>
+      updateIncidentStatusHandler(
+        db,
+        { incidentId: "inc-1", status: "dismissed", uid: "admin-1" },
+        {
+          posthogSync: {
+            apiKey: "phx",
+            patch: async () => {
+              throw boom;
+            },
+          },
+        },
+      ),
+    (error) => error === boom,
+  );
+  assert.equal((await db.collection("incidents").doc("inc-1").get()).data().status, "open");
+  assert.equal(db.messages.length, 0);
+});
+
+test("404 PATCH is treated as success and Firestore still updates", async () => {
+  const db = mockDb({
+    status: "open",
+    posthogIssue: { id: "iss-1", name: "TypeError", url: null },
+  });
+  const result = await updateIncidentStatusHandler(
+    db,
+    { incidentId: "inc-1", status: "dismissed", uid: "admin-1" },
+    {
+      posthogSync: {
+        apiKey: "phx",
+        patch: async () => {
+          throw Object.assign(new Error("gone"), { status: 404 });
+        },
+      },
+    },
+  );
+  assert.equal(result.status, "dismissed");
+});
+
+test("missing apiKey in posthogSync object throws without updating", async () => {
+  const db = mockDb({
+    status: "open",
+    posthogIssue: { id: "iss-1", name: "TypeError", url: null },
+  });
+  await assert.rejects(
+    () =>
+      updateIncidentStatusHandler(
+        db,
+        { incidentId: "inc-1", status: "dismissed", uid: "admin-1" },
+        { posthogSync: { apiKey: "", patch: async () => {} } },
+      ),
+    (error) => error.message === "POSTHOG_SYNC_MISCONFIGURED",
+  );
+  assert.equal((await db.collection("incidents").doc("inc-1").get()).data().status, "open");
+});
+
+test("posthogSync skip dismisses a posthog incident without PATCH", async () => {
+  const db = mockDb({
+    status: "open",
+    posthogIssue: { id: "iss-1", name: "TypeError", url: null },
+  });
+  const result = await updateIncidentStatusHandler(
+    db,
+    { incidentId: "inc-1", status: "dismissed", uid: "admin-1" },
+    { posthogSync: "skip" },
+  );
+  assert.equal(result.status, "dismissed");
+});
+
+test("reopen with posthogSync object PATCHes active then updates", async () => {
+  const db = mockDb({
+    status: "dismissed",
+    posthogIssue: { id: "iss-1", name: "TypeError", url: null },
+  });
+  const patches = [];
+  const result = await updateIncidentStatusHandler(
+    db,
+    { incidentId: "inc-1", status: "chatting", uid: "admin-1" },
+    {
+      posthogSync: {
+        apiKey: "phx",
+        patch: async (args) => {
+          patches.push(args);
+        },
+      },
+    },
+  );
+  assert.equal(result.status, "chatting");
+  assert.deepEqual(patches, [{ apiKey: "phx", issueId: "iss-1", status: "active" }]);
+});

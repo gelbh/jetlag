@@ -29,6 +29,11 @@ import {
 } from "../../incident/launchCursorHotfix.mjs";
 import { CURSOR_HOTFIX_ALREADY_LAUNCHED } from "../../incident/launchIncidentCursorAgent.mjs";
 import {
+  POSTHOG_ISSUE_PATCH_FAILED,
+  POSTHOG_ISSUE_STATUS_INVALID,
+  POSTHOG_SYNC_MISCONFIGURED,
+} from "../../incident/posthogIssueStatus.mjs";
+import {
   INCIDENT_FORBIDDEN,
   INCIDENT_INVALID_MESSAGE,
   INCIDENT_NOT_FOUND,
@@ -57,9 +62,9 @@ import {
   INCIDENT_INVALID_STATUS,
   INCIDENT_INVALID_TRANSITION,
 } from "../../incident/updateIncidentStatus.mjs";
-import { posthogProjectApiKey } from "../../lib/posthog.mjs";
+import { posthogPersonalApiKey, posthogProjectApiKey } from "../../lib/posthog.mjs";
 
-export { posthogProjectApiKey };
+export { posthogPersonalApiKey, posthogProjectApiKey };
 export const incidentEmailSecret = defineSecret("INCIDENT_EMAIL_SECRET");
 /** Cursor Cloud Agents API key (hotfix + session-ops). Never client-side. */
 export const cursorApiKey = defineSecret("CURSOR_API_KEY");
@@ -84,6 +89,18 @@ export function mapIncidentError(error) {
   }
   if (!(error instanceof Error)) {
     throw error;
+  }
+  if (error.message === POSTHOG_SYNC_MISCONFIGURED) {
+    throw new HttpsError(
+      "failed-precondition",
+      "PostHog sync is not configured for this environment.",
+    );
+  }
+  if (error.message === POSTHOG_ISSUE_STATUS_INVALID) {
+    throw new HttpsError("invalid-argument", "Invalid PostHog issue status.");
+  }
+  if (error.message.startsWith(`${POSTHOG_ISSUE_PATCH_FAILED}:`)) {
+    throw new HttpsError("failed-precondition", "Could not update the PostHog issue status.");
   }
   switch (error.message) {
     case INCIDENT_UNAUTHENTICATED:

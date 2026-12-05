@@ -91,7 +91,12 @@ test("creates an admin-visible incident with a PostHog issue link and requests t
     id: ISSUE_ID,
     name: "TypeError",
     url: "https://eu.posthog.com/project/232295/error_tracking/fingerprint/fp-1",
+    description: "Cannot read properties of undefined (reading 'lat')",
   });
+  assert.equal(
+    doc.playerNote,
+    "PostHog alert: TypeError: Cannot read properties of undefined (reading 'lat')",
+  );
   assert.deepEqual(doc.triage, { outcome: "admin", reason: "posthog_alert" });
   assert.equal(doc.diagnostics.route, "posthog");
   assert.equal(doc.diagnostics.appVersion, "unknown");
@@ -126,7 +131,10 @@ test("labels Worker exceptions with runtime and request path", async () => {
   const doc = db._incidents.get(result.incidentId);
   assert.equal(doc.diagnostics.route, "GET /join/****");
   assert.equal(doc.diagnostics.platform, "cloudflare-worker");
-  assert.equal(doc.playerNote, "PostHog alert: Error (cloudflare-worker GET /join/****)");
+  assert.equal(
+    doc.playerNote,
+    "PostHog alert: Error (cloudflare-worker GET /join/****): Cannot read properties of undefined (reading 'lat')",
+  );
   assert.equal(
     doc.email.subject,
     "Jet Lag PostHog issue: Error (cloudflare-worker GET /join/****)",
@@ -147,7 +155,10 @@ test("missing or junk exception context keeps the default labels", async () => {
     const doc = db._incidents.get(result.incidentId);
     assert.equal(doc.diagnostics.route, "posthog");
     assert.equal(doc.diagnostics.platform, "web");
-    assert.equal(doc.playerNote, "PostHog alert: TypeError");
+    assert.equal(
+      doc.playerNote,
+      "PostHog alert: TypeError: Cannot read properties of undefined (reading 'lat')",
+    );
     assert.equal(doc.email.subject, "Jet Lag PostHog issue: TypeError");
   }
 });
@@ -205,6 +216,7 @@ test("clamps long text and drops non-PostHog issue URLs", async () => {
   const doc = db._incidents.get(result.incidentId);
   assert.equal(doc.posthogIssue.name.length, 200);
   assert.equal(doc.posthogIssue.url, null);
+  assert.equal(doc.posthogIssue.description, "D".repeat(300));
   assert.equal(doc.diagnostics.lastClientErrors[0].message.length, 300);
   assert.equal(doc.diagnostics.lastClientErrors[0].at, "2026-10-11T12:00:00.000Z");
 });
@@ -279,7 +291,7 @@ test("reopened alert with no incident creates one labelled as reopened", async (
   assert.equal(result.status, "created");
   assert.equal(
     db._incidents.get(result.incidentId).playerNote,
-    "PostHog alert (reopened): TypeError",
+    "PostHog alert (reopened): TypeError: Cannot read properties of undefined (reading 'lat')",
   );
 });
 

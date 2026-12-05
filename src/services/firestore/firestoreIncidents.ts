@@ -142,6 +142,40 @@ function parseMitigations(value: unknown): IncidentMitigationRecord[] | undefine
   return mitigations.length > 0 ? mitigations : undefined;
 }
 
+function optionalNullableString(
+  raw: Record<string, unknown>,
+  key: string,
+): string | null | undefined {
+  if (!(key in raw)) {
+    return undefined;
+  }
+  const value = raw[key];
+  if (value === null) {
+    return null;
+  }
+  if (typeof value === "string") {
+    return value.length > 0 ? value : null;
+  }
+  return undefined;
+}
+
+function optionalNullableCount(
+  raw: Record<string, unknown>,
+  key: string,
+): number | null | undefined {
+  if (!(key in raw)) {
+    return undefined;
+  }
+  const value = raw[key];
+  if (value === null) {
+    return null;
+  }
+  if (typeof value === "number" && Number.isFinite(value)) {
+    return value;
+  }
+  return undefined;
+}
+
 function parsePosthogIssue(value: unknown): IncidentPosthogIssue | undefined {
   if (!value || typeof value !== "object" || Array.isArray(value)) {
     return undefined;
@@ -151,7 +185,24 @@ function parsePosthogIssue(value: unknown): IncidentPosthogIssue | undefined {
     return undefined;
   }
   const url = typeof raw.url === "string" && raw.url.startsWith("https://") ? raw.url : null;
-  return { id: raw.id, name: raw.name, url };
+  const issue: IncidentPosthogIssue = { id: raw.id, name: raw.name, url };
+  const description = optionalNullableString(raw, "description");
+  if (description !== undefined) {
+    issue.description = description;
+  }
+  const firstSeen = optionalNullableString(raw, "firstSeen");
+  if (firstSeen !== undefined) {
+    issue.firstSeen = firstSeen;
+  }
+  const lastSeen = optionalNullableString(raw, "lastSeen");
+  if (lastSeen !== undefined) {
+    issue.lastSeen = lastSeen;
+  }
+  const occurrences = optionalNullableCount(raw, "occurrences");
+  if (occurrences !== undefined) {
+    issue.occurrences = occurrences;
+  }
+  return issue;
 }
 
 function parseHotfix(value: unknown): IncidentHotfixState | undefined {

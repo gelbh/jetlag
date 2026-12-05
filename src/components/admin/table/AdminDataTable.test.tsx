@@ -257,3 +257,32 @@ describe("column picker", () => {
     await vi.waitFor(() => expect(screen.queryByRole("button", { name: "Done" })).toBeNull());
   });
 });
+
+describe("AdminDataTable row selection", () => {
+  it("toggles a row checkbox and select-all for visible rows", () => {
+    function SelectionHarness() {
+      const [prefs, setPrefs] = useState(defaults);
+      const [selectedKeys, setSelectedKeys] = useState<Set<string>>(new Set());
+      return (
+        <AdminDataTable
+          columns={columns}
+          rows={sessions}
+          rowKey={(row) => row.sessionId}
+          prefs={prefs}
+          onPrefsChange={setPrefs}
+          onOpen={() => {}}
+          selection={{ selectedKeys, onChange: setSelectedKeys }}
+        />
+      );
+    }
+    renderWithAppUi(<SelectionHarness />);
+    const rowBox = screen.getByRole("checkbox", { name: "Select row a" });
+    fireEvent.click(rowBox);
+    expect(rowBox).toBeChecked();
+    fireEvent.click(screen.getByRole("checkbox", { name: "Select all visible rows" }));
+    expect(screen.getByRole("checkbox", { name: "Select row a" })).toBeChecked();
+    expect(screen.getByRole("checkbox", { name: "Select row b" })).toBeChecked();
+    expect(screen.getByRole("checkbox", { name: "Select row c" })).toBeChecked();
+    expect(screen.getByRole("checkbox", { name: "Select row d" })).toBeChecked();
+  });
+});

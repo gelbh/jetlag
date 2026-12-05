@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { POSTHOG_SYNC_MISCONFIGURED } from "./posthogIssueStatus.mjs";
 import { INCIDENT_NOT_FOUND } from "./postIncidentMessage.mjs";
 
 export const INCIDENT_STATUS_TARGETS = new Set(["resolved", "dismissed", "chatting"]);
@@ -17,11 +18,56 @@ const STATUS_LABELS = {
 };
 
 /**
+ * @param {unknown} sync
+ * @param {Record<string, unknown>} incident
+ * @param {string} status
+ */
+async function syncPosthogIssueIfNeeded(sync, incident, status) {
+  if (sync === "skip" || sync == null) {
+    return;
+  }
+  const posthogStatusByIncident = {
+    dismissed: "suppressed",
+    resolved: "resolved",
+    chatting: "active",
+  };
+  const posthogStatus = posthogStatusByIncident[status];
+  if (posthogStatus == null) {
+    return;
+  }
+  const issueId = incident.posthogIssue?.id;
+  if (typeof issueId !== "string" || issueId.length === 0) {
+    return;
+  }
+  if (
+    typeof sync !== "object" ||
+    typeof sync.patch !== "function" ||
+    typeof sync.apiKey !== "string" ||
+    sync.apiKey.trim().length === 0
+  ) {
+    throw new Error(POSTHOG_SYNC_MISCONFIGURED);
+  }
+  try {
+    await sync.patch({
+      apiKey: sync.apiKey,
+      issueId,
+      status: posthogStatus,
+      ...(sync.fetch ? { fetch: sync.fetch } : {}),
+    });
+  } catch (error) {
+    if (error && typeof error === "object" && error.status === 404) {
+      return;
+    }
+    throw error;
+  }
+}
+
+/**
  * Admin-only incident status transitions for resolve / dismiss / reopen.
  *
  * @param db Firestore admin instance or compatible mock
  * @param input { incidentId, status, uid }
- * @param deps { now, generateId, notifyReporterResolved? }
+ * @param deps { now, generateId, notifyReporterResolved?, posthogSync? }
  */
 export async function updateIncidentStatusHandler(db, input, deps = {}) {
   const { incidentId, status, uid } = input;
@@ -49,6 +95,8 @@ export async function updateIncidentStatusHandler(db, input, deps = {}) {
   } else if (!CLOSE_FROM.has(current)) {
     throw new Error(INCIDENT_INVALID_TRANSITION);
   }
+
+  await syncPosthogIssueIfNeeded(deps.posthogSync ?? "skip", incident, status);
 
   const nowIso = now().toISOString();
   await incidentRef.collection("messages").doc(generateId()).set({
