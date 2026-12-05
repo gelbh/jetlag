@@ -229,6 +229,26 @@ describe("gameAreaPreload", () => {
     expect(playAreaCategoryPresenceProbe.probePlayAreaCategoryCounts).toHaveBeenCalledTimes(1);
   });
 
+  it("reuses a successful category probe when main starts after critical finishes", async () => {
+    vi.useFakeTimers();
+    vi.spyOn(adminDivisionAvailability, "probeAdminDivisionCounts").mockResolvedValue(
+      adminDivisionAvailability.emptyAdminDivisionCounts(),
+    );
+    vi.mocked(playAreaCategoryPresenceProbe.probePlayAreaCategoryCounts).mockResolvedValue({
+      museum: 2,
+    });
+
+    await preloadCriticalGameAreaCaches(DUBLIN_CITY_GAME_AREA);
+    expect(playAreaCategoryPresenceProbe.probePlayAreaCategoryCounts).toHaveBeenCalledTimes(1);
+
+    const main = preloadGameAreaCachesAsync(DUBLIN_CITY_GAME_AREA);
+    await vi.runAllTimersAsync();
+    await main;
+
+    expect(playAreaCategoryPresenceProbe.probePlayAreaCategoryCounts).toHaveBeenCalledTimes(1);
+    expect(usePreloadStore.getState().categoryPresenceCounts).toEqual({ museum: 2 });
+  });
+
   it("does not abort the shared category probe when only the main run aborts", async () => {
     let probeSignal: AbortSignal | undefined;
     let releaseProbe: (counts: Record<string, number>) => void = () => {};

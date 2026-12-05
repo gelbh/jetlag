@@ -64,14 +64,17 @@ async function warmCategoryPresenceCounts(
     };
     categoryProbe = flight;
     entry = flight;
-    flight.promise
-      .catch(() => {})
-      .finally(() => {
+    flight.promise.then(
+      () => {
+        flight.settled = true;
+      },
+      () => {
         flight.settled = true;
         if (categoryProbe === flight) {
           categoryProbe = null;
         }
-      });
+      },
+    );
   }
 
   try {
@@ -281,9 +284,20 @@ interface PreloadRun {
 
 let activeRun: PreloadRun | null = null;
 
+function clearCategoryProbeIfIdle(): void {
+  if (!categoryProbe || categoryProbe.waiters > 0) {
+    return;
+  }
+  if (!categoryProbe.settled && !categoryProbe.controller.signal.aborted) {
+    categoryProbe.controller.abort();
+  }
+  categoryProbe = null;
+}
+
 export function abortActiveGameAreaPreload(): void {
   activeRun?.controller.abort();
   activeRun = null;
+  clearCategoryProbeIfIdle();
 }
 
 function preloadRunIdentity(
@@ -411,6 +425,7 @@ let activeCriticalTask: LoadTask | null = null;
 export function abortCriticalGameAreaPreload(): void {
   activeCriticalTask?.cancel();
   activeCriticalTask = null;
+  clearCategoryProbeIfIdle();
 }
 
 const CRITICAL_PROBE_STAGE: StageSpec = {
