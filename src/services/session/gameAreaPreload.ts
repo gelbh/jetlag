@@ -24,7 +24,6 @@ import {
 } from "../geo/overpass/adminDivisionAvailability";
 import { fetchAdminDivisionFeaturesInArea } from "../geo/overpass/adminDivisionBoundaries";
 import { fetchMeasuringPlacesInArea } from "../geo/overpass/measuringPlaces";
-import type { OverpassLoad } from "../geo/overpass/overpassLoad";
 import { probePlayAreaCategoryCounts } from "../geo/overpass/playAreaCategoryPresenceProbe";
 import { fetchStaticTransit } from "../transit/transitStatic";
 
