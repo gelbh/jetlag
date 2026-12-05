@@ -6,6 +6,7 @@ import {
   POSTHOG_SWEEP_UID,
   sweepPosthogIncidents,
 } from "../incident/sweepPosthogIncidents.mjs";
+import { updateIncidentStatusHandler } from "../incident/updateIncidentStatus.mjs";
 
 function alertIncident(issueId, overrides = {}) {
   return {
@@ -76,6 +77,9 @@ function fakeFetch(statusByIssue) {
     if (typeof entry === "number") {
       return { ok: false, status: entry, json: async () => ({}) };
     }
+    if (entry && typeof entry === "object") {
+      return { ok: true, status: 200, json: async () => entry };
+    }
     return { ok: true, status: 200, json: async () => ({ status: entry }) };
   };
   fn.calls = calls;
@@ -100,7 +104,12 @@ test("sweep closes resolved and suppressed issues, leaves active and missing one
   assert.equal(db._incidents.get("posthog-b").status, "dismissed");
   assert.equal(db._incidents.get("posthog-c").status, "open");
   assert.equal(db._incidents.get("posthog-d").status, "open");
-  assert.equal(db._updates.length, 2);
+  assert.equal(db._updates.filter((update) => update.status).length, 2);
+  assert.equal(db._incidents.get("posthog-c").posthogIssue.description, null);
+  assert.equal(db._incidents.get("posthog-c").posthogIssue.firstSeen, null);
+  assert.equal(db._incidents.get("posthog-c").posthogIssue.lastSeen, null);
+  assert.equal("occurrences" in db._incidents.get("posthog-c").posthogIssue, false);
+  assert.equal("description" in db._incidents.get("posthog-d").posthogIssue, false);
   assert.ok(db._messages.every((m) => m.createdByUid === POSTHOG_SWEEP_UID));
   assert.equal(fetch.calls[0].init.headers.Authorization, "Bearer phx_test");
   assert.equal(
@@ -164,6 +173,83 @@ test("sweep stops PostHog lookups after first auth failure but still throws", as
   assert.equal(fetch.calls.length, 1);
   assert.equal(db._incidents.get("posthog-a").status, "open");
   assert.equal(db._incidents.get("posthog-b").status, "open");
+});
+
+test("sweep persists enrich fields when the issue stays open", async () => {
+  const db = mockDb({
+    "posthog-a": alertIncident("a"),
+    "posthog-b": alertIncident("b"),
+  });
+  const fetch = fakeFetch({
+    a: {
+      status: "active",
+      description: "map blew up",
+      first_seen: "2026-09-01T00:00:00.000Z",
+      last_seen: "2026-10-01T00:00:00.000Z",
+      occurrences: 7,
+    },
+    b: {
+      status: "active",
+      description: "no count",
+      first_seen: "2026-09-02T00:00:00.000Z",
+      last_seen: "2026-10-02T00:00:00.000Z",
+    },
+  });
+
+  const result = await sweepPosthogIncidents(db, { apiKey: "k", fetch, now });
+
+  assert.deepEqual(result, { checked: 2, resolved: 0, dismissed: 0, skipped: 2 });
+  assert.equal(db._incidents.get("posthog-a").status, "open");
+  assert.deepEqual(db._incidents.get("posthog-a").posthogIssue, {
+    id: "a",
+    name: "TypeError",
+    url: null,
+    description: "map blew up",
+    firstSeen: "2026-09-01T00:00:00.000Z",
+    lastSeen: "2026-10-01T00:00:00.000Z",
+    occurrences: 7,
+  });
+  assert.deepEqual(db._incidents.get("posthog-b").posthogIssue, {
+    id: "b",
+    name: "TypeError",
+    url: null,
+    description: "no count",
+    firstSeen: "2026-09-02T00:00:00.000Z",
+    lastSeen: "2026-10-02T00:00:00.000Z",
+  });
+  assert.ok(fetch.calls.every((call) => call.init?.method !== "PATCH"));
+});
+
+test("sweep close passes posthogSync skip and does not PATCH", async () => {
+  const db = mockDb({
+    "posthog-a": alertIncident("a"),
+    "posthog-b": alertIncident("b"),
+  });
+  const fetch = fakeFetch({ a: "resolved", b: "suppressed" });
+  const statusCalls = [];
+
+  const result = await sweepPosthogIncidents(db, {
+    apiKey: "k",
+    fetch,
+    now,
+    updateIncidentStatus: async (dbArg, input, deps) => {
+      statusCalls.push({ input, posthogSync: deps.posthogSync });
+      return updateIncidentStatusHandler(dbArg, input, deps);
+    },
+  });
+
+  assert.deepEqual(result, { checked: 2, resolved: 1, dismissed: 1, skipped: 0 });
+  assert.equal(db._incidents.get("posthog-a").status, "resolved");
+  assert.equal(db._incidents.get("posthog-b").status, "dismissed");
+  assert.deepEqual(
+    statusCalls.map((call) => call.posthogSync),
+    ["skip", "skip"],
+  );
+  assert.deepEqual(
+    statusCalls.map((call) => call.input.status),
+    ["resolved", "dismissed"],
+  );
+  assert.ok(fetch.calls.every((call) => call.init?.method !== "PATCH"));
 });
 
 test("sweep fails loudly on a 403-only run", async () => {

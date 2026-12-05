@@ -1,11 +1,11 @@
 import { fetchWithTimeout } from "../lib/fetchWithTimeout.mjs";
+import { POSTHOG_ISSUES_API } from "./posthogIssueStatus.mjs";
 import { updateIncidentStatusHandler } from "./updateIncidentStatus.mjs";
 
 export const POSTHOG_SWEEP_UID = "system:posthog-sweep";
 export const POSTHOG_SWEEP_MAX_PER_RUN = 50;
 export const POSTHOG_SWEEP_AUTH_FAILED = "POSTHOG_SWEEP_AUTH_FAILED";
 
-const POSTHOG_ISSUES_API = "https://eu.posthog.com/api/projects/232295/error_tracking/issues";
 const FETCH_TIMEOUT_MS = 2_000;
 
 /** PostHog issue status → incident status. Anything unmapped leaves the incident open. */
@@ -15,7 +15,26 @@ const TARGET_STATUS = {
   archived: "dismissed",
 };
 
-async function readPosthogStatus(fetchImpl, apiKey, incidentId, issueId) {
+/**
+ * @param {Record<string, unknown>} existing
+ * @param {Record<string, unknown>} body
+ */
+export function enrichPosthogIssueFromBody(existing, body) {
+  const next = {
+    id: existing.id,
+    name: typeof body.name === "string" && body.name.trim() ? body.name : existing.name,
+    url: existing.url ?? null,
+    description: typeof body.description === "string" ? body.description : null,
+    firstSeen: typeof body.first_seen === "string" ? body.first_seen : null,
+    lastSeen: typeof body.last_seen === "string" ? body.last_seen : null,
+  };
+  if (typeof body.occurrences === "number" && Number.isFinite(body.occurrences)) {
+    next.occurrences = body.occurrences;
+  }
+  return next;
+}
+
+async function readPosthogIssue(fetchImpl, apiKey, incidentId, issueId) {
   try {
     const response = await fetchImpl(
       `${POSTHOG_ISSUES_API}/${encodeURIComponent(issueId)}/`,
@@ -24,26 +43,36 @@ async function readPosthogStatus(fetchImpl, apiKey, incidentId, issueId) {
     );
     if (!response.ok) {
       console.warn("[sweepPosthogIncidents] PostHog lookup failed:", incidentId, response.status);
-      return { status: null, authFailed: response.status === 401 || response.status === 403 };
+      return {
+        status: null,
+        body: null,
+        authFailed: response.status === 401 || response.status === 403,
+      };
     }
     const body = await response.json();
-    return { status: typeof body?.status === "string" ? body.status : null, authFailed: false };
+    return {
+      status: typeof body?.status === "string" ? body.status : null,
+      body: body && typeof body === "object" ? body : null,
+      authFailed: false,
+    };
   } catch (error) {
     const name = error instanceof Error ? error.name : "unknown";
     console.warn("[sweepPosthogIncidents] PostHog lookup threw:", incidentId, name);
-    return { status: null, authFailed: false };
+    return { status: null, body: null, authFailed: false };
   }
 }
 
 /**
  * Close `open` PostHog-alert incidents whose PostHog issue is resolved, suppressed or archived.
  * Goes through `updateIncidentStatusHandler` so transitions and the system message stay in one place.
+ * When the issue stays open, persists enrich fields from the GET body.
  *
  * @param db Firestore admin instance or compatible mock
- * @param deps { apiKey, fetch?, now? }
+ * @param deps { apiKey, fetch?, now?, updateIncidentStatus? }
  */
 export async function sweepPosthogIncidents(db, deps) {
   const fetchImpl = deps.fetch ?? fetchWithTimeout;
+  const updateStatus = deps.updateIncidentStatus ?? updateIncidentStatusHandler;
   const snapshot = await db.collection("incidents").where("status", "==", "open").get();
   const candidates = snapshot.docs
     .filter((doc) => {
@@ -58,12 +87,8 @@ export async function sweepPosthogIncidents(db, deps) {
   for (let i = 0; i < candidates.length; i += 1) {
     const doc = candidates[i];
     counts.checked += 1;
-    const lookup = await readPosthogStatus(
-      fetchImpl,
-      deps.apiKey,
-      doc.id,
-      doc.data().posthogIssue.id,
-    );
+    const data = doc.data() ?? {};
+    const lookup = await readPosthogIssue(fetchImpl, deps.apiKey, doc.id, data.posthogIssue.id);
     authFailed ||= lookup.authFailed;
     if (lookup.authFailed) {
       counts.skipped += 1 + (candidates.length - i - 1);
@@ -72,14 +97,29 @@ export async function sweepPosthogIncidents(db, deps) {
     const posthogStatus = lookup.status;
     const target = posthogStatus ? TARGET_STATUS[posthogStatus] : undefined;
     if (!target) {
+      if (lookup.body) {
+        try {
+          const nowIso = (deps.now ?? (() => new Date()))().toISOString();
+          await db
+            .collection("incidents")
+            .doc(doc.id)
+            .update({
+              posthogIssue: enrichPosthogIssueFromBody(data.posthogIssue, lookup.body),
+              updatedAt: nowIso,
+            });
+        } catch (error) {
+          const detail = error instanceof Error ? error.message : String(error);
+          console.warn("[sweepPosthogIncidents] enrich failed:", doc.id, detail);
+        }
+      }
       counts.skipped += 1;
       continue;
     }
     try {
-      await updateIncidentStatusHandler(
+      await updateStatus(
         db,
         { incidentId: doc.id, status: target, uid: POSTHOG_SWEEP_UID },
-        { now: deps.now },
+        { now: deps.now, posthogSync: "skip" },
       );
       counts[target] += 1;
     } catch (error) {
