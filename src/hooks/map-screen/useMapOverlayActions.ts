@@ -1,5 +1,5 @@
 import { useCallback } from "react";
-import { cancelPendingMapToolSelection } from "../../domain/map/scheduleMapToolSelection";
+import { cancelPendingMapToolSelection } from "../../domain/map/tools/scheduleMapToolSelection";
 import type { MapSheetOverlay } from "../../hooks/map/useMapOverlayState";
 import type { MapTool } from "../../state/sessionStore";
 

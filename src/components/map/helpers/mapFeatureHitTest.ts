@@ -1,7 +1,7 @@
 import type { MapGeoJSONFeature, Map as MapLibreMap } from "maplibre-gl";
 import type { PoiCandidate } from "@/domain/geo/poiCandidate";
 import type { LatLngTuple } from "@/domain/geometry/gameArea/geometry";
-import type { MapStyle } from "@/domain/map/mapBasemaps";
+import type { MapStyle } from "@/domain/map/basemap";
 import { previewBasemapPois } from "@/services/geo/maplibre/previewBasemapPois";
 import { isJlMarkerLayerId } from "./mapMarkerConstants";
 

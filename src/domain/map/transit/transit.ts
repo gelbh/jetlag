@@ -1,4 +1,4 @@
-import type { LatLngTuple } from "../geometry/gameArea/geometry";
+import type { LatLngTuple } from "../../geometry/gameArea/geometry";
 
 export const TRANSIT_ROUTE_MODES = [
   "rail",

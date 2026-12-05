@@ -1,4 +1,4 @@
-import type { LatLngTuple } from "../geometry/core/types";
+import type { LatLngTuple } from "../../geometry/core/types";
 
 /**
  * London fallback map center when no session play-area exists yet.

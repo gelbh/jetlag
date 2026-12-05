@@ -1,7 +1,7 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import type { GameArea } from "../../domain/map/annotations";
-import { DEFAULT_MAP_CENTER } from "../../domain/map/defaultMapCenter";
+import { DEFAULT_MAP_CENTER } from "../../domain/map/basemap/defaultMapCenter";
 import { JOIN_PREVIEW_PLACEHOLDER_AREA } from "../../domain/session/join/joinPreviewGameArea";
 import { useObserverMapScreen } from "./useObserverMapScreen";
 

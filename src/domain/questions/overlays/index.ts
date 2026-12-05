@@ -1,5 +1,5 @@
 import type { GameArea } from "../../map/annotations";
-import type { MapStyle, StreetBasemap } from "../../map/mapBasemaps";
+import type { MapStyle, StreetBasemap } from "../../map/basemap";
 import type { PendingQuestionRecord } from "../../session/activity/sessionChat";
 import { pendingQuestionOverlayBuilders } from "../questionToolRegistry";
 import type { PendingQuestionOverlayResult } from "./shared";

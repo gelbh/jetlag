@@ -1,5 +1,5 @@
 import type { SessionRecord } from "../../map/annotations";
-import type { MapTool } from "../../map/mapToolTypes";
+import type { MapTool } from "../../map/tools/mapToolTypes";
 import type { GameSize } from "../size/gameSize";
 
 export const ALL_CONFIGURABLE_TOOLS = [

@@ -1,5 +1,5 @@
-import type { BasemapSurface, MapStyle, StreetBasemap } from "../mapBasemaps";
-import { getBasemapSurface } from "../mapBasemaps";
+import type { BasemapSurface, MapStyle, StreetBasemap } from "../basemap";
+import { getBasemapSurface } from "../basemap";
 import type { MapPathOptions } from "../mapPathOptions";
 import { MAP_ANNOTATION_COLORS } from "./mapAnnotationColors";
 

@@ -16,8 +16,8 @@ import {
   PWA_TILE_CACHE_MAX_ENTRIES,
   reportStoragePressureIfHigh,
 } from "./domain/device/pwa/pwaStorageBudget";
-import { isEsriTileUrl, isOpenFreeMapUrl } from "./domain/map/mapTileHosts";
-import { isTileInGameArea } from "./domain/map/tileBbox";
+import { isEsriTileUrl, isOpenFreeMapUrl } from "./domain/map/basemap/mapTileHosts";
+import { isTileInGameArea } from "./domain/map/basemap/tileBbox";
 import { createGameAreaBboxStore, SW_STATE_CACHE_NAME } from "./services/device/gameAreaBboxStore";
 import { siblingCacheFallbackPlugin } from "./services/device/siblingCacheFallbackPlugin";
 import {

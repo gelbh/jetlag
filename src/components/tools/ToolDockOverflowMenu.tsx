@@ -4,7 +4,7 @@ import {
   MAP_TOOL_DOCK_ENTRIES,
   mapToolDockMenuHint,
   mapToolDockMenuLabel,
-} from "../../domain/map/mapTools";
+} from "../../domain/map/tools";
 import { cn } from "../../lib/cn";
 import type { MapTool } from "../../state/sessionStore";
 import { JlIcon } from "../ui/brand/JlIcon";

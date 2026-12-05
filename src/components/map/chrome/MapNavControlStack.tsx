@@ -2,8 +2,8 @@ import { ActionIcon, Box, Stack } from "@mantine/core";
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { mapChromeSurfaceStyles } from "@/components/ui/entry/entryChrome";
-import { getMapBasemap, type MapStyle, type StreetBasemap } from "@/domain/map/mapBasemaps";
-import { previewTileUrlsFromOrigin } from "@/domain/map/mapTilePreview";
+import { getMapBasemap, type MapStyle, type StreetBasemap } from "@/domain/map/basemap";
+import { previewTileUrlsFromOrigin } from "@/domain/map/basemap/mapTilePreview";
 import { useMapNavDockSide } from "@/hooks/map/useMapNavDockSide";
 import { HudCompassIcon, HudMinusIcon, HudPlusIcon } from "../../ui/brand/HudIcons";
 import {

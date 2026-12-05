@@ -1,4 +1,4 @@
-import type { QuestionCardCost } from "../map/mapTools";
+import type { QuestionCardCost } from "../map/tools";
 import { HIDER_DECK_TEMPLATE } from "./deckComposition";
 import type {
   BoardCardDef,

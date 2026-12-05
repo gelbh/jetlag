@@ -1,4 +1,4 @@
-import type { GameSize } from "../session/size/gameSize";
+import type { GameSize } from "../../session/size/gameSize";
 import type { DistanceUnit } from "./distance";
 import { milesToMeters } from "./distance";
 

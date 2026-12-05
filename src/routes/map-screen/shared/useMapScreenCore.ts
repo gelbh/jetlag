@@ -16,8 +16,8 @@ import {
   type LatLngTuple,
 } from "@/domain/geometry/gameArea/geometry";
 import { isPremiumSession, LOCAL_SESSION_ID } from "@/domain/map/annotations";
-import { DEFAULT_MAP_CENTER } from "@/domain/map/defaultMapCenter";
-import { findLastRedoableAnnotation, findLastUndoableAnnotation } from "@/domain/map/mapTools";
+import { DEFAULT_MAP_CENTER } from "@/domain/map/basemap/defaultMapCenter";
+import { findLastRedoableAnnotation, findLastUndoableAnnotation } from "@/domain/map/tools";
 import { useWakeLock } from "@/hooks/location/useWakeLock";
 import { useAnnotations } from "@/hooks/map/useAnnotations";
 import { useMapOverlayState } from "@/hooks/map/useMapOverlayState";

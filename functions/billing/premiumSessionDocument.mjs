@@ -50,7 +50,7 @@ const TRANSIT_ROUTE_MODE_SET = new Set(TRANSIT_ROUTE_MODES);
 const MODE_SORT_INDEX = new Map(TRANSIT_ROUTE_MODES.map((mode, index) => [mode, index]));
 
 /**
- * Mirror of `normalizeTransitStationFilter` (src/domain/map/transit.ts).
+ * Mirror of `normalizeTransitStationFilter` (src/domain/map/transit/transit.ts).
  * @param {unknown} raw
  * @returns {"all" | string[]}
  */

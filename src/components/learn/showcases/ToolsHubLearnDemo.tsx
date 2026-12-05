@@ -1,7 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import { HudToolIcon } from "@/components/map/icons/ToolIcons";
 import { AskCatalogRail } from "@/components/tools/ask/AskCatalogRail";
-import type { DockableMapTool } from "@/domain/map/mapTools";
+import type { DockableMapTool } from "@/domain/map/tools";
 
 const TOOL_ROWS: readonly { id: string; path: string; label: string; tool: DockableMapTool }[] = [
   { id: "matching", path: "/tools/matching", label: "Matching", tool: "matching" },

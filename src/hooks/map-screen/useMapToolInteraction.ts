@@ -1,6 +1,6 @@
 import { useCallback } from "react";
 import type { LatLngTuple } from "../../domain/geometry/gameArea/geometry";
-import type { MapTool } from "../../domain/map/mapToolTypes";
+import type { MapTool } from "../../domain/map/tools/mapToolTypes";
 
 interface ToolMapClickHandler {
   handleMapClick: (point: LatLngTuple) => void;

@@ -1,4 +1,4 @@
-import type { QuestionCardCost } from "../map/mapTools";
+import type { QuestionCardCost } from "../map/tools";
 import type { PendingQuestionToolType } from "../session/activity/sessionChat";
 import { rewardForQuestion } from "./engine";
 import type { DrawKeepCycle } from "./types";

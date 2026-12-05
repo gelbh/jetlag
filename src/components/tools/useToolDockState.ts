@@ -1,5 +1,5 @@
 import { type RefObject, useCallback, useEffect, useLayoutEffect, useState } from "react";
-import { QUESTION_DOCK_TOOL_IDS } from "../../domain/map/mapTools";
+import { QUESTION_DOCK_TOOL_IDS } from "../../domain/map/tools";
 import type { MapTool } from "../../state/sessionStore";
 
 export function useToolDockMenus(dockRef: RefObject<HTMLDivElement | null>) {

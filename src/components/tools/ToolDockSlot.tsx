@@ -3,7 +3,7 @@ import {
   mapToolDockMenuHint,
   mapToolDockShortLabel,
   QUESTION_DOCK_TOOL_IDS,
-} from "../../domain/map/mapTools";
+} from "../../domain/map/tools";
 import type { MapTool } from "../../state/sessionStore";
 import { MapChromeControl } from "../map/chrome/MapChromeControl";
 import { HudToolIcon } from "../map/icons/ToolIcons";

@@ -2,7 +2,7 @@ import type { Feature, MultiPolygon, Polygon } from "geojson";
 import type { LatLngTuple } from "../../geometry/gameArea/geometry";
 import { getBoundaryPreviewStyle } from "../../map/annotations/mapBoundaryOverlayStyle";
 import type { MapDraftOverlay } from "../../map/annotations/mapDraftOverlay";
-import type { MapStyle, StreetBasemap } from "../../map/mapBasemaps";
+import type { MapStyle, StreetBasemap } from "../../map/basemap";
 
 export interface PendingQuestionOverlayResult {
   questionId: string;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { boundingBoxesIntersect, isValidBoundingBox } from "../geometry/gameArea/gameAreaBounds";
+import { boundingBoxesIntersect, isValidBoundingBox } from "../../geometry/gameArea/gameAreaBounds";
 import { ESRI_REFERENCE_OVERLAY_TILE_URL, ESRI_WORLD_IMAGERY_TILE_URL } from "./mapBasemaps";
 import { isTileInGameArea, parseTileXYZ, tileToBbox } from "./tileBbox";
 

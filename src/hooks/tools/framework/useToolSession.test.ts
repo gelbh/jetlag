@@ -1,6 +1,6 @@
 import { act, renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { MapTool } from "../../../domain/map/mapToolTypes";
+import type { MapTool } from "../../../domain/map/tools/mapToolTypes";
 import { useMapStore } from "../../../state/mapStore";
 import { useToolSession } from "./useToolSession";
 

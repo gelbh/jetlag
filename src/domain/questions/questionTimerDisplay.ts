@@ -1,4 +1,4 @@
-import { mapToolDockShortLabel } from "../map/mapTools";
+import { mapToolDockShortLabel } from "../map/tools";
 import type { PendingQuestionRecord } from "../session/activity/sessionChat";
 import type { SessionRulesInput } from "../session/rules";
 import { formatShortCountdownFromMs } from "../time/formatClockDuration";

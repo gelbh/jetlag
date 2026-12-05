@@ -1,7 +1,7 @@
 import { Button, Group, Stack, Switch, Title } from "@mantine/core";
 import type { MapViewportState } from "@/components/map/chrome/MapViewportTracker";
 import { LayerVisibilityGrid } from "@/components/session/mapChrome/LayerVisibilityGrid";
-import type { MapStyle } from "@/domain/map/mapBasemaps";
+import type { MapStyle } from "@/domain/map/basemap";
 import type { LayerVisibility } from "@/state/sessionStore";
 import { AdminDiagRow } from "../../../components/admin/shared/AdminDiagRow";
 

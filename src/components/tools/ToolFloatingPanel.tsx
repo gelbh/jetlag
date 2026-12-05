@@ -3,7 +3,7 @@ import {
   type DockableMapTool,
   isQuestionDockTool,
   mapToolPlacingLabel,
-} from "../../domain/map/mapTools";
+} from "../../domain/map/tools";
 import { usePanelDrag } from "../../hooks/motion/usePanelDrag";
 import { MapFloatingPanel } from "../map/chrome/MapFloatingPanel";
 

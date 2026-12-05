@@ -1,5 +1,5 @@
 import { milesToMeters } from "../../map/distance";
-import { PRESET_MATCH_TOLERANCE_METERS } from "../../map/distancePresets";
+import { PRESET_MATCH_TOLERANCE_METERS } from "../../map/distance/distancePresets";
 import type { ThermometerDistanceOptionMiles } from "../../questions/thermometerQuestions";
 import { sessionDistanceUnit } from "../meta/sessionDistanceUnit";
 import {

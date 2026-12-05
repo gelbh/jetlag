@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
-import type { DockableMapTool } from "../../../domain/map/mapTools";
-import type { MapTool } from "../../../domain/map/mapToolTypes";
+import type { DockableMapTool } from "../../../domain/map/tools";
+import type { MapTool } from "../../../domain/map/tools/mapToolTypes";
 import { type ToolPreset, useMapStore } from "../../../state/mapStore";
 
 export function useToolPreset(

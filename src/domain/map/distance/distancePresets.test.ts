@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   createSessionDraftToGamePreset,
   gamePresetToCreateSessionDraft,
-} from "../session/presets/gamePreset";
-import { defaultAdvancedSessionSettings } from "../session/tools/advancedSessionSettings";
+} from "../../session/presets/gamePreset";
+import { defaultAdvancedSessionSettings } from "../../session/tools/advancedSessionSettings";
 import { milesToMeters } from "./distance";
 import {
   defaultRadarPresetMeters,

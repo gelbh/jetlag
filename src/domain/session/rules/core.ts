@@ -1,5 +1,5 @@
 import type { SessionRecord } from "../../map/annotations";
-import { PRESET_MATCH_TOLERANCE_METERS } from "../../map/distancePresets";
+import { PRESET_MATCH_TOLERANCE_METERS } from "../../map/distance/distancePresets";
 import { sessionDistanceUnit } from "../meta/sessionDistanceUnit";
 import { gameSizeRulesSummary, hidingPeriodMs } from "../size/gameSizeRules";
 import { effectiveHidingZoneRadiusMeters, hidingZoneRadiusMeters } from "../size/hidingZoneRadius";

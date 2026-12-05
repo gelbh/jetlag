@@ -10,15 +10,15 @@ import {
   tentacleLargeRadiusMeters,
   tentacleMediumRadiusMeters,
   thermometerPresetsMetersForGameSizeAndUnit,
-} from "../../map/distancePresets";
-import type { MapTool } from "../../map/mapToolTypes";
+} from "../../map/distance/distancePresets";
+import type { MapTool } from "../../map/tools/mapToolTypes";
 import type { TentacleLocationCategoryId } from "../../questions/tentacleQuestions";
 import type { GameSize } from "./gameSize";
 
 export {
   radarPresetsMilesForGameSize,
   thermometerPresetsMilesForGameSize,
-} from "../../map/distancePresets";
+} from "../../map/distance/distancePresets";
 
 const HIDING_PERIOD_MINUTES: Record<GameSize, number> = {
   small: 30,

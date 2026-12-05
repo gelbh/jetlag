@@ -1,5 +1,5 @@
-import type { PendingQuestionToolType } from "../session/activity/sessionChat";
-import type { AnnotationRecord } from "./annotations";
+import type { PendingQuestionToolType } from "../../session/activity/sessionChat";
+import type { AnnotationRecord } from "../annotations";
 import type { MapTool } from "./mapToolTypes";
 
 export type QuestionCardCost = "D3P1" | "D2P1" | "D4P2" | "D1P1";

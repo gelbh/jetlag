@@ -6,7 +6,7 @@ import {
   gameAreaToBoundingBox,
 } from "@/domain/geometry/gameArea/geometry";
 import type { GameArea } from "@/domain/map/annotations";
-import type { MapStyle } from "@/domain/map/mapBasemaps";
+import type { MapStyle } from "@/domain/map/basemap";
 import type { MapBounds, MapBoundsExpression } from "@/domain/map/mapBounds";
 import { useScrollLock } from "@/hooks/layout/useScrollLock";
 import type { FramingMode, GameAreaFramingResult } from "@/hooks/session/useGameAreaFraming";

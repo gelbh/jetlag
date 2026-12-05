@@ -15,7 +15,7 @@ import { MAP_ANNOTATION_COLORS } from "../../domain/map/annotations/mapAnnotatio
 import { getBoundaryPreviewStyle } from "../../domain/map/annotations/mapBoundaryOverlayStyle";
 import type { MapDraftOverlay } from "../../domain/map/annotations/mapDraftOverlay";
 import { tentacleDraftOverlayId } from "../../domain/map/annotations/tentacleDraftOverlay";
-import type { MapStyle, StreetBasemap } from "../../domain/map/mapBasemaps";
+import type { MapStyle, StreetBasemap } from "../../domain/map/basemap";
 import {
   type RadarAnswer,
   radarShadedInsideFromAnswer,

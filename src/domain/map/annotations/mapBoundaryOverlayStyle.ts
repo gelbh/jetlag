@@ -1,8 +1,8 @@
 import type { ExpressionSpecification } from "maplibre-gl";
-import type { MapStyle, StreetBasemap } from "../mapBasemaps";
-import { getBasemapSurface } from "../mapBasemaps";
+import type { MapStyle, StreetBasemap } from "../basemap";
+import { getBasemapSurface } from "../basemap";
 import type { MapPathOptions } from "../mapPathOptions";
-import { computeZoomAdaptiveWeight, quantizeWeight } from "../zoomAdaptiveStrokeWeight";
+import { computeZoomAdaptiveWeight, quantizeWeight } from "../runtime/zoomAdaptiveStrokeWeight";
 import { MAP_ANNOTATION_COLORS } from "./mapAnnotationColors";
 import type { MapDraftOverlayStyle } from "./mapDraftOverlay";
 

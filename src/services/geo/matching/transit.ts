@@ -5,7 +5,7 @@ import {
 } from "@/domain/geometry/gameArea/gameAreaBounds";
 import { gameAreaToBoundingBox } from "@/domain/geometry/gameArea/geometry";
 import type { GameArea } from "@/domain/map/annotations";
-import type { MapViewportBounds } from "@/domain/map/transitViewport";
+import type { MapViewportBounds } from "@/domain/map/transit/transitViewport";
 import { dedupeTransitStations, type TransitStation } from "@/domain/session/hiding/hidingZone";
 import { throwIfAborted } from "../../core/network/anySignal";
 import { queryOverpass } from "../../core/overpass/overpassClient";

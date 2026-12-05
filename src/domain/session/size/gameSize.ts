@@ -4,7 +4,10 @@ import { gameAreaToBoundingBox } from "../../geometry/gameArea/gameAreaBounds";
 import type { GameArea } from "../../map/annotations";
 import type { DistanceUnit } from "../../map/distance";
 import { milesToMeters } from "../../map/distance";
-import { GAME_SIZE_THRESHOLDS_SQ_KM, resolveDistanceUnit } from "../../map/distancePresets";
+import {
+  GAME_SIZE_THRESHOLDS_SQ_KM,
+  resolveDistanceUnit,
+} from "../../map/distance/distancePresets";
 
 export type GameSize = "small" | "medium" | "large";
 

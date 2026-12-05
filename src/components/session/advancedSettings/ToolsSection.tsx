@@ -1,4 +1,4 @@
-import { MAP_TOOL_DOCK_ENTRIES } from "@/domain/map/mapTools";
+import { MAP_TOOL_DOCK_ENTRIES } from "@/domain/map/tools";
 import { ALL_CONFIGURABLE_TOOLS, type ConfigurableMapTool } from "@/domain/session/rules";
 import { toggleToolInSettings } from "@/domain/session/tools/advancedSessionSettings";
 import { AdvancedSettingsCategory, AdvancedSettingsInset, AdvancedSettingsToggle } from "./shared";

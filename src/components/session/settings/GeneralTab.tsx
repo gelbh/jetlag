@@ -1,8 +1,8 @@
 import { Stack } from "@mantine/core";
 import { InsetGroup, SectionLabel } from "@/components/ui/entry/entryChrome";
 import { effectiveMapStyle } from "@/domain/device/power/powerProfile";
+import type { MapStyle, StreetBasemap } from "@/domain/map/basemap";
 import type { DistanceUnit } from "@/domain/map/distance";
-import type { MapStyle, StreetBasemap } from "@/domain/map/mapBasemaps";
 import type { TransitRouteFilter } from "@/domain/map/transit";
 import type { LayerVisibility } from "@/state/sessionStore";
 import { TransitControls } from "../../map/chrome/TransitControls";

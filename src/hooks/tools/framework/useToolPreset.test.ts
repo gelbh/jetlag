@@ -1,7 +1,7 @@
 import { act, renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { DockableMapTool } from "../../../domain/map/mapTools";
-import type { MapTool } from "../../../domain/map/mapToolTypes";
+import type { DockableMapTool } from "../../../domain/map/tools";
+import type { MapTool } from "../../../domain/map/tools/mapToolTypes";
 import { useMapStore } from "../../../state/mapStore";
 import { resetAllStores } from "../../../test/helpers/storeReset";
 import { useOpenToolPreset, useToolPreset } from "./useToolPreset";

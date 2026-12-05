@@ -1,7 +1,7 @@
 import type { Map as MapLibreMap } from "maplibre-gl";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { mergePoiCandidates, type PoiCandidate } from "@/domain/geo/poiCandidate";
-import type { MapStyle } from "@/domain/map/mapBasemaps";
+import type { MapStyle } from "@/domain/map/basemap";
 import {
   isBasemapPoiQueryAvailable,
   type QueryBasemapPoisOptions,

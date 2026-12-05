@@ -1,5 +1,5 @@
 import type { RefObject } from "react";
-import type { MapStyle, StreetBasemap } from "@/domain/map/mapBasemaps";
+import type { MapStyle, StreetBasemap } from "@/domain/map/basemap";
 import type { MapBounds, MapBoundsExpression, MapLatLng } from "@/domain/map/mapBounds";
 
 /** MapLibre map surface props. */

@@ -1,5 +1,5 @@
 import type { DistanceUnit } from "../map/distance";
-import { resolveDistanceUnit } from "../map/distancePresets";
+import { resolveDistanceUnit } from "../map/distance/distancePresets";
 import type { GameReplyOption, PendingQuestionRecord } from "../session/activity/sessionChat";
 import type { GameSize } from "../session/size/gameSize";
 import { firstUnusedCatalogOption } from "../session/tools/toolSessionOptions";

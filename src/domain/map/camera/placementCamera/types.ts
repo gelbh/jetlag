@@ -5,7 +5,7 @@ import type { RadarAnswer, ThermometerAnswer } from "../../../questions";
 import type { GameArea } from "../../annotations";
 import type { MapDraftOverlay } from "../../annotations/mapDraftOverlay";
 import type { MapBoundsExpression } from "../../mapBounds";
-import type { MapTool } from "../../mapToolTypes";
+import type { MapTool } from "../../tools/mapToolTypes";
 
 export type PlacementPhase =
   | "idle"

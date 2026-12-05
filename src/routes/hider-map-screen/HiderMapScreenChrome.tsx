@@ -30,8 +30,8 @@ import type { TimeTrapRecord } from "../../domain/expansion/timeTraps";
 import type { LatLngTuple } from "../../domain/geometry/gameArea/geometry";
 import type { AnnotationRecord, SessionRecord } from "../../domain/map/annotations";
 import { isEndGameActive, isFoundHiderPending } from "../../domain/map/annotations";
+import type { MapStyle, StreetBasemap } from "../../domain/map/basemap";
 import type { DistanceUnit } from "../../domain/map/distance";
-import type { MapStyle, StreetBasemap } from "../../domain/map/mapBasemaps";
 import type { HiderTruthReferenceMode } from "../../domain/questions/hiderTruth/resolveHiderTruthReference";
 import type { HiderTruthResult } from "../../domain/questions/ui";
 import type {

@@ -14,11 +14,11 @@ import {
   PANEL_PADDING_EXTRA_PX,
   type PlacementViewportFrame,
 } from "../../domain/map/camera/placementCamera";
-import { isQuestionDockTool } from "../../domain/map/mapTools";
+import { isQuestionDockTool } from "../../domain/map/tools";
 import {
   deferMapToolAnalytics,
   scheduleMapToolSelection,
-} from "../../domain/map/scheduleMapToolSelection";
+} from "../../domain/map/tools/scheduleMapToolSelection";
 import { resolveToolDockEnabled } from "../../domain/session/rules";
 import { useToolPanelChrome } from "../../hooks/chrome/useToolPanelChrome";
 import { useActiveThermometerWalk } from "../../hooks/location/useActiveThermometerWalk";

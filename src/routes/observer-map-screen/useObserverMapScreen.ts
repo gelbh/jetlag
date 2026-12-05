@@ -9,7 +9,7 @@ import {
   gameAreaToBoundsExpression,
   type LatLngTuple,
 } from "../../domain/geometry/gameArea/geometry";
-import { DEFAULT_MAP_CENTER } from "../../domain/map/defaultMapCenter";
+import { DEFAULT_MAP_CENTER } from "../../domain/map/basemap/defaultMapCenter";
 import { isPlaceholderGameArea } from "../../domain/session/join/joinPreviewGameArea";
 import { resolveSpectatorLayers } from "../../domain/session/players/observerPerspective";
 import { useActiveThermometerWalk } from "../../hooks/location/useActiveThermometerWalk";

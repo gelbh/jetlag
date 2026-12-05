@@ -4,7 +4,7 @@ import { milesToMeters } from "../map/distance";
 import {
   isRadarCustomRadiusWithinGameSizeLimit,
   isRadarPresetMetersForGameSize,
-} from "../map/distancePresets";
+} from "../map/distance/distancePresets";
 import type { PendingQuestionRecord } from "../session/activity/sessionChat";
 import {
   availableRadarDistancePresets,

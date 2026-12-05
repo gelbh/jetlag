@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { gameAreaCenter } from "../geometry/core/gameAreaConvert";
-import type { GameArea } from "./annotations";
+import { gameAreaCenter } from "../../geometry/core/gameAreaConvert";
+import type { GameArea } from "../annotations";
 import { DEFAULT_MAP_CENTER, DEFAULT_MAP_LNGLAT } from "./defaultMapCenter";
 
 const DUBLIN_AREA: GameArea = {

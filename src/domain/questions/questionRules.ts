@@ -1,5 +1,5 @@
 import type { AnnotationRecord, SessionRecord } from "../map/annotations";
-import type { QuestionCardCost } from "../map/mapTools";
+import type { QuestionCardCost } from "../map/tools";
 import type {
   PendingQuestionRecord,
   PendingQuestionStatus,

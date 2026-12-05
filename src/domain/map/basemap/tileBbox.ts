@@ -1,4 +1,4 @@
-import { type BoundingBox, boundingBoxesIntersect } from "../geometry/gameArea/gameAreaBounds";
+import { type BoundingBox, boundingBoxesIntersect } from "../../geometry/gameArea/gameAreaBounds";
 import { isEsriTileUrl, isOpenFreeMapUrl } from "./mapTileHosts";
 
 // Relative imports: this module is bundled into the service worker (src/sw.ts).

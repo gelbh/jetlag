@@ -1,5 +1,5 @@
-import type { LatLngTuple } from "../geometry/gameArea/geometry";
-import type { MapBounds } from "../map/mapBounds";
+import type { LatLngTuple } from "../../geometry/gameArea/geometry";
+import type { MapBounds } from "../mapBounds";
 import type { TransitRouteLine, TransitStop, TransitVehicle } from "./transit";
 
 export interface MapViewportBounds {

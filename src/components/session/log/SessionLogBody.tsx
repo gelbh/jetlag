@@ -16,7 +16,7 @@ import {
   annotationSupportsPostAnswerEdit,
   isActive,
 } from "@/domain/map/annotations";
-import type { DockableMapTool } from "@/domain/map/mapTools";
+import type { DockableMapTool } from "@/domain/map/tools";
 import {
   activityAnnotationId,
   groupSessionActivityEntries,

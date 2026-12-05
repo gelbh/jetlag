@@ -12,6 +12,8 @@ import "@/styles/map-touch-gestures.css";
 import mapLibreWorkerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
 import { mapLibreRuntimeOptions } from "@/domain/device/perf/mapLibreRuntimeOptions";
 import { isUsableMapBounds } from "@/domain/geometry/gameArea/geometry";
+import { getBasemapSurface, getMapLibreStyle } from "@/domain/map/basemap";
+import { DEFAULT_MAP_CENTER, DEFAULT_MAP_LNGLAT } from "@/domain/map/basemap/defaultMapCenter";
 import { choosePlacementCameraMotion } from "@/domain/map/camera/choosePlacementCameraMotion";
 import { computeFramedCenterZoomMapLibre } from "@/domain/map/camera/computeFramedCenterZoomMapLibre";
 import { focusBoundsToLngLatBounds } from "@/domain/map/camera/focusBoundsToLngLatBounds";
@@ -21,13 +23,11 @@ import { mapFocusApplyDependencyKeys } from "@/domain/map/camera/mapFocusApplyDe
 import { shouldApplyMapFocus } from "@/domain/map/camera/mapFocusPolicy";
 import { resolveMapPitchDegrees } from "@/domain/map/camera/resolveMapPitchDegrees";
 import { stopMapCameraEase } from "@/domain/map/camera/stopMapCameraEase";
-import { DEFAULT_MAP_CENTER, DEFAULT_MAP_LNGLAT } from "@/domain/map/defaultMapCenter";
-import { getBasemapSurface, getMapLibreStyle } from "@/domain/map/mapBasemaps";
 import {
   attachMapLibreShaderCompileWindowListener,
   isMapLibreShaderCompileFailure,
-} from "@/domain/map/mapLibreShaderCompileFailure";
-import { attachMapWebGlContextLostListener } from "@/domain/map/mapWebGlContextLoss";
+} from "@/domain/map/runtime/mapLibreShaderCompileFailure";
+import { attachMapWebGlContextLostListener } from "@/domain/map/runtime/mapWebGlContextLoss";
 import { useMotionProfile } from "@/hooks/motion/useMotionProfile";
 import { captureMapWebGlContextLostOnce } from "@/services/core/analytics/clientErrors";
 import { registerMapLibreMap } from "@/services/geo/maplibre/mapLibreMapRegistry";

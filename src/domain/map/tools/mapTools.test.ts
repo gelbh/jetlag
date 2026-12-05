@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { AnnotationRecord } from "./annotations";
+import type { AnnotationRecord } from "../annotations";
 import { annotationMatchesMapTool, findAnnotationMapTool } from "./mapTools";
 
 function annotation(

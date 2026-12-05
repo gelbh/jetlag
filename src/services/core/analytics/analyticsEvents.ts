@@ -2,7 +2,7 @@ import type { PremiumProductKey } from "@/domain/billing/premiumProducts";
 import type { PowerUpId } from "@/domain/boardEconomy/types";
 import type { LearnShowcaseId } from "@/domain/learn/learnContentTypes";
 import type { SessionTier } from "@/domain/map/annotations";
-import type { MapTool } from "@/domain/map/mapToolTypes";
+import type { MapTool } from "@/domain/map/tools/mapToolTypes";
 import type { ThermometerSendBlockReason } from "@/domain/questions/thermometerSendBlock";
 import type { LearnRoutePath } from "@/domain/seo/learnRoutePaths";
 import type { PendingQuestionToolType } from "@/domain/session/activity/sessionChat";

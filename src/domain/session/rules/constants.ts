@@ -1,4 +1,4 @@
-import { tentacleRadiusPresetMeters } from "../../map/distancePresets";
+import { tentacleRadiusPresetMeters } from "../../map/distance/distancePresets";
 
 export const HIDING_PERIOD_MINUTES_MIN = 5;
 export const HIDING_PERIOD_MINUTES_MAX = 360;

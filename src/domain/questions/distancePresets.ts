@@ -12,7 +12,7 @@ export {
   matchPresetMeters,
   PRESET_MATCH_TOLERANCE_METERS,
   UI_PRESET_MATCH_TOLERANCE_METERS,
-} from "../map/distancePresets";
+} from "../map/distance/distancePresets";
 
 export interface PresetCatalogHelpersConfig<Option extends string | number> {
   toolType: string;

@@ -2,7 +2,7 @@ import { useCallback, useMemo, useRef, useState } from "react";
 import { commitWrite } from "@/services/firestore/commitWrite";
 import { buildTimeTrapRecord, type TimeTrapRecord } from "../../domain/expansion/timeTraps";
 import type { GameArea } from "../../domain/map/annotations";
-import type { MapViewportBounds } from "../../domain/map/transitViewport";
+import type { MapViewportBounds } from "../../domain/map/transit/transitViewport";
 import {
   isValidHidingStation,
   searchStations,

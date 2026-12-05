@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import type { DockableMapTool } from "../../domain/map/mapTools";
+import type { DockableMapTool } from "../../domain/map/tools";
 import type { WizardSheetSnap } from "../../domain/wizard/phaseToSheetSnap";
 
 type ToolPanelChromeOptions = {

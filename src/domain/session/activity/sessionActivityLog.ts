@@ -1,6 +1,6 @@
 import type { GameOutcome } from "../../game/foundHider";
 import type { AnnotationType } from "../../map/annotations";
-import { MAP_TOOL_DOCK_ENTRIES } from "../../map/mapTools";
+import { MAP_TOOL_DOCK_ENTRIES } from "../../map/tools";
 import type { PendingQuestionToolType } from "./sessionChat";
 
 export const SESSION_ACTIVITY_TYPES = [
