@@ -11,7 +11,7 @@ import {
   tentacleMediumRadiusMeters,
   thermometerPresetsMetersForGameSizeAndUnit,
 } from "../../map/distance/distancePresets";
-import type { MapTool } from "../../map/tools/mapToolTypes";
+import type { MapTool } from "../../map/tools";
 import type { TentacleLocationCategoryId } from "../../questions/tentacleQuestions";
 import type { GameSize } from "./gameSize";
 

@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
+import type { MapTool } from "../../domain/map/tools";
 import { isQuestionDockTool } from "../../domain/map/tools";
-import type { MapTool } from "../../domain/map/tools/mapToolTypes";
 import {
   isWizardPlacePhaseStep,
   sheetSnapFromStepId,

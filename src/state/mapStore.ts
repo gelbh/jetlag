@@ -3,8 +3,7 @@ import { persist } from "zustand/middleware";
 import type { AnnotationType } from "../domain/map/annotations";
 import type { MapStyle, StreetBasemap } from "../domain/map/basemap";
 import type { DistanceUnit } from "../domain/map/distance";
-import type { DockableMapTool } from "../domain/map/tools";
-import type { MapTool } from "../domain/map/tools/mapToolTypes";
+import type { DockableMapTool, MapTool } from "../domain/map/tools";
 import type { TransitRouteFilter } from "../domain/map/transit";
 
 export interface ToolPreset {

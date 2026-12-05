@@ -1,6 +1,6 @@
 import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import type { MapTool } from "../../domain/map/tools/mapToolTypes";
+import type { MapTool } from "../../domain/map/tools";
 import { publishWizardStep, useSyncWizardStepRef } from "../tools/useSyncWizardStepRef";
 import { useWizardSheetSnap } from "./useWizardSheetSnap";
 

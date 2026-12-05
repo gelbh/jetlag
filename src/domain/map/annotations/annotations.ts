@@ -38,7 +38,7 @@ import type { RoleGates } from "../../session/players/roleGates";
 import type { GameSize } from "../../session/size/gameSize";
 import type { DistanceUnit } from "../distance";
 import { DEFAULT_RADIUS_METERS } from "../distance";
-import type { MapTool } from "../tools/mapToolTypes";
+import type { MapTool } from "../tools";
 import type { TransitStationFilter } from "../transit";
 import type { PoiPinCategoryId } from "./poiPinCategories";
 

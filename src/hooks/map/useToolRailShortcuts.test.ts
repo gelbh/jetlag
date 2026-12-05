@@ -1,6 +1,6 @@
 import { renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { MapTool } from "../../domain/map/tools/mapToolTypes";
+import type { MapTool } from "../../domain/map/tools";
 import { useToolRailShortcuts } from "./useToolRailShortcuts";
 
 const TOOL_ORDER = ["matching", "measuring", "thermometer"] as const satisfies readonly MapTool[];

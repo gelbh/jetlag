@@ -1,4 +1,4 @@
-import type { MapTool } from "../../tools/mapToolTypes";
+import type { MapTool } from "../../tools";
 import type { PlacementCameraDraftState, PlacementPhase } from "./types";
 
 export function resolvePlacementPhase(

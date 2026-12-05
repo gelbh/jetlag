@@ -1,5 +1,5 @@
 import type { DistanceUnit } from "../../map/distance";
-import type { MapTool } from "../../map/tools/mapToolTypes";
+import type { MapTool } from "../../map/tools";
 import type { ThermometerDistanceOptionMiles } from "../../questions/thermometerQuestions";
 import { toolDockEnabled } from "../size/gameSizeRules";
 import { resolveTentaclesEnabledForSession } from "./tentacleRules";
