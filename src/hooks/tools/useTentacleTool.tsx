@@ -24,8 +24,8 @@ import {
   isActive,
   type TentaclePoi,
 } from "../../domain/map/annotations";
+import { poiPinsForCategory } from "../../domain/map/annotations/poiPinCategories";
 import { type DistanceUnit, formatDistance } from "../../domain/map/distance";
-import { poiPinsForCategory } from "../../domain/map/poiPinCategories";
 import {
   firstAvailableTentacleCategoryIdForSession,
   isTentacleCategoryAvailableInSession,

@@ -1,5 +1,5 @@
 import { type BrowserContext, type Page, type Route } from "@playwright/test";
-import { isMapTileHostname } from "../../src/domain/map/mapTileHosts";
+import { isMapTileHostname } from "../../src/domain/map/basemap/mapTileHosts";
 import { type OverpassFixtureProfile, resolveOverpassResponse } from "./overpass/resolver";
 
 const OVERPASS_API_HOSTS = new Set(["overpass-api.de", "maps.mail.ru", "overpass.kumi.systems"]);

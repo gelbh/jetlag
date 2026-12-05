@@ -15,7 +15,7 @@ import type { LatLngTuple } from "../../domain/geometry/gameArea/geometry";
 import { isPointInGameArea } from "../../domain/geometry/gameArea/geometry";
 import type { GameArea } from "../../domain/map/annotations";
 import type { TransitStationFilter } from "../../domain/map/transit";
-import type { MapViewportBounds } from "../../domain/map/transitViewport";
+import type { MapViewportBounds } from "../../domain/map/transit/transitViewport";
 import {
   buildHidingZoneCircle,
   dedupeTransitStations,

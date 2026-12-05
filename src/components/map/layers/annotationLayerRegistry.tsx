@@ -4,7 +4,7 @@ import { useCallback } from "react";
 import { polygonFeatureToRings } from "@/domain/geometry/measuring/geometryMeasuring";
 import type { AnnotationRecord, GameArea } from "@/domain/map/annotations";
 import { pointToolRadiusFromMetadata } from "@/domain/map/annotations";
-import { MAP_ANNOTATION_COLORS } from "@/domain/map/mapAnnotationColors";
+import { MAP_ANNOTATION_COLORS } from "@/domain/map/annotations/mapAnnotationColors";
 import type { LayerVisibility } from "@/state/sessionStore";
 import { cssPxDashToMapLibre } from "../helpers/cssPxDashToMapLibre";
 import { useMapFeatureHitTarget } from "../helpers/MapFeatureHitTestContext";

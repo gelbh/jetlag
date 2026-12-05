@@ -1,5 +1,8 @@
 import type { DistanceUnit } from "../../map/distance";
-import { hidingZoneDefaultRadiusMeters, resolveDistanceUnit } from "../../map/distancePresets";
+import {
+  hidingZoneDefaultRadiusMeters,
+  resolveDistanceUnit,
+} from "../../map/distance/distancePresets";
 import type { GameSize } from "./gameSize";
 
 export function hidingZoneRadiusMeters(

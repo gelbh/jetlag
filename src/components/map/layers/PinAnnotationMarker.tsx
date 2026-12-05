@@ -1,5 +1,5 @@
 import { useCallback, useState } from "react";
-import { MAP_ANNOTATION_COLORS } from "@/domain/map/mapAnnotationColors";
+import { MAP_ANNOTATION_COLORS } from "@/domain/map/annotations/mapAnnotationColors";
 import { useMapFeatureHitTarget } from "../helpers/MapFeatureHitTestContext";
 import { MapLibreFeaturePopup } from "../helpers/MapLibreFeaturePopup";
 import { MapLibrePointMarkers } from "../helpers/MapLibrePointMarkers";

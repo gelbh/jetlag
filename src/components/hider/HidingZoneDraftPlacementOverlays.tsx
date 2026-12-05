@@ -2,7 +2,7 @@ import type { Feature, Polygon } from "geojson";
 import { cssPxDashToMapLibre } from "@/components/map/helpers/cssPxDashToMapLibre";
 import { MapLibreGeoJsonOverlay } from "@/components/map/helpers/MapLibreGeoJsonOverlay";
 import type { LatLngTuple } from "@/domain/geometry/gameArea/geometry";
-import { MAP_ANNOTATION_COLORS } from "@/domain/map/mapAnnotationColors";
+import { MAP_ANNOTATION_COLORS } from "@/domain/map/annotations/mapAnnotationColors";
 import { hidingZonePreviewPositions } from "@/domain/session/hiding/hidingZone";
 import { HidingZoneDraftCenterPin } from "./HidingZoneDraftCenterPin";
 import { resolveHidingZoneDisplayPreviewCircle } from "./hidingZoneDraftPinTravel";

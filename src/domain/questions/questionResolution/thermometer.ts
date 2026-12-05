@@ -1,6 +1,6 @@
 import type { Feature, LineString } from "geojson";
 import type { AnnotationRecord } from "../../map/annotations";
-import { MAP_ANNOTATION_COLORS } from "../../map/mapAnnotationColors";
+import { MAP_ANNOTATION_COLORS } from "../../map/annotations/mapAnnotationColors";
 import type { PendingQuestionRecord } from "../../session/activity/sessionChat";
 import { type ThermometerAnswer, thermometerHotterTowards } from "../thermometerQuestions";
 

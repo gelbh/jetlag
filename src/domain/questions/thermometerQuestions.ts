@@ -4,7 +4,7 @@ import {
   METRIC_THERMOMETER_PRESET_METERS,
   matchPresetMeters,
   UI_PRESET_MATCH_TOLERANCE_METERS,
-} from "../map/distancePresets";
+} from "../map/distance/distancePresets";
 import type { PendingQuestionRecord } from "../session/activity/sessionChat";
 import { sessionDistanceUnit } from "../session/meta/sessionDistanceUnit";
 import {

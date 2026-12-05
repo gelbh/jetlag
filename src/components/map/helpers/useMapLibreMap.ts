@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { type MapRef, useMap } from "react-map-gl/maplibre";
-import { latLngToTileXY, MAP_STYLE_PREVIEW_ZOOM } from "@/domain/map/mapTilePreview";
+import { latLngToTileXY, MAP_STYLE_PREVIEW_ZOOM } from "@/domain/map/basemap/mapTilePreview";
 export interface PreviewTileOrigin {
   x: number;
   y: number;

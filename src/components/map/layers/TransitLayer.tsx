@@ -1,6 +1,6 @@
 import type { FeatureCollection, LineString } from "geojson";
 import { memo, useCallback, useMemo, useState } from "react";
-import { MAP_ANNOTATION_COLORS } from "@/domain/map/mapAnnotationColors";
+import { MAP_ANNOTATION_COLORS } from "@/domain/map/annotations/mapAnnotationColors";
 import type {
   TransitRealtimeSnapshot,
   TransitRouteMode,
@@ -11,7 +11,7 @@ import {
   filterTransitStopsForViewport,
   filterTransitVehiclesForViewport,
   type MapViewportBounds,
-} from "@/domain/map/transitViewport";
+} from "@/domain/map/transit/transitViewport";
 import { useMapFeatureHitTest } from "../helpers/MapFeatureHitTestContext";
 import { MapLibreFeaturePopup } from "../helpers/MapLibreFeaturePopup";
 import { MapLibreGeoJsonOverlay } from "../helpers/MapLibreGeoJsonOverlay";

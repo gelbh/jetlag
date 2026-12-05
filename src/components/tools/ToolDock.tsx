@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { isAskHudOwnedTool } from "../../domain/ask/askHudModes";
-import { MARKUP_DOCK_TOOL_IDS, QUESTION_DOCK_TOOL_IDS } from "../../domain/map/mapTools";
+import { MARKUP_DOCK_TOOL_IDS, QUESTION_DOCK_TOOL_IDS } from "../../domain/map/tools";
 import type { SessionRulesInput } from "../../domain/session/rules";
 import { resolveToolDockEnabled } from "../../domain/session/rules";
 import type { GameSize } from "../../domain/session/size/gameSize";

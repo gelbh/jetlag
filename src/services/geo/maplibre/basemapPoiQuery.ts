@@ -7,7 +7,7 @@ import {
 import type { PoiCandidate } from "@/domain/geo/poiCandidate";
 import { haversineMeters } from "@/domain/geometry/gameArea/distance";
 import type { LatLngTuple } from "@/domain/geometry/gameArea/geometry";
-import type { MapStyle } from "@/domain/map/mapBasemaps";
+import type { MapStyle } from "@/domain/map/basemap";
 
 export const OPENMAPTILES_SOURCE_ID = "openmaptiles";
 export const OPENMAPTILES_POI_SOURCE_LAYER = "poi";

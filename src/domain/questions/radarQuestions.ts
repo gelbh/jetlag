@@ -13,7 +13,7 @@ import {
   maxRadarPresetMetersForGameSize,
   radarPresetsMetersForGameSizeAndUnit,
   UI_PRESET_MATCH_TOLERANCE_METERS,
-} from "../map/distancePresets";
+} from "../map/distance/distancePresets";
 import type { PendingQuestionRecord } from "../session/activity/sessionChat";
 import type { GameSize } from "../session/size/gameSize";
 import { presetMetersForMiles } from "../session/tools/toolSessionOptions";

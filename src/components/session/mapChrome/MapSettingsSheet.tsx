@@ -1,9 +1,9 @@
 import { Box, Text } from "@mantine/core";
 import { useState } from "react";
 import type { SessionRecord } from "@/domain/map/annotations";
+import type { MapStyle, StreetBasemap } from "@/domain/map/basemap";
+import { getBasemapAttributionText } from "@/domain/map/basemap";
 import type { DistanceUnit } from "@/domain/map/distance";
-import type { MapStyle, StreetBasemap } from "@/domain/map/mapBasemaps";
-import { getBasemapAttributionText } from "@/domain/map/mapBasemaps";
 import type { TransitRouteFilter } from "@/domain/map/transit";
 import type { GameSize } from "@/domain/session/size/gameSize";
 import {

@@ -5,7 +5,7 @@ import { memo, type ReactNode, useCallback, useEffect, useRef, useState } from "
 import { mapChromeSurfaceStyles } from "@/components/ui/entry/entryChrome";
 import { scheduleWhenIdleAfterLoad } from "@/domain/device/perf/scheduleWhenIdleAfterLoad";
 import type { GameArea } from "@/domain/map/annotations";
-import type { MapStyle } from "@/domain/map/mapBasemaps";
+import type { MapStyle } from "@/domain/map/basemap";
 import type { MapBounds, MapBoundsExpression } from "@/domain/map/mapBounds";
 import { type GameSize } from "@/domain/session/size/gameSize";
 import { MapView } from "../../map/chrome/MapView";

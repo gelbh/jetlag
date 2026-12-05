@@ -1,4 +1,4 @@
-import { tentacleRadiusPresetMeters } from "../../map/distancePresets";
+import { tentacleRadiusPresetMeters } from "../../map/distance/distancePresets";
 import { sessionDistanceUnit } from "../meta/sessionDistanceUnit";
 import {
   type TentacleGameSizeCategoryId,

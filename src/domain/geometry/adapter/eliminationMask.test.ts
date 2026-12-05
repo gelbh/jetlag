@@ -3,7 +3,7 @@ import { point as turfPoint } from "@turf/helpers";
 import { describe, expect, it } from "vitest";
 import { serializeMatchingFeatures } from "@/domain/geo/matchingAdapters";
 import type { AnnotationRecord, GameArea } from "../../map/annotations";
-import { MAP_ANNOTATION_COLORS } from "../../map/mapAnnotationColors";
+import { MAP_ANNOTATION_COLORS } from "../../map/annotations/mapAnnotationColors";
 import {
   computeEliminationUnionInput,
   computeEliminationUnionInputTs,

@@ -8,9 +8,9 @@ import {
 import {
   quietRadarAnnotationStyle,
   walkRemainingAnnotationStyle,
-} from "../../map/distanceScaledAnnotationStyle";
-import { MAP_ANNOTATION_COLORS } from "../../map/mapAnnotationColors";
-import type { MapDraftOverlay } from "../../map/mapDraftOverlay";
+} from "../../map/annotations/distanceScaledAnnotationStyle";
+import { MAP_ANNOTATION_COLORS } from "../../map/annotations/mapAnnotationColors";
+import type { MapDraftOverlay } from "../../map/annotations/mapDraftOverlay";
 import type { PendingQuestionRecord } from "../../session/activity/sessionChat";
 import type { ThermometerAnswer } from "../thermometerQuestions";
 import { crowFliesDistanceMeters } from "../thermometerWalk";

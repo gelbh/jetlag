@@ -12,7 +12,7 @@ import {
   isAskHudOwnedTool,
   primedCommitLabel,
 } from "../../domain/ask/askHudModes";
-import { MAP_TOOL_DOCK_ENTRIES } from "../../domain/map/mapTools";
+import { MAP_TOOL_DOCK_ENTRIES } from "../../domain/map/tools";
 import type { AskToolHudBundle } from "../../hooks/map-screen/heavyMapTools";
 import { useSheetExitSnapshot } from "../../hooks/motion/useSheetExitSnapshot";
 import type { MapScreenController } from "./useMapScreenController";

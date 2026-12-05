@@ -2,7 +2,7 @@ import turfCircle from "@turf/circle";
 import { point as turfPoint } from "@turf/helpers";
 import type { Feature, Polygon as GeoPolygon } from "geojson";
 import { describe, expect, it } from "vitest";
-import type { MapDraftOverlay } from "../../map/mapDraftOverlay";
+import type { MapDraftOverlay } from "../../map/annotations/mapDraftOverlay";
 import {
   boundingBoxFromDraftOverlays,
   boundingBoxFromPositions,

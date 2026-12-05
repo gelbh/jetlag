@@ -1,5 +1,5 @@
 import { useCallback, useMemo } from "react";
-import { MAP_ANNOTATION_COLORS } from "@/domain/map/mapAnnotationColors";
+import { MAP_ANNOTATION_COLORS } from "@/domain/map/annotations/mapAnnotationColors";
 import type { TransitStation } from "@/domain/session/hiding/hidingZone";
 import { useMapFeatureHitTest } from "../helpers/MapFeatureHitTestContext";
 import { MapLibrePointMarkers } from "../helpers/MapLibrePointMarkers";

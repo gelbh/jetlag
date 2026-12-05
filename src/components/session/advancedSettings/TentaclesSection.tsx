@@ -1,7 +1,7 @@
 import { TextInput } from "@mantine/core";
 import { insetTextInputStyles } from "@/components/ui/entry/entryChrome";
 import { milesToMeters } from "@/domain/map/distance";
-import { tentacleRadiusPresetMeters } from "@/domain/map/distancePresets";
+import { tentacleRadiusPresetMeters } from "@/domain/map/distance/distancePresets";
 import { clampTentacleRadiusMeters } from "@/domain/session/rules";
 import { formatHidingZoneRadiusLabel } from "@/domain/session/size/gameSize";
 import { AdvancedSettingsInset, AdvancedSettingsToggle, PresetButton } from "./shared";

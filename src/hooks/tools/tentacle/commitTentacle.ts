@@ -3,8 +3,8 @@ import { MEASURING_PERSIST_OVER_BUDGET_MESSAGE } from "@/domain/geometry/measuri
 import { POLYGON_PERSIST_OVER_BUDGET_MESSAGE } from "@/domain/geometry/progressive/persistSlim";
 import { tentacleEliminationJsonForAnswer } from "@/domain/geometry/tentacle/tentacleGeometry";
 import type { AnnotationRecord, GameArea, TentaclePoi } from "@/domain/map/annotations";
+import { MAP_ANNOTATION_COLORS } from "@/domain/map/annotations/mapAnnotationColors";
 import type { DistanceUnit } from "@/domain/map/distance";
-import { MAP_ANNOTATION_COLORS } from "@/domain/map/mapAnnotationColors";
 import {
   isTentacleCategoryAvailableInSession,
   TENTACLE_NOT_WITHIN_REACH_LABEL,

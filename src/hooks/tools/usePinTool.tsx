@@ -2,8 +2,11 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { PinPanel } from "../../components/tools/PinPanel";
 import type { LatLngTuple } from "../../domain/geometry/gameArea/geometry";
 import type { AnnotationRecord } from "../../domain/map/annotations";
-import { MAP_ANNOTATION_COLORS } from "../../domain/map/mapAnnotationColors";
-import { type PoiPinCategoryId, poiPinCategoryLabel } from "../../domain/map/poiPinCategories";
+import { MAP_ANNOTATION_COLORS } from "../../domain/map/annotations/mapAnnotationColors";
+import {
+  type PoiPinCategoryId,
+  poiPinCategoryLabel,
+} from "../../domain/map/annotations/poiPinCategories";
 import { useToolSession } from "./framework/useToolSession";
 
 interface PinSessionConfig {

@@ -5,8 +5,8 @@ import { annotationHasEliminationFeature } from "@/domain/geometry/masks/combine
 import { EMPTY_GEOJSON_FEATURES } from "@/domain/geometry/masks/emptyFeatures";
 import type { AnnotationRecord, GameArea, SessionRecord } from "@/domain/map/annotations";
 import { isEndGameActive } from "@/domain/map/annotations";
-import { MAP_ANNOTATION_COLORS } from "@/domain/map/mapAnnotationColors";
-import { getEliminationOverlayLayers } from "@/domain/map/mapEliminationOverlayStyle";
+import { MAP_ANNOTATION_COLORS } from "@/domain/map/annotations/mapAnnotationColors";
+import { getEliminationOverlayLayers } from "@/domain/map/annotations/mapEliminationOverlayStyle";
 import type { HidingZoneRecord } from "@/domain/session/hiding/hidingZone";
 import { useCombinedEliminationMask } from "@/hooks/map/useCombinedEliminationMask";
 import { useMotionProfile } from "@/hooks/motion/useMotionProfile";

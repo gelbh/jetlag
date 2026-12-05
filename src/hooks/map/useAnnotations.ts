@@ -4,7 +4,7 @@ import { isFirestorePermissionDenied } from "@/services/firestore/sessions/share
 import { isRetriableSyncError } from "../../domain/device/sync/syncRetry";
 import type { AnnotationRecord, SessionRecord } from "../../domain/map/annotations";
 import { LOCAL_SESSION_ID, migrateAnnotations } from "../../domain/map/annotations";
-import { findLastRedoableAnnotation, findLastUndoableAnnotation } from "../../domain/map/mapTools";
+import { findLastRedoableAnnotation, findLastUndoableAnnotation } from "../../domain/map/tools";
 import { ensureAnonymousUser, isFirebaseConfigured } from "../../services/core/firebase/firebase";
 import {
   writeRemoteAnnotation,

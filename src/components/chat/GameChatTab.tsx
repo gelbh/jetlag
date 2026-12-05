@@ -5,7 +5,7 @@ import {
   type DockableMapTool,
   isQuestionDockTool,
   mapToolDockShortLabel,
-} from "../../domain/map/mapTools";
+} from "../../domain/map/tools";
 import {
   activeDeadlineAnchor,
   formatExpiredAnswerCountdown,

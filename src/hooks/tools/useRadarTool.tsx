@@ -14,7 +14,7 @@ import {
   formatPresetDistance,
   parseDistanceInput,
 } from "../../domain/map/distance";
-import { defaultRadarPresetMeters } from "../../domain/map/distancePresets";
+import { defaultRadarPresetMeters } from "../../domain/map/distance/distancePresets";
 import {
   isRadarRadiusAllowedForGameSize,
   questionCostBreakdown,

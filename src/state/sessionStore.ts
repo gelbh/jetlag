@@ -140,8 +140,8 @@ function sessionRecordsEqual(left: SessionRecord | null, right: SessionRecord | 
   return true;
 }
 
-export type { MapStyle } from "../domain/map/mapBasemaps";
-export type { MapTool } from "../domain/map/mapToolTypes";
+export type { MapStyle } from "../domain/map/basemap";
+export type { MapTool } from "../domain/map/tools";
 export { useAnnotationStore } from "./annotationStore";
 export { type LayerVisibility, useMapStore } from "./mapStore";
 

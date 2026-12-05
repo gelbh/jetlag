@@ -6,7 +6,7 @@ import {
   METRIC_TENTACLE_MEDIUM_RADIUS_METERS,
   radarPresetsMetersForGameSizeAndUnit,
   thermometerPresetsMetersForGameSizeAndUnit,
-} from "@/domain/map/distancePresets";
+} from "@/domain/map/distance/distancePresets";
 import { LEARN_ROUTE_PATHS } from "@/domain/seo/learnRoutePaths";
 import type { GameSize } from "@/domain/session/size/gameSize";
 import {

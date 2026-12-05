@@ -9,16 +9,16 @@ import {
   DEFAULT_PANEL_HEIGHT_PX,
   PANEL_PEEK_HEIGHT_PX,
 } from "../../domain/device/motion/motionTokens";
-import { isQuestionDockTool } from "../../domain/map/mapTools";
+import { tentacleDraftPoiIdFromOverlayId } from "../../domain/map/annotations/tentacleDraftOverlay";
 import {
   PANEL_PADDING_EXTRA_PX,
   type PlacementViewportFrame,
-} from "../../domain/map/placementCamera";
+} from "../../domain/map/camera/placementCamera";
+import { isQuestionDockTool } from "../../domain/map/tools";
 import {
   deferMapToolAnalytics,
   scheduleMapToolSelection,
-} from "../../domain/map/scheduleMapToolSelection";
-import { tentacleDraftPoiIdFromOverlayId } from "../../domain/map/tentacleDraftOverlay";
+} from "../../domain/map/tools/scheduleMapToolSelection";
 import { resolveToolDockEnabled } from "../../domain/session/rules";
 import { useToolPanelChrome } from "../../hooks/chrome/useToolPanelChrome";
 import { useActiveThermometerWalk } from "../../hooks/location/useActiveThermometerWalk";

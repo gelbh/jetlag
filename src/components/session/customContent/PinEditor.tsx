@@ -13,7 +13,7 @@ import {
   POI_PIN_CATEGORIES,
   parsePoiPinCategory,
   poiPinCategoryLabel,
-} from "@/domain/map/poiPinCategories";
+} from "@/domain/map/annotations/poiPinCategories";
 import type { SessionCustomLocationPin } from "@/domain/session/catalog/sessionCustomContent";
 import type { AdvancedSessionSettingsValue } from "@/domain/session/tools/advancedSessionSettings";
 

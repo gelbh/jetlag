@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import type { MapTool } from "../../domain/map/mapToolTypes";
+import type { MapTool } from "../../domain/map/tools";
 
 function isTypingTarget(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) {

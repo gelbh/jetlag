@@ -2,7 +2,7 @@ import { useState } from "react";
 import { TentacleHudBody } from "@/components/tools/ask/tentacle/TentacleHudBody";
 import type { TentaclePoi } from "@/domain/map/annotations";
 import type { DistanceUnit } from "@/domain/map/distance";
-import { METRIC_TENTACLE_MEDIUM_RADIUS_METERS } from "@/domain/map/distancePresets";
+import { METRIC_TENTACLE_MEDIUM_RADIUS_METERS } from "@/domain/map/distance/distancePresets";
 import type { TentacleExtendedCategoryId } from "@/domain/questions";
 import type { GameSize } from "@/domain/session/size/gameSize";
 

@@ -1,6 +1,6 @@
 import { memo, useEffect, useMemo, useState } from "react";
 import type { GameArea } from "@/domain/map/annotations";
-import type { MapStyle, StreetBasemap } from "@/domain/map/mapBasemaps";
+import type { MapStyle, StreetBasemap } from "@/domain/map/basemap";
 import {
   buildPendingQuestionOverlays,
   type PendingQuestionOverlayResult,

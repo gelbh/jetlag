@@ -1,4 +1,4 @@
-import { MAP_ANNOTATION_COLORS } from "@/domain/map/mapAnnotationColors";
+import { MAP_ANNOTATION_COLORS } from "@/domain/map/annotations/mapAnnotationColors";
 import type { PlayerLocationRecord } from "@/domain/session/activity/sessionChat";
 import { liveClusterPresentation } from "@/domain/session/live/liveLocationFreshness";
 import {

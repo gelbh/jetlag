@@ -5,9 +5,9 @@ import {
 } from "../../geometry/gameArea/geometryParsing";
 import { buildSameNearestRegion } from "../../geometry/measuring/matchingGeometry";
 import type { GameArea } from "../../map/annotations";
-import { MAP_ANNOTATION_COLORS } from "../../map/mapAnnotationColors";
-import type { MapStyle, StreetBasemap } from "../../map/mapBasemaps";
-import type { MapDraftOverlay } from "../../map/mapDraftOverlay";
+import { MAP_ANNOTATION_COLORS } from "../../map/annotations/mapAnnotationColors";
+import type { MapDraftOverlay } from "../../map/annotations/mapDraftOverlay";
+import type { MapStyle, StreetBasemap } from "../../map/basemap";
 import type { PendingQuestionRecord } from "../../session/activity/sessionChat";
 import { type OverlayBuildResult, pushBoundaryOverlay } from "./shared";
 

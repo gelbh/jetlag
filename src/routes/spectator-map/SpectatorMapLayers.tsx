@@ -5,8 +5,8 @@ import { LiveHiderLocationsLayer } from "../../components/map/layers/LiveHiderLo
 import { LiveSeekerLocationsLayer } from "../../components/map/layers/LiveSeekerLocationsLayer";
 import { PendingQuestionLayer } from "../../components/map/layers/PendingQuestionLayer";
 import type { AnnotationRecord, GameArea, SessionRecord } from "../../domain/map/annotations";
+import type { MapStyle } from "../../domain/map/basemap";
 import type { DistanceUnit } from "../../domain/map/distance";
-import type { MapStyle } from "../../domain/map/mapBasemaps";
 import type {
   PendingQuestionRecord,
   PlayerLocationRecord,

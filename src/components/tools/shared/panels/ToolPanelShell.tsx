@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { type DockableMapTool, mapToolPlacingLabel } from "@/domain/map/mapTools";
+import { type DockableMapTool, mapToolPlacingLabel } from "@/domain/map/tools";
 
 interface ToolPanelShellProps {
   toolId: DockableMapTool;

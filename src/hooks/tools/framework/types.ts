@@ -1,4 +1,4 @@
-import type { MapTool } from "../../../domain/map/mapToolTypes";
+import type { MapTool } from "../../../domain/map/tools";
 
 export type ToolSessionPhase = "idle" | "configuring" | "submitting" | "resolving" | "error";
 

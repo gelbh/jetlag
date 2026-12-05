@@ -1,6 +1,6 @@
 import type { SessionRecord } from "../../map/annotations";
 import type { DistanceUnit } from "../../map/distance";
-import { resolveDistanceUnit } from "../../map/distancePresets";
+import { resolveDistanceUnit } from "../../map/distance/distancePresets";
 import { sessionDistanceUnit } from "../meta/sessionDistanceUnit";
 import {
   clampHidingPeriodMinutes,

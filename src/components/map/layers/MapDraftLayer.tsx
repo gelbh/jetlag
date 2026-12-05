@@ -1,9 +1,9 @@
 import turfCircle from "@turf/circle";
 import type { Feature, LineString } from "geojson";
 import { memo, useCallback, useMemo, useState } from "react";
-import { MAP_ANNOTATION_COLORS } from "@/domain/map/mapAnnotationColors";
-import type { MapDraftOverlay } from "@/domain/map/mapDraftOverlay";
-import { tentacleDraftPoiIdFromOverlayId } from "@/domain/map/tentacleDraftOverlay";
+import { MAP_ANNOTATION_COLORS } from "@/domain/map/annotations/mapAnnotationColors";
+import type { MapDraftOverlay } from "@/domain/map/annotations/mapDraftOverlay";
+import { tentacleDraftPoiIdFromOverlayId } from "@/domain/map/annotations/tentacleDraftOverlay";
 import type { TentacleExtendedCategoryId } from "@/domain/questions";
 import { cssPxDashToMapLibre } from "../helpers/cssPxDashToMapLibre";
 import { useMapFeatureHitTest } from "../helpers/MapFeatureHitTestContext";

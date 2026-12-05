@@ -1,8 +1,8 @@
-import type { MapStyle, StreetBasemap } from "@/domain/map/mapBasemaps";
 import {
   getAdminBoundaryLineWidthExpression,
   getAdminBoundaryStrokeStyle,
-} from "@/domain/map/mapBoundaryOverlayStyle";
+} from "@/domain/map/annotations/mapBoundaryOverlayStyle";
+import type { MapStyle, StreetBasemap } from "@/domain/map/basemap";
 import type { AdminBoundaryFeature } from "@/hooks/map-screen/useAdminBoundaryFeatures";
 import { MapLibreGeoJsonOverlay } from "../helpers/MapLibreGeoJsonOverlay";
 import { pathOptionsToMapLibrePaint } from "../helpers/pathOptionsToMapLibrePaint";

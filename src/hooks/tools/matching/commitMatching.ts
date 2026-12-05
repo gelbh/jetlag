@@ -9,7 +9,7 @@ import {
 import { persistEliminationOrDeferPoint } from "@/domain/geometry/progressive/persistEliminationOrDeferPoint";
 import { persistSlimPolygonFeature } from "@/domain/geometry/progressive/persistSlim";
 import type { AnnotationRecord, GameArea } from "@/domain/map/annotations";
-import { MAP_ANNOTATION_COLORS } from "@/domain/map/mapAnnotationColors";
+import { MAP_ANNOTATION_COLORS } from "@/domain/map/annotations/mapAnnotationColors";
 import {
   type MatchingAnswer,
   type MatchingCategoryId,

@@ -5,9 +5,9 @@ import {
   normalizeBoundingBox,
 } from "../../geometry/gameArea/gameAreaBounds";
 import type { LatLngTuple } from "../../geometry/gameArea/geometry";
+import type { MapDraftOverlay } from "../../map/annotations/mapDraftOverlay";
 import type { MapBoundsExpression } from "../../map/mapBounds";
 import { boundingBoxToBoundsExpression } from "../../map/mapBounds";
-import type { MapDraftOverlay } from "../../map/mapDraftOverlay";
 
 export function unionBoundingBoxes(a: BoundingBox, b: BoundingBox): BoundingBox {
   return normalizeBoundingBox({
