@@ -8,6 +8,7 @@ import {
   isFirestoreIdbObjectStoreLookupNoiseMessage,
   isFirestoreIdbPersistenceNoiseMessage,
   isIdbConnectionClosingMessage,
+  isIdbCursorDoesNotExistMessage,
   isIdbIndexWithoutTransactionMessage,
   isRecaptchaOtTypeErrorMessage,
   isRecaptchaTimeoutMessage,
@@ -78,6 +79,7 @@ function isGenericClientNoiseMessage(message: string): boolean {
     IDB_DATABASE_DELETED.test(message) ||
     isIdbConnectionClosingMessage(message) ||
     isIdbIndexWithoutTransactionMessage(message) ||
+    isIdbCursorDoesNotExistMessage(message) ||
     isFirestoreIdbPersistenceNoiseMessage(message) ||
     isFirestoreIdbObjectStoreLookupNoiseMessage(message) ||
     isFirefoxNsErrorFailureNoiseMessage(message) ||

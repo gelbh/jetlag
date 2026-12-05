@@ -6,6 +6,7 @@ import {
   isFirestoreIdbObjectStoreLookupNoiseMessage,
   isFirestoreIdbPersistenceNoiseMessage,
   isIdbConnectionClosingMessage,
+  isIdbCursorDoesNotExistMessage,
   isRecaptchaOtTypeErrorMessage,
   isRecaptchaTimeoutMessage,
   isWebkitLoadFailedMessage,
@@ -106,6 +107,23 @@ describe("isFirestoreIdbObjectStoreLookupNoiseMessage", () => {
     expect(
       isFirestoreIdbObjectStoreLookupNoiseMessage("Failed to delete record from object store"),
     ).toBe(false);
+  });
+});
+
+describe("isIdbCursorDoesNotExistMessage", () => {
+  it("matches Safari UnknownError cursor iteration failures", () => {
+    expect(
+      isIdbCursorDoesNotExistMessage(
+        "UnknownError: Attempt to iterate a cursor that doesn't exist",
+      ),
+    ).toBe(true);
+    expect(isIdbCursorDoesNotExistMessage("Attempt to iterate a cursor that doesn't exist")).toBe(
+      true,
+    );
+  });
+
+  it("ignores unrelated cursor messages", () => {
+    expect(isIdbCursorDoesNotExistMessage("Failed to open cursor on object store")).toBe(false);
   });
 });
 
