@@ -226,7 +226,10 @@ describe("measuring places", () => {
     });
 
     const loadArg = queryOverpass.mock.calls.at(-1)?.[1] as { signal?: AbortSignal } | undefined;
-    expect(loadArg?.signal).toBe(controller.signal);
+    expect(loadArg?.signal).toBeInstanceOf(AbortSignal);
+    expect(loadArg?.signal?.aborted).toBe(false);
+    controller.abort();
+    expect(loadArg?.signal?.aborted).toBe(true);
   });
 
   it("falls through to Overpass when GTFS measuring stations are empty", async () => {
