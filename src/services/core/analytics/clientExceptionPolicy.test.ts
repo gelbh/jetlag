@@ -155,6 +155,24 @@ describe("classifyClientExceptionEvent", () => {
     ).toBe("drop");
   });
 
+  it("drops Safari IDB cursor-does-not-exist noise", () => {
+    expect(
+      classifyClientExceptionEvent(
+        exc("DOMException", "UnknownError: Attempt to iterate a cursor that doesn't exist"),
+      ),
+    ).toBe("drop");
+    expect(
+      classifyClientExceptionEvent(
+        exc("UnknownError", "Attempt to iterate a cursor that doesn't exist"),
+      ),
+    ).toBe("drop");
+    expect(
+      classifyClientExceptionEvent({
+        message: "Attempt to iterate a cursor that doesn't exist",
+      }),
+    ).toBe("drop");
+  });
+
   it("drops MapLibre shader-compile failures (PostHog inbox shader noise)", () => {
     expect(classifyClientExceptionEvent(exc("Error", "Could not compile fragment shader: "))).toBe(
       "drop",

@@ -10,6 +10,8 @@ const FIRESTORE_IDB_OBJECT_STORE_LOOKUP = /looking up record in object store by 
 /** Chrome/WebKit IDB resume: index cursor without an open transaction. */
 const IDB_INDEX_WITHOUT_TRANSACTION =
   /Attempt to get all index records from database without an in-progress transaction/i;
+/** Safari/WebKit IDB resume: cursor already gone (Firestore persistentLocalCache). */
+const IDB_CURSOR_DOES_NOT_EXIST = /Attempt to iterate a cursor that doesn't exist/i;
 /**
  * Firefox Firestore IDB removeItem / zombie-client shutdown (combined message form).
  * Prefer pairing with type `NS_ERROR_FAILURE` in classifyClientExceptionEvent.
@@ -50,6 +52,11 @@ export function isFirestoreIdbObjectStoreLookupNoiseMessage(message: string): bo
 /** IDB index reads after the transaction already closed (background/resume). */
 export function isIdbIndexWithoutTransactionMessage(message: string): boolean {
   return IDB_INDEX_WITHOUT_TRANSACTION.test(message);
+}
+
+/** Safari/WebKit IDB cursor iteration after the cursor was already closed. */
+export function isIdbCursorDoesNotExistMessage(message: string): boolean {
+  return IDB_CURSOR_DOES_NOT_EXIST.test(message);
 }
 
 /** Firefox NS_ERROR_FAILURE from Firestore IDB persistence teardown. */
