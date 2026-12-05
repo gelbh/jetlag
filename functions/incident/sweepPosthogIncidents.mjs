@@ -16,8 +16,9 @@ const TARGET_STATUS = {
 };
 
 /**
- * Merge PostHog GET body into stored `posthogIssue`. Absent keys keep existing values;
- * present valid values overwrite; explicit `null` clears string fields.
+ * Merge PostHog issue body into stored `posthogIssue`.
+ * Only string/number values overwrite; `null`/missing keep the stored value
+ * (retrieve GET often returns `description: null` with no aggregations).
  *
  * @param {Record<string, unknown>} existing
  * @param {Record<string, unknown>} body
@@ -34,27 +35,31 @@ export function enrichPosthogIssueFromBody(existing, body) {
   if (typeof existing.occurrences === "number" && Number.isFinite(existing.occurrences)) {
     next.occurrences = existing.occurrences;
   }
-  if ("name" in body && typeof body.name === "string" && body.name.trim()) {
+  if (typeof body.name === "string" && body.name.trim()) {
     next.name = body.name;
   }
-  if ("url" in body) {
-    next.url = typeof body.url === "string" && body.url.startsWith("https://") ? body.url : null;
+  if (typeof body.url === "string" && body.url.startsWith("https://")) {
+    next.url = body.url;
   }
-  if ("description" in body) {
-    next.description = typeof body.description === "string" ? body.description : null;
+  if (typeof body.description === "string") {
+    next.description = body.description;
   }
-  if ("first_seen" in body) {
-    next.firstSeen = typeof body.first_seen === "string" ? body.first_seen : null;
+  if (typeof body.first_seen === "string") {
+    next.firstSeen = body.first_seen;
   }
-  if ("last_seen" in body) {
-    next.lastSeen = typeof body.last_seen === "string" ? body.last_seen : null;
+  if (typeof body.last_seen === "string") {
+    next.lastSeen = body.last_seen;
   }
-  if (
-    "occurrences" in body &&
-    typeof body.occurrences === "number" &&
-    Number.isFinite(body.occurrences)
-  ) {
-    next.occurrences = body.occurrences;
+  const aggregations =
+    body.aggregations && typeof body.aggregations === "object" ? body.aggregations : null;
+  const occurrences =
+    typeof body.occurrences === "number"
+      ? body.occurrences
+      : typeof aggregations?.occurrences === "number"
+        ? aggregations.occurrences
+        : null;
+  if (typeof occurrences === "number" && Number.isFinite(occurrences)) {
+    next.occurrences = occurrences;
   }
   return next;
 }

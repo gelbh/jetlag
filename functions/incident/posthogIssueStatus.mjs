@@ -6,7 +6,7 @@ export const POSTHOG_ISSUE_STATUS_INVALID = "POSTHOG_ISSUE_STATUS_INVALID";
 export const POSTHOG_SYNC_MISCONFIGURED = "POSTHOG_SYNC_MISCONFIGURED";
 export const POSTHOG_ISSUE_PATCH_FAILED = "POSTHOG_ISSUE_PATCH_FAILED";
 
-const ALLOWED = new Set(["suppressed", "resolved"]);
+const ALLOWED = new Set(["suppressed", "resolved", "active"]);
 const FETCH_TIMEOUT_MS = 2_000;
 
 /**
@@ -16,7 +16,7 @@ const FETCH_TIMEOUT_MS = 2_000;
  *   fetch?: typeof fetchWithTimeout,
  *   apiKey: string,
  *   issueId: string,
- *   status: "suppressed" | "resolved",
+ *   status: "suppressed" | "resolved" | "active",
  * }} input
  */
 export async function patchPosthogIssueStatus(input) {

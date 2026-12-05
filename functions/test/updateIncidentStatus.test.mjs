@@ -318,3 +318,25 @@ test("posthogSync skip dismisses a posthog incident without PATCH", async () => 
   );
   assert.equal(result.status, "dismissed");
 });
+
+test("reopen with posthogSync object PATCHes active then updates", async () => {
+  const db = mockDb({
+    status: "dismissed",
+    posthogIssue: { id: "iss-1", name: "TypeError", url: null },
+  });
+  const patches = [];
+  const result = await updateIncidentStatusHandler(
+    db,
+    { incidentId: "inc-1", status: "chatting", uid: "admin-1" },
+    {
+      posthogSync: {
+        apiKey: "phx",
+        patch: async (args) => {
+          patches.push(args);
+        },
+      },
+    },
+  );
+  assert.equal(result.status, "chatting");
+  assert.deepEqual(patches, [{ apiKey: "phx", issueId: "iss-1", status: "active" }]);
+});

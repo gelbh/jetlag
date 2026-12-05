@@ -13,8 +13,8 @@ function recordingFetch(response) {
   return { fetch, calls };
 }
 
-test("patchPosthogIssueStatus PATCHes suppressed and resolved on the EU issue", async () => {
-  for (const status of ["suppressed", "resolved"]) {
+test("patchPosthogIssueStatus PATCHes suppressed, resolved, and active on the EU issue", async () => {
+  for (const status of ["suppressed", "resolved", "active"]) {
     const { fetch, calls } = recordingFetch({ ok: true, status: 200, json: async () => ({}) });
     await patchPosthogIssueStatus({ fetch, apiKey: "phx_test", issueId: "iss-1", status });
     assert.equal(calls.length, 1);
@@ -27,11 +27,16 @@ test("patchPosthogIssueStatus PATCHes suppressed and resolved on the EU issue", 
   }
 });
 
-test("patchPosthogIssueStatus rejects active without calling fetch", async () => {
+test("patchPosthogIssueStatus rejects unknown status without calling fetch", async () => {
   const { fetch, calls } = recordingFetch({ ok: true, status: 200, json: async () => ({}) });
   await assert.rejects(
     () =>
-      patchPosthogIssueStatus({ fetch, apiKey: "phx_test", issueId: "iss-1", status: "active" }),
+      patchPosthogIssueStatus({
+        fetch,
+        apiKey: "phx_test",
+        issueId: "iss-1",
+        status: "archived",
+      }),
     (error) => error instanceof Error && error.message === "POSTHOG_ISSUE_STATUS_INVALID",
   );
   assert.equal(calls.length, 0);

@@ -195,7 +195,7 @@ test("sweep persists enrich fields when the issue stays open", async () => {
       description: "map blew up",
       first_seen: "2026-09-01T00:00:00.000Z",
       last_seen: "2026-10-01T00:00:00.000Z",
-      occurrences: 7,
+      aggregations: { occurrences: 7 },
     },
     b: {
       status: "active",
@@ -227,6 +227,42 @@ test("sweep persists enrich fields when the issue stays open", async () => {
     lastSeen: "2026-10-02T00:00:00.000Z",
   });
   assert.ok(fetch.calls.every((call) => call.init?.method !== "PATCH"));
+});
+
+test("retrieve-shaped active body keeps ingest description and does not invent counts", async () => {
+  const db = mockDb({
+    "posthog-a": alertIncident("a", {
+      posthogIssue: {
+        id: "a",
+        name: "TypeError",
+        url: null,
+        description: "from webhook",
+        firstSeen: "2026-01-01T00:00:00.000Z",
+      },
+    }),
+  });
+  const fetch = fakeFetch({
+    a: {
+      status: "active",
+      name: "TypeError",
+      description: null,
+      first_seen: "2026-01-01T00:00:00.000Z",
+      assignee: null,
+      cohort: null,
+    },
+  });
+
+  const result = await sweepPosthogIncidents(db, { apiKey: "k", fetch, now });
+
+  assert.deepEqual(result, { checked: 1, resolved: 0, dismissed: 0, skipped: 1 });
+  assert.deepEqual(db._incidents.get("posthog-a").posthogIssue, {
+    id: "a",
+    name: "TypeError",
+    url: null,
+    description: "from webhook",
+    firstSeen: "2026-01-01T00:00:00.000Z",
+    lastSeen: null,
+  });
 });
 
 test("sweep close passes posthogSync skip and does not PATCH", async () => {

@@ -26,7 +26,13 @@ async function syncPosthogIssueIfNeeded(sync, incident, status) {
   if (sync === "skip" || sync == null) {
     return;
   }
-  if (status !== "dismissed" && status !== "resolved") {
+  const posthogStatusByIncident = {
+    dismissed: "suppressed",
+    resolved: "resolved",
+    chatting: "active",
+  };
+  const posthogStatus = posthogStatusByIncident[status];
+  if (posthogStatus == null) {
     return;
   }
   const issueId = incident.posthogIssue?.id;
@@ -41,7 +47,6 @@ async function syncPosthogIssueIfNeeded(sync, incident, status) {
   ) {
     throw new Error(POSTHOG_SYNC_MISCONFIGURED);
   }
-  const posthogStatus = status === "dismissed" ? "suppressed" : "resolved";
   try {
     await sync.patch({
       apiKey: sync.apiKey,
