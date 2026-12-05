@@ -64,6 +64,24 @@ export function enrichPosthogIssueFromBody(existing, body) {
   return next;
 }
 
+/** Stable compare so enrich can skip no-op writes (and avoid bumping desk sort). */
+export function posthogIssueEqual(a, b) {
+  const norm = (issue) =>
+    JSON.stringify({
+      id: issue?.id ?? null,
+      name: issue?.name ?? null,
+      url: issue?.url ?? null,
+      description: issue?.description ?? null,
+      firstSeen: issue?.firstSeen ?? null,
+      lastSeen: issue?.lastSeen ?? null,
+      occurrences:
+        typeof issue?.occurrences === "number" && Number.isFinite(issue.occurrences)
+          ? issue.occurrences
+          : null,
+    });
+  return norm(a) === norm(b);
+}
+
 async function readPosthogIssue(fetchImpl, apiKey, incidentId, issueId) {
   try {
     const response = await fetchImpl(
@@ -128,18 +146,16 @@ export async function sweepPosthogIncidents(db, deps) {
     const target = posthogStatus ? TARGET_STATUS[posthogStatus] : undefined;
     if (!target) {
       if (lookup.body) {
-        try {
-          const nowIso = (deps.now ?? (() => new Date()))().toISOString();
-          await db
-            .collection("incidents")
-            .doc(doc.id)
-            .update({
-              posthogIssue: enrichPosthogIssueFromBody(data.posthogIssue, lookup.body),
-              updatedAt: nowIso,
-            });
-        } catch (error) {
-          const detail = error instanceof Error ? error.message : String(error);
-          console.warn("[sweepPosthogIncidents] enrich failed:", doc.id, detail);
+        const enriched = enrichPosthogIssueFromBody(data.posthogIssue, lookup.body);
+        if (!posthogIssueEqual(data.posthogIssue, enriched)) {
+          try {
+            // Leave updatedAt alone so daily enrich does not crowd the desk's
+            // orderBy(updatedAt).limit(50) window ahead of player reports.
+            await db.collection("incidents").doc(doc.id).update({ posthogIssue: enriched });
+          } catch (error) {
+            const detail = error instanceof Error ? error.message : String(error);
+            console.warn("[sweepPosthogIncidents] enrich failed:", doc.id, detail);
+          }
         }
       }
       counts.skipped += 1;

@@ -186,8 +186,8 @@ test("sweep stops PostHog lookups after first auth failure but still throws", as
 
 test("sweep persists enrich fields when the issue stays open", async () => {
   const db = mockDb({
-    "posthog-a": alertIncident("a"),
-    "posthog-b": alertIncident("b"),
+    "posthog-a": alertIncident("a", { updatedAt: "2026-01-01T00:00:00.000Z" }),
+    "posthog-b": alertIncident("b", { updatedAt: "2026-01-02T00:00:00.000Z" }),
   });
   const fetch = fakeFetch({
     a: {
@@ -226,18 +226,23 @@ test("sweep persists enrich fields when the issue stays open", async () => {
     firstSeen: "2026-09-02T00:00:00.000Z",
     lastSeen: "2026-10-02T00:00:00.000Z",
   });
+  assert.equal(db._incidents.get("posthog-a").updatedAt, "2026-01-01T00:00:00.000Z");
+  assert.equal(db._incidents.get("posthog-b").updatedAt, "2026-01-02T00:00:00.000Z");
+  assert.ok(db._updates.every((update) => !("updatedAt" in update)));
   assert.ok(fetch.calls.every((call) => call.init?.method !== "PATCH"));
 });
 
-test("retrieve-shaped active body keeps ingest description and does not invent counts", async () => {
+test("retrieve-shaped active body keeps ingest description and skips no-op enrich write", async () => {
   const db = mockDb({
     "posthog-a": alertIncident("a", {
+      updatedAt: "2026-01-01T00:00:00.000Z",
       posthogIssue: {
         id: "a",
         name: "TypeError",
         url: null,
         description: "from webhook",
         firstSeen: "2026-01-01T00:00:00.000Z",
+        lastSeen: null,
       },
     }),
   });
@@ -263,6 +268,8 @@ test("retrieve-shaped active body keeps ingest description and does not invent c
     firstSeen: "2026-01-01T00:00:00.000Z",
     lastSeen: null,
   });
+  assert.equal(db._incidents.get("posthog-a").updatedAt, "2026-01-01T00:00:00.000Z");
+  assert.equal(db._updates.length, 0);
 });
 
 test("sweep close passes posthogSync skip and does not PATCH", async () => {
