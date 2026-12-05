@@ -1,10 +1,20 @@
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { Route, Routes } from "react-router-dom";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useSessionStore } from "../state/sessionStore";
 import { createTestSession } from "../test/fixtures/sessions";
 import { renderWithRouter } from "../test/renderWithRouter";
 import { MapScreen } from "./MapScreen";
+
+const teardownSessionUiState = vi.hoisted(() => vi.fn());
+
+vi.mock("../services/session/sessionCleanup", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../services/session/sessionCleanup")>();
+  return {
+    ...actual,
+    teardownSessionUiState,
+  };
+});
 
 vi.mock("../components/incident/HotfixGraceChip", () => ({
   HotfixGraceChip: () => null,
@@ -86,6 +96,10 @@ vi.mock("../services/core/firebase/firebase", () => ({
 }));
 
 describe("MapScreen", () => {
+  beforeEach(() => {
+    teardownSessionUiState.mockClear();
+  });
+
   function dismissMapToolsGuide() {
     const dismiss =
       screen.queryByRole("button", { name: "Got it" }) ??
@@ -131,5 +145,14 @@ describe("MapScreen", () => {
     await waitFor(() => {
       expect(screen.getByRole("dialog", { name: "Settings" })).toBeInTheDocument();
     });
+  });
+
+  it("does not tear down session UI when the map route unmounts", () => {
+    useSessionStore.getState().setSession(createTestSession());
+
+    const { unmount } = renderWithRouter(<MapScreen />, { route: "/map", resetStores: false });
+    unmount();
+
+    expect(teardownSessionUiState).not.toHaveBeenCalled();
   });
 });

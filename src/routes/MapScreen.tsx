@@ -1,7 +1,6 @@
-import { type ReactNode, useEffect } from "react";
+import { type ReactNode } from "react";
 import { useSessionHeartbeat } from "../hooks/session/useSessionHeartbeat";
 import { AppNavigate } from "../navigation/AppNavigate";
-import { teardownSessionUiState } from "../services/session/sessionCleanup";
 import { useSessionStore } from "../state/sessionStore";
 import { AdminMapScreen } from "./AdminMapScreen";
 import { HiderMapScreen } from "./HiderMapScreen";
@@ -21,8 +20,6 @@ export function MapScreen() {
   const myRole = useSessionStore((state) => state.myRole);
 
   useSessionHeartbeat(session);
-
-  useEffect(() => () => teardownSessionUiState(), []);
 
   if (!session || !session.gameArea) {
     return <AppNavigate to={session ? "/create" : "/"} replace />;
