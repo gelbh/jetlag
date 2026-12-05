@@ -1,0 +1,168 @@
+import { useEffect, useRef, useState } from "react";
+import { captureException } from "@/services/core/analytics/clientErrors";
+import { updatePendingQuestion } from "@/services/firestore/firestoreSessionExtras";
+import type {
+  PendingQuestionRecord,
+  PendingQuestionToolType,
+} from "../../domain/session/activity/sessionChat";
+
+export const CARD_REWARD_ATTEMPT_BUDGET = 3;
+
+type AnswerRewardResult = {
+  mustDiscard: number;
+  needsPick: boolean;
+  granted: boolean;
+} | null;
+
+const REWARDABLE_STATUS = new Set(["answered", "resolved"]);
+
+function isOwedReward(question: PendingQuestionRecord): boolean {
+  return (
+    question.cardReward === "owed" &&
+    REWARDABLE_STATUS.has(question.status) &&
+    question.pendingSync !== true
+  );
+}
+
+export function useCardRewardReconciler(params: {
+  sessionId: string | null;
+  enabled: boolean;
+  pendingQuestions: readonly PendingQuestionRecord[];
+  economyRevision: unknown;
+  applyAnswerReward: (
+    toolType: PendingQuestionToolType,
+    cardDraw?: number,
+    cardKeep?: number,
+  ) => Promise<AnswerRewardResult>;
+  onGranted: (result: { questionId: string; needsPick: boolean }) => void;
+  onExhausted: (questionId: string) => void;
+}): void {
+  const {
+    sessionId,
+    enabled,
+    pendingQuestions,
+    economyRevision,
+    applyAnswerReward,
+    onGranted,
+    onExhausted,
+  } = params;
+
+  const applyRef = useRef(applyAnswerReward);
+  applyRef.current = applyAnswerReward;
+  const onGrantedRef = useRef(onGranted);
+  onGrantedRef.current = onGranted;
+  const onExhaustedRef = useRef(onExhausted);
+  onExhaustedRef.current = onExhausted;
+
+  const appliedRef = useRef(new Set<string>());
+  const markedRef = useRef(new Set<string>());
+  const exhaustedRef = useRef(new Set<string>());
+  const attemptsRef = useRef(new Map<string, number>());
+  const needsPickRef = useRef(new Map<string, boolean>());
+  const inFlightRef = useRef(new Set<string>());
+  const sessionRef = useRef(sessionId);
+  const [retryTick, setRetryTick] = useState(0);
+
+  if (sessionRef.current !== sessionId) {
+    sessionRef.current = sessionId;
+    appliedRef.current.clear();
+    markedRef.current.clear();
+    exhaustedRef.current.clear();
+    attemptsRef.current.clear();
+    needsPickRef.current.clear();
+    inFlightRef.current.clear();
+  }
+
+  useEffect(() => {
+    if (!enabled || !sessionId) {
+      return;
+    }
+
+    const owed = pendingQuestions.filter(
+      (question) =>
+        isOwedReward(question) &&
+        !markedRef.current.has(question.id) &&
+        !exhaustedRef.current.has(question.id),
+    );
+    if (owed.length === 0) {
+      return;
+    }
+
+    const recordFailure = (questionId: string, error: unknown): boolean => {
+      captureException(error, {
+        firestore_op: "write:cardRewardGrant",
+        pendingQuestionId: questionId,
+      });
+      const attempts = (attemptsRef.current.get(questionId) ?? 0) + 1;
+      attemptsRef.current.set(questionId, attempts);
+      if (attempts >= CARD_REWARD_ATTEMPT_BUDGET) {
+        exhaustedRef.current.add(questionId);
+        onExhaustedRef.current(questionId);
+        return false;
+      }
+      return true;
+    };
+
+    void (async () => {
+      let shouldRetry = false;
+      for (const question of owed) {
+        if (inFlightRef.current.has(question.id)) {
+          continue;
+        }
+        inFlightRef.current.add(question.id);
+        try {
+          if (!appliedRef.current.has(question.id)) {
+            let result: AnswerRewardResult;
+            try {
+              result = await applyRef.current(
+                question.toolType,
+                question.cardDraw,
+                question.cardKeep,
+              );
+            } catch (error) {
+              if (recordFailure(question.id, error)) {
+                shouldRetry = true;
+              }
+              continue;
+            }
+            if (result?.granted === false) {
+              continue;
+            }
+            if (!result?.granted) {
+              if (recordFailure(question.id, new Error("card reward reconcile missed"))) {
+                shouldRetry = true;
+              }
+              continue;
+            }
+            appliedRef.current.add(question.id);
+            needsPickRef.current.set(question.id, result.needsPick);
+          }
+
+          try {
+            await updatePendingQuestion(sessionId, question.id, { cardReward: "granted" });
+          } catch (error) {
+            if (recordFailure(question.id, error)) {
+              shouldRetry = true;
+            }
+            continue;
+          }
+
+          markedRef.current.add(question.id);
+          onGrantedRef.current({
+            questionId: question.id,
+            needsPick: needsPickRef.current.get(question.id) ?? false,
+          });
+        } finally {
+          inFlightRef.current.delete(question.id);
+        }
+      }
+
+      if (shouldRetry) {
+        queueMicrotask(() => {
+          setRetryTick((tick) => tick + 1);
+        });
+      }
+    })();
+    // economyRevision retriggers a blocked pick once the hand moves on.
+  }, [enabled, economyRevision, pendingQuestions, retryTick, sessionId]);
+}

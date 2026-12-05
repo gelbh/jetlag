@@ -225,7 +225,12 @@ describe("usePendingQuestionActions", () => {
     expect(commitWriteMock).toHaveBeenCalledWith("question.answer", expect.any(Function));
     expect(firestoreMocks.writePendingQuestionUpdateBatch).toHaveBeenCalledWith("session-1", {
       questionId: "pq-1",
-      questionPatch: { answer: "yes", status: "answered", answeredLate: true },
+      questionPatch: {
+        answer: "yes",
+        status: "answered",
+        answeredLate: true,
+        cardReward: "skipped",
+      },
       gameMessage: { id: "msg-1", patch: { selectedReply: "yes", status: "answered" } },
       newMessage: expect.objectContaining({
         kind: "system",
@@ -266,10 +271,78 @@ describe("usePendingQuestionActions", () => {
     });
     expect(firestoreMocks.writePendingQuestionUpdateBatch).toHaveBeenCalledWith("session-1", {
       questionId: "pq-1",
-      questionPatch: { answer: "yes", status: "answered" },
+      questionPatch: { answer: "yes", status: "answered", cardReward: "skipped" },
       gameMessage: { id: "msg-1", patch: { selectedReply: "yes", status: "answered" } },
       newMessage: undefined,
     });
+  });
+
+  it("stamps cardReward owed when a board-economy answer should draw cards", () => {
+    const { result } = renderHook(() => usePendingQuestionActions());
+
+    act(() => {
+      result.current.answerPendingQuestion("session-1", "pq-1", "msg-1", "yes", "yes", {
+        toolType: "radar",
+        boardEconomyEnabled: true,
+        cardDraw: 2,
+        cardKeep: 1,
+      });
+    });
+
+    expect(firestoreMocks.writePendingQuestionUpdateBatch).toHaveBeenCalledWith(
+      "session-1",
+      expect.objectContaining({
+        questionPatch: expect.objectContaining({
+          answer: "yes",
+          status: "answered",
+          cardReward: "owed",
+        }),
+      }),
+    );
+  });
+
+  it("stamps cardReward skipped when the deadline expired even if economy is on", () => {
+    const { result } = renderHook(() => usePendingQuestionActions());
+
+    act(() => {
+      result.current.answerPendingQuestion("session-1", "pq-1", "msg-1", "yes", "yes", {
+        toolType: "radar",
+        boardEconomyEnabled: true,
+        cardDraw: 2,
+        cardKeep: 1,
+        deadlineExpired: true,
+        senderUid: "hider-1",
+        senderRole: "hider",
+      });
+    });
+
+    expect(firestoreMocks.writePendingQuestionUpdateBatch).toHaveBeenCalledWith(
+      "session-1",
+      expect.objectContaining({
+        questionPatch: expect.objectContaining({
+          answeredLate: true,
+          cardReward: "skipped",
+        }),
+      }),
+    );
+  });
+
+  it("stamps cardReward skipped when the tool has no reward cycles", () => {
+    const { result } = renderHook(() => usePendingQuestionActions());
+
+    act(() => {
+      result.current.answerPendingQuestion("session-1", "pq-1", "msg-1", "yes", "yes", {
+        toolType: "pin",
+        boardEconomyEnabled: true,
+      });
+    });
+
+    expect(firestoreMocks.writePendingQuestionUpdateBatch).toHaveBeenCalledWith(
+      "session-1",
+      expect.objectContaining({
+        questionPatch: expect.objectContaining({ cardReward: "skipped" }),
+      }),
+    );
   });
 
   it("does not track question_answered without a tool type", () => {
@@ -281,6 +354,12 @@ describe("usePendingQuestionActions", () => {
 
     expect(trackLazy).not.toHaveBeenCalled();
     expect(commitWriteMock).toHaveBeenCalledWith("question.answer", expect.any(Function));
+    expect(firestoreMocks.writePendingQuestionUpdateBatch).toHaveBeenCalledWith(
+      "session-1",
+      expect.objectContaining({
+        questionPatch: expect.objectContaining({ cardReward: "skipped" }),
+      }),
+    );
   });
 
   it("cancels a thermometer walk and its announcement atomically", async () => {

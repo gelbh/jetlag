@@ -311,6 +311,101 @@ describe("firestore.rules — batched question asks", () => {
     );
   });
 
+  async function hiderAnswer(patch: Record<string, unknown>) {
+    const { sessionRef } = await seekerSession();
+    await assertSucceeds(
+      sessionRef.collection("pendingQuestions").doc("pq-1").set(questionPayload()),
+    );
+    return rules.testEnv
+      .authenticatedContext("hider-1")
+      .firestore()
+      .collection("sessions")
+      .doc("session-1")
+      .collection("pendingQuestions")
+      .doc("pq-1")
+      .update({ status: "answered", answer: "yes", ...patch });
+  }
+
+  it("allows the hider to stamp cardReward owed or skipped on answer", async () => {
+    await assertSucceeds(hiderAnswer({ cardReward: "owed" }));
+    await rules.testEnv.clearFirestore();
+    await assertSucceeds(hiderAnswer({ cardReward: "skipped", answeredLate: true }));
+  });
+
+  it("denies a hider answer that stamps cardReward granted or an extra field", async () => {
+    await assertFails(hiderAnswer({ cardReward: "granted" }));
+    await rules.testEnv.clearFirestore();
+    await assertFails(hiderAnswer({ cardReward: "owed", promptText: "forged" }));
+  });
+
+  it("denies cardReward owed on a late answer", async () => {
+    await assertFails(hiderAnswer({ cardReward: "owed", answeredLate: true }));
+  });
+
+  async function hiderGrantFrom(cardReward: string | undefined, status: "answered" | "resolved") {
+    await assertSucceeds(hiderAnswer(cardReward === undefined ? {} : { cardReward }));
+    const question = rules.testEnv
+      .authenticatedContext("hider-1")
+      .firestore()
+      .collection("sessions")
+      .doc("session-1")
+      .collection("pendingQuestions")
+      .doc("pq-1");
+    if (status === "resolved") {
+      await assertSucceeds(
+        rules.testEnv
+          .authenticatedContext("host-1")
+          .firestore()
+          .collection("sessions")
+          .doc("session-1")
+          .collection("pendingQuestions")
+          .doc("pq-1")
+          .update({ status: "resolved", resolvedAnnotationId: "ann-1" }),
+      );
+    }
+    return question.update({ cardReward: "granted" });
+  }
+
+  it("allows the hider to move cardReward from owed to granted", async () => {
+    await assertSucceeds(hiderGrantFrom("owed", "answered"));
+    await rules.testEnv.clearFirestore();
+    await assertSucceeds(hiderGrantFrom("owed", "resolved"));
+  });
+
+  it("denies cardReward granted unless the marker is owed", async () => {
+    await assertFails(hiderGrantFrom("skipped", "answered"));
+    await rules.testEnv.clearFirestore();
+    await assertFails(hiderGrantFrom(undefined, "answered"));
+  });
+
+  it("denies a grant that changes any other field", async () => {
+    await assertSucceeds(hiderAnswer({ cardReward: "owed" }));
+    await assertFails(
+      rules.testEnv
+        .authenticatedContext("hider-1")
+        .firestore()
+        .collection("sessions")
+        .doc("session-1")
+        .collection("pendingQuestions")
+        .doc("pq-1")
+        .update({ cardReward: "granted", promptText: "forged" }),
+    );
+  });
+
+  it("denies a seeker moving cardReward from owed to granted", async () => {
+    await assertSucceeds(hiderAnswer({ cardReward: "owed" }));
+    await assertFails(
+      rules.testEnv
+        .authenticatedContext("host-1")
+        .firestore()
+        .collection("sessions")
+        .doc("session-1")
+        .collection("pendingQuestions")
+        .doc("pq-1")
+        .update({ cardReward: "granted" }),
+    );
+  });
+
   it("denies a hider cancel on a walking question", async () => {
     const { sessionRef } = await seekerSession();
     const { answerableAt: _omit, ...walking } = questionPayload({

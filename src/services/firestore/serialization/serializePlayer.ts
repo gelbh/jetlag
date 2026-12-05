@@ -119,9 +119,17 @@ export function buildPendingQuestionDocument(
     resolvedAnnotationId: question.resolvedAnnotationId,
     cardDraw: question.cardDraw,
     cardKeep: question.cardKeep,
+    cardReward: question.cardReward,
   }) as Record<string, unknown>;
   assertNoNestedArrays(payload);
   return payload;
+}
+
+function deserializeCardReward(value: unknown): PendingQuestionRecord["cardReward"] {
+  if (value === "owed" || value === "granted" || value === "skipped") {
+    return value;
+  }
+  return undefined;
 }
 
 function deserializeRandomizedTo(value: unknown): PendingQuestionRecord["randomizedTo"] {
@@ -182,6 +190,7 @@ export function deserializePendingQuestionFromFirestore(
       typeof document.resolvedAnnotationId === "string" ? document.resolvedAnnotationId : undefined,
     cardDraw: typeof document.cardDraw === "number" ? document.cardDraw : undefined,
     cardKeep: typeof document.cardKeep === "number" ? document.cardKeep : undefined,
+    cardReward: deserializeCardReward(document.cardReward),
     randomizedTo: deserializeRandomizedTo(document.randomizedTo),
   };
 }

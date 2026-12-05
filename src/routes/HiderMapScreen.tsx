@@ -85,6 +85,7 @@ import { useHiderQuestionTruths } from "../hooks/session/tools/useHiderQuestionT
 import { useHiderZoneTool } from "../hooks/session/tools/useHiderZoneTool";
 import { useHidingZoneUidHeal } from "../hooks/session/tools/useHidingZoneUidHeal";
 import { useTimeTrapTool } from "../hooks/session/tools/useTimeTrapTool";
+import { useCardRewardReconciler } from "../hooks/session/useCardRewardReconciler";
 import { useHiderLocationSync } from "../hooks/sync/useHiderLocationSync";
 import { usePendingQuestionActions } from "../hooks/sync/usePendingQuestionActions";
 import { usePinTool } from "../hooks/tools/usePinTool";
@@ -233,6 +234,21 @@ export function HiderMapScreen() {
     enabled: boardEconomyEnabled,
     seed: sessionId ?? null,
   });
+  useCardRewardReconciler({
+    sessionId: sessionId ?? null,
+    enabled: boardEconomyEnabled,
+    pendingQuestions,
+    economyRevision: boardEconomy.state,
+    applyAnswerReward: boardEconomy.applyAnswerReward,
+    onGranted: ({ needsPick }) => {
+      if (!needsPick) {
+        setHandSheetOpen(true);
+      }
+    },
+    onExhausted: () => {
+      setChatAnswerError("Could not grant your cards. Try again.");
+    },
+  });
   const [expansionMenuOpen, setExpansionMenuOpen] = useState(false);
   const [timeTrapSheetOpen, setTimeTrapSheetOpen] = useState(false);
   const [timeTrapPeeked, setTimeTrapPeeked] = useState(false);
@@ -378,28 +394,15 @@ export function HiderMapScreen() {
           selectedReply,
           {
             toolType: pending.toolType,
+            boardEconomyEnabled,
+            cardDraw: pending.cardDraw,
+            cardKeep: pending.cardKeep,
             ...(deadlineExpired
               ? { deadlineExpired: true, senderUid: user.uid, senderRole: "hider" as const }
               : {}),
           },
         );
-        // Cards only once the server accepts the answer: a rejected answer
-        // (e.g. the seeker cancelled meanwhile) must not leave a reward behind.
-        acknowledged.then(async () => {
-          if (deadlineExpired || !boardEconomyEnabled) {
-            return;
-          }
-          try {
-            const reward = await boardEconomy.applyAnswerReward(
-              pending.toolType,
-              pending.cardDraw,
-              pending.cardKeep,
-            );
-            if (reward && !reward.needsPick) {
-              setHandSheetOpen(true);
-            }
-          } catch {}
-        }, rollBackOptimisticAnswer);
+        acknowledged.then(undefined, rollBackOptimisticAnswer);
 
         acknowledgeFingerprints([
           messageFingerprint(
@@ -452,7 +455,6 @@ export function HiderMapScreen() {
     [
       acknowledgeFingerprints,
       answerPendingQuestion,
-      boardEconomy,
       boardEconomyEnabled,
       gameArea,
       messages,

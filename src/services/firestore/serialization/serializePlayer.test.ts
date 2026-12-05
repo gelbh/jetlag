@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
+import type { PendingQuestionRecord } from "../../../domain/session/activity/sessionChat";
 import {
+  buildPendingQuestionDocument,
   deserializeGameResultFromFirestore,
   deserializePendingQuestionFromFirestore,
 } from "./serializePlayer";
@@ -143,5 +145,36 @@ describe("deserializePendingQuestionFromFirestore randomizedTo", () => {
       randomizedTo: { optionKey: true, label: 3 },
     });
     expect(record.randomizedTo).toBeUndefined();
+  });
+});
+
+describe("pending question cardReward", () => {
+  const record: PendingQuestionRecord = {
+    id: "pq-1",
+    sessionId: "s-1",
+    toolType: "radar",
+    createdByUid: "seeker-1",
+    createdAt: "2026-01-01T00:00:00.000Z",
+    status: "answered",
+    placement: { geometryJson: "{}", metadata: {} },
+    replyOptions: [],
+    promptText: "Q",
+  };
+
+  it("round-trips owed, granted, and skipped and drops unknown values", () => {
+    for (const cardReward of ["owed", "granted", "skipped"] as const) {
+      const built = buildPendingQuestionDocument({ ...record, cardReward });
+      expect(built.cardReward).toBe(cardReward);
+      expect(deserializePendingQuestionFromFirestore("pq-1", "s-1", built).cardReward).toBe(
+        cardReward,
+      );
+    }
+
+    expect(
+      deserializePendingQuestionFromFirestore("pq-1", "s-1", {
+        ...record,
+        cardReward: "nope",
+      }).cardReward,
+    ).toBeUndefined();
   });
 });

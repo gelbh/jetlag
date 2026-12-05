@@ -1220,9 +1220,23 @@ service cloud.firestore {
         allow update: if (
           isHiderMember(sessionId)
           && resource.data.status == 'pending'
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['answer', 'status', 'answeredLate'])
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['answer', 'status', 'answeredLate', 'cardReward'])
           && request.resource.data.status == 'answered'
           && validHiderPendingAnswer(resource.data.toolType, request.resource.data.answer)
+          && (
+            !('cardReward' in request.resource.data)
+            || request.resource.data.cardReward == 'skipped'
+            || (
+              request.resource.data.cardReward == 'owed'
+              && (!('answeredLate' in request.resource.data) || request.resource.data.answeredLate != true)
+            )
+          )
+        ) || (
+          isHiderMember(sessionId)
+          && resource.data.cardReward == 'owed'
+          && resource.data.status in ['answered', 'resolved']
+          && request.resource.data.cardReward == 'granted'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['cardReward'])
         ) || (
           // Randomize: status cancel, optionally with the rolled option. Veto: sticky { kind: 'veto' } answer.
           isHiderMember(sessionId)

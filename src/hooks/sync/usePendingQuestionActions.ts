@@ -1,5 +1,6 @@
 import type { Feature, LineString } from "geojson";
 import { useCallback, useRef } from "react";
+import { rewardCyclesFromPendingCost } from "@/domain/boardEconomy";
 import type { LatLngTuple } from "@/domain/geometry/gameArea/geometry";
 import { buildThermometerLineGeometry } from "@/domain/questions";
 import { VETO_ANSWER, VETO_SELECTED_REPLY } from "@/domain/questions/questionPowerUps";
@@ -35,6 +36,20 @@ import {
 } from "@/services/session/emitSessionActivity";
 
 type QuestionCancelCard = "veto" | "randomize";
+
+function cardRewardForAnswer(options?: {
+  toolType?: PendingQuestionToolType;
+  deadlineExpired?: boolean;
+  boardEconomyEnabled?: boolean;
+  cardDraw?: number;
+  cardKeep?: number;
+}): "owed" | "skipped" {
+  if (!options?.boardEconomyEnabled || options.deadlineExpired || !options.toolType) {
+    return "skipped";
+  }
+  const cycles = rewardCyclesFromPendingCost(options.toolType, options.cardDraw, options.cardKeep);
+  return cycles && cycles.length > 0 ? "owed" : "skipped";
+}
 
 export interface SubmitPendingQuestionInput {
   sessionId: string;
@@ -287,6 +302,9 @@ export function usePendingQuestionActions() {
         deadlineExpired?: boolean;
         senderUid?: string;
         senderRole?: PlayerRole;
+        boardEconomyEnabled?: boolean;
+        cardDraw?: number;
+        cardKeep?: number;
       },
     ): { acknowledged: Promise<void> } => {
       const lateNotice =
@@ -315,6 +333,7 @@ export function usePendingQuestionActions() {
             answer,
             status: "answered",
             ...(options?.deadlineExpired ? { answeredLate: true } : {}),
+            cardReward: cardRewardForAnswer(options),
           },
           gameMessage: { id: messageId, patch: { selectedReply, status: "answered" } },
           newMessage: lateNotice,

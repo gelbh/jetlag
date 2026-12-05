@@ -107,7 +107,7 @@ export function useBoardEconomy(params: {
       toolType: PendingQuestionToolType,
       cardDraw?: number,
       cardKeep?: number,
-    ): Promise<{ mustDiscard: number; needsPick: boolean } | null> => {
+    ): Promise<{ mustDiscard: number; needsPick: boolean; granted: boolean } | null> => {
       if (!enabled || !sessionId || !roundSeed) {
         return null;
       }
@@ -116,6 +116,7 @@ export function useBoardEconomy(params: {
         return {
           mustDiscard: enforceHandLimit(current.hand, current.handLimit).mustDiscard,
           needsPick: true,
+          granted: false,
         };
       }
       const cycles = rewardCyclesFromPendingCost(toolType, cardDraw, cardKeep);
@@ -128,6 +129,7 @@ export function useBoardEconomy(params: {
       return {
         mustDiscard: enforceHandLimit(advanced.hand, advanced.handLimit).mustDiscard,
         needsPick: advanced.pendingPick !== null,
+        granted: true,
       };
     },
     [enabled, persist, roundSeed, sessionId],
