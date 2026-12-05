@@ -12,6 +12,7 @@ import {
   isIdbIndexWithoutTransactionMessage,
   isRecaptchaOtTypeErrorMessage,
   isRecaptchaTimeoutMessage,
+  isSafariFirebaseTQueryNoiseMessage,
 } from "../network/clientNoiseErrors";
 
 export const QUOTA_SAMPLE_RATE = 0.05;
@@ -92,7 +93,8 @@ function isGenericClientNoiseMessage(message: string): boolean {
     isAppCheckSoftFailureMessage(message) ||
     FIREBASE_CALLABLE_INTERNAL_ZERO.test(message) ||
     isMapLibreShaderCompileFailure(message) ||
-    isUnableToPreloadCssMessage(message)
+    isUnableToPreloadCssMessage(message) ||
+    isSafariFirebaseTQueryNoiseMessage(message)
   );
 }
 

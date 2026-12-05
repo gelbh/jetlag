@@ -8,6 +8,7 @@ import {
   isIdbConnectionClosingMessage,
   isRecaptchaOtTypeErrorMessage,
   isRecaptchaTimeoutMessage,
+  isSafariFirebaseTQueryNoiseMessage,
   isWebkitLoadFailedMessage,
 } from "./clientNoiseErrors";
 
@@ -48,6 +49,20 @@ describe("isWebkitLoadFailedMessage", () => {
   it("ignores other messages", () => {
     expect(isWebkitLoadFailedMessage("Failed to fetch")).toBe(false);
     expect(isWebkitLoadFailedMessage("Load failed to fetch")).toBe(false);
+  });
+});
+
+describe("isSafariFirebaseTQueryNoiseMessage", () => {
+  it("matches WebKit Safari Firebase t.query noise", () => {
+    expect(
+      isSafariFirebaseTQueryNoiseMessage("undefined is not an object (evaluating 't.query')"),
+    ).toBe(true);
+    expect(
+      isSafariFirebaseTQueryNoiseMessage('undefined is not an object (evaluating "t.query")'),
+    ).toBe(true);
+    expect(
+      isSafariFirebaseTQueryNoiseMessage("Cannot read properties of undefined (reading 'query')"),
+    ).toBe(false);
   });
 });
 

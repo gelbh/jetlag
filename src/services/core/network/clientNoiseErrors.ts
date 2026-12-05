@@ -2,6 +2,7 @@
 const IDB_CONNECTION_CLOSING =
   /Can't start a transaction on a closed database|database connection is closing|database is closing\/hidden/i;
 const WEBKIT_LOAD_FAILED = /^Load failed(?:\s*\([^)]*\))?$/i;
+const SAFARI_FIREBASE_T_QUERY = /undefined is not an object \(evaluating (['"])t\.query\1\)/i;
 const RECAPTCHA_OT_TYPEERROR = /(?:reading ['"]oT['"]|evaluating ['"][^'"]*\.oT['"])/i;
 const FIRESTORE_IDB_PERSISTENCE =
   /INTERNAL ASSERTION FAILED:[\s\S]*\bID:\s*b815\b|Error storing new key generator value in database/i;
@@ -30,6 +31,10 @@ export function isIdbConnectionClosingMessage(message: string): boolean {
 
 export function isWebkitLoadFailedMessage(message: string): boolean {
   return WEBKIT_LOAD_FAILED.test(message.trim());
+}
+
+export function isSafariFirebaseTQueryNoiseMessage(message: string): boolean {
+  return SAFARI_FIREBASE_T_QUERY.test(message);
 }
 
 /** Third-party Google reCAPTCHA minified TypeError (e.g. Safari App Check). */

@@ -246,6 +246,22 @@ describe("classifyClientExceptionEvent", () => {
     expect(classifyClientExceptionEvent({ message })).toBe("send");
   });
 
+  it("drops Safari WebKit Firebase t.query TypeError noise", () => {
+    expect(
+      classifyClientExceptionEvent(
+        exc("TypeError", "undefined is not an object (evaluating 't.query')"),
+      ),
+    ).toBe("drop");
+  });
+
+  it("sends Chrome-style undefined reading query (not WebKit t.query form)", () => {
+    expect(
+      classifyClientExceptionEvent(
+        exc("TypeError", "Cannot read properties of undefined (reading 'query')"),
+      ),
+    ).toBe("send");
+  });
+
   it("drops Unable to preload CSS (deploy stale asset noise)", () => {
     expect(
       classifyClientExceptionEvent(
