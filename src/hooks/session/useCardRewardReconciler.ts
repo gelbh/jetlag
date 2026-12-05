@@ -86,6 +86,8 @@ export function useCardRewardReconciler(params: {
   if (economyRevisionRef.current !== economyRevision) {
     economyRevisionRef.current = economyRevision;
     waitingPickRef.current.clear();
+    // Transient claim/apply failures may clear after the hand moves.
+    exhaustedRef.current.clear();
   }
 
   useEffect(() => {
