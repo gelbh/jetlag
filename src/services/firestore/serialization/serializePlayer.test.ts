@@ -178,3 +178,56 @@ describe("pending question cardReward", () => {
     ).toBeUndefined();
   });
 });
+
+describe("pending question cardSpend", () => {
+  const record: PendingQuestionRecord = {
+    id: "pq-1",
+    sessionId: "s-1",
+    toolType: "radar",
+    createdByUid: "seeker-1",
+    createdAt: "2026-01-01T00:00:00.000Z",
+    status: "cancelled",
+    placement: { geometryJson: "{}", metadata: {} },
+    replyOptions: [],
+    promptText: "Q",
+  };
+
+  it("round-trips owed, granted, and skipped and drops unknown values", () => {
+    for (const cardSpend of ["owed", "granted", "skipped"] as const) {
+      const built = buildPendingQuestionDocument({ ...record, cardSpend });
+      expect(built.cardSpend).toBe(cardSpend);
+      expect(deserializePendingQuestionFromFirestore("pq-1", "s-1", built).cardSpend).toBe(
+        cardSpend,
+      );
+    }
+
+    expect(
+      deserializePendingQuestionFromFirestore("pq-1", "s-1", {
+        ...record,
+        cardSpend: "nope",
+      }).cardSpend,
+    ).toBeUndefined();
+  });
+
+  it("round-trips veto and randomize kinds and drops an unknown kind", () => {
+    for (const cardSpendKind of ["veto", "randomize"] as const) {
+      const built = buildPendingQuestionDocument({
+        ...record,
+        cardSpend: "owed",
+        cardSpendKind,
+      });
+      expect(built.cardSpendKind).toBe(cardSpendKind);
+      expect(deserializePendingQuestionFromFirestore("pq-1", "s-1", built).cardSpendKind).toBe(
+        cardSpendKind,
+      );
+    }
+
+    expect(
+      deserializePendingQuestionFromFirestore("pq-1", "s-1", {
+        ...record,
+        cardSpend: "owed",
+        cardSpendKind: "duplicate",
+      }).cardSpendKind,
+    ).toBeUndefined();
+  });
+});

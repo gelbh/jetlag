@@ -19,7 +19,6 @@ import {
 import type { PlayerRole } from "@/domain/session/players/playerRole";
 import {
   buildMembershipHealState,
-  buildMemberUidsAfterHeal,
   sanitizeReturningMemberUid,
 } from "@/domain/session/players/returningMember";
 import { isSessionRoleGated } from "@/domain/session/players/roleGates";
@@ -46,10 +45,14 @@ import {
   writeSessionMembershipPatch,
 } from "./shared";
 
+export const JOIN_UNREAD_MESSAGE = "Couldn't load that session. Try joining again.";
+const JOIN_SERVER_READ_ATTEMPTS = 3;
+
 export type JoinRemoteSessionResult =
   | { status: "missing" }
   | { status: "ended" }
   | { status: "incompatible"; hostVersion: string }
+  | { status: "unread" }
   | {
       status: "joined";
       session: SessionRecord;
@@ -106,12 +109,13 @@ async function readSessionCodeRecord(code: string): Promise<SessionCodeRecord | 
 }
 
 export function mapJoinFailureToError(
-  result:
-    | { status: "missing" }
-    | { status: "ended" }
-    | { status: "incompatible"; hostVersion: string },
+  result: Exclude<JoinRemoteSessionResult, { status: "joined" }>,
   missingMessage: string,
 ): Error {
+  if (result.status === "unread") {
+    return new Error(JOIN_UNREAD_MESSAGE);
+  }
+
   if (result.status === "incompatible") {
     return new Error(sessionVersionMismatchMessage(result.hostVersion, APP_VERSION));
   }
@@ -231,6 +235,26 @@ async function joinRemoteSessionWithRead(
   };
 }
 
+async function readJoinedSessionFromServer(
+  sessionRef: ReturnType<typeof doc>,
+): Promise<SessionRecord | null> {
+  for (let attempt = 0; attempt < JOIN_SERVER_READ_ATTEMPTS; attempt += 1) {
+    try {
+      const sessionDoc = await getDocFromServer(sessionRef);
+      if (!sessionDoc.exists()) {
+        continue;
+      }
+      return deserializeSessionFromFirestore(
+        sessionDoc.id,
+        sessionDoc.data() as Record<string, unknown>,
+      );
+    } catch {
+      continue;
+    }
+  }
+  return null;
+}
+
 async function joinRemoteSessionWithoutRead(
   sessionId: string,
   codeRecord: SessionCodeRecord,
@@ -239,7 +263,9 @@ async function joinRemoteSessionWithoutRead(
   clientVersion: string,
   returningMemberUid?: string,
 ): Promise<
-  { status: "incompatible"; hostVersion: string } | { status: "joined"; session: SessionRecord }
+  | { status: "incompatible"; hostVersion: string }
+  | { status: "unread" }
+  | { status: "joined"; session: SessionRecord }
 > {
   const previewSession = buildJoinPreviewSession(sessionId, "", codeRecord);
   if (
@@ -260,33 +286,12 @@ async function joinRemoteSessionWithoutRead(
     [`memberAppVersions.${uid}`]: clientVersion,
   });
 
-  try {
-    const sessionDoc = await getDocFromServer(sessionRef);
-    if (sessionDoc.exists()) {
-      return {
-        status: "joined",
-        session: deserializeSessionFromFirestore(
-          sessionDoc.id,
-          sessionDoc.data() as Record<string, unknown>,
-        ),
-      };
-    }
-  } catch {}
+  const session = await readJoinedSessionFromServer(sessionRef);
+  if (!session) {
+    return { status: "unread" };
+  }
 
-  const memberUids = returningMemberUid
-    ? buildMemberUidsAfterHeal([returningMemberUid], uid, returningMemberUid)
-    : [uid];
-
-  return {
-    status: "joined",
-    session: {
-      ...previewSession,
-      id: sessionId,
-      memberUids,
-      memberRoles: { [uid]: role },
-      memberAppVersions: { [uid]: clientVersion },
-    },
-  };
+  return { status: "joined", session };
 }
 
 function callJoinGatedRemoteSession(

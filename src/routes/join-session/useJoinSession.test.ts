@@ -1114,6 +1114,34 @@ describe("useJoinSession", () => {
     ]);
   });
 
+  it("shows a retryable error when the session document was not read", async () => {
+    mockJoinRemoteSessionByCode.mockResolvedValue({ status: "unread" });
+
+    const { result } = renderHook(() =>
+      useJoinSession({ code: "ABCD", playerRole: "seeker", rolePasscode: "" }),
+    );
+
+    await act(async () => {
+      result.current.runJoin(joinValues);
+    });
+
+    await waitFor(() => {
+      expect(result.current.error).toBe("Couldn't load that session. Try joining again.");
+    });
+    expect(mockTrack.mock.calls.filter(([event]) => event === "join_failed")).toEqual([
+      [
+        "join_failed",
+        joinFailedProps({
+          role: "seeker",
+          reason: "other",
+          failureClass: "other",
+          source: "server",
+          joinStage: "join",
+        }),
+      ],
+    ]);
+  });
+
   it("tracks version_mismatch once when the host runs an incompatible version", async () => {
     mockJoinRemoteSessionByCode.mockResolvedValue({ status: "incompatible", hostVersion: "9.9.9" });
 

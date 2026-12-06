@@ -311,6 +311,98 @@ describe("firestore.rules — batched question asks", () => {
     );
   });
 
+  it("allows a hider cancel that stamps cardSpend owed or skipped", async () => {
+    await assertSucceeds(
+      hiderCancel({ answer: { kind: "veto" }, cardSpend: "owed", cardSpendKind: "veto" }),
+    );
+    await rules.testEnv.clearFirestore();
+    await assertSucceeds(hiderCancel({ cardSpend: "skipped" }));
+    await rules.testEnv.clearFirestore();
+    await assertSucceeds(
+      hiderCancel({
+        randomizedTo: { optionKey: "airport", label: "Airport" },
+        cardSpend: "owed",
+        cardSpendKind: "randomize",
+      }),
+    );
+  });
+
+  it("denies cardSpend granted, a missing kind, a skipped kind, or an extra field on cancel", async () => {
+    await assertFails(hiderCancel({ answer: { kind: "veto" }, cardSpend: "granted" }));
+    await rules.testEnv.clearFirestore();
+    await assertFails(hiderCancel({ cardSpend: "owed" }));
+    await rules.testEnv.clearFirestore();
+    await assertFails(hiderCancel({ cardSpend: "skipped", cardSpendKind: "veto" }));
+    await rules.testEnv.clearFirestore();
+    await assertFails(
+      hiderCancel({
+        answer: { kind: "veto" },
+        cardSpend: "owed",
+        cardSpendKind: "veto",
+        promptText: "forged",
+      }),
+    );
+  });
+
+  async function cancelledWithSpend(cardSpend: "owed" | "skipped") {
+    await assertSucceeds(
+      hiderCancel(
+        cardSpend === "owed"
+          ? { answer: { kind: "veto" }, cardSpend, cardSpendKind: "veto" }
+          : { cardSpend },
+      ),
+    );
+    return rules.testEnv
+      .authenticatedContext("hider-1")
+      .firestore()
+      .collection("sessions")
+      .doc("session-1")
+      .collection("pendingQuestions")
+      .doc("pq-1");
+  }
+
+  it("allows the hider to move cardSpend from owed to granted and back", async () => {
+    const question = await cancelledWithSpend("owed");
+    await assertSucceeds(question.update({ cardSpend: "granted" }));
+    await assertSucceeds(question.update({ cardSpend: "owed" }));
+  });
+
+  it("denies cardSpend granted unless the marker is owed on a cancelled question", async () => {
+    const skipped = await cancelledWithSpend("skipped");
+    await assertFails(skipped.update({ cardSpend: "granted" }));
+    await rules.testEnv.clearFirestore();
+    await assertSucceeds(hiderAnswer({}));
+    await assertFails(
+      rules.testEnv
+        .authenticatedContext("hider-1")
+        .firestore()
+        .collection("sessions")
+        .doc("session-1")
+        .collection("pendingQuestions")
+        .doc("pq-1")
+        .update({ cardSpend: "granted" }),
+    );
+  });
+
+  it("denies a cardSpend grant that changes any other field", async () => {
+    const question = await cancelledWithSpend("owed");
+    await assertFails(question.update({ cardSpend: "granted", promptText: "forged" }));
+  });
+
+  it("denies a seeker moving cardSpend from owed to granted", async () => {
+    await cancelledWithSpend("owed");
+    await assertFails(
+      rules.testEnv
+        .authenticatedContext("host-1")
+        .firestore()
+        .collection("sessions")
+        .doc("session-1")
+        .collection("pendingQuestions")
+        .doc("pq-1")
+        .update({ cardSpend: "granted" }),
+    );
+  });
+
   async function hiderAnswer(patch: Record<string, unknown>) {
     const { sessionRef } = await seekerSession();
     await assertSucceeds(

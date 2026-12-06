@@ -86,6 +86,7 @@ import { useHiderZoneTool } from "../hooks/session/tools/useHiderZoneTool";
 import { useHidingZoneUidHeal } from "../hooks/session/tools/useHidingZoneUidHeal";
 import { useTimeTrapTool } from "../hooks/session/tools/useTimeTrapTool";
 import { useCardRewardReconciler } from "../hooks/session/useCardRewardReconciler";
+import { useCardSpendReconciler } from "../hooks/session/useCardSpendReconciler";
 import { useHiderLocationSync } from "../hooks/sync/useHiderLocationSync";
 import { usePendingQuestionActions } from "../hooks/sync/usePendingQuestionActions";
 import { usePinTool } from "../hooks/tools/usePinTool";
@@ -247,6 +248,17 @@ export function HiderMapScreen() {
     },
     onExhausted: () => {
       setChatAnswerError("Could not grant your cards. Try again.");
+    },
+  });
+  useCardSpendReconciler({
+    sessionId: sessionId ?? null,
+    enabled: boardEconomyEnabled,
+    pendingQuestions,
+    economyRevision: boardEconomy.state,
+    spendQuestionCard: boardEconomy.spendQuestionCard,
+    readSpendBlockReason: boardEconomy.readSpendBlockReason,
+    onExhausted: () => {
+      setChatAnswerError("Could not play that card. Try again.");
     },
   });
   const [expansionMenuOpen, setExpansionMenuOpen] = useState(false);
@@ -507,15 +519,13 @@ export function HiderMapScreen() {
         ? randomizedQuestionNotice(pending.toolType, randomizedTo.label)
         : VETO_NOTICE,
       randomizedTo: randomizedTo ?? undefined,
+      boardEconomyEnabled,
     });
     answerInFlightRef.current = true;
-    // Same as answer rewards: the card leaves the hand only once the server accepts.
     acknowledged.then(
       () => {
         answerInFlightRef.current = false;
-        if (boardEconomyEnabled) {
-          void boardEconomy.playQuestionCard(card).catch(() => undefined);
-        } else {
+        if (!boardEconomyEnabled) {
           track(ANALYTICS_EVENTS.hider_card_played, { card, deck: "physical" });
         }
       },

@@ -827,6 +827,30 @@ service cloud.firestore {
         );
     }
 
+    function validHiderQuestionCancel(data) {
+      return data.status == 'cancelled'
+        && (
+          (!('cardSpend' in data) && !('cardSpendKind' in data))
+          || (data.cardSpend == 'skipped' && !('cardSpendKind' in data))
+          || (data.cardSpend == 'owed' && data.cardSpendKind in ['veto', 'randomize'])
+        )
+        && (
+          (!('answer' in data) && !('randomizedTo' in data))
+          || (!('answer' in data) && validRandomizedTo(data.randomizedTo))
+          || (!('randomizedTo' in data) && isVetoAnswer(data.answer))
+        );
+    }
+
+    function isHiderCardSpendFlip(sessionId) {
+      return resource.data.status == 'cancelled'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['cardSpend'])
+        && (
+          (resource.data.cardSpend == 'owed' && request.resource.data.cardSpend == 'granted')
+          || (resource.data.cardSpend == 'granted' && request.resource.data.cardSpend == 'owed')
+        )
+        && isHiderMember(sessionId);
+    }
+
     function isSessionHost(sessionId) {
       return isSignedIn()
         && request.auth.uid == sessionData(sessionId).hostUid;
@@ -1301,20 +1325,12 @@ service cloud.firestore {
           // Randomize: status cancel, optionally with the rolled option. Veto: sticky { kind: 'veto' } answer.
           isHiderMember(sessionId)
           && resource.data.status == 'pending'
-          && request.resource.data.status == 'cancelled'
-          && (
-            request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
-            || (
-              request.resource.data.diff(resource.data).affectedKeys()
-                .hasOnly(['status', 'randomizedTo'])
-              && validRandomizedTo(request.resource.data.randomizedTo)
-            )
-            || (
-              request.resource.data.diff(resource.data).affectedKeys()
-                .hasOnly(['status', 'answer'])
-              && isVetoAnswer(request.resource.data.answer)
-            )
-          )
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'status', 'answer', 'randomizedTo', 'cardSpend', 'cardSpendKind'
+          ])
+          && validHiderQuestionCancel(request.resource.data)
+        ) || (
+          isHiderCardSpendFlip(sessionId)
         );
         allow delete: if false;
       }
@@ -1460,7 +1476,14 @@ service cloud.firestore {
           && request.resource.data.discard.size() <= 120
           && request.resource.data.activeCurses is list
           && request.resource.data.activeCurses.size() <= 30
-          && request.resource.data.updatedAt is string;
+          && request.resource.data.updatedAt is string
+          && (
+            !('spentQuestionIds' in request.resource.data)
+            || (
+              request.resource.data.spentQuestionIds is list
+              && request.resource.data.spentQuestionIds.size() <= 64
+            )
+          );
         allow delete: if false;
       }
 

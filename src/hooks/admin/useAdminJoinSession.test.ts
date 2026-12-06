@@ -61,6 +61,21 @@ describe("useAdminJoinSession", () => {
     expect(navigate).not.toHaveBeenCalled();
   });
 
+  it("returns false when the session document was not read", async () => {
+    joinRemoteSessionByCode.mockResolvedValueOnce({ status: "unread" });
+
+    const { result } = renderHook(() => useAdminJoinSession());
+    let joined: boolean | undefined;
+    await act(async () => {
+      joined = await result.current.joinSession(summary);
+    });
+
+    expect(joined).toBe(false);
+    expect(result.current.error).toBe("Couldn't load that session. Try joining again.");
+    expect(setSession).not.toHaveBeenCalled();
+    expect(navigate).not.toHaveBeenCalled();
+  });
+
   it("returns false with the error message when the join throws", async () => {
     joinRemoteSessionByCode.mockRejectedValueOnce(new Error("permission-denied"));
 

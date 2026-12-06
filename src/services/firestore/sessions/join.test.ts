@@ -3,12 +3,14 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const {
   getDoc,
+  getDocFromServer,
   updateDoc,
   joinGatedRemoteSessionByCode,
   cancelWalkingThermometers,
   ensureMemberProof,
 } = vi.hoisted(() => ({
   getDoc: vi.fn(),
+  getDocFromServer: vi.fn(),
   updateDoc: vi.fn(),
   joinGatedRemoteSessionByCode: vi.fn(),
   cancelWalkingThermometers: vi.fn(),
@@ -18,6 +20,7 @@ const {
 vi.mock("firebase/firestore", async (importOriginal) => ({
   ...(await importOriginal<typeof import("firebase/firestore")>()),
   getDoc,
+  getDocFromServer,
   updateDoc,
   doc: vi.fn(() => ({})),
   collection: vi.fn(() => ({})),
@@ -36,13 +39,37 @@ vi.mock("../firestoreSessionExtras", async (importOriginal) => ({
   cancelWalkingThermometersAfterIdentityHeal: cancelWalkingThermometers,
 }));
 
+import { isPlaceholderGameArea } from "@/domain/session/join/joinPreviewGameArea";
 import {
   JOIN_ERROR_APP_VERSION_INCOMPATIBLE,
   JOIN_ERROR_LEGACY_JOIN,
   JOIN_ERROR_SESSION_ENDED,
   JOIN_ERROR_SESSION_NOT_FOUND,
 } from "@/services/session/lifecycle/rolePasscodeLifecycle";
-import { joinRemoteSessionByCode } from "./join";
+import { joinRemoteSessionByCode, mapJoinFailureToError } from "./join";
+
+const serverSessionData = {
+  code: "ABCD",
+  gameArea: {
+    south: 53.3,
+    west: -6.3,
+    north: 53.4,
+    east: -6.2,
+  },
+  hostUid: "host-1",
+  createdAt: "2026-05-14T00:00:00.000Z",
+  memberUids: ["host-1", "new-uid"],
+  memberRoles: { "host-1": "hider", "new-uid": "seeker" },
+  status: "active",
+};
+
+function serverSessionSnapshot() {
+  return {
+    exists: () => true,
+    id: "session-1",
+    data: () => serverSessionData,
+  };
+}
 
 const healOptions = { returningMemberUid: "old-uid", persistedMyUid: "old-uid" };
 
@@ -50,6 +77,7 @@ describe("joinRemoteSessionByCode returning-member heal", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     getDoc.mockReset();
+    getDocFromServer.mockReset();
     // First read is the session-code doc; a session-doc read (old client heal
     // path) is denied so the no-read branch would write membership via updateDoc.
     getDoc
@@ -123,6 +151,7 @@ describe("joinRemoteSessionByCode returning-member heal", () => {
 
   it("joins as a new member when the callable says the old uid is not a member", async () => {
     joinGatedRemoteSessionByCode.mockRejectedValueOnce(new Error(JOIN_ERROR_LEGACY_JOIN));
+    getDocFromServer.mockResolvedValueOnce(serverSessionSnapshot());
 
     const result = await joinRemoteSessionByCode("ABCD", "new-uid", "seeker", "0.2.0", healOptions);
 
@@ -138,6 +167,54 @@ describe("joinRemoteSessionByCode returning-member heal", () => {
     );
     expect(cancelWalkingThermometers).not.toHaveBeenCalled();
     expect(ensureMemberProof).toHaveBeenCalledWith("session-1", "new-uid");
+    if (result.status !== "joined") {
+      return;
+    }
+    expect(isPlaceholderGameArea(result.session.gameArea)).toBe(false);
+  });
+
+  it("returns the server session when a later re-read succeeds", async () => {
+    joinGatedRemoteSessionByCode.mockRejectedValueOnce(new Error(JOIN_ERROR_LEGACY_JOIN));
+    getDocFromServer
+      .mockRejectedValueOnce(new Error("unavailable"))
+      .mockResolvedValueOnce(serverSessionSnapshot());
+
+    const result = await joinRemoteSessionByCode("ABCD", "new-uid", "seeker", "0.2.0", healOptions);
+
+    expect(result.status).toBe("joined");
+    expect(getDocFromServer).toHaveBeenCalledTimes(2);
+    if (result.status !== "joined") {
+      return;
+    }
+    expect(isPlaceholderGameArea(result.session.gameArea)).toBe(false);
+  });
+
+  it("returns unread after membership write when every server re-read fails", async () => {
+    joinGatedRemoteSessionByCode.mockRejectedValueOnce(new Error(JOIN_ERROR_LEGACY_JOIN));
+    getDocFromServer.mockRejectedValue(new Error("unavailable"));
+
+    const result = await joinRemoteSessionByCode("ABCD", "new-uid", "seeker", "0.2.0", healOptions);
+
+    expect(result).toEqual({ status: "unread" });
+    expect(getDocFromServer).toHaveBeenCalledTimes(3);
+    expect(updateDoc).toHaveBeenCalled();
+    expect(ensureMemberProof).not.toHaveBeenCalled();
+  });
+
+  it("returns unread when the server re-read misses the session document", async () => {
+    joinGatedRemoteSessionByCode.mockRejectedValueOnce(new Error(JOIN_ERROR_LEGACY_JOIN));
+    getDocFromServer.mockResolvedValue({ exists: () => false });
+
+    const result = await joinRemoteSessionByCode("ABCD", "new-uid", "seeker", "0.2.0", healOptions);
+
+    expect(result).toEqual({ status: "unread" });
+    expect(getDocFromServer).toHaveBeenCalledTimes(3);
+  });
+
+  it("maps unread to a retryable join error", () => {
+    expect(mapJoinFailureToError({ status: "unread" }, "missing copy").message).toBe(
+      "Couldn't load that session. Try joining again.",
+    );
   });
 
   it("rethrows other callable errors", async () => {

@@ -41,6 +41,7 @@ import {
   joinRemoteSessionByCode,
   waitForServerHiderRole,
 } from "@/services/firestore/firestoreAnnotations";
+import { JOIN_UNREAD_MESSAGE } from "@/services/firestore/sessions/join";
 import { resolveSessionMatchingAreas } from "@/services/geo/matching/resolveSessionMatchingAreas";
 import { listenOwnJoinRequest } from "@/services/session/lifecycle/joinRequestListen";
 import {
@@ -604,6 +605,14 @@ export function useJoinSession({
                   "server",
                   { hostVersion: result.hostVersion },
                 );
+                return;
+              }
+
+              if (result.status === "unread") {
+                if (!isCurrent()) {
+                  return;
+                }
+                fail(JOIN_UNREAD_MESSAGE, selectedRole, "other", "server");
                 return;
               }
 
