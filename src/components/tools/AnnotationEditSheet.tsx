@@ -6,7 +6,7 @@ import {
   isActive,
 } from "../../domain/map/annotations";
 import { usedRadarDistanceOptions, usedThermometerDistanceOptions } from "../../domain/questions";
-import { useSessionDistanceUnit } from "../../hooks/session/useSessionDistanceUnit";
+import { useSessionDistanceUnit } from "../../hooks/session/play/useSessionDistanceUnit";
 import { useAnnotationStore, useSessionStore } from "../../state/sessionStore";
 import { annotationEditFields } from "./edit/annotationEditFields";
 import type { EditSavePayload } from "./edit/types";

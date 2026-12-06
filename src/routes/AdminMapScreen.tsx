@@ -19,8 +19,8 @@ import type { SessionNoticeDraft } from "../domain/session/opsNotice";
 import { useAdminBoardPreview } from "../hooks/admin/useAdminBoardPreview";
 import { useAdminMapWideLayout } from "../hooks/admin/useAdminMapWideLayout";
 import { useAppNavigate } from "../hooks/navigation/useAppNavigate";
-import { usePlayerLocationsSync } from "../hooks/session/useSessionExtrasSync";
-import { useSessionNotices } from "../hooks/session/useSessionNotices";
+import { useSessionNotices } from "../hooks/session/chrome/useSessionNotices";
+import { usePlayerLocationsSync } from "../hooks/session/sync/useSessionExtrasSync";
 import { AppNavigate } from "../navigation/AppNavigate";
 import { adminModerateSession } from "../services/admin/adminModeration";
 import {

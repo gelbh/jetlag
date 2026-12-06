@@ -16,8 +16,8 @@ import type { SessionRecord } from "../../domain/map/annotations";
 import type { PlayerRole } from "../../domain/session/players/playerRole";
 import { visibleRoleCodeRoles } from "../../domain/session/players/roleGates";
 import type { UseMapOverlayStateResult } from "../../hooks/map/useMapOverlayState";
-import { useSessionNotices } from "../../hooks/session/useSessionNotices";
-import type { useSessionTimer } from "../../hooks/session/useSessionTimer";
+import { useSessionNotices } from "../../hooks/session/chrome/useSessionNotices";
+import type { useSessionTimer } from "../../hooks/session/play/useSessionTimer";
 import { MapScreenChromeSlots } from "../map-screen/shared/MapScreenChromeSlots";
 import { getMapScreenRoleConfig } from "../map-screen/shared/mapScreenRoleConfig";
 

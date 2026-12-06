@@ -15,9 +15,9 @@ import {
 } from "../../domain/map/annotations";
 import { sessionHasHiders } from "../../domain/session/players/playerRole";
 import { useDevMockSessionFeed } from "../../hooks/dev/useDevMockSessionFeed";
-import { useGameOverActions } from "../../hooks/session/useGameOverActions";
-import { useMapTerminalSessionChrome } from "../../hooks/session/useMapTerminalSessionChrome";
-import { useSessionNotices } from "../../hooks/session/useSessionNotices";
+import { useMapTerminalSessionChrome } from "../../hooks/session/chrome/useMapTerminalSessionChrome";
+import { useSessionNotices } from "../../hooks/session/chrome/useSessionNotices";
+import { useGameOverActions } from "../../hooks/session/play/useGameOverActions";
 import { useAnnotationStore } from "../../state/annotationStore";
 import { SeekerChromeOverlays } from "./SeekerChromeOverlays";
 import { canOpenMapScreenRoleCodes } from "./shared/canOpenMapScreenRoleCodes";

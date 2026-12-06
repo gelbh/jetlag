@@ -30,7 +30,7 @@ vi.mock("@/hooks/navigation/useAppNavigate", () => ({
   useAppNavigate: () => vi.fn(),
 }));
 
-vi.mock("@/hooks/session/useJoinSessionPreview", () => ({
+vi.mock("@/hooks/session/lifecycle/useJoinSessionPreview", () => ({
   useJoinSessionPreview: () => previewState.value,
 }));
 

@@ -10,7 +10,7 @@ import type { SessionRecord } from "../../domain/map/annotations";
 import type { PlayerRole } from "../../domain/session/players/playerRole";
 import { playerRoleLabel } from "../../domain/session/players/playerRole";
 import type { UseMapOverlayStateResult } from "../../hooks/map/useMapOverlayState";
-import type { useSessionTimer } from "../../hooks/session/useSessionTimer";
+import type { useSessionTimer } from "../../hooks/session/play/useSessionTimer";
 import { MapScreenChromeSlots } from "../map-screen/shared/MapScreenChromeSlots";
 import { getMapScreenRoleConfig } from "../map-screen/shared/mapScreenRoleConfig";
 import { adminShellCell } from "./adminShellLayout";

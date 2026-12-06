@@ -7,7 +7,7 @@ import {
   gameSizeLabel,
   recommendGameSize,
 } from "@/domain/session/size/gameSize";
-import type { FramingMode } from "@/hooks/session/useGameAreaFraming";
+import type { FramingMode } from "@/hooks/session/map/useGameAreaFraming";
 import { FRAMING_MODE_OPTIONS } from "./gameAreaFramingUi";
 
 interface FramingModeSegmentControlProps {

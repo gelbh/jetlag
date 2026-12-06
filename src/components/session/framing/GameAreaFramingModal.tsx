@@ -9,7 +9,7 @@ import type { GameArea } from "@/domain/map/annotations";
 import type { MapStyle } from "@/domain/map/basemap";
 import type { MapBounds, MapBoundsExpression } from "@/domain/map/mapBounds";
 import { useScrollLock } from "@/hooks/layout/useScrollLock";
-import type { FramingMode, GameAreaFramingResult } from "@/hooks/session/useGameAreaFraming";
+import type { FramingMode, GameAreaFramingResult } from "@/hooks/session/map/useGameAreaFraming";
 import { JETLAG_MODAL_Z_INDEX } from "@/theme/theme";
 import { MapView } from "../../map/chrome/MapView";
 import { FramingPreviewLayers } from "../../map/layers/FramingPreviewLayers";

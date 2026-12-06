@@ -18,9 +18,9 @@ import {
   defaultAdvancedSessionSettings,
 } from "../domain/session/tools/advancedSessionSettings";
 import { useAppNavigate } from "../hooks/navigation/useAppNavigate";
-import { useGameAreaFraming } from "../hooks/session/useGameAreaFraming";
-import { usePackAttachChrome } from "../hooks/session/usePackAttachChrome";
-import { usePlaceAreaSearch } from "../hooks/session/usePlaceAreaSearch";
+import { useGameAreaFraming } from "../hooks/session/map/useGameAreaFraming";
+import { usePackAttachChrome } from "../hooks/session/map/usePackAttachChrome";
+import { usePlaceAreaSearch } from "../hooks/session/map/usePlaceAreaSearch";
 import type { GeocodedPlace } from "../services/geo/geocoding";
 import { useGamePresetStore } from "../state/gamePresetStore";
 import { useMapStore } from "../state/sessionStore";

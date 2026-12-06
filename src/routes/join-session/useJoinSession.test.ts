@@ -68,7 +68,7 @@ vi.mock("@/services/firestore/firestoreAnnotations", () => ({
   lookupRemoteSessionByCode: vi.fn(),
 }));
 
-vi.mock("@/hooks/session/useJoinSessionPreview", () => ({
+vi.mock("@/hooks/session/lifecycle/useJoinSessionPreview", () => ({
   useJoinSessionPreview: (...args: unknown[]) => mockUseJoinSessionPreview(...(args as [])),
 }));
 

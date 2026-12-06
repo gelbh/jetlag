@@ -1,5 +1,5 @@
 import type { PlayerRole } from "@/domain/session/players/playerRole";
-import type { SessionAuthMode } from "@/hooks/session/useSharedSessionScreen";
+import type { SessionAuthMode } from "@/hooks/session/lifecycle/useSharedSessionScreen";
 
 export type MapScreenRole = PlayerRole;
 

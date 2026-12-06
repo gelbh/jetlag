@@ -15,10 +15,10 @@ import { resolveSpectatorLayers } from "../../domain/session/players/observerPer
 import { useActiveThermometerWalk } from "../../hooks/location/useActiveThermometerWalk";
 import { useMapOverlayState } from "../../hooks/map/useMapOverlayState";
 import { useSessionAnnotations } from "../../hooks/map/useSessionAnnotations";
-import { useGameAreaTileCacheSync } from "../../hooks/session/useGameAreaTileCacheSync";
-import { useResolvedSessionRules } from "../../hooks/session/useResolvedSessionRules";
-import { useSessionDistanceUnit } from "../../hooks/session/useSessionDistanceUnit";
-import { useSharedSessionScreen } from "../../hooks/session/useSharedSessionScreen";
+import { useSharedSessionScreen } from "../../hooks/session/lifecycle/useSharedSessionScreen";
+import { useResolvedSessionRules } from "../../hooks/session/play/useResolvedSessionRules";
+import { useSessionDistanceUnit } from "../../hooks/session/play/useSessionDistanceUnit";
+import { useGameAreaTileCacheSync } from "../../hooks/session/sync/useGameAreaTileCacheSync";
 import { useMapStore, useSessionStore } from "../../state/sessionStore";
 import { getMapScreenRoleConfig } from "../map-screen/shared/mapScreenRoleConfig";
 

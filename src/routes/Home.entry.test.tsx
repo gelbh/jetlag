@@ -15,7 +15,7 @@ const { isFirebaseConfigured, isAuthBootstrapReady, usePermanentAuthUser } = vi.
   })),
 }));
 
-vi.mock("@/hooks/session/useContinueActiveSession", () => ({
+vi.mock("@/hooks/session/lifecycle/useContinueActiveSession", () => ({
   useContinueActiveSession: () => ({
     session: { id: "local", code: "ABCD", gameAreaLabel: "Dublin City" },
     myRole: "seeker",
@@ -25,7 +25,7 @@ vi.mock("@/hooks/session/useContinueActiveSession", () => ({
   }),
 }));
 
-vi.mock("@/hooks/session/useLeaveSessionAndUpdate", () => ({
+vi.mock("@/hooks/session/lifecycle/useLeaveSessionAndUpdate", () => ({
   useLeaveSessionAndUpdate: () => ({
     leaving: false,
     prompt: null,

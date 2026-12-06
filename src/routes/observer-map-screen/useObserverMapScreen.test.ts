@@ -20,11 +20,11 @@ const ZERO_GAME_AREA: GameArea = {
 
 const mockUseResolvedSessionRules = vi.fn();
 
-vi.mock("../../hooks/session/useResolvedSessionRules", () => ({
+vi.mock("../../hooks/session/play/useResolvedSessionRules", () => ({
   useResolvedSessionRules: (...args: unknown[]) => mockUseResolvedSessionRules(...args),
 }));
 
-vi.mock("../../hooks/session/useSharedSessionScreen", () => ({
+vi.mock("../../hooks/session/lifecycle/useSharedSessionScreen", () => ({
   useSharedSessionScreen: () => ({
     uid: "observer-1",
     sessionId: "session-1",
@@ -63,7 +63,7 @@ vi.mock("../../hooks/map/useMapOverlayState", () => ({
   }),
 }));
 
-vi.mock("../../hooks/session/useSessionDistanceUnit", () => ({
+vi.mock("../../hooks/session/play/useSessionDistanceUnit", () => ({
   useSessionDistanceUnit: () => "km",
 }));
 

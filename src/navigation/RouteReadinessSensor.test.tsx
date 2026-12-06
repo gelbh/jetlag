@@ -20,7 +20,7 @@ vi.mock("../hooks/billing/usePermanentAuthUser", () => ({
 vi.mock("../hooks/billing/usePremiumEntitlements", () => ({
   usePremiumEntitlements: mocks.usePremiumEntitlements,
 }));
-vi.mock("../hooks/session/usePlayAreaReady", () => ({
+vi.mock("../hooks/session/map/usePlayAreaReady", () => ({
   usePlayAreaReady: mocks.usePlayAreaReady,
 }));
 

@@ -25,7 +25,7 @@ const updateState = vi.hoisted(() => ({
   applyUpdate: vi.fn(),
 }));
 
-vi.mock("@/hooks/session/useContinueActiveSession", () => ({
+vi.mock("@/hooks/session/lifecycle/useContinueActiveSession", () => ({
   useContinueActiveSession: () => ({
     session: continueSession.session,
     myRole: "seeker",
@@ -35,7 +35,7 @@ vi.mock("@/hooks/session/useContinueActiveSession", () => ({
   }),
 }));
 
-vi.mock("@/hooks/session/useLeaveSessionAndUpdate", () => ({
+vi.mock("@/hooks/session/lifecycle/useLeaveSessionAndUpdate", () => ({
   useLeaveSessionAndUpdate: () => ({
     leaving: leaveUpdateState.leaving,
     prompt: leaveUpdateState.prompt,
