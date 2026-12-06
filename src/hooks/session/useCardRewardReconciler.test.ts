@@ -47,6 +47,7 @@ describe("useCardRewardReconciler", () => {
     options?: {
       enabled?: boolean;
       economyRevision?: number;
+      sessionId?: string | null;
       applyAnswerReward?: ReturnType<typeof vi.fn>;
       onGranted?: ReturnType<typeof vi.fn>;
       onExhausted?: ReturnType<typeof vi.fn>;
@@ -60,13 +61,15 @@ describe("useCardRewardReconciler", () => {
         pendingQuestions,
         economyRevision,
         enabled,
+        sessionId,
       }: {
         pendingQuestions: PendingQuestionRecord[];
         economyRevision: number;
         enabled: boolean;
+        sessionId: string | null;
       }) =>
         useCardRewardReconciler({
-          sessionId: "session-1",
+          sessionId,
           enabled,
           pendingQuestions,
           economyRevision,
@@ -79,6 +82,7 @@ describe("useCardRewardReconciler", () => {
           pendingQuestions: questions,
           economyRevision: options?.economyRevision ?? 0,
           enabled: options?.enabled ?? true,
+          sessionId: options?.sessionId ?? "session-1",
         },
       },
     );
@@ -114,6 +118,7 @@ describe("useCardRewardReconciler", () => {
       pendingQuestions: [owedQuestion({ cardReward: "granted" })],
       economyRevision: 0,
       enabled: true,
+      sessionId: "session-1",
     });
     await act(async () => {
       await Promise.resolve();
@@ -129,6 +134,7 @@ describe("useCardRewardReconciler", () => {
       pendingQuestions: [owedQuestion()],
       economyRevision: 1,
       enabled: true,
+      sessionId: "session-1",
     });
     await act(async () => {
       await Promise.resolve();
@@ -148,6 +154,7 @@ describe("useCardRewardReconciler", () => {
       pendingQuestions: [owedQuestion()],
       economyRevision: 0,
       enabled: true,
+      sessionId: "session-1",
     });
     await waitFor(() => expect(applyAnswerReward).toHaveBeenCalledTimes(1));
   });
@@ -187,6 +194,7 @@ describe("useCardRewardReconciler", () => {
       pendingQuestions: [owedQuestion()],
       economyRevision: 0,
       enabled: true,
+      sessionId: "session-1",
     });
     await act(async () => {
       await Promise.resolve();
@@ -197,6 +205,7 @@ describe("useCardRewardReconciler", () => {
       pendingQuestions: [owedQuestion()],
       economyRevision: 1,
       enabled: true,
+      sessionId: "session-1",
     });
     await waitFor(() => expect(applyAnswerReward).toHaveBeenCalledTimes(2));
     expect(updatePendingQuestion).toHaveBeenCalledWith("session-1", "pq-1", {
@@ -258,5 +267,37 @@ describe("useCardRewardReconciler", () => {
         needsPick: true,
       }),
     );
+  });
+
+  it("reverts the claim and skips apply when the session changes mid-claim", async () => {
+    let releaseClaim!: () => void;
+    const claimGate = new Promise<void>((resolve) => {
+      releaseClaim = resolve;
+    });
+    updatePendingQuestion.mockImplementation(async (_sessionId, _id, patch) => {
+      if (patch.cardReward === "granted") {
+        await claimGate;
+      }
+    });
+    const applyAnswerReward = vi.fn(async () => reward(true, false));
+    const { rerender, onGranted } = renderReconciler([owedQuestion()], { applyAnswerReward });
+
+    await waitFor(() => expect(updatePendingQuestion).toHaveBeenCalledTimes(1));
+
+    rerender({
+      pendingQuestions: [owedQuestion({ sessionId: "session-2" })],
+      economyRevision: 0,
+      enabled: true,
+      sessionId: "session-2",
+    });
+    releaseClaim();
+
+    await waitFor(() =>
+      expect(updatePendingQuestion).toHaveBeenCalledWith("session-1", "pq-1", {
+        cardReward: "owed",
+      }),
+    );
+    expect(applyAnswerReward).not.toHaveBeenCalled();
+    expect(onGranted).not.toHaveBeenCalled();
   });
 });

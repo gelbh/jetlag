@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { AnnotationRecord, GameArea } from "../../domain/map/annotations";
 import { resolvePendingAnnotationFromReply } from "../../domain/questions/questionResolution/resolvePendingAnnotationFromReply";
 import type { PendingQuestionRecord } from "../../domain/session/activity/sessionChat";
@@ -16,6 +16,8 @@ import {
   emitQuestionAnsweredActivity,
   isAnnotationQuestionTool,
 } from "../../services/session/emitSessionActivity";
+
+const TERMINAL_WRITE_RETRY_BUDGET = 3;
 
 interface UsePendingQuestionResolverParams {
   sessionId: string | undefined;
@@ -153,6 +155,8 @@ export function usePendingQuestionResolver({
 }: UsePendingQuestionResolverParams) {
   const resolvingRef = useRef(new Set<string>());
   const knownAnnotationIdsRef = useRef(knownAnnotationIds);
+  const terminalAttemptsRef = useRef(new Map<string, number>());
+  const [leaseRetryTick, setLeaseRetryTick] = useState(0);
 
   useEffect(() => {
     knownAnnotationIdsRef.current = knownAnnotationIds;
@@ -160,6 +164,7 @@ export function usePendingQuestionResolver({
 
   useEffect(() => {
     resolvingRef.current = new Set();
+    terminalAttemptsRef.current = new Map();
   }, [sessionId]);
 
   useEffect(() => {
@@ -306,8 +311,23 @@ export function usePendingQuestionResolver({
           }) => {
             try {
               await writePendingTerminalStatus(sessionId, pending.id, patch);
-            } catch {
+            } catch (terminalError) {
+              capturePendingResolveFailure(terminalError, {
+                toolType: pending.toolType,
+                pendingQuestionId: pending.id,
+                firestore_op: "write:pendingTerminalLease",
+              });
               resolvingRef.current.delete(pending.id);
+              const attempts = (terminalAttemptsRef.current.get(pending.id) ?? 0) + 1;
+              terminalAttemptsRef.current.set(pending.id, attempts);
+              if (attempts < TERMINAL_WRITE_RETRY_BUDGET) {
+                queueMicrotask(() => {
+                  setLeaseRetryTick((tick) => tick + 1);
+                });
+              } else {
+                // Keep the anti-OOM guard after the lease budget is spent.
+                resolvingRef.current.add(pending.id);
+              }
             }
           };
           if (shouldComplete) {
@@ -327,6 +347,7 @@ export function usePendingQuestionResolver({
     enabled,
     gameArea,
     knownAnnotationIdsKey,
+    leaseRetryTick,
     pendingQuestions,
     sessionId,
     sessionResetAt,

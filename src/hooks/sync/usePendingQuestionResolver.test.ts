@@ -512,16 +512,14 @@ describe("usePendingQuestionResolver", () => {
     updatePendingQuestion.mockRejectedValue(new Error("terminal boom"));
     createAnnotation.mockRejectedValue(new Error("resolve boom"));
 
-    const { rerender } = renderHook(
-      ({ pendingQuestions }) =>
-        usePendingQuestionResolver({
-          sessionId: "session-1",
-          enabled: true,
-          pendingQuestions,
-          createAnnotation,
-          gameArea,
-        }),
-      { initialProps: { pendingQuestions: [radarPending] } },
+    renderHook(() =>
+      usePendingQuestionResolver({
+        sessionId: "session-1",
+        enabled: true,
+        pendingQuestions: [radarPending],
+        createAnnotation,
+        gameArea,
+      }),
     );
 
     await waitFor(() => {
@@ -530,12 +528,8 @@ describe("usePendingQuestionResolver", () => {
       });
     });
 
-    expect(createAnnotation).toHaveBeenCalledTimes(1);
-
-    rerender({ pendingQuestions: [{ ...radarPending }] });
-
     await waitFor(() => {
-      expect(createAnnotation).toHaveBeenCalledTimes(2);
+      expect(createAnnotation.mock.calls.length).toBeGreaterThanOrEqual(2);
     });
   });
 

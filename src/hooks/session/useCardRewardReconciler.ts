@@ -80,7 +80,8 @@ export function useCardRewardReconciler(params: {
     exhaustedRef.current.clear();
     waitingPickRef.current.clear();
     attemptsRef.current.clear();
-    inFlightRef.current.clear();
+    // Do not clear inFlightRef: an in-flight claim must see the session change
+    // after await and skip apply into the new session's economy.
   }
 
   if (economyRevisionRef.current !== economyRevision) {
@@ -128,15 +129,21 @@ export function useCardRewardReconciler(params: {
           continue;
         }
         inFlightRef.current.add(question.id);
+        const claimSessionId = sessionId;
         try {
           // Claim first so a reload cannot double-draw if apply succeeds and a
           // later marker write would have failed.
           try {
-            await updatePendingQuestion(sessionId, question.id, { cardReward: "granted" });
+            await updatePendingQuestion(claimSessionId, question.id, { cardReward: "granted" });
           } catch (error) {
             if (recordFailure(question.id, error)) {
               shouldRetry = true;
             }
+            continue;
+          }
+
+          if (sessionRef.current !== claimSessionId) {
+            await revertCardRewardOwed(claimSessionId, question.id);
             continue;
           }
 
@@ -148,21 +155,26 @@ export function useCardRewardReconciler(params: {
               question.cardKeep,
             );
           } catch (error) {
-            await revertCardRewardOwed(sessionId, question.id);
+            await revertCardRewardOwed(claimSessionId, question.id);
             if (recordFailure(question.id, error)) {
               shouldRetry = true;
             }
             continue;
           }
 
+          if (sessionRef.current !== claimSessionId) {
+            await revertCardRewardOwed(claimSessionId, question.id);
+            continue;
+          }
+
           if (result?.granted === false) {
             waitingPickRef.current.add(question.id);
-            await revertCardRewardOwed(sessionId, question.id);
+            await revertCardRewardOwed(claimSessionId, question.id);
             continue;
           }
 
           if (!result?.granted) {
-            await revertCardRewardOwed(sessionId, question.id);
+            await revertCardRewardOwed(claimSessionId, question.id);
             if (recordFailure(question.id, new Error("card reward reconcile missed"))) {
               shouldRetry = true;
             }
