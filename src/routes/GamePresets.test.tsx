@@ -1,9 +1,6 @@
 import { fireEvent, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import {
-  BUNDLED_GAME_PRESET_DEFINITIONS,
-  mergeBundledPresets,
-} from "../domain/regions/bundledGamePresets";
+import { BUNDLED_GAME_PRESET_DEFINITIONS, mergeBundledPresets } from "../domain/regions/presets";
 import { defaultAdvancedSessionSettings } from "../domain/session/tools/advancedSessionSettings";
 import { useGamePresetStore } from "../state/gamePresetStore";
 import { renderWithRouter } from "../test/renderWithRouter";

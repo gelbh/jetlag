@@ -1,24 +1,24 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
+import { AMSTERDAM_STADSDELEN } from "../packs/amsterdam/presets";
+import { AUSTRALIA_STATES } from "../packs/australia/australiaRegionPack";
+import { AUSTRALIA_STATE_PRESETS } from "../packs/australia/presets";
+import { BERLIN_BEZIRKE } from "../packs/berlin/presets";
+import { BRISBANE_WARDS } from "../packs/brisbane/presets";
+import { BRUSSELS_COMMUNES } from "../packs/brussels/presets";
+import { SINGAPORE_PLANNING_AREAS } from "../packs/singapore/presets";
+import { SOUTHAMPTON_WARDS } from "../packs/southampton/presets";
+import { SYDNEY_LGAS } from "../packs/sydney/presets";
+import { UTRECHT_WIJKEN } from "../packs/utrecht/presets";
+import { WROCLAW_DZIELNICE } from "../packs/wroclaw/presets";
 import {
   BUNDLED_GAME_PRESET_DEFINITIONS,
   buildBundledGamePresets,
   mergeBundledPresets,
-} from "./bundledGamePresets";
-import { AMSTERDAM_STADSDELEN } from "./packs/amsterdam/presets";
-import { AUSTRALIA_STATES } from "./packs/australia/australiaRegionPack";
-import { AUSTRALIA_STATE_PRESETS } from "./packs/australia/presets";
-import { BERLIN_BEZIRKE } from "./packs/berlin/presets";
-import { BRISBANE_WARDS } from "./packs/brisbane/presets";
-import { BRUSSELS_COMMUNES } from "./packs/brussels/presets";
-import { SINGAPORE_PLANNING_AREAS } from "./packs/singapore/presets";
-import { SOUTHAMPTON_WARDS } from "./packs/southampton/presets";
-import { SYDNEY_LGAS } from "./packs/sydney/presets";
-import { UTRECHT_WIJKEN } from "./packs/utrecht/presets";
-import { WROCLAW_DZIELNICE } from "./packs/wroclaw/presets";
+} from "./index";
 
-describe("bundledGamePresets", () => {
+describe("presets catalog", () => {
   it("includes brussels metro and commune presets on the brussels pack", () => {
     const presets = BUNDLED_GAME_PRESET_DEFINITIONS.filter((p) => p.regionPackId === "brussels");
     expect(presets.some((p) => p.id === "bundled:brussels")).toBe(true);
@@ -178,7 +178,10 @@ describe("bundledGamePresets", () => {
 
   it("keeps SYDNEY_LGAS 1:1 with public/geo/sydney/lgas.geojson id and name", () => {
     const collection = JSON.parse(
-      readFileSync(resolve(import.meta.dirname, "../../../public/geo/sydney/lgas.geojson"), "utf8"),
+      readFileSync(
+        resolve(import.meta.dirname, "../../../../public/geo/sydney/lgas.geojson"),
+        "utf8",
+      ),
     ) as {
       features: Array<{ properties: { lgaId: string; name: string } }>;
     };
@@ -354,12 +357,15 @@ describe("Dublin GeoJSON asset counts", () => {
   it("ships four councils and thirty-one LEAs", () => {
     const councils = JSON.parse(
       readFileSync(
-        resolve(import.meta.dirname, "../../../public/geo/dublin/councils.geojson"),
+        resolve(import.meta.dirname, "../../../../public/geo/dublin/councils.geojson"),
         "utf8",
       ),
     );
     const leas = JSON.parse(
-      readFileSync(resolve(import.meta.dirname, "../../../public/geo/dublin/leas.geojson"), "utf8"),
+      readFileSync(
+        resolve(import.meta.dirname, "../../../../public/geo/dublin/leas.geojson"),
+        "utf8",
+      ),
     );
 
     expect(councils.features).toHaveLength(4);
@@ -371,19 +377,22 @@ describe("Portland Maine GeoJSON asset counts", () => {
   it("ships five municipalities, districts, and neighborhoods", () => {
     const municipalities = JSON.parse(
       readFileSync(
-        resolve(import.meta.dirname, "../../../public/geo/portland-maine/municipalities.geojson"),
+        resolve(
+          import.meta.dirname,
+          "../../../../public/geo/portland-maine/municipalities.geojson",
+        ),
         "utf8",
       ),
     );
     const districts = JSON.parse(
       readFileSync(
-        resolve(import.meta.dirname, "../../../public/geo/portland-maine/districts.geojson"),
+        resolve(import.meta.dirname, "../../../../public/geo/portland-maine/districts.geojson"),
         "utf8",
       ),
     );
     const neighborhoods = JSON.parse(
       readFileSync(
-        resolve(import.meta.dirname, "../../../public/geo/portland-maine/neighborhoods.geojson"),
+        resolve(import.meta.dirname, "../../../../public/geo/portland-maine/neighborhoods.geojson"),
         "utf8",
       ),
     );
@@ -398,13 +407,13 @@ describe("NYC GeoJSON asset counts", () => {
   it("ships five boroughs and community districts", () => {
     const boroughs = JSON.parse(
       readFileSync(
-        resolve(import.meta.dirname, "../../../public/geo/nyc/boroughs.geojson"),
+        resolve(import.meta.dirname, "../../../../public/geo/nyc/boroughs.geojson"),
         "utf8",
       ),
     );
     const districts = JSON.parse(
       readFileSync(
-        resolve(import.meta.dirname, "../../../public/geo/nyc/districts.geojson"),
+        resolve(import.meta.dirname, "../../../../public/geo/nyc/districts.geojson"),
         "utf8",
       ),
     );
@@ -418,19 +427,19 @@ describe("Prince Rupert GeoJSON asset counts", () => {
   it("ships city, neighbourhoods, and quadrant areas", () => {
     const city = JSON.parse(
       readFileSync(
-        resolve(import.meta.dirname, "../../../public/geo/prince-rupert/city.geojson"),
+        resolve(import.meta.dirname, "../../../../public/geo/prince-rupert/city.geojson"),
         "utf8",
       ),
     );
     const neighbourhoods = JSON.parse(
       readFileSync(
-        resolve(import.meta.dirname, "../../../public/geo/prince-rupert/neighbourhoods.geojson"),
+        resolve(import.meta.dirname, "../../../../public/geo/prince-rupert/neighbourhoods.geojson"),
         "utf8",
       ),
     );
     const areas = JSON.parse(
       readFileSync(
-        resolve(import.meta.dirname, "../../../public/geo/prince-rupert/areas.geojson"),
+        resolve(import.meta.dirname, "../../../../public/geo/prince-rupert/areas.geojson"),
         "utf8",
       ),
     );

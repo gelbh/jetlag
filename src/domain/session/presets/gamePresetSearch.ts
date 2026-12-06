@@ -1,5 +1,5 @@
-import { bundledPresetDefinition, isBundledPresetId } from "../../regions/bundledGamePresets";
 import { formatBundledPresetLocation } from "../../regions/bundledPresetHierarchy";
+import { bundledPresetDefinition, isBundledPresetId } from "../../regions/presets";
 import type { GamePreset } from "./gamePreset";
 
 function foldPlaceLabel(value: string): string {

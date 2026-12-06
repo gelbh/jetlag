@@ -3,10 +3,6 @@ import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { InsetGroup } from "@/components/ui/entry/entryChrome";
 import {
-  BUNDLED_GAME_PRESET_DEFINITIONS,
-  bundledPresetDefinition,
-} from "@/domain/regions/bundledGamePresets";
-import {
   districtNumberFromSubregionId,
   glyphIdForHierarchyCategory,
   type HierarchyCategoryGlyphId,
@@ -20,6 +16,7 @@ import {
   type BundledPresetTreeNode,
   buildBundledPresetTree,
 } from "@/domain/regions/bundledPresetHierarchy";
+import { BUNDLED_GAME_PRESET_DEFINITIONS, bundledPresetDefinition } from "@/domain/regions/presets";
 import { migrateGamePreset } from "@/domain/session/presets/gamePreset";
 import { PresetFavouriteButton } from "./PresetFavouriteButton";
 

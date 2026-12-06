@@ -27,12 +27,9 @@ import { unionGameAreas } from "../../domain/geometry/masks/unionGameAreas";
 import { type GameArea, LOCAL_SESSION_ID, type SessionTier } from "../../domain/map/annotations";
 import type { DistanceUnit } from "../../domain/map/distance";
 import type { TransitStationFilter } from "../../domain/map/transit";
-import {
-  BUNDLED_GAME_PRESET_DEFINITIONS,
-  isBundledPresetId,
-} from "../../domain/regions/bundledGamePresets";
 import { buildBundledPresetSelectGroups } from "../../domain/regions/bundledPresetHierarchy";
 import { playAreaAttachFingerprint } from "../../domain/regions/packAttach";
+import { BUNDLED_GAME_PRESET_DEFINITIONS, isBundledPresetId } from "../../domain/regions/presets";
 import {
   BUNDLED_REGION_PACK_GEO_REVISION,
   type RegionPackId,

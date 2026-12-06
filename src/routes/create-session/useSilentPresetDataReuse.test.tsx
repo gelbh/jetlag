@@ -4,7 +4,7 @@ import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { MapViewModel } from "@/components/map/chrome/mapViewTypes";
 import type { GameArea } from "@/domain/map/annotations";
-import { mergeBundledPresets } from "@/domain/regions/bundledGamePresets";
+import { mergeBundledPresets } from "@/domain/regions/presets";
 import type { GamePreset } from "@/domain/session/presets/gamePreset";
 import { GAME_PRESET_SCHEMA_VERSION } from "@/domain/session/presets/gamePreset";
 import { defaultAdvancedSessionSettings } from "@/domain/session/tools/advancedSessionSettings";

@@ -1,5 +1,5 @@
 import { getTransitMetro } from "@/services/transit/transitCatalog";
-import { BUNDLED_GAME_PRESET_DEFINITIONS } from "../regions/bundledGamePresets";
+import { BUNDLED_GAME_PRESET_DEFINITIONS } from "../regions/presets";
 import { titleCase } from "../regions/presets/shared";
 import type { RegionPackId } from "../regions/regionPack";
 

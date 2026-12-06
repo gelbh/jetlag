@@ -11,8 +11,8 @@ import {
 import { PresetFavouriteButton } from "@/components/presets/PresetFavouriteButton";
 import { filledStyles, InsetGroup, SectionLabel } from "@/components/ui/entry/entryChrome";
 import { EmptyState } from "@/components/ui/feedback/EmptyState";
-import { bundledPresetDefinition, isBundledPresetId } from "@/domain/regions/bundledGamePresets";
 import { formatBundledPresetLocation } from "@/domain/regions/bundledPresetHierarchy";
+import { bundledPresetDefinition, isBundledPresetId } from "@/domain/regions/presets";
 import { migrateGamePreset } from "@/domain/session/presets/gamePreset";
 import { useGamePresetListModel } from "./GamePresetListModel";
 

@@ -1,5 +1,5 @@
-import { bundledPresetDefinition } from "./bundledGamePresets";
 import { BUNDLED_PRESET_FLAG_ASSETS } from "./bundledPresetFlagAssets.generated";
+import { bundledPresetDefinition } from "./presets";
 
 export type RegionFlagMark = {
   kind: "image";

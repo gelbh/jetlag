@@ -5,7 +5,7 @@ import { gameAreaToBoundingBox, placeToGameArea } from "../domain/geometry/gameA
 import type { GameArea } from "../domain/map/annotations";
 import type { DistanceUnit } from "../domain/map/distance";
 import type { MapBoundsExpression } from "../domain/map/mapBounds";
-import { isBundledPresetId } from "../domain/regions/bundledGamePresets";
+import { isBundledPresetId } from "../domain/regions/presets";
 import {
   type CreateSessionDraft,
   createGamePresetId,

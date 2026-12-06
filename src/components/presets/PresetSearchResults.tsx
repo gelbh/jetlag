@@ -1,8 +1,5 @@
-import {
-  bundledPresetDefinition,
-  isBundledPresetId,
-} from "../../domain/regions/bundledGamePresets";
 import { formatBundledPresetLocation } from "../../domain/regions/bundledPresetHierarchy";
+import { bundledPresetDefinition, isBundledPresetId } from "../../domain/regions/presets";
 import { migrateGamePreset } from "../../domain/session/presets/gamePreset";
 import { AppLink } from "../navigation/AppLink";
 import { EmptyState } from "../ui/feedback/EmptyState";

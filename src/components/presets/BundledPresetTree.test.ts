@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { BUNDLED_GAME_PRESET_DEFINITIONS } from "@/domain/regions/bundledGamePresets";
 import {
   type BundledPresetTreeNode,
   buildBundledPresetTree,
 } from "@/domain/regions/bundledPresetHierarchy";
+import { BUNDLED_GAME_PRESET_DEFINITIONS } from "@/domain/regions/presets";
 
 function countPresets(node: BundledPresetTreeNode): number {
   if (node.kind === "preset") {

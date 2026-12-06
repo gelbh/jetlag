@@ -6,7 +6,7 @@ import type { MapViewModel } from "@/components/map/chrome/mapViewTypes";
 import { unionGameAreas } from "@/domain/geometry/masks/unionGameAreas";
 import type { GameArea } from "@/domain/map/annotations";
 import { createMapBounds } from "@/domain/map/mapBounds";
-import { mergeBundledPresets } from "@/domain/regions/bundledGamePresets";
+import { mergeBundledPresets } from "@/domain/regions/presets";
 import { GAME_PRESET_SCHEMA_VERSION } from "@/domain/session/presets/gamePreset";
 import * as resolvePresetPlayAreasModule from "@/domain/session/presets/resolvePresetPlayAreas";
 import { recommendGameSize } from "@/domain/session/size/gameSize";

@@ -1,6 +1,6 @@
 import { useId, useMemo, useState } from "react";
 import type { PresetBrowseBodyProps } from "../components/presets/PresetBrowseLayout";
-import { isBundledPresetId } from "../domain/regions/bundledGamePresets";
+import { isBundledPresetId } from "../domain/regions/presets";
 import { migrateGamePreset } from "../domain/session/presets/gamePreset";
 import { filterGamePresetsForSearch } from "../domain/session/presets/gamePresetSearch";
 import { resolveFavouritePresets } from "../domain/session/presets/presetFavourites";

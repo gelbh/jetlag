@@ -1,8 +1,5 @@
 import { homeCardBtnStyle } from "@/components/ui/entry/entryStyles";
-import {
-  bundledPresetDefinition,
-  isBundledPresetId,
-} from "../../domain/regions/bundledGamePresets";
+import { bundledPresetDefinition, isBundledPresetId } from "../../domain/regions/presets";
 import { migrateGamePreset } from "../../domain/session/presets/gamePreset";
 import { AppLink } from "../navigation/AppLink";
 import { PresetFavouriteButton } from "./PresetFavouriteButton";
