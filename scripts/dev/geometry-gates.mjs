@@ -6,16 +6,16 @@
 import { run } from "../lib/run-command.mjs";
 
 const parityTests = [
-  "src/domain/geometry/kernel/geodesicWasmParity.test.ts",
+  "src/domain/geometry/kernel/geodesic/geodesicWasmParity.test.ts",
   "src/domain/geometry/kernel/dispatchKernel.test.ts",
   "src/domain/geometry/kernel/extrasWasmDispatch.test.ts",
-  "src/domain/geometry/kernel/maskWasmParity.test.ts",
-  "src/domain/geometry/kernel/halfPlaneWasmParity.test.ts",
-  "src/domain/geometry/kernel/nearRegionWasmParity.test.ts",
-  "src/domain/geometry/kernel/tentacleWasmParity.test.ts",
-  "src/domain/geometry/kernel/voronoiWasmParity.test.ts",
-  "src/domain/geometry/kernel/spatialVoronoiOutcomeParity.test.ts",
-  "src/domain/geometry/kernel/unionWasmParity.test.ts",
+  "src/domain/geometry/kernel/mask/maskWasmParity.test.ts",
+  "src/domain/geometry/kernel/halfPlane/halfPlaneWasmParity.test.ts",
+  "src/domain/geometry/kernel/nearRegion/nearRegionWasmParity.test.ts",
+  "src/domain/geometry/kernel/tentacle/tentacleWasmParity.test.ts",
+  "src/domain/geometry/kernel/voronoi/voronoiWasmParity.test.ts",
+  "src/domain/geometry/kernel/voronoi/spatialVoronoiOutcomeParity.test.ts",
+  "src/domain/geometry/kernel/union/unionWasmParity.test.ts",
 ];
 
 run("npm", ["run", "wasm:build"]);

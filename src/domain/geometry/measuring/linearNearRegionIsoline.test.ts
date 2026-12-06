@@ -120,19 +120,19 @@ describe("linear near-region isoline", () => {
 
 describe("buildLinearNearRegionIsoline fail-closed", () => {
   afterEach(() => {
-    vi.doUnmock("../kernel/unionKernelRunner");
+    vi.doUnmock("../kernel/union/unionKernelRunner");
     vi.resetModules();
   });
 
   it("does not use Martinez when wasm union throws", async () => {
     vi.resetModules();
-    vi.doMock("../kernel/unionKernelRunner", () => ({
+    vi.doMock("../kernel/union/unionKernelRunner", () => ({
       runUnionPolygonFeatures: vi.fn(async () => {
         throw new Error("wasm boom");
       }),
     }));
     const martinez = vi.spyOn(
-      await import("../kernel/unionPolygonFeatures"),
+      await import("../kernel/union/unionPolygonFeatures"),
       "unionPolygonFeatures",
     );
     const { buildLinearNearRegionIsoline } = await import("./linearNearRegionIsoline");

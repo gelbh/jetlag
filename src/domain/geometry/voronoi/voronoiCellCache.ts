@@ -1,6 +1,6 @@
 import type { FeatureCollection } from "geojson";
 import { LRUCache } from "lru-cache";
-import { runSpatialVoronoi } from "../kernel/voronoiKernelRunner";
+import { runSpatialVoronoi } from "../kernel/voronoi/voronoiKernelRunner";
 
 const VORONOI_CACHE_MAX = 8;
 

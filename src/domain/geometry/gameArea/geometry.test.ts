@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 import type { GameArea } from "../../map/annotations";
 import { gameAreaToFeature } from "../core/gameAreaConvert";
 import { featureToGameAreaGeometry } from "../kernel/featureConvert";
-import { runHalfPlane } from "../kernel/halfPlaneKernelRunner";
+import { runHalfPlane } from "../kernel/halfPlane/halfPlaneKernelRunner";
 import {
   buildCoastlineEliminationRegion,
   buildCoastlineNearRegion,

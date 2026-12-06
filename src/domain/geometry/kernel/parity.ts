@@ -1,4 +1,4 @@
-import { maskTopologyMatches } from "./maskTopology";
+import { maskTopologyMatches } from "./mask/maskTopology";
 import type { PolygonFeature } from "./types";
 
 export function assertPolygonTopologyParity(

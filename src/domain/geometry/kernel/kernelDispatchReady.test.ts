@@ -3,11 +3,11 @@ import booleanPointInPolygon from "@turf/boolean-point-in-polygon";
 import { point as turfPoint } from "@turf/helpers";
 import type { Feature, MultiPolygon, Polygon } from "geojson";
 import { describe, expect, it } from "vitest";
-import { runTentacleEliminationRegion } from "./tentacleKernelRunner";
-import { wasmBuildTentacleEliminationRegion } from "./tentacleWasm";
+import { runTentacleEliminationRegion } from "./tentacle/tentacleKernelRunner";
+import { wasmBuildTentacleEliminationRegion } from "./tentacle/tentacleWasm";
 import type { GameAreaGeometry, LatLngTuple } from "./types";
-import { dispatchSpatialVoronoi } from "./voronoiKernelRunner";
-import { wasmBuildSpatialVoronoiFromSites } from "./voronoiWasm";
+import { dispatchSpatialVoronoi } from "./voronoi/voronoiKernelRunner";
+import { wasmBuildSpatialVoronoiFromSites } from "./voronoi/voronoiWasm";
 
 const sampleGameArea: GameAreaGeometry = {
   type: "Polygon",

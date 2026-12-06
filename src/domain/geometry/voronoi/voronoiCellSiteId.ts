@@ -6,4 +6,4 @@ export {
   voronoiCellSiteId,
   voronoiCellSiteIdByCoordinates,
   voronoiCellSiteIdByCoordinates as voronoiCellPoiIdByCoordinates,
-} from "../kernel/voronoiCellSiteId";
+} from "../kernel/voronoi/voronoiCellSiteId";

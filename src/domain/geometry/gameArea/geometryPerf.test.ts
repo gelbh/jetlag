@@ -4,10 +4,13 @@ import type { Feature, Polygon as GeoPolygon, LineString } from "geojson";
 import { describe, expect, it } from "vitest";
 import type { AnnotationRecord, GameArea } from "../../map/annotations";
 import { computeEliminationUnionInputTs } from "../adapter/eliminationMask";
-import { clipMaskToGameArea } from "../kernel/clipMask";
-import { wasmGeodesicLineBuffer } from "../kernel/geodesicWasm";
-import { wasmBuildHalfPlanePolygon } from "../kernel/halfPlaneWasm";
-import { wasmBuildEndGameMaskFromDisks, wasmBuildMaskFromUnionInput } from "../kernel/maskWasm";
+import { wasmGeodesicLineBuffer } from "../kernel/geodesic/geodesicWasm";
+import { wasmBuildHalfPlanePolygon } from "../kernel/halfPlane/halfPlaneWasm";
+import { clipMaskToGameArea } from "../kernel/mask/clipMask";
+import {
+  wasmBuildEndGameMaskFromDisks,
+  wasmBuildMaskFromUnionInput,
+} from "../kernel/mask/maskWasm";
 import type { GameAreaGeometry, LatLngTuple } from "../kernel/types";
 import {
   type DiskSpec,
@@ -16,7 +19,7 @@ import {
   unionDiskSpecs,
   unionEliminationParts,
   unionPolygonFeatures,
-} from "../kernel/unionPolygonFeatures";
+} from "../kernel/union/unionPolygonFeatures";
 
 const runGeometryPerf = process.env.GEOMETRY_PERF === "1";
 

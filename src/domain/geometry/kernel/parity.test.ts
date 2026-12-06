@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { loadPolygonGolden } from "./loadPolygonGolden";
 import { assertPolygonTopologyParity } from "./parity";
 import type { PolygonFeature } from "./types";
-import { type EliminationUnionInput, unionEliminationParts } from "./unionPolygonFeatures";
+import { type EliminationUnionInput, unionEliminationParts } from "./union/unionPolygonFeatures";
 
 function square(west: number): PolygonFeature {
   return {

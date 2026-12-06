@@ -50,7 +50,7 @@ describe("dispatchKernel", () => {
       shouldUseWasm: (entrypoint: string) => entrypoint !== "unionPolygonFeatures",
     }));
 
-    const { runUnionPolygonFeatures } = await import("./unionKernelRunner");
+    const { runUnionPolygonFeatures } = await import("./union/unionKernelRunner");
     await expect(runUnionPolygonFeatures([])).rejects.toThrow(/not wasm-ready/);
   });
 
