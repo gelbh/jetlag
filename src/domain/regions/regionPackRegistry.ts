@@ -5,122 +5,122 @@ import {
   AMSTERDAM_MATCHING_LABEL_OVERRIDES,
   AMSTERDAM_MEASURING_LABEL_OVERRIDES,
   AMSTERDAM_REGION_PACK_ID,
-} from "./amsterdamRegionPack";
+} from "./packs/amsterdam/amsterdamRegionPack";
 import {
   AUSTRALIA_GEO_ASSETS,
   AUSTRALIA_MATCHING_LABEL_OVERRIDES,
   AUSTRALIA_MEASURING_LABEL_OVERRIDES,
   AUSTRALIA_REGION_PACK_ID,
-} from "./australiaRegionPack";
+} from "./packs/australia/australiaRegionPack";
 import {
   BERLIN_GEO_ASSETS,
   BERLIN_MATCHING_LABEL_OVERRIDES,
   BERLIN_MEASURING_LABEL_OVERRIDES,
   BERLIN_REGION_PACK_ID,
-} from "./berlinRegionPack";
+} from "./packs/berlin/berlinRegionPack";
 import {
   BRISBANE_GEO_ASSETS,
   BRISBANE_MATCHING_LABEL_OVERRIDES,
   BRISBANE_MEASURING_LABEL_OVERRIDES,
   BRISBANE_REGION_PACK_ID,
-} from "./brisbaneRegionPack";
+} from "./packs/brisbane/brisbaneRegionPack";
 import {
   BRUSSELS_GEO_ASSETS,
   BRUSSELS_MATCHING_LABEL_OVERRIDES,
   BRUSSELS_MEASURING_LABEL_OVERRIDES,
   BRUSSELS_REGION_PACK_ID,
-} from "./brusselsRegionPack";
+} from "./packs/brussels/brusselsRegionPack";
 import {
   DUBLIN_GEO_ASSETS,
   DUBLIN_MATCHING_LABEL_OVERRIDES,
   DUBLIN_MEASURING_LABEL_OVERRIDES,
   DUBLIN_REGION_PACK_ID,
-} from "./dublinRegionPack";
+} from "./packs/dublin/dublinRegionPack";
 import {
   LONDON_GEO_ASSETS,
   LONDON_MATCHING_LABEL_OVERRIDES,
   LONDON_MEASURING_LABEL_OVERRIDES,
   LONDON_REGION_PACK_ID,
-} from "./londonRegionPack";
-import {
-  LUCERNE_GEO_ASSETS,
-  LUCERNE_MATCHING_LABEL_OVERRIDES,
-  LUCERNE_MEASURING_LABEL_OVERRIDES,
-  LUCERNE_REGION_PACK_ID,
-} from "./lucerneRegionPack";
+} from "./packs/london/londonRegionPack";
 import {
   NYC_GEO_ASSETS,
   NYC_MATCHING_LABEL_OVERRIDES,
   NYC_MEASURING_LABEL_OVERRIDES,
   NYC_REGION_PACK_ID,
-} from "./nycRegionPack";
+} from "./packs/nyc/nycRegionPack";
 import {
   OSAKA_GEO_ASSETS,
   OSAKA_MATCHING_LABEL_OVERRIDES,
   OSAKA_MEASURING_LABEL_OVERRIDES,
   OSAKA_REGION_PACK_ID,
-} from "./osakaRegionPack";
+} from "./packs/osaka/osakaRegionPack";
 import {
   PORTLAND_MAINE_GEO_ASSETS,
   PORTLAND_MAINE_MATCHING_LABEL_OVERRIDES,
   PORTLAND_MAINE_MEASURING_LABEL_OVERRIDES,
   PORTLAND_MAINE_REGION_PACK_ID,
-} from "./portlandMaineRegionPack";
+} from "./packs/portlandMaine/portlandMaineRegionPack";
 import {
   PRINCE_RUPERT_GEO_ASSETS,
   PRINCE_RUPERT_MATCHING_LABEL_OVERRIDES,
   PRINCE_RUPERT_MEASURING_LABEL_OVERRIDES,
   PRINCE_RUPERT_REGION_PACK_ID,
-} from "./princeRupertRegionPack";
-import type { RegionPackId, RegionPackLabelOverride } from "./regionPack";
+} from "./packs/princeRupert/princeRupertRegionPack";
 import {
   SINGAPORE_GEO_ASSETS,
   SINGAPORE_MATCHING_LABEL_OVERRIDES,
   SINGAPORE_MEASURING_LABEL_OVERRIDES,
   SINGAPORE_REGION_PACK_ID,
-} from "./singaporeRegionPack";
+} from "./packs/singapore/singaporeRegionPack";
 import {
   SOUTHAMPTON_GEO_ASSETS,
   SOUTHAMPTON_MATCHING_LABEL_OVERRIDES,
   SOUTHAMPTON_MEASURING_LABEL_OVERRIDES,
   SOUTHAMPTON_REGION_PACK_ID,
-} from "./southamptonRegionPack";
+} from "./packs/southampton/southamptonRegionPack";
+import {
+  LUCERNE_GEO_ASSETS,
+  LUCERNE_MATCHING_LABEL_OVERRIDES,
+  LUCERNE_MEASURING_LABEL_OVERRIDES,
+  LUCERNE_REGION_PACK_ID,
+} from "./packs/swiss/lucerneRegionPack";
 import {
   SWITZERLAND_GEO_ASSETS,
   SWITZERLAND_MATCHING_LABEL_OVERRIDES,
   SWITZERLAND_MEASURING_LABEL_OVERRIDES,
   SWITZERLAND_REGION_PACK_ID,
-} from "./switzerlandRegionPack";
-import {
-  SYDNEY_GEO_ASSETS,
-  SYDNEY_MATCHING_LABEL_OVERRIDES,
-  SYDNEY_MEASURING_LABEL_OVERRIDES,
-  SYDNEY_REGION_PACK_ID,
-} from "./sydneyRegionPack";
-import {
-  TOKYO_GEO_ASSETS,
-  TOKYO_MATCHING_LABEL_OVERRIDES,
-  TOKYO_MEASURING_LABEL_OVERRIDES,
-  TOKYO_REGION_PACK_ID,
-} from "./tokyoRegionPack";
-import {
-  UTRECHT_GEO_ASSETS,
-  UTRECHT_MATCHING_LABEL_OVERRIDES,
-  UTRECHT_MEASURING_LABEL_OVERRIDES,
-  UTRECHT_REGION_PACK_ID,
-} from "./utrechtRegionPack";
-import {
-  WROCLAW_GEO_ASSETS,
-  WROCLAW_MATCHING_LABEL_OVERRIDES,
-  WROCLAW_MEASURING_LABEL_OVERRIDES,
-  WROCLAW_REGION_PACK_ID,
-} from "./wroclawRegionPack";
+} from "./packs/swiss/switzerlandRegionPack";
 import {
   ZURICH_GEO_ASSETS,
   ZURICH_MATCHING_LABEL_OVERRIDES,
   ZURICH_MEASURING_LABEL_OVERRIDES,
   ZURICH_REGION_PACK_ID,
-} from "./zurichRegionPack";
+} from "./packs/swiss/zurichRegionPack";
+import {
+  SYDNEY_GEO_ASSETS,
+  SYDNEY_MATCHING_LABEL_OVERRIDES,
+  SYDNEY_MEASURING_LABEL_OVERRIDES,
+  SYDNEY_REGION_PACK_ID,
+} from "./packs/sydney/sydneyRegionPack";
+import {
+  TOKYO_GEO_ASSETS,
+  TOKYO_MATCHING_LABEL_OVERRIDES,
+  TOKYO_MEASURING_LABEL_OVERRIDES,
+  TOKYO_REGION_PACK_ID,
+} from "./packs/tokyo/tokyoRegionPack";
+import {
+  UTRECHT_GEO_ASSETS,
+  UTRECHT_MATCHING_LABEL_OVERRIDES,
+  UTRECHT_MEASURING_LABEL_OVERRIDES,
+  UTRECHT_REGION_PACK_ID,
+} from "./packs/utrecht/utrechtRegionPack";
+import {
+  WROCLAW_GEO_ASSETS,
+  WROCLAW_MATCHING_LABEL_OVERRIDES,
+  WROCLAW_MEASURING_LABEL_OVERRIDES,
+  WROCLAW_REGION_PACK_ID,
+} from "./packs/wroclaw/wroclawRegionPack";
+import type { RegionPackId, RegionPackLabelOverride } from "./regionPack";
 
 export interface RegionPackGeoAssets {
   primary: string;
