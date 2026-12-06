@@ -1,6 +1,6 @@
 import { getTransitMetro } from "@/services/transit/transitCatalog";
 import { BUNDLED_GAME_PRESET_DEFINITIONS } from "../regions/bundledGamePresets";
-import { titleCase } from "../regions/bundledPresets/shared";
+import { titleCase } from "../regions/presets/shared";
 import type { RegionPackId } from "../regions/regionPack";
 
 export interface AdminSessionAreaInput {

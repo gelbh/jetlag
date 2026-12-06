@@ -1,22 +1,22 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { AUSTRALIA_STATES } from "./australiaRegionPack";
 import {
   BUNDLED_GAME_PRESET_DEFINITIONS,
   buildBundledGamePresets,
   mergeBundledPresets,
 } from "./bundledGamePresets";
-import { AMSTERDAM_STADSDELEN } from "./bundledPresets/amsterdam";
-import { AUSTRALIA_STATE_PRESETS } from "./bundledPresets/australia";
-import { BERLIN_BEZIRKE } from "./bundledPresets/berlin";
-import { BRISBANE_WARDS } from "./bundledPresets/brisbane";
-import { BRUSSELS_COMMUNES } from "./bundledPresets/brussels";
-import { SINGAPORE_PLANNING_AREAS } from "./bundledPresets/singapore";
-import { SOUTHAMPTON_WARDS } from "./bundledPresets/southampton";
-import { SYDNEY_LGAS } from "./bundledPresets/sydney";
-import { UTRECHT_WIJKEN } from "./bundledPresets/utrecht";
-import { WROCLAW_DZIELNICE } from "./bundledPresets/wroclaw";
+import { AMSTERDAM_STADSDELEN } from "./packs/amsterdam/presets";
+import { AUSTRALIA_STATES } from "./packs/australia/australiaRegionPack";
+import { AUSTRALIA_STATE_PRESETS } from "./packs/australia/presets";
+import { BERLIN_BEZIRKE } from "./packs/berlin/presets";
+import { BRISBANE_WARDS } from "./packs/brisbane/presets";
+import { BRUSSELS_COMMUNES } from "./packs/brussels/presets";
+import { SINGAPORE_PLANNING_AREAS } from "./packs/singapore/presets";
+import { SOUTHAMPTON_WARDS } from "./packs/southampton/presets";
+import { SYDNEY_LGAS } from "./packs/sydney/presets";
+import { UTRECHT_WIJKEN } from "./packs/utrecht/presets";
+import { WROCLAW_DZIELNICE } from "./packs/wroclaw/presets";
 
 describe("bundledGamePresets", () => {
   it("includes brussels metro and commune presets on the brussels pack", () => {
