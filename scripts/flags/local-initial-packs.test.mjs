@@ -52,7 +52,6 @@ describe("createLocalInitialFlagPack ensure outDir", () => {
       assert.deepEqual([...afterHand].sort(), [...beforeHand].sort());
     } finally {
       await rm(staging, { recursive: true, force: true });
-      // Red run may still leak into hand dir before the factory fix.
       await rm(path.join(handDir, leakName), { force: true });
     }
   });
