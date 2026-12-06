@@ -203,7 +203,7 @@ describe("GameAreaSection create wizard steps", () => {
       "where",
     );
     const flag = screen.getByRole("img", { name: "Dublin City Council" });
-    expect(flag).toHaveAttribute("src", "/region-flags/dcc.png");
+    expect(flag).toHaveAttribute("src", "/region-flags/dublin/dcc.png");
   });
 
   it("double-clicking the place search field selects the whole query", () => {

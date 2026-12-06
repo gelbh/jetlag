@@ -26,7 +26,7 @@ describe("bundledPresetFlags", () => {
 
   it("uses FlagCDN-backed assets for countries", () => {
     expect(flagMarkForHierarchySegmentId("country-ireland")?.src).toBe(
-      "/region-flags/country-ireland.png",
+      "/region-flags/global/countries/country-ireland.png",
     );
     expect(BUNDLED_PRESET_FLAG_ASSETS["country-ireland"].source).toMatch(/^flagcdn:/);
   });
@@ -58,7 +58,7 @@ describe("bundledPresetFlags", () => {
   it("uses a local override for the Oceania continent mark", () => {
     expect(flagMarkForHierarchySegmentId("continent-oceania")?.alt).toBe("Oceania");
     expect(flagMarkForHierarchySegmentId("continent-oceania")?.src).toBe(
-      "/region-flags/continent-oceania.png",
+      "/region-flags/global/continents/continent-oceania.png",
     );
     expect(BUNDLED_PRESET_FLAG_ASSETS["continent-oceania"].source).toBe(
       "local:continent-oceania.png",
@@ -67,9 +67,11 @@ describe("bundledPresetFlags", () => {
   });
 
   it("uses a city/metro's own mark on matching leaves", () => {
-    expect(flagMarkForBundledPresetId("bundled:nyc")?.src).toBe("/region-flags/metro-nyc.png");
+    expect(flagMarkForBundledPresetId("bundled:nyc")?.src).toBe(
+      "/region-flags/global/metros/metro-nyc.png",
+    );
     expect(flagMarkForBundledPresetId("bundled:southampton")?.src).toBe(
-      "/region-flags/metro-southampton.png",
+      "/region-flags/global/metros/metro-southampton.png",
     );
   });
 
@@ -87,7 +89,7 @@ describe("bundledPresetFlags", () => {
 
   it("ships distinct flag or coat marks for every Brussels preset leaf", () => {
     expect(flagMarkForBundledPresetId("bundled:brussels")?.src).toBe(
-      "/region-flags/metro-brussels.png",
+      "/region-flags/global/metros/metro-brussels.png",
     );
     expect(BUNDLED_PRESET_FLAG_ASSETS["country-belgium"].source).toMatch(/^flagcdn:be$/);
     expect(BUNDLED_PRESET_FLAG_ASSETS["metro-brussels"].source).toMatch(/^wikidata:Q240:/);
@@ -114,13 +116,13 @@ describe("bundledPresetFlags", () => {
     ] as const) {
       const mark = flagMarkForBundledPresetId(`bundled:brussels-${commune}`);
       expect(mark, commune).not.toBeNull();
-      expect(mark?.src).toBe(`/region-flags/${commune}.png`);
+      expect(mark?.src).toBe(`/region-flags/brussels/${commune}.png`);
     }
   });
 
   it("ships distinct flag or coat marks for every Brisbane preset leaf", () => {
     expect(flagMarkForBundledPresetId("bundled:brisbane")?.src).toBe(
-      "/region-flags/metro-brisbane.png",
+      "/region-flags/global/metros/metro-brisbane.png",
     );
     expect(BUNDLED_PRESET_FLAG_ASSETS["country-au"].source).toMatch(/^flagcdn:au$/);
     expect(BUNDLED_PRESET_FLAG_ASSETS["state-qld"].source).toMatch(/^wikidata:Q36074:/);
@@ -154,13 +156,13 @@ describe("bundledPresetFlags", () => {
     ] as const) {
       const mark = flagMarkForBundledPresetId(`bundled:brisbane-${ward}`);
       expect(mark, ward).not.toBeNull();
-      expect(mark?.src).toBe(`/region-flags/${ward}.png`);
+      expect(mark?.src).toBe(`/region-flags/brisbane/${ward}.png`);
     }
   });
 
   it("ships distinct flag or coat marks for every Singapore preset leaf", () => {
     expect(flagMarkForBundledPresetId("bundled:singapore")?.src).toBe(
-      "/region-flags/metro-singapore.png",
+      "/region-flags/global/metros/metro-singapore.png",
     );
     expect(BUNDLED_PRESET_FLAG_ASSETS["country-singapore"].source).toMatch(/^flagcdn:sg$/);
     expect(BUNDLED_PRESET_FLAG_ASSETS["metro-singapore"].source).toMatch(/^wikidata:Q334:/);
@@ -223,13 +225,13 @@ describe("bundledPresetFlags", () => {
     ] as const) {
       const mark = flagMarkForBundledPresetId(`bundled:singapore-${planningArea}`);
       expect(mark, planningArea).not.toBeNull();
-      expect(mark?.src).toBe(`/region-flags/${planningArea}.png`);
+      expect(mark?.src).toBe(`/region-flags/singapore/${planningArea}.png`);
     }
   });
 
   it("ships distinct flag or coat marks for every Wrocław preset leaf", () => {
     expect(flagMarkForBundledPresetId("bundled:wroclaw")?.src).toBe(
-      "/region-flags/metro-wroclaw.png",
+      "/region-flags/global/metros/metro-wroclaw.png",
     );
     expect(BUNDLED_PRESET_FLAG_ASSETS["country-poland"].source).toMatch(/^flagcdn:pl$/);
     expect(BUNDLED_PRESET_FLAG_ASSETS["metro-wroclaw"].source).toMatch(/^wikidata:Q1799:/);
@@ -285,13 +287,13 @@ describe("bundledPresetFlags", () => {
     ] as const) {
       const mark = flagMarkForBundledPresetId(`bundled:wroclaw-${dzielnica}`);
       expect(mark, dzielnica).not.toBeNull();
-      expect(mark?.src).toBe(`/region-flags/${dzielnica}.png`);
+      expect(mark?.src).toBe(`/region-flags/wroclaw/${dzielnica}.png`);
     }
   });
 
   it("ships distinct flag or coat marks for every Amsterdam preset leaf", () => {
     expect(flagMarkForBundledPresetId("bundled:amsterdam")?.src).toBe(
-      "/region-flags/metro-amsterdam.png",
+      "/region-flags/global/metros/metro-amsterdam.png",
     );
     expect(BUNDLED_PRESET_FLAG_ASSETS["country-netherlands"].source).toMatch(/^flagcdn:nl$/);
     expect(BUNDLED_PRESET_FLAG_ASSETS["metro-amsterdam"].source).toMatch(/^wikidata:Q9899:/);
@@ -308,13 +310,13 @@ describe("bundledPresetFlags", () => {
     ] as const) {
       const mark = flagMarkForBundledPresetId(`bundled:amsterdam-${stadsdeel}`);
       expect(mark, stadsdeel).not.toBeNull();
-      expect(mark?.src).toBe(`/region-flags/${stadsdeel}.png`);
+      expect(mark?.src).toBe(`/region-flags/amsterdam/${stadsdeel}.png`);
     }
   });
 
   it("ships distinct flag or coat marks for every Utrecht preset leaf", () => {
     expect(flagMarkForBundledPresetId("bundled:utrecht")?.src).toBe(
-      "/region-flags/metro-utrecht.png",
+      "/region-flags/global/metros/metro-utrecht.png",
     );
     expect(BUNDLED_PRESET_FLAG_ASSETS["country-netherlands"].source).toMatch(/^flagcdn:nl$/);
     expect(BUNDLED_PRESET_FLAG_ASSETS["metro-utrecht"].source).toMatch(/^wikidata:Q803:/);
@@ -332,13 +334,13 @@ describe("bundledPresetFlags", () => {
     ] as const) {
       const mark = flagMarkForBundledPresetId(`bundled:utrecht-${wijk}`);
       expect(mark, wijk).not.toBeNull();
-      expect(mark?.src).toBe(`/region-flags/${wijk}.png`);
+      expect(mark?.src).toBe(`/region-flags/utrecht/${wijk}.png`);
     }
   });
 
   it("ships distinct flag or coat marks for every Berlin preset leaf", () => {
     expect(flagMarkForBundledPresetId("bundled:berlin")?.src).toBe(
-      "/region-flags/metro-berlin.png",
+      "/region-flags/global/metros/metro-berlin.png",
     );
     expect(BUNDLED_PRESET_FLAG_ASSETS["country-germany"].source).toMatch(/^flagcdn:de$/);
     expect(BUNDLED_PRESET_FLAG_ASSETS["metro-berlin"].source).toMatch(/^wikidata:Q64:/);
@@ -358,42 +360,46 @@ describe("bundledPresetFlags", () => {
     ] as const) {
       const mark = flagMarkForBundledPresetId(`bundled:berlin-${bezirk}`);
       expect(mark, bezirk).not.toBeNull();
-      expect(mark?.src).toBe(`/region-flags/${bezirk}.png`);
+      expect(mark?.src).toBe(`/region-flags/berlin/${bezirk}.png`);
     }
   });
 
   it("uses Osaka ward flower marks on ward leaves", () => {
     expect(flagMarkForBundledPresetId("bundled:osaka-ward-27127")?.src).toBe(
-      "/region-flags/ward-27127.png",
+      "/region-flags/osaka/wards/ward-27127.png",
     );
     expect(flagMarkForBundledPresetId("bundled:osaka-ward-27113")?.alt).toBe("Nishi-Yodogawa");
   });
 
   it("uses local flags for Prince Rupert and Portland Maine", () => {
     expect(flagMarkForBundledPresetId("bundled:prince-rupert")?.src).toBe(
-      "/region-flags/metro-prince-rupert.png",
+      "/region-flags/global/metros/metro-prince-rupert.png",
     );
     expect(flagMarkForBundledPresetId("bundled:portland-maine")?.src).toBe(
-      "/region-flags/metro-portland-maine.png",
+      "/region-flags/global/metros/metro-portland-maine.png",
     );
   });
 
   it("uses NYC borough flags on borough leaves", () => {
     expect(flagMarkForBundledPresetId("bundled:nyc-brooklyn")?.src).toBe(
-      "/region-flags/brooklyn.png",
+      "/region-flags/nyc/brooklyn.png",
     );
     expect(flagMarkForBundledPresetId("bundled:nyc-manhattan")?.alt).toBe("Manhattan");
-    expect(flagMarkForBundledPresetId("bundled:nyc-bronx")?.src).toBe("/region-flags/bronx.png");
+    expect(flagMarkForBundledPresetId("bundled:nyc-bronx")?.src).toBe(
+      "/region-flags/nyc/bronx.png",
+    );
     expect(flagMarkForBundledPresetId("bundled:nyc-staten-island")?.src).toBe(
-      "/region-flags/staten-island.png",
+      "/region-flags/nyc/staten-island.png",
     );
   });
 
   it("uses Dublin local-authority flags on council leaves", () => {
-    expect(flagMarkForBundledPresetId("bundled:dublin-city")?.src).toBe("/region-flags/dcc.png");
+    expect(flagMarkForBundledPresetId("bundled:dublin-city")?.src).toBe(
+      "/region-flags/dublin/dcc.png",
+    );
     expect(flagMarkForBundledPresetId("bundled:dublin-fingal")?.alt).toBe("Fingal County Council");
     expect(flagMarkForBundledPresetId("bundled:dublin-south-dublin")?.src).toBe(
-      "/region-flags/sdcc.png",
+      "/region-flags/dublin/sdcc.png",
     );
     expect(flagMarkForBundledPresetId("bundled:dublin-dlr")?.alt).toBe("Dún Laoghaire–Rathdown");
   });
@@ -401,25 +407,25 @@ describe("bundledPresetFlags", () => {
   it("uses Tokyo special-ward flags on ward leaves", () => {
     expect(flagMarkForBundledPresetId("bundled:tokyo-ward-13113")?.alt).toBe("Shibuya");
     expect(flagMarkForBundledPresetId("bundled:tokyo-ward-13104")?.src).toBe(
-      "/region-flags/ward-13104.png",
+      "/region-flags/osaka/wards/ward-13104.png",
     );
   });
 
   it("uses London borough marks on borough leaves", () => {
     expect(flagMarkForBundledPresetId("bundled:london-hackney")?.src).toBe(
-      "/region-flags/hackney.png",
+      "/region-flags/london/hackney.png",
     );
     expect(flagMarkForBundledPresetId("bundled:london-camden")?.src).toBe(
-      "/region-flags/camden.png",
+      "/region-flags/london/camden.png",
     );
     expect(flagMarkForBundledPresetId("bundled:london-redbridge")?.src).toBe(
-      "/region-flags/redbridge.png",
+      "/region-flags/london/redbridge.png",
     );
   });
 
   it("keeps county Dublin colours on the county leaf", () => {
     expect(flagMarkForBundledPresetId("bundled:dublin-county")?.src).toBe(
-      "/region-flags/county-dublin.png",
+      "/region-flags/dublin/county-dublin.png",
     );
   });
 
@@ -433,23 +439,36 @@ describe("bundledPresetFlags", () => {
   });
 
   it("resolves flags for all Swiss canton segments", () => {
+    expect(flagMarkForHierarchySegmentId("canton-zurich")?.src).toBe(
+      "/region-flags/switzerland/cantons/canton-zurich.png",
+    );
     for (const cantonId of SWISS_CANTON_IDS) {
       expect(flagMarkForSegmentRow(`canton-${cantonId}`, [])).not.toBeNull();
     }
   });
 
   it("resolves flags for Australia country and state/territory segments", () => {
-    expect(flagMarkForHierarchySegmentId("country-au")?.src).toBe("/region-flags/country-au.png");
+    expect(flagMarkForHierarchySegmentId("country-au")?.src).toBe(
+      "/region-flags/global/countries/country-au.png",
+    );
     expect(BUNDLED_PRESET_FLAG_ASSETS["country-au"].source).toMatch(/^flagcdn:au$/);
     expect(flagMarkForBundledPresetId("bundled:australia")?.src).toBe(
-      "/region-flags/country-au.png",
+      "/region-flags/global/countries/country-au.png",
     );
     for (const state of AUSTRALIA_STATE_PRESETS) {
       const segmentId = `state-${state.id}`;
       expect(flagMarkForSegmentRow(segmentId, ["continent-oceania", "country-au"])).not.toBeNull();
       expect(flagMarkForBundledPresetId(`bundled:australia-${state.id}`)?.src).toBe(
-        `/region-flags/${segmentId}.png`,
+        `/region-flags/global/states/${segmentId}.png`,
       );
+    }
+  });
+
+  it("stores every flag src under a pack path", () => {
+    for (const [id, asset] of Object.entries(BUNDLED_PRESET_FLAG_ASSETS)) {
+      expect(asset.src.startsWith("/region-flags/"), id).toBe(true);
+      expect(asset.src, id).toMatch(/^\/region-flags\/.+\//);
+      expect(asset.src.endsWith(`/${id}.png`), id).toBe(true);
     }
   });
 });
