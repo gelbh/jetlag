@@ -5,7 +5,7 @@ import buffer from "@turf/buffer";
 import difference from "@turf/difference";
 import { lineString } from "@turf/helpers";
 import { describe, expect, it } from "vitest";
-import { runGeodesicLineBuffer } from "../kernel/geodesic/geodesicKernelRunner";
+import { dispatchGeodesicLineBuffer } from "../kernel/geodesic/geodesicKernelRunner";
 
 const pkgEntry = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -35,7 +35,7 @@ describe.skipIf(!wasmPkgReady)("geodesicLineBuffer", () => {
       [-0.15, 51.4],
       [-0.15, 51.5],
     ]);
-    const buffered = await runGeodesicLineBuffer(line, 2);
+    const buffered = await dispatchGeodesicLineBuffer(line, 2);
     expect(buffered).not.toBeNull();
 
     const remaining = difference({
@@ -65,6 +65,6 @@ describe.skipIf(!wasmPkgReady)("geodesicLineBuffer", () => {
         ],
       },
     };
-    await expect(runGeodesicLineBuffer(line, 200, 0)).rejects.toThrow(RangeError);
+    await expect(dispatchGeodesicLineBuffer(line, 200, 0)).rejects.toThrow(RangeError);
   });
 });

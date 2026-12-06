@@ -36,5 +36,3 @@ export async function dispatchNearRegionBatch(
     },
   });
 }
-
-export const runNearRegionBatch = dispatchNearRegionBatch;

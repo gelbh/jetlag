@@ -127,7 +127,7 @@ describe("buildLinearNearRegionIsoline fail-closed", () => {
   it("does not use Martinez when wasm union throws", async () => {
     vi.resetModules();
     vi.doMock("../kernel/union/unionKernelRunner", () => ({
-      runUnionPolygonFeatures: vi.fn(async () => {
+      dispatchUnionPolygonFeatures: vi.fn(async () => {
         throw new Error("wasm boom");
       }),
     }));

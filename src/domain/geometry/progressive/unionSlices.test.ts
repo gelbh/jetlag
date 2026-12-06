@@ -57,23 +57,23 @@ describe.skipIf(!wasmPkgReady)("unionPolygonFeaturesInSlices live wasm", () => {
 });
 
 describe("unionPolygonFeaturesInSlices", () => {
-  it("awaits runUnionPolygonFeatures for multi-feature input", async () => {
+  it("awaits dispatchUnionPolygonFeatures for multi-feature input", async () => {
     vi.resetModules();
-    const runUnionPolygonFeatures = vi.fn(async (features: readonly Feature<Polygon>[]) => {
+    const dispatchUnionPolygonFeatures = vi.fn(async (features: readonly Feature<Polygon>[]) => {
       return features[0] ?? null;
     });
     vi.doMock("../kernel/union/unionKernelRunner", () => ({
-      runUnionPolygonFeatures,
+      dispatchUnionPolygonFeatures,
     }));
     const { unionPolygonFeaturesInSlices: unionInSlices } = await import("./unionSlices");
     await unionInSlices([unitSquare(0), unitSquare(1)]);
-    expect(runUnionPolygonFeatures).toHaveBeenCalled();
+    expect(dispatchUnionPolygonFeatures).toHaveBeenCalled();
   });
 
   it("does not use Martinez when wasm union throws", async () => {
     vi.resetModules();
     vi.doMock("../kernel/union/unionKernelRunner", () => ({
-      runUnionPolygonFeatures: vi.fn(async () => {
+      dispatchUnionPolygonFeatures: vi.fn(async () => {
         throw new Error("wasm boom");
       }),
     }));

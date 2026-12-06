@@ -143,10 +143,10 @@ describe("near-region batch wasm failure", () => {
       },
     }));
 
-    const { runNearRegionBatch } = await import("./nearRegionKernelRunner");
+    const { dispatchNearRegionBatch } = await import("./nearRegionKernelRunner");
     const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
     await expect(
-      runNearRegionBatch({
+      dispatchNearRegionBatch({
         segments: [segment],
         distanceMeters: 200,
         disks: [],

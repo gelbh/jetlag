@@ -13,7 +13,10 @@ import {
 } from "../adapter/eliminationMask";
 import { gameAreaToFeature } from "../core/gameAreaConvert";
 import { featureToGameAreaGeometry } from "../kernel/featureConvert";
-import { runEndGameMaskFromDisks, runMaskFromUnionInput } from "../kernel/mask/maskKernelRunner";
+import {
+  dispatchEndGameMaskFromDisks,
+  dispatchMaskFromUnionInput,
+} from "../kernel/mask/maskKernelRunner";
 import { unionEliminationParts } from "../kernel/union/unionPolygonFeatures";
 
 const pkgEntry = path.resolve(
@@ -75,9 +78,9 @@ async function buildCombinedMask(
 ) {
   const geometry = featureToGameAreaGeometry(gameAreaToFeature(area));
   if (endGameHidingZones.length > 0) {
-    return runEndGameMaskFromDisks(geometry, annotationsToEndGameDisks(endGameHidingZones));
+    return dispatchEndGameMaskFromDisks(geometry, annotationsToEndGameDisks(endGameHidingZones));
   }
-  return runMaskFromUnionInput(
+  return dispatchMaskFromUnionInput(
     computeEliminationUnionInputTs(annotations, area, draftFeatures),
     geometry,
   );
@@ -122,7 +125,7 @@ describe.skipIf(!wasmPkgReady)("combinedEliminationMask parity", () => {
 
     const newInput = computeEliminationUnionInputTs([next], gameArea, []);
     const geometry = featureToGameAreaGeometry(gameAreaToFeature(gameArea));
-    const incremental = await runMaskFromUnionInput(
+    const incremental = await dispatchMaskFromUnionInput(
       {
         polygons: [priorMask!, ...newInput.polygons],
         disks: newInput.disks,

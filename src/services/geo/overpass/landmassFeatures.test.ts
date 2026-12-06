@@ -181,7 +181,7 @@ describe("computeLandmassFeatures fail-closed", () => {
       })),
     }));
     vi.doMock("@/domain/geometry/kernel/union/unionKernelRunner", () => ({
-      runUnionPolygonFeatures: vi.fn(async () => {
+      dispatchUnionPolygonFeatures: vi.fn(async () => {
         throw new Error("wasm boom");
       }),
     }));
