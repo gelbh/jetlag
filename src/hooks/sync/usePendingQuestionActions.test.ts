@@ -51,7 +51,7 @@ const activityMocks = vi.hoisted(() => ({
   isAnnotationQuestionTool: (toolType: string) => toolType !== "photo",
 }));
 
-vi.mock("@/services/session/emitSessionActivity", () => activityMocks);
+vi.mock("@/services/session/chrome/emitSessionActivity", () => activityMocks);
 
 const trackLazy = vi.hoisted(() => vi.fn());
 

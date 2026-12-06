@@ -4,7 +4,7 @@ import { shouldEmitSeekingStarted, useSeekingStartedActivity } from "./useSeekin
 
 const emitSeekingStartedActivity = vi.hoisted(() => vi.fn());
 
-vi.mock("../../../services/session/emitSessionActivity", () => ({
+vi.mock("../../../services/session/chrome/emitSessionActivity", () => ({
   emitSeekingStartedActivity,
 }));
 

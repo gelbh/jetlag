@@ -13,20 +13,20 @@ const clearLiveLocationOnLeave = vi.hoisted(() => vi.fn(async () => undefined));
 const ensureAnonymousUser = vi.hoisted(() => vi.fn(async () => ({ uid: "user-1" })));
 const exitSession = vi.hoisted(() => vi.fn(async () => undefined));
 
-vi.mock("../../../services/session/sessionRematch", () => ({
+vi.mock("../../../services/session/lifecycle/sessionRematch", () => ({
   resetSessionForRematch,
 }));
 
-vi.mock("../../../services/session/sessionCleanup", () => ({
+vi.mock("../../../services/session/lifecycle/sessionCleanup", () => ({
   teardownSessionUiState,
 }));
 
-vi.mock("../../../services/session/playerLocationPublishGate", () => ({
+vi.mock("../../../services/session/sync/playerLocationPublishGate", () => ({
   blockPlayerLocationPublishes,
   allowPlayerLocationPublishes,
 }));
 
-vi.mock("../../../services/session/clearLiveLocationOnLeave", () => ({
+vi.mock("../../../services/session/lifecycle/clearLiveLocationOnLeave", () => ({
   clearLiveLocationOnLeave,
 }));
 

@@ -23,7 +23,7 @@ import { siblingCacheFallbackPlugin } from "./services/device/siblingCacheFallba
 import {
   ANNOTATION_SYNC_MESSAGE_TYPE,
   ANNOTATION_SYNC_TAG,
-} from "./services/session/backgroundSync";
+} from "./services/session/sync/backgroundSync";
 
 declare let self: ServiceWorkerGlobalScope;
 

@@ -13,7 +13,7 @@ import {
   startTimer,
   type TimerState,
 } from "../../../domain/session/timer/timer";
-import { emitHidingTimerStartedActivity } from "../../../services/session/emitSessionActivity";
+import { emitHidingTimerStartedActivity } from "../../../services/session/chrome/emitSessionActivity";
 import { useTimerStore } from "../../../state/timerStore";
 
 interface UseSessionTimerOptions {

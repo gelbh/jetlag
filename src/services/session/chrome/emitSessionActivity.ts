@@ -1,15 +1,15 @@
-import type { GameOutcome } from "../../domain/game/foundHider";
-import type { AnnotationType } from "../../domain/map/annotations";
-import { parsePhotoAnswer } from "../../domain/questions/photoQuestions";
+import type { GameOutcome } from "../../../domain/game/foundHider";
+import type { AnnotationType } from "../../../domain/map/annotations";
+import { parsePhotoAnswer } from "../../../domain/questions/photoQuestions";
 import {
   createActivityEventId,
   phaseActivityEventId,
   type SessionActivityEvent,
-} from "../../domain/session/activity/sessionActivityLog";
-import type { PendingQuestionToolType } from "../../domain/session/activity/sessionChat";
-import { trackSessionEnded } from "../core/analytics/analytics";
-import { ANALYTICS_EVENTS } from "../core/analytics/analyticsEvents";
-import { trackLazy } from "../core/analytics/lazyTelemetry";
+} from "../../../domain/session/activity/sessionActivityLog";
+import type { PendingQuestionToolType } from "../../../domain/session/activity/sessionChat";
+import { trackSessionEnded } from "../../core/analytics/analytics";
+import { ANALYTICS_EVENTS } from "../../core/analytics/analyticsEvents";
+import { trackLazy } from "../../core/analytics/lazyTelemetry";
 import { appendSessionActivityEvent } from "./sessionActivityLog";
 
 /** Fire-and-forget append; lifecycle writers must not fail the primary action. */

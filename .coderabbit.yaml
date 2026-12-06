@@ -129,7 +129,7 @@ reviews:
         - Offline/online transition handling
         - Retry and flush ordering
         - Race conditions on reconnect
-    - path: "src/services/session/offlineQueue.ts"
+    - path: "src/services/session/sync/offlineQueue.ts"
       instructions: |
         Review offline queue for:
         - Operation ordering and deduplication

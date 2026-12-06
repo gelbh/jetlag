@@ -1,5 +1,8 @@
 import { useCallback } from "react";
-import { type ExitSessionParams, exitSession } from "../../../services/session/sessionExit";
+import {
+  type ExitSessionParams,
+  exitSession,
+} from "../../../services/session/lifecycle/sessionExit";
 import { useAppNavigate } from "../../navigation/useAppNavigate";
 
 type UseSessionExitParams = Omit<ExitSessionParams, "navigate">;

@@ -8,7 +8,7 @@ import type { GameArea } from "@/domain/map/annotations";
 import type { ProgressNode } from "@/domain/progress/progressTree";
 import type { RegionPackId } from "@/domain/regions/regionPack";
 import { abortReason, throwIfAborted } from "@/services/core/network/anySignal";
-import { gameAreaPreloadKey } from "../../session/gameAreaPreload";
+import { gameAreaPreloadKey } from "../../session/map/gameAreaPreload";
 import {
   type CachedSeaLevelSampling,
   readSeaLevelSamplingCache,

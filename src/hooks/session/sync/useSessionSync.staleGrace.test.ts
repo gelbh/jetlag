@@ -17,10 +17,10 @@ vi.mock("../../../services/firestore/firestoreAnnotations", () => ({
   subscribeToRemoteAnnotations: vi.fn(() => vi.fn()),
   subscribeToEndGameTruthAnchors: vi.fn(() => vi.fn()),
 }));
-vi.mock("../../../services/session/flushOfflineQueue", () => ({
+vi.mock("../../../services/session/sync/flushOfflineQueue", () => ({
   flushOfflineQueue: vi.fn(async () => ({ flushed: 0, remaining: 0, lastError: null })),
 }));
-vi.mock("../../../services/session/offlineQueue", () => ({
+vi.mock("../../../services/session/sync/offlineQueue", () => ({
   readOfflineQueueForSession: vi.fn(async () => []),
 }));
 vi.mock("../../../domain/device/pwa/pwaStorageBudget", () => ({

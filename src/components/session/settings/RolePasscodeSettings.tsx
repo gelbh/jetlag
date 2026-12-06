@@ -10,7 +10,7 @@ import {
   prefetchRolePasscode,
   regenerateRolePasscode,
   revealRolePasscode,
-} from "@/services/session/rolePasscodeLifecycle";
+} from "@/services/session/lifecycle/rolePasscodeLifecycle";
 import { RoleCodeStamp } from "../identity/RoleCodeStamp";
 
 function rolePasscodeLabel(role: JoinRequestRole): string {

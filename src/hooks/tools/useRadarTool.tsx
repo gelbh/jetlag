@@ -31,7 +31,7 @@ import type { CastleSiegePlayingTeam } from "../../domain/session/castleSiege/pr
 import { resolveAskPath } from "../../domain/session/castleSiege/resolveAskPath";
 import type { GameSize } from "../../domain/session/size/gameSize";
 import type { SubmitPendingQuestionInput } from "../../hooks/sync/usePendingQuestionActions";
-import type { AnswerCastleSiegeOracleAskFn } from "../../services/session/castleSiegeOracleAsk";
+import type { AnswerCastleSiegeOracleAskFn } from "../../services/session/tools/castleSiegeOracleAsk";
 import { useAutoPlacementGps } from "./framework/useAutoPlacementGps";
 import { useToolPreset } from "./framework/useToolPreset";
 import { useToolSession } from "./framework/useToolSession";

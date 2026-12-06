@@ -1,11 +1,11 @@
-import { useAnnotationStore } from "../../state/annotationStore";
-import { useMapStore } from "../../state/mapStore";
-import { usePreloadStore } from "../../state/preloadStore";
-import { useSessionStore } from "../../state/sessionStore";
-import { useTimerStore } from "../../state/timerStore";
-import { setPremiumApiContext } from "../core/auth/premiumApiContext";
-import { abortActiveGameAreaPreload, abortCriticalGameAreaPreload } from "./gameAreaPreload";
-import { clearOfflineQueueForSession } from "./offlineQueue";
+import { useAnnotationStore } from "../../../state/annotationStore";
+import { useMapStore } from "../../../state/mapStore";
+import { usePreloadStore } from "../../../state/preloadStore";
+import { useSessionStore } from "../../../state/sessionStore";
+import { useTimerStore } from "../../../state/timerStore";
+import { setPremiumApiContext } from "../../core/auth/premiumApiContext";
+import { abortActiveGameAreaPreload, abortCriticalGameAreaPreload } from "../map/gameAreaPreload";
+import { clearOfflineQueueForSession } from "../sync/offlineQueue";
 
 export function teardownSessionUiState(): void {
   useMapStore.getState().setActiveTool("none");

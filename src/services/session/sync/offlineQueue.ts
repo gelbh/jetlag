@@ -1,5 +1,5 @@
-import type { AnnotationRecord } from "../../domain/map/annotations";
-import { isRetriableDatabaseError } from "./indexedDbErrors";
+import type { AnnotationRecord } from "../../../domain/map/annotations";
+import { isRetriableDatabaseError } from "../indexedDbErrors";
 
 const DB_NAME = "jetlag-offline-queue";
 const STORE_NAME = "writes";

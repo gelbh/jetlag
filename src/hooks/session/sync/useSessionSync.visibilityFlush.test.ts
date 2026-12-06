@@ -28,11 +28,11 @@ vi.mock("../../../services/firestore/firestoreAnnotations", () => ({
   subscribeToEndGameTruthAnchors: vi.fn(() => vi.fn()),
 }));
 
-vi.mock("../../../services/session/flushOfflineQueue", () => ({
+vi.mock("../../../services/session/sync/flushOfflineQueue", () => ({
   flushOfflineQueue: (sessionId: string) => flushOfflineQueueMock(sessionId),
 }));
 
-vi.mock("../../../services/session/offlineQueue", () => ({
+vi.mock("../../../services/session/sync/offlineQueue", () => ({
   readOfflineQueueForSession: vi.fn(async () => [{ id: "pending-1" }]),
 }));
 

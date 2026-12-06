@@ -1,7 +1,7 @@
 import { getToken } from "firebase/app-check";
-import { captureAppCheckTokenFailure } from "../core/analytics/clientErrors";
-import { callWithResilience } from "../core/firebase/callWithResilience";
-import { getFirebaseAppCheck, isFirebaseConfigured } from "../core/firebase/firebase";
+import { captureAppCheckTokenFailure } from "../../core/analytics/clientErrors";
+import { callWithResilience } from "../../core/firebase/callWithResilience";
+import { getFirebaseAppCheck, isFirebaseConfigured } from "../../core/firebase/firebase";
 
 /**
  * Prime App Check before enforceAppCheck callables. Lazy App Check init on the

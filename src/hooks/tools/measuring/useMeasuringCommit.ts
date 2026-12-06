@@ -19,12 +19,12 @@ import type { CastleSiegeOracleReceipt } from "@/domain/session/castleSiege/orac
 import type { CastleSiegePlayingTeam } from "@/domain/session/castleSiege/pregame";
 import { resolveAskPath } from "@/domain/session/castleSiege/resolveAskPath";
 import { adminBorderKindAvailability } from "@/services/geo/overpass/adminDivisionAvailability";
+import { emitQuestionAnsweredActivity } from "@/services/session/chrome/emitSessionActivity";
 import type {
   AnswerCastleSiegeOracleAskFn,
   CastleSiegeOracleAskPayload,
-} from "@/services/session/castleSiegeOracleAsk";
-import { resolveAskAnswer } from "@/services/session/castleSiegeOracleAsk";
-import { emitQuestionAnsweredActivity } from "@/services/session/emitSessionActivity";
+} from "@/services/session/tools/castleSiegeOracleAsk";
+import { resolveAskAnswer } from "@/services/session/tools/castleSiegeOracleAsk";
 import type { SubmitPendingQuestionInput } from "../../sync/usePendingQuestionActions";
 import { buildStoredMeasuringRegionInput, measuringCommitReady } from "./helpers";
 import { buildMeasuringPendingInput } from "./measuringPendingInput";

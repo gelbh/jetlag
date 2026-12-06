@@ -1,6 +1,6 @@
-import type { useAppNavigate } from "../../hooks/navigation/useAppNavigate";
-import { useSessionStore } from "../../state/sessionStore";
-import { allowPlayerLocationPublishes } from "./playerLocationPublishGate";
+import type { useAppNavigate } from "../../../hooks/navigation/useAppNavigate";
+import { useSessionStore } from "../../../state/sessionStore";
+import { allowPlayerLocationPublishes } from "../sync/playerLocationPublishGate";
 import { clearSessionLocalArtifacts, teardownSessionUiState } from "./sessionCleanup";
 
 export type SessionExitReason = "leave" | "end" | "remote-ended" | "reset";

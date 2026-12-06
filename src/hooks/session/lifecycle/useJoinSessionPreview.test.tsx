@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   JOIN_PREVIEW_DEBOUNCE_MS,
   JOIN_PREVIEW_TIMEOUT_MS,
-} from "../../../services/session/joinSessionPreviewCache";
+} from "../../../services/session/lifecycle/joinSessionPreviewCache";
 import { createTestRemoteSession } from "../../../test/fixtures/sessions";
 import { useJoinSessionPreview } from "./useJoinSessionPreview";
 

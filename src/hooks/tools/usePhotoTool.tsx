@@ -22,7 +22,7 @@ import type { CastleSiegeOracleReceipt } from "../../domain/session/castleSiege/
 import type { CastleSiegePlayingTeam } from "../../domain/session/castleSiege/pregame";
 import { resolveAskPath } from "../../domain/session/castleSiege/resolveAskPath";
 import type { GameSize } from "../../domain/session/size/gameSize";
-import type { AnswerCastleSiegeOracleAskFn } from "../../services/session/castleSiegeOracleAsk";
+import type { AnswerCastleSiegeOracleAskFn } from "../../services/session/tools/castleSiegeOracleAsk";
 import type { AskToolHudBundle } from "../map-screen/heavyMapTools";
 import type { SubmitPendingQuestionInput } from "../sync/usePendingQuestionActions";
 import { useToolPreset } from "./framework/useToolPreset";

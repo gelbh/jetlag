@@ -5,7 +5,7 @@ import { commitThermometerManual } from "./commitThermometer";
 const trackLazy = vi.hoisted(() => vi.fn());
 
 vi.mock("@/services/core/analytics/lazyTelemetry", () => ({ trackLazy }));
-vi.mock("@/services/session/sessionActivityLog", () => ({
+vi.mock("@/services/session/chrome/sessionActivityLog", () => ({
   appendSessionActivityEvent: vi.fn(async () => ({ wrote: true })),
 }));
 

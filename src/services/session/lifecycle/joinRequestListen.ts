@@ -3,8 +3,8 @@ import type {
   JoinRequestRole,
   JoinRequestStatus,
   RoleJoinRequest,
-} from "../../domain/session/players/joinRequest";
-import { getFirestoreDb, isFirebaseConfigured } from "../core/firebase/firebase";
+} from "../../../domain/session/players/joinRequest";
+import { getFirestoreDb, isFirebaseConfigured } from "../../core/firebase/firebase";
 
 const JOIN_REQUEST_ROLES = new Set<JoinRequestRole>([
   "seeker",

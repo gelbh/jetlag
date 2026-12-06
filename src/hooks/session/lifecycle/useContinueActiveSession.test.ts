@@ -19,7 +19,7 @@ vi.mock("@/hooks/navigation/useAppNavigate", () => ({
 vi.mock("@/hooks/session/lifecycle/useSessionExit", () => ({
   useSessionExit: () => exitSession,
 }));
-vi.mock("@/services/session/sessionExit", () => ({
+vi.mock("@/services/session/lifecycle/sessionExit", () => ({
   exitSession: mocks.exitSession,
 }));
 vi.mock("@/state/sessionStore", () => ({

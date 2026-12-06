@@ -53,7 +53,7 @@ import type { FriendListEntry } from "@/services/profile/profileFriends";
 import {
   buildSessionInviteUrl,
   resolveSessionInviteOrigin,
-} from "@/services/session/sessionInviteUrl";
+} from "@/services/session/chrome/sessionInviteUrl";
 import { useSessionStore } from "@/state/sessionStore";
 import { FriendSwipeAction, FriendSwipeRegistry, FriendSwipeRow } from "./FriendSwipeRow";
 import {

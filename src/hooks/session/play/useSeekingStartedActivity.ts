@@ -7,7 +7,7 @@ import {
   hasTimerStarted,
   type TimerState,
 } from "../../../domain/session/timer/timer";
-import { emitSeekingStartedActivity } from "../../../services/session/emitSessionActivity";
+import { emitSeekingStartedActivity } from "../../../services/session/chrome/emitSessionActivity";
 
 const SEEKING_STARTED_TICK_MS = 1_000;
 

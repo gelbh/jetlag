@@ -6,14 +6,14 @@ import { useAppNavigate } from "@/hooks/navigation/useAppNavigate";
 import { setPremiumApiContext } from "@/services/core/auth/premiumApiContext";
 import { isFirebaseConfigured } from "@/services/core/firebase/authBootstrapState";
 import { withTimeout } from "@/services/core/withTimeout";
-import type { ExitSessionParams } from "@/services/session/sessionExit";
+import type { ExitSessionParams } from "@/services/session/lifecycle/sessionExit";
 import { useSessionStore } from "@/state/sessionStore";
 
 const VERIFY_SESSION_TIMEOUT_MS = 15_000;
 const VERIFY_SESSION_TIMEOUT_MESSAGE =
   "Couldn't verify the session. Check your connection and try again.";
 
-const loadSessionExit = () => import("@/services/session/sessionExit");
+const loadSessionExit = () => import("@/services/session/lifecycle/sessionExit");
 // Dynamic: Home is prerendered on the App chunk; keep firestore off it.
 const loadFirebase = () => import("@/services/core/firebase/firebase");
 const loadFirestoreAnnotations = () => import("@/services/firestore/firestoreAnnotations");

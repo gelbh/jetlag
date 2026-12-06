@@ -11,7 +11,7 @@ import {
 import type { PendingQuestionRecord } from "@/domain/session/activity/sessionChat";
 import type { SessionRulesInput } from "@/domain/session/rules";
 import type { GeolocationReading } from "@/services/core/location/geolocation";
-import { emitThermometerWalkStartedActivity } from "@/services/session/emitSessionActivity";
+import { emitThermometerWalkStartedActivity } from "@/services/session/chrome/emitSessionActivity";
 import type { SubmitPendingQuestionInput } from "../../sync/usePendingQuestionActions";
 import { thermometerWalkStartPlacement } from "../useThermometerWalk";
 import type { ThermometerSessionConfig } from "./types";

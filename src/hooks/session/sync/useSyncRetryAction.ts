@@ -1,7 +1,7 @@
 import { useCallback } from "react";
 import { LOCAL_SESSION_ID } from "../../../domain/map/annotations";
 import { captureException } from "../../../services/core/analytics/clientErrors";
-import { flushOfflineQueue } from "../../../services/session/flushOfflineQueue";
+import { flushOfflineQueue } from "../../../services/session/sync/flushOfflineQueue";
 import { useSessionStore } from "../../../state/sessionStore";
 
 export function useSyncRetryAction(): (() => void) | undefined {

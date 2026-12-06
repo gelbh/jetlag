@@ -26,10 +26,10 @@ vi.mock("../../services/core/analytics/clientErrors", () => ({
   capturePendingResolveFailure: (...args: unknown[]) => capturePendingResolveFailure(...args),
 }));
 
-vi.mock("../../services/session/emitSessionActivity", async () => {
-  const actual = await vi.importActual<typeof import("../../services/session/emitSessionActivity")>(
-    "../../services/session/emitSessionActivity",
-  );
+vi.mock("../../services/session/chrome/emitSessionActivity", async () => {
+  const actual = await vi.importActual<
+    typeof import("../../services/session/chrome/emitSessionActivity")
+  >("../../services/session/chrome/emitSessionActivity");
   return {
     ...actual,
     emitPhotoAnsweredActivity: (...args: unknown[]) => emitPhotoAnsweredActivity(...args),

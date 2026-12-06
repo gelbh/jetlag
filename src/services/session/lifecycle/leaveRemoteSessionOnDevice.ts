@@ -5,13 +5,13 @@ import type { PendingQuestionRecord } from "@/domain/session/activity/sessionCha
 import { isSessionRoleGated } from "@/domain/session/players/roleGates";
 import { commitWrite } from "@/services/firestore/commitWrite";
 import { endRemoteSession } from "@/services/firestore/firestoreAnnotations";
-import { trackSessionEnded, trackSessionLeaveAlreadyLeft } from "../core/analytics/analytics";
-import { captureException } from "../core/analytics/clientErrors";
-import { clearLiveLocationOnLeave } from "./clearLiveLocationOnLeave";
+import { trackSessionEnded, trackSessionLeaveAlreadyLeft } from "../../core/analytics/analytics";
+import { captureException } from "../../core/analytics/clientErrors";
 import {
   allowPlayerLocationPublishes,
   blockPlayerLocationPublishes,
-} from "./playerLocationPublishGate";
+} from "../sync/playerLocationPublishGate";
+import { clearLiveLocationOnLeave } from "./clearLiveLocationOnLeave";
 import { leaveSessionMembership } from "./rolePasscodeLifecycle";
 import { isExpectedSessionLeaveError } from "./sessionLeaveErrors";
 import { leaveHostSession } from "./sessionLifecycle";

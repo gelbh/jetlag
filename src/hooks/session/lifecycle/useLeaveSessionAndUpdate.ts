@@ -7,14 +7,14 @@ import { LOCAL_SESSION_ID } from "@/domain/map/annotations";
 import type { PendingQuestionRecord } from "@/domain/session/activity/sessionChat";
 import { useAppUpdateState } from "@/hooks/app/useAppUpdateState";
 import { useAppNavigate } from "@/hooks/navigation/useAppNavigate";
-import type { ExitSessionParams } from "@/services/session/sessionExit";
+import type { ExitSessionParams } from "@/services/session/lifecycle/sessionExit";
 import { useSessionStore } from "@/state/sessionStore";
 
 // Dynamic: Home is prerendered on the App chunk; keep firestore off it.
-const loadSessionExit = () => import("@/services/session/sessionExit");
+const loadSessionExit = () => import("@/services/session/lifecycle/sessionExit");
 const loadFirebase = () => import("@/services/core/firebase/firebase");
 const loadClientErrors = () => import("@/services/core/analytics/clientErrors");
-const loadLeaveRemote = () => import("@/services/session/leaveRemoteSessionOnDevice");
+const loadLeaveRemote = () => import("@/services/session/lifecycle/leaveRemoteSessionOnDevice");
 const loadPendingQuestions = () => import("@/services/firestore/firestoreSessionExtras");
 const loadFirestoreShared = () => import("@/services/firestore/sessions/shared");
 

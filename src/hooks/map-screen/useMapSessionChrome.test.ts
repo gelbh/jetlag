@@ -46,12 +46,12 @@ vi.mock("../../services/core/analytics/analytics", () => ({
   trackSessionLeaveAlreadyLeft: mockTrackSessionLeaveAlreadyLeft,
 }));
 
-vi.mock("../../services/session/sessionLifecycle", () => ({
+vi.mock("../../services/session/lifecycle/sessionLifecycle", () => ({
   leaveHostSession: mockLeaveHostSession,
   endSession: mockEndSession,
 }));
 
-vi.mock("../../services/session/rolePasscodeLifecycle", () => ({
+vi.mock("../../services/session/lifecycle/rolePasscodeLifecycle", () => ({
   leaveSessionMembership: mockLeaveSessionMembership,
 }));
 
@@ -66,14 +66,14 @@ vi.mock("../../services/firestore/firestoreAnnotations", async () => {
   };
 });
 
-vi.mock("../../services/session/clearLiveLocationOnLeave", () => ({
+vi.mock("../../services/session/lifecycle/clearLiveLocationOnLeave", () => ({
   clearLiveLocationOnLeave: mockClearLiveLocationOnLeave,
 }));
 
-vi.mock("../../services/session/sessionCleanup", async () => {
-  const actual = await vi.importActual<typeof import("../../services/session/sessionCleanup")>(
-    "../../services/session/sessionCleanup",
-  );
+vi.mock("../../services/session/lifecycle/sessionCleanup", async () => {
+  const actual = await vi.importActual<
+    typeof import("../../services/session/lifecycle/sessionCleanup")
+  >("../../services/session/lifecycle/sessionCleanup");
   return {
     ...actual,
     clearSessionLocalArtifacts: vi.fn(async () => undefined),

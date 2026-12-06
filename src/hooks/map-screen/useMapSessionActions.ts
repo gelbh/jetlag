@@ -30,7 +30,7 @@ import {
   startEndGameSession,
   updateSessionRules,
 } from "../../services/firestore/firestoreAnnotations";
-import { emitGameEndedActivity } from "../../services/session/emitSessionActivity";
+import { emitGameEndedActivity } from "../../services/session/chrome/emitSessionActivity";
 
 interface UseMapSessionActionsParams {
   session: SessionRecord | null;

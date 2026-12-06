@@ -42,14 +42,14 @@ import {
   waitForServerHiderRole,
 } from "@/services/firestore/firestoreAnnotations";
 import { resolveSessionMatchingAreas } from "@/services/geo/matching/resolveSessionMatchingAreas";
-import { preloadCriticalGameAreaCaches } from "@/services/session/gameAreaPreload";
-import { listenOwnJoinRequest } from "@/services/session/joinRequestListen";
+import { listenOwnJoinRequest } from "@/services/session/lifecycle/joinRequestListen";
 import {
   cancelRoleJoinRequest,
   mapJoinRequestError,
   ROLE_CODE_REQUIRED_COPY,
   requestRoleJoin,
-} from "@/services/session/rolePasscodeLifecycle";
+} from "@/services/session/lifecycle/rolePasscodeLifecycle";
+import { preloadCriticalGameAreaCaches } from "@/services/session/map/gameAreaPreload";
 import { useSessionStore } from "@/state/sessionStore";
 
 const VERIFY_SESSION_TIMEOUT_MS = 15_000;

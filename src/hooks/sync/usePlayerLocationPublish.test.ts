@@ -5,7 +5,7 @@ import type { GeolocationReading } from "@/services/core/location/geolocation";
 import {
   allowPlayerLocationPublishes,
   blockPlayerLocationPublishes,
-} from "@/services/session/playerLocationPublishGate";
+} from "@/services/session/sync/playerLocationPublishGate";
 import { useSessionStore } from "@/state/sessionStore";
 import { resetTrailPointCacheForTests } from "./appendPlayerTrailPoint";
 import {

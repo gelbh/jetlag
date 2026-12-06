@@ -72,10 +72,10 @@ vi.mock("@/hooks/session/lifecycle/useJoinSessionPreview", () => ({
   useJoinSessionPreview: (...args: unknown[]) => mockUseJoinSessionPreview(...(args as [])),
 }));
 
-vi.mock("@/services/session/rolePasscodeLifecycle", async () => {
-  const actual = await vi.importActual<typeof import("@/services/session/rolePasscodeLifecycle")>(
-    "@/services/session/rolePasscodeLifecycle",
-  );
+vi.mock("@/services/session/lifecycle/rolePasscodeLifecycle", async () => {
+  const actual = await vi.importActual<
+    typeof import("@/services/session/lifecycle/rolePasscodeLifecycle")
+  >("@/services/session/lifecycle/rolePasscodeLifecycle");
   return {
     ...actual,
     requestRoleJoin: (...args: unknown[]) => mockRequestRoleJoin(...(args as [])),
@@ -83,7 +83,7 @@ vi.mock("@/services/session/rolePasscodeLifecycle", async () => {
   };
 });
 
-vi.mock("@/services/session/joinRequestListen", () => ({
+vi.mock("@/services/session/lifecycle/joinRequestListen", () => ({
   listenOwnJoinRequest: (...args: unknown[]) => mockListenOwnJoinRequest(...(args as [])),
 }));
 
@@ -102,7 +102,7 @@ vi.mock("@/services/core/auth/premiumApiContext", () => ({
   setPremiumApiContext: vi.fn(),
 }));
 
-vi.mock("@/services/session/gameAreaPreload", () => ({
+vi.mock("@/services/session/map/gameAreaPreload", () => ({
   preloadCriticalGameAreaCaches: vi.fn(),
 }));
 

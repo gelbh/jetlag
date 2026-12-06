@@ -3,7 +3,7 @@ import {
   PHOTO_CANNOT_ANSWER_LABEL,
   PHOTO_REPLY_OPTIONS,
   PHOTO_SENT_EXTERNALLY_LABEL,
-} from "../../domain/questions/photoQuestions";
+} from "../../../domain/questions/photoQuestions";
 import {
   answerSummaryFromPendingReply,
   emitGameEndedActivity,
@@ -14,11 +14,11 @@ const trackSessionEnded = vi.hoisted(() => vi.fn());
 const trackLazy = vi.hoisted(() => vi.fn());
 const appendSessionActivityEvent = vi.hoisted(() => vi.fn(async () => ({ wrote: true })));
 
-vi.mock("../core/analytics/analytics", () => ({
+vi.mock("../../core/analytics/analytics", () => ({
   trackSessionEnded,
 }));
 
-vi.mock("../core/analytics/lazyTelemetry", () => ({ trackLazy }));
+vi.mock("../../core/analytics/lazyTelemetry", () => ({ trackLazy }));
 
 vi.mock("./sessionActivityLog", () => ({
   appendSessionActivityEvent,

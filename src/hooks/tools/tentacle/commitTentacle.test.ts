@@ -11,7 +11,7 @@ vi.mock("@/domain/geometry/tentacle/tentacleGeometry", () => ({
     tentacleEliminationJsonForAnswer(...args),
 }));
 
-vi.mock("@/services/session/emitSessionActivity", () => ({
+vi.mock("@/services/session/chrome/emitSessionActivity", () => ({
   emitQuestionAnsweredActivity: vi.fn(),
 }));
 

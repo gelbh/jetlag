@@ -13,7 +13,7 @@ import { AppNavigate } from "../navigation/AppNavigate";
 import {
   clearSessionLocalArtifacts,
   teardownSessionUiState,
-} from "../services/session/sessionCleanup";
+} from "../services/session/lifecycle/sessionCleanup";
 import { useAnnotationStore } from "../state/annotationStore";
 import { useSessionStore } from "../state/sessionStore";
 import { ObserverMapScreenChrome } from "./observer-map-screen/ObserverMapScreenChrome";

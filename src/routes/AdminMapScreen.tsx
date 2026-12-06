@@ -26,7 +26,7 @@ import { adminModerateSession } from "../services/admin/adminModeration";
 import {
   clearSessionLocalArtifacts,
   teardownSessionUiState,
-} from "../services/session/sessionCleanup";
+} from "../services/session/lifecycle/sessionCleanup";
 import { useAnnotationStore } from "../state/annotationStore";
 import { useMapStore, useSessionStore } from "../state/sessionStore";
 import { AdminDiagnosticsOverlay } from "./admin-map-screen/AdminDiagnosticsOverlay";

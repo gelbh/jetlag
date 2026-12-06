@@ -5,11 +5,11 @@ import {
   type RoleJoinRequest,
 } from "../../domain/session/players/joinRequest";
 import { ledJoinRequestRoles, type RoleGates } from "../../domain/session/players/roleGates";
-import { listenLeaderJoinRequests } from "../../services/session/joinRequestListen";
+import { listenLeaderJoinRequests } from "../../services/session/lifecycle/joinRequestListen";
 import {
   mapLeaderJoinResolveError,
   resolveRoleJoinRequest,
-} from "../../services/session/rolePasscodeLifecycle";
+} from "../../services/session/lifecycle/rolePasscodeLifecycle";
 
 const LOCAL_SESSION_ID = "local";
 

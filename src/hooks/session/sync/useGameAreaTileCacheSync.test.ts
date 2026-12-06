@@ -7,7 +7,7 @@ import { useGameAreaTileCacheSync } from "./useGameAreaTileCacheSync";
 const release = vi.hoisted(() => vi.fn());
 const retainGameAreaForServiceWorker = vi.hoisted(() => vi.fn(() => release));
 
-vi.mock("@/services/session/postGameAreaToServiceWorker", () => ({
+vi.mock("@/services/session/map/postGameAreaToServiceWorker", () => ({
   retainGameAreaForServiceWorker,
 }));
 

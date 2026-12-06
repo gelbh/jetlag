@@ -9,13 +9,13 @@ const isFirebaseConfigured = vi.hoisted(() => vi.fn(() => true));
 const getToken = vi.hoisted(() => vi.fn(async () => ({ token: "app-check-token" })));
 const captureAppCheckTokenFailure = vi.hoisted(() => vi.fn());
 
-vi.mock("../core/firebase/firebase", () => ({
+vi.mock("../../core/firebase/firebase", () => ({
   getFirebaseFunctions,
   getFirebaseAppCheck,
   isFirebaseConfigured,
 }));
 
-vi.mock("../core/analytics/clientErrors", () => ({
+vi.mock("../../core/analytics/clientErrors", () => ({
   captureAppCheckTokenFailure,
 }));
 

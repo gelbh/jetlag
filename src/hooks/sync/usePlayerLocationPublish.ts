@@ -11,7 +11,7 @@ import { isFirebaseConfigured } from "@/services/core/firebase/firebase";
 import type { GeolocationReading } from "@/services/core/location/geolocation";
 import { isFirestorePermissionDenied } from "@/services/firestore/firestoreAnnotations";
 import { writePlayerLocation } from "@/services/firestore/firestoreSessionExtras";
-import { arePlayerLocationPublishesBlocked } from "@/services/session/playerLocationPublishGate";
+import { arePlayerLocationPublishesBlocked } from "@/services/session/sync/playerLocationPublishGate";
 import { useSessionStore } from "@/state/sessionStore";
 import { maybeAppendPlayerTrailPoint } from "./appendPlayerTrailPoint";
 

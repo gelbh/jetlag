@@ -2,7 +2,7 @@ import { hotterColderAnswerOptions } from "@/components/tools/shared/answers/bin
 import type { LatLngTuple } from "@/domain/geometry/gameArea/geometry";
 import type { DistanceUnit } from "@/domain/map/distance";
 import { isLocalThermometerWalkId, thermometerQuestionPrompt } from "@/domain/questions";
-import { emitThermometerWalkSeparatedActivity } from "@/services/session/emitSessionActivity";
+import { emitThermometerWalkSeparatedActivity } from "@/services/session/chrome/emitSessionActivity";
 import type { ThermometerSessionConfig } from "./types";
 
 export interface CompleteThermometerWalkLocalInput {

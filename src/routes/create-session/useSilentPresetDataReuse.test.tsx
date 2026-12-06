@@ -149,7 +149,7 @@ vi.mock("@/hooks/billing/usePremiumEntitlements", () => ({
   }),
 }));
 
-vi.mock("@/services/session/gameAreaPreload", () => ({
+vi.mock("@/services/session/map/gameAreaPreload", () => ({
   preloadGameAreaCaches: vi.fn(),
   preloadCriticalGameAreaCaches: vi.fn(async () => undefined),
 }));

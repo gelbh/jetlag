@@ -22,12 +22,12 @@ vi.mock("firebase/functions", () => ({
   httpsCallable,
 }));
 
-vi.mock("../core/firebase/firebase", () => ({
+vi.mock("../../core/firebase/firebase", () => ({
   isFirebaseConfigured: vi.fn(() => true),
   getFirebaseFunctions: vi.fn(async () => ({})),
 }));
 
-vi.mock("../../domain/device/changelog", () => ({
+vi.mock("../../../domain/device/changelog", () => ({
   APP_VERSION: "0.9.9-test",
 }));
 

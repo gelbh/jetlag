@@ -12,7 +12,7 @@ import { type TimerState, timerStateToRemote } from "@/domain/session/timer/time
 import type { SessionRulesPatch } from "@/domain/session/tools/advancedSessionSettings";
 import { getFirestoreDb } from "@/services/core/firebase/firebase";
 import { serverNowIso } from "@/services/core/time/serverClock";
-import { emitGameEndedActivity } from "@/services/session/emitSessionActivity";
+import { emitGameEndedActivity } from "@/services/session/chrome/emitSessionActivity";
 import { cancelOpenPendingQuestions, postGameSystemMessage } from "../firestoreSessionExtras";
 import { sessionRulesPatchToFirestore } from "../serialization/serializeSession";
 import { getRemoteSessionById } from "./join";

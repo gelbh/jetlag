@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { AnnotationRecord } from "../../domain/map/annotations";
+import type { AnnotationRecord } from "../../../domain/map/annotations";
 import { flushOfflineQueue } from "./flushOfflineQueue";
 import { enqueueOfflineWrite, readOfflineQueue, removeOfflineWrite } from "./offlineQueue";
 
-vi.mock("../firestore/firestoreAnnotations", () => ({
+vi.mock("../../firestore/firestoreAnnotations", () => ({
   writeRemoteAnnotationsBatch: vi.fn(),
   writeRemoteAnnotation: vi.fn(),
 }));
@@ -11,7 +11,7 @@ vi.mock("../firestore/firestoreAnnotations", () => ({
 import {
   writeRemoteAnnotation,
   writeRemoteAnnotationsBatch,
-} from "../firestore/firestoreAnnotations";
+} from "../../firestore/firestoreAnnotations";
 
 const sampleAnnotation: AnnotationRecord = {
   id: "annotation-1",
