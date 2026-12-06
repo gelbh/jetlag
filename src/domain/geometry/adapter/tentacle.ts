@@ -6,7 +6,7 @@ import {
   dispatchTentacleEliminationRegion,
   dispatchTentaclePoiAnswerEliminationRegion,
   type TentacleSite,
-} from "../kernel/tentacleKernelRunner";
+} from "../kernel/tentacle/tentacleKernelRunner";
 import type { LatLngTuple } from "../kernel/types";
 import { persistSlimPolygonFeature } from "../progressive/persistSlim";
 import { getCachedVoronoiCellsAsync, tentacleSitesFingerprint } from "../voronoi/voronoiCellCache";

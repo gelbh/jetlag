@@ -1,5 +1,5 @@
 import type { PolygonFeature } from "../kernel/types";
-import { runUnionPolygonFeatures } from "../kernel/unionKernelRunner";
+import { runUnionPolygonFeatures } from "../kernel/union/unionKernelRunner";
 
 export const POLYGON_UNION_SLICE_BATCH = 8;
 

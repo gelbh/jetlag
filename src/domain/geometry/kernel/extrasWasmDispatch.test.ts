@@ -33,8 +33,8 @@ const shortLine: Feature<LineString> = {
 
 describe("extras wasm dispatch (halfPlane ready)", () => {
   afterEach(() => {
-    vi.doUnmock("./halfPlaneWasm");
-    vi.doUnmock("./geodesicWasm");
+    vi.doUnmock("./halfPlane/halfPlaneWasm");
+    vi.doUnmock("./geodesic/geodesicWasm");
     vi.resetModules();
   });
 
@@ -45,14 +45,14 @@ describe("extras wasm dispatch (halfPlane ready)", () => {
     const wasmBuildHalfPlanePolygon = vi.fn(async () => coldGolden);
     const wasmBuildRadarShadedRegion = vi.fn(async () => radarGolden);
 
-    vi.doMock("./halfPlaneWasm", () => ({
+    vi.doMock("./halfPlane/halfPlaneWasm", () => ({
       wasmBuildHalfPlanePolygon,
       wasmBuildRadarShadedRegion,
       resetHalfPlaneWasmForTests: vi.fn(),
     }));
 
     const { dispatchHalfPlane, dispatchRadarShadedRegion } = await import(
-      "./halfPlaneKernelRunner"
+      "./halfPlane/halfPlaneKernelRunner"
     );
 
     const half = await dispatchHalfPlane(pointA, pointB, gameArea, "cold", "midpoint");
@@ -79,12 +79,12 @@ describe("extras wasm dispatch (halfPlane ready)", () => {
       throw new Error("should not call geodesic wasm");
     });
 
-    vi.doMock("./geodesicWasm", () => ({
+    vi.doMock("./geodesic/geodesicWasm", () => ({
       wasmGeodesicLineBuffer,
       resetGeodesicWasmForTests: vi.fn(),
     }));
 
-    const { dispatchGeodesicLineBuffer } = await import("./geodesicKernelRunner");
+    const { dispatchGeodesicLineBuffer } = await import("./geodesic/geodesicKernelRunner");
     await expect(dispatchGeodesicLineBuffer(shortLine, 200, undefined)).rejects.toThrow(
       /not wasm-ready/,
     );

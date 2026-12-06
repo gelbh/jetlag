@@ -15,12 +15,10 @@ import {
   gameAreaToPolygon,
   type LatLngTuple,
 } from "../gameArea/geometryCore";
-import {
-  dispatchNearRegionBatch,
-  featureToGameAreaGeometry,
-  shouldUseWasm,
-  unionDiskSpecs,
-} from "../kernel";
+import { featureToGameAreaGeometry } from "../kernel/featureConvert";
+import { shouldUseWasm } from "../kernel/kernelWasmReady";
+import { dispatchNearRegionBatch } from "../kernel/nearRegion/nearRegionKernelRunner";
+import { unionDiskSpecs } from "../kernel/union/unionPolygonFeatures";
 import { unionPolygonFeaturesInSlices } from "../progressive/unionSlices";
 import { geoAroundFlatbush } from "./geoAroundFlatbush";
 import { dispatchGeodesicLineBuffer } from "./geodesicLineBuffer";

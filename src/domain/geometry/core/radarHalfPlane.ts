@@ -3,5 +3,5 @@ export {
   dispatchRadarShadedRegion,
   runHalfPlane,
   runRadarShadedRegion,
-} from "../kernel/halfPlaneKernelRunner";
+} from "../kernel/halfPlane/halfPlaneKernelRunner";
 export { isPointInGameArea } from "../kernel/isPointInGameArea";

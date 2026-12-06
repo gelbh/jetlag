@@ -13,8 +13,8 @@ import {
 } from "../adapter/eliminationMask";
 import { gameAreaToFeature } from "../core/gameAreaConvert";
 import { featureToGameAreaGeometry } from "../kernel/featureConvert";
-import { runEndGameMaskFromDisks, runMaskFromUnionInput } from "../kernel/maskKernelRunner";
-import { unionEliminationParts } from "../kernel/unionPolygonFeatures";
+import { runEndGameMaskFromDisks, runMaskFromUnionInput } from "../kernel/mask/maskKernelRunner";
+import { unionEliminationParts } from "../kernel/union/unionPolygonFeatures";
 
 const pkgEntry = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),

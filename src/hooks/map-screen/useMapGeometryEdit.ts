@@ -1,7 +1,7 @@
 import type { Feature, Polygon as GeoPolygon, LineString, MultiPolygon, Point } from "geojson";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { LatLngTuple } from "../../domain/geometry/gameArea/geometry";
-import type { PolygonFeature } from "../../domain/geometry/kernel";
+import type { PolygonFeature } from "../../domain/geometry/kernel/types";
 import {
   type AnnotationRecord,
   annotationSupportsGeometryEdit,

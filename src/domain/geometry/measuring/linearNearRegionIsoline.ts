@@ -6,7 +6,7 @@ import {
   gameAreaToPolygon,
   type LatLngTuple,
 } from "../gameArea/geometryCore";
-import { runUnionPolygonFeatures } from "../kernel/unionKernelRunner";
+import { runUnionPolygonFeatures } from "../kernel/union/unionKernelRunner";
 import {
   COASTLINE_NEAR_REGION_YIELD_EVERY,
   nearestPointToCoastlines,

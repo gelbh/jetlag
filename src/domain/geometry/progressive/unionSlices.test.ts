@@ -31,7 +31,7 @@ function unitSquare(i: number): Feature<Polygon> {
 }
 
 afterEach(() => {
-  vi.doUnmock("../kernel/unionKernelRunner");
+  vi.doUnmock("../kernel/union/unionKernelRunner");
   vi.resetModules();
 });
 
@@ -62,7 +62,7 @@ describe("unionPolygonFeaturesInSlices", () => {
     const runUnionPolygonFeatures = vi.fn(async (features: readonly Feature<Polygon>[]) => {
       return features[0] ?? null;
     });
-    vi.doMock("../kernel/unionKernelRunner", () => ({
+    vi.doMock("../kernel/union/unionKernelRunner", () => ({
       runUnionPolygonFeatures,
     }));
     const { unionPolygonFeaturesInSlices: unionInSlices } = await import("./unionSlices");
@@ -72,13 +72,13 @@ describe("unionPolygonFeaturesInSlices", () => {
 
   it("does not use Martinez when wasm union throws", async () => {
     vi.resetModules();
-    vi.doMock("../kernel/unionKernelRunner", () => ({
+    vi.doMock("../kernel/union/unionKernelRunner", () => ({
       runUnionPolygonFeatures: vi.fn(async () => {
         throw new Error("wasm boom");
       }),
     }));
     const martinez = vi.spyOn(
-      await import("../kernel/unionPolygonFeatures"),
+      await import("../kernel/union/unionPolygonFeatures"),
       "unionPolygonFeatures",
     );
     const { unionPolygonFeaturesInSlices: unionInSlices } = await import("./unionSlices");

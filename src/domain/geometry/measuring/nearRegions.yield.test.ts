@@ -53,7 +53,7 @@ describe("buildCoastlineNearRegion cooperative yield", () => {
   afterEach(() => {
     vi.resetModules();
     vi.doUnmock("../kernel/kernelWasmReady");
-    vi.doUnmock("../kernel/nearRegionKernelRunner");
+    vi.doUnmock("../kernel/nearRegion/nearRegionKernelRunner");
   });
 
   it("yields to the event loop on the test-only buffer-union helper", async () => {
@@ -103,7 +103,7 @@ describe("buildCoastlineNearRegion cooperative yield", () => {
         },
       };
     });
-    vi.doMock("../kernel/nearRegionKernelRunner", () => ({
+    vi.doMock("../kernel/nearRegion/nearRegionKernelRunner", () => ({
       dispatchNearRegionBatch: vi.fn(async () => ({
         type: "Feature",
         properties: {},

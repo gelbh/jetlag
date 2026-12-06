@@ -5,7 +5,7 @@ import buffer from "@turf/buffer";
 import difference from "@turf/difference";
 import { lineString } from "@turf/helpers";
 import { describe, expect, it } from "vitest";
-import { runGeodesicLineBuffer } from "../kernel/geodesicKernelRunner";
+import { runGeodesicLineBuffer } from "../kernel/geodesic/geodesicKernelRunner";
 
 const pkgEntry = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),

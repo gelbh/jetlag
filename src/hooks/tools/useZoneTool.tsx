@@ -1,7 +1,8 @@
 import { useCallback, useState } from "react";
 import { ZonePanel } from "../../components/tools/ZonePanel";
 import type { LatLngTuple } from "../../domain/geometry/gameArea/geometry";
-import { clipMaskToGameArea, type PolygonFeature } from "../../domain/geometry/kernel";
+import { clipMaskToGameArea } from "../../domain/geometry/kernel/mask/clipMask";
+import type { PolygonFeature } from "../../domain/geometry/kernel/types";
 import type { AnnotationRecord, GameArea } from "../../domain/map/annotations";
 import { MAP_ANNOTATION_COLORS } from "../../domain/map/annotations/mapAnnotationColors";
 

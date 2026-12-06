@@ -7,4 +7,4 @@ export {
   unionDiskSpecs,
   unionEliminationParts,
   unionPolygonFeatures,
-} from "../kernel/unionPolygonFeatures";
+} from "../kernel/union/unionPolygonFeatures";

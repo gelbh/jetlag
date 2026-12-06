@@ -2,7 +2,7 @@ import booleanPointInPolygon from "@turf/boolean-point-in-polygon";
 import { point as turfPoint } from "@turf/helpers";
 import type { Feature, Polygon as GeoPolygon } from "geojson";
 import { describe, expect, it, vi } from "vitest";
-import { clipMaskToGameArea } from "../kernel/clipMask";
+import { clipMaskToGameArea } from "../kernel/mask/clipMask";
 import type { GameAreaGeometry } from "../kernel/types";
 import { unionPolygonFeatures } from "./unionPolygonFeatures";
 

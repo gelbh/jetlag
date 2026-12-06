@@ -125,7 +125,7 @@ describe("buildCoastlineNearRegion fail-closed", () => {
   afterEach(() => {
     vi.resetModules();
     vi.doUnmock("../kernel/kernelWasmReady");
-    vi.doUnmock("../kernel/nearRegionKernelRunner");
+    vi.doUnmock("../kernel/nearRegion/nearRegionKernelRunner");
   });
 
   const coastSegment: Feature<LineString> = {
@@ -160,7 +160,7 @@ describe("buildCoastlineNearRegion fail-closed", () => {
         },
       };
     });
-    vi.doMock("../kernel/nearRegionKernelRunner", () => ({
+    vi.doMock("../kernel/nearRegion/nearRegionKernelRunner", () => ({
       dispatchNearRegionBatch: vi.fn(async () => {
         throw new Error("wasm boom");
       }),

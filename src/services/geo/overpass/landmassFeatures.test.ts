@@ -155,7 +155,7 @@ describe("landmass features", () => {
 
 describe("computeLandmassFeatures fail-closed", () => {
   afterEach(() => {
-    vi.doUnmock("@/domain/geometry/kernel/unionKernelRunner");
+    vi.doUnmock("@/domain/geometry/kernel/union/unionKernelRunner");
     vi.doUnmock("@/domain/geometry/measuring/geodesicLineBuffer");
     vi.resetModules();
   });
@@ -180,7 +180,7 @@ describe("computeLandmassFeatures fail-closed", () => {
         },
       })),
     }));
-    vi.doMock("@/domain/geometry/kernel/unionKernelRunner", () => ({
+    vi.doMock("@/domain/geometry/kernel/union/unionKernelRunner", () => ({
       runUnionPolygonFeatures: vi.fn(async () => {
         throw new Error("wasm boom");
       }),
