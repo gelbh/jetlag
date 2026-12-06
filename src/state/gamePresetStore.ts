@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import { mergeBundledPresets } from "../domain/regions/bundledGamePresets";
+import { mergeBundledPresets } from "../domain/regions/presets";
 import {
   type GamePreset,
   migrateGamePreset,

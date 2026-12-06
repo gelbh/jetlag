@@ -1,8 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import {
-  BUNDLED_GAME_PRESET_DEFINITIONS,
-  mergeBundledPresets,
-} from "../domain/regions/bundledGamePresets";
+import { BUNDLED_GAME_PRESET_DEFINITIONS, mergeBundledPresets } from "../domain/regions/presets";
 import {
   createSessionDraftToGamePreset,
   gamePresetToCreateSessionDraft,

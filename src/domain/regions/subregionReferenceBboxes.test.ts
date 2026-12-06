@@ -3,7 +3,7 @@ import { resolve } from "node:path";
 import bbox from "@turf/bbox";
 import type { FeatureCollection } from "geojson";
 import { describe, expect, it } from "vitest";
-import { buildBundledGamePresets } from "./bundledGamePresets";
+import { buildBundledGamePresets } from "./presets";
 import type { RegionPackId } from "./regionPack";
 import { getRegionPackConfig } from "./regionPackRegistry";
 import { REGION_PACK_SUBREGION_REFERENCE_BBOXES } from "./subregionReferenceBboxes";

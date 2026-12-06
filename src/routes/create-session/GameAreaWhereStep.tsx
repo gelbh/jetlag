@@ -8,12 +8,9 @@ import {
 import { InsetGroup, insetTextInputStyles } from "@/components/ui/entry/entryChrome";
 import { InsetRow } from "@/components/ui/entry/InsetRow";
 import { SegmentControl } from "@/components/ui/forms/SegmentControl";
-import {
-  bundledPresetDefinition,
-  isBundledPresetId,
-} from "../../domain/regions/bundledGamePresets";
 import { flagMarkForBundledPresetId } from "../../domain/regions/bundledPresetFlags";
 import { formatBundledPresetLocation } from "../../domain/regions/bundledPresetHierarchy";
+import { bundledPresetDefinition, isBundledPresetId } from "../../domain/regions/presets";
 import { filterGamePresetsForSearch } from "../../domain/session/presets/gamePresetSearch";
 import type { GameAreaSectionModel, WhereSource } from "./GameAreaSection";
 

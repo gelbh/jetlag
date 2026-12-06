@@ -1,5 +1,5 @@
-import type { BundledGamePresetDefinition } from "./bundledGamePresets";
-import { bundledPresetDefinition } from "./bundledGamePresets";
+import type { BundledGamePresetDefinition } from "./presets";
+import { bundledPresetDefinition } from "./presets";
 
 export interface PresetHierarchySegment {
   id: string;

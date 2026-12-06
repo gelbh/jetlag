@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { mergeBundledPresets } from "../../regions/bundledGamePresets";
+import { mergeBundledPresets } from "../../regions/presets";
 import { defaultAdvancedSessionSettings } from "../tools/advancedSessionSettings";
 import { filterGamePresetsForSearch, matchGamePresetForPlace } from "./gamePresetSearch";
 

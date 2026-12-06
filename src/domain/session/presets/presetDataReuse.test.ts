@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { GameArea } from "@/domain/map/annotations";
-import { buildBundledGamePresets } from "@/domain/regions/bundledGamePresets";
 import { REGION_PACK_REFERENCE_BBOXES } from "@/domain/regions/packGeoManifest";
+import { buildBundledGamePresets } from "@/domain/regions/presets";
 import { DUBLIN_CITY_GAME_AREA, DUBLIN_COUNTY_GAME_AREA } from "@/test/fixtures/dublinGameArea";
 import { defaultAdvancedSessionSettings } from "../tools/advancedSessionSettings";
 import type { GamePreset } from "./gamePreset";

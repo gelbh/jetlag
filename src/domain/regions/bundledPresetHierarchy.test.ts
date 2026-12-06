@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { BUNDLED_GAME_PRESET_DEFINITIONS, bundledPresetDefinition } from "./bundledGamePresets";
 import {
   buildBundledPresetSelectGroups,
   buildBundledPresetTree,
   formatBundledPresetLocation,
   formatBundledPresetSelectGroupLabel,
 } from "./bundledPresetHierarchy";
+import { BUNDLED_GAME_PRESET_DEFINITIONS, bundledPresetDefinition } from "./presets";
 
 describe("bundledPresetHierarchy", () => {
   it("builds continent → country → county → local authority tree", () => {
