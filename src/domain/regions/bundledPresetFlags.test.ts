@@ -407,7 +407,7 @@ describe("bundledPresetFlags", () => {
   it("uses Tokyo special-ward flags on ward leaves", () => {
     expect(flagMarkForBundledPresetId("bundled:tokyo-ward-13113")?.alt).toBe("Shibuya");
     expect(flagMarkForBundledPresetId("bundled:tokyo-ward-13104")?.src).toBe(
-      "/region-flags/osaka/wards/ward-13104.png",
+      "/region-flags/tokyo/wards/ward-13104.png",
     );
   });
 
