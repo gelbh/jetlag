@@ -6,8 +6,8 @@ import {
   flagMarkForHierarchySegmentId,
   flagMarkForSegmentRow,
 } from "./bundledPresetFlags";
-import { AUSTRALIA_STATE_PRESETS } from "./bundledPresets/australia";
-import { SWISS_CANTON_IDS } from "./bundledPresets/swiss";
+import { AUSTRALIA_STATE_PRESETS } from "./packs/australia/presets";
+import { SWISS_CANTON_IDS } from "./packs/swiss/presets";
 
 describe("bundledPresetFlags", () => {
   it("uses local regional flags for Kansai and Kantō", () => {

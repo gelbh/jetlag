@@ -5,4 +5,4 @@ export {
   bundledPresetDefinition,
   isBundledPresetId,
   mergeBundledPresets,
-} from "./bundledPresets";
+} from "./presets";

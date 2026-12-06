@@ -7,43 +7,27 @@
  * - Oceania continent: local override (PIF Commons art unavailable)
  * - States, provinces, cantons, cities, wards, boroughs: Wikidata P41/P94
  * - Osaka ward flowers from city.osaka.lg.jp 区の花一覧
- * - Local overrides in scripts/flags/flag-overrides/ (e.g. Kansai, Dublin councils)
+ * - Hand masters in scripts/flags/flag-overrides/ (e.g. Kansai, Dublin councils)
+ * - Generated metro-child pack PNGs are staged in a temp dir during sync
  * - Skip entities with no distinct image (never inherit a parent flag)
  *
  * Usage: node scripts/flags/sync.mjs
  */
 import { createWriteStream } from "node:fs";
-import { mkdir, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import os from "node:os";
 import path from "node:path";
 import { pipeline } from "node:stream/promises";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
-import {
-  AMSTERDAM_STADSDEL_FLAG_OVERRIDES,
-  ensureAmsterdamStadsdeelOverridePngs,
-} from "./amsterdam-stadsdeel-flags.mjs";
-import {
-  BRISBANE_WARD_FLAG_OVERRIDES,
-  ensureBrisbaneWardOverridePngs,
-} from "./brisbane-ward-flags.mjs";
+import { ensureAllLocalInitialOverridePngs, PACK_FLAG_OVERRIDES } from "./local-initial-packs.mjs";
+import { LOCAL_OVERRIDE_CATALOG } from "./local-override-catalog.mjs";
 import { regionFlagDestPath, regionFlagPublicSrc } from "./packPaths.mjs";
-import {
-  ensureSingaporePlanningOverridePngs,
-  SINGAPORE_PLANNING_FLAG_OVERRIDES,
-} from "./singapore-planning-flags.mjs";
-import {
-  ensureUtrechtWijkOverridePngs,
-  UTRECHT_WIJK_FLAG_OVERRIDES,
-} from "./utrecht-wijk-flags.mjs";
-import {
-  ensureWroclawDzielnicaOverridePngs,
-  WROCLAW_DZIELNICA_FLAG_OVERRIDES,
-} from "./wroclaw-dzielnica-flags.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, "../..");
 const outDir = path.join(root, "public", "region-flags");
-const overrideDir = path.join(__dirname, "flag-overrides");
+const handOverrideDir = path.join(__dirname, "flag-overrides");
 const outTs = path.join(root, "src", "domain", "regions", "bundledPresetFlagAssets.generated.ts");
 
 const UA = "JetlagFlagSync/1.0 (https://github.com/gelbh/jetlag; flag sync)";
@@ -68,7 +52,7 @@ const FLAGCDN = {
 /**
  * Continental stand-ins from regional orgs (no official continent flags).
  * OAS covers the Americas; ASEAN covers Southeast Asia (best available marks).
- * Oceania uses LOCAL_OVERRIDES (`continent-oceania`) — PIF Commons SVG was deleted.
+ * Oceania uses the hand catalog (`continent-oceania`) - PIF Commons SVG was deleted.
  */
 const REGION_ORG = {
   "continent-north-america": {
@@ -83,103 +67,6 @@ const REGION_ORG = {
     commonsFile: "ASEAN Flag (1994).svg",
   },
 };
-
-/**
- * Local overrides (checked into scripts/flags/flag-overrides/).
- * presentation: "flag" keeps opaque field colours; "cutout" punches near-white to alpha.
- */
-const LOCAL_OVERRIDES_BASE = {
-  "region-kansai": {
-    file: "region-kansai.png",
-    alt: "Kansai",
-    identity: "local:kansai-region",
-    presentation: "flag",
-  },
-  "region-kanto": {
-    file: "region-kanto.png",
-    alt: "Kantō",
-    identity: "local:kanto-region",
-    presentation: "flag",
-  },
-  dcc: {
-    file: "dcc.png",
-    alt: "Dublin City Council",
-    identity: "local:dublin-city-council",
-    presentation: "flag",
-  },
-  fingal: {
-    file: "fingal.png",
-    alt: "Fingal County Council",
-    identity: "local:fingal-county-council",
-    presentation: "flag",
-  },
-  sdcc: {
-    file: "sdcc.png",
-    alt: "South Dublin County Council",
-    identity: "local:south-dublin-county-council",
-    presentation: "flag",
-  },
-  dlr: {
-    file: "dlr.png",
-    alt: "Dún Laoghaire–Rathdown",
-    identity: "local:dun-laoghaire-rathdown",
-    presentation: "flag",
-  },
-  "metro-prince-rupert": {
-    file: "metro-prince-rupert.png",
-    alt: "Prince Rupert",
-    identity: "local:prince-rupert",
-    presentation: "flag",
-  },
-  "metro-portland-maine": {
-    file: "metro-portland-maine.png",
-    alt: "Portland",
-    identity: "local:portland-maine",
-    presentation: "flag",
-  },
-  "prefecture-osaka": {
-    file: "prefecture-osaka.png",
-    alt: "Osaka Prefecture",
-    identity: "local:osaka-prefecture",
-    presentation: "flag",
-  },
-  "staten-island": {
-    file: "staten-island.png",
-    alt: "Staten Island",
-    identity: "local:staten-island",
-    presentation: "flag",
-  },
-  redbridge: {
-    file: "redbridge.png",
-    alt: "Redbridge",
-    identity: "local:redbridge",
-    presentation: "cutout",
-  },
-  "continent-oceania": {
-    file: "continent-oceania.png",
-    alt: "Oceania",
-    identity: "local:oceania",
-    presentation: "flag",
-  },
-};
-
-/** Hand-authored + generated metro child overrides (one sync loop). */
-const LOCAL_OVERRIDES = {
-  ...LOCAL_OVERRIDES_BASE,
-  ...BRISBANE_WARD_FLAG_OVERRIDES,
-  ...SINGAPORE_PLANNING_FLAG_OVERRIDES,
-  ...AMSTERDAM_STADSDEL_FLAG_OVERRIDES,
-  ...UTRECHT_WIJK_FLAG_OVERRIDES,
-  ...WROCLAW_DZIELNICA_FLAG_OVERRIDES,
-};
-
-const LOCAL_OVERRIDE_PNG_ENSURERS = [
-  ensureBrisbaneWardOverridePngs,
-  ensureSingaporePlanningOverridePngs,
-  ensureAmsterdamStadsdeelOverridePngs,
-  ensureUtrechtWijkOverridePngs,
-  ensureWroclawDzielnicaOverridePngs,
-];
 
 /**
  * Direct Commons files (Category:Flags of London boroughs).
@@ -662,10 +549,28 @@ async function writeAsset(assets, segmentId, { alt, source, identity, presentati
   };
 }
 
-async function main() {
-  for (const ensure of LOCAL_OVERRIDE_PNG_ENSURERS) {
-    await ensure();
+async function applyLocalOverrideEntries(assets, entries, srcRoot) {
+  for (const [segmentId, { file, alt, identity, presentation }] of Object.entries(entries)) {
+    const srcPath = path.join(srcRoot, file);
+    const dest = regionFlagDestPath(outDir, segmentId);
+    await mkdir(path.dirname(dest), { recursive: true });
+    process.stdout.write(`Local ${segmentId} ← ${file}… `);
+    try {
+      await finalizePng(srcPath, dest, presentation);
+      await writeAsset(assets, segmentId, {
+        alt,
+        source: `local:${file}`,
+        identity,
+        presentation,
+      });
+      console.log("ok");
+    } catch (error) {
+      console.log(`fail (${error.message}) — skip`);
+    }
   }
+}
+
+async function main() {
   await rm(outDir, { recursive: true, force: true });
   await mkdir(outDir, { recursive: true });
 
@@ -673,6 +578,7 @@ async function main() {
   const assets = {};
 
   for (const [segmentId, { code, alt }] of Object.entries(FLAGCDN)) {
+    const file = `${segmentId}.png`;
     const dest = regionFlagDestPath(outDir, segmentId);
     await mkdir(path.dirname(dest), { recursive: true });
     const tmp = path.join(outDir, `${segmentId}.src.bin`);
@@ -702,6 +608,7 @@ async function main() {
       `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(commonsFile)}`;
     const prop = hit?.flag ? "P41" : hit?.arms ? "P94" : "commons";
     const presentation = prop === "P94" ? "cutout" : "flag";
+    const file = `${segmentId}.png`;
     const dest = regionFlagDestPath(outDir, segmentId);
     await mkdir(path.dirname(dest), { recursive: true });
     const tmp = path.join(outDir, `${segmentId}.src.bin`);
@@ -733,6 +640,7 @@ async function main() {
     }
     const prop = hit.flag ? "P41" : "P94";
     const presentation = prop === "P94" ? "cutout" : "flag";
+    const file = `${segmentId}.png`;
     const dest = regionFlagDestPath(outDir, segmentId);
     await mkdir(path.dirname(dest), { recursive: true });
     const tmp = path.join(outDir, `${segmentId}.src.bin`);
@@ -757,6 +665,7 @@ async function main() {
 
   for (const [segmentId, { commonsFile, alt }] of Object.entries(COMMONS_FLAGS)) {
     const imageUrl = `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(commonsFile)}`;
+    const file = `${segmentId}.png`;
     const dest = regionFlagDestPath(outDir, segmentId);
     await mkdir(path.dirname(dest), { recursive: true });
     const tmp = path.join(outDir, `${segmentId}.src.bin`);
@@ -781,6 +690,7 @@ async function main() {
 
   for (const [segmentId, { jpg, alt }] of Object.entries(OSAKA_WARD_FLOWERS)) {
     const url = `${OSAKA_WARD_FLOWERS_BASE}/${jpg}`;
+    const file = `${segmentId}.png`;
     const dest = regionFlagDestPath(outDir, segmentId);
     await mkdir(path.dirname(dest), { recursive: true });
     const tmp = path.join(outDir, `${segmentId}.src.jpg`);
@@ -802,25 +712,14 @@ async function main() {
     }
   }
 
-  for (const [segmentId, { file, alt, identity, presentation }] of Object.entries(
-    LOCAL_OVERRIDES,
-  )) {
-    const srcPath = path.join(overrideDir, file);
-    const dest = regionFlagDestPath(outDir, segmentId);
-    await mkdir(path.dirname(dest), { recursive: true });
-    process.stdout.write(`Local ${segmentId} ← ${file}… `);
-    try {
-      await finalizePng(srcPath, dest, presentation);
-      await writeAsset(assets, segmentId, {
-        alt,
-        source: `local:${file}`,
-        identity,
-        presentation,
-      });
-      console.log("ok");
-    } catch (error) {
-      console.log(`fail (${error.message}) — skip`);
-    }
+  await applyLocalOverrideEntries(assets, LOCAL_OVERRIDE_CATALOG, handOverrideDir);
+
+  const staging = await mkdtemp(path.join(os.tmpdir(), "jetlag-flag-overrides-"));
+  try {
+    await ensureAllLocalInitialOverridePngs(staging);
+    await applyLocalOverrideEntries(assets, PACK_FLAG_OVERRIDES, staging);
+  } finally {
+    await rm(staging, { recursive: true, force: true });
   }
 
   const ts = `/* Generated by scripts/flags/sync.mjs — do not edit by hand. */

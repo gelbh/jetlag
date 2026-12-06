@@ -3,11 +3,7 @@
  */
 import { mkdir } from "node:fs/promises";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 import sharp from "sharp";
-
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const overrideDir = path.join(__dirname, "flag-overrides");
 
 function defaultInitials(name) {
   return name
@@ -41,11 +37,14 @@ export function createLocalInitialFlagPack({
     return `hsl(${hue} ${saturation}% ${lightness}%)`;
   }
 
-  async function ensureOverridePngs() {
-    await mkdir(overrideDir, { recursive: true });
+  async function ensureOverridePngs(outDir) {
+    if (typeof outDir !== "string" || outDir.length === 0) {
+      throw new Error("ensureOverridePngs requires outDir");
+    }
+    await mkdir(outDir, { recursive: true });
     for (let i = 0; i < rows.length; i++) {
       const row = rows[i];
-      const dest = path.join(overrideDir, `${row.id}.png`);
+      const dest = path.join(outDir, `${row.id}.png`);
       const label = initials(row.name);
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
   <rect width="256" height="256" fill="${color(i)}"/>
