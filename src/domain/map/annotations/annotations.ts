@@ -37,7 +37,6 @@ import type { MemberRoles } from "../../session/players/playerRole";
 import type { RoleGates } from "../../session/players/roleGates";
 import type { GameSize } from "../../session/size/gameSize";
 import type { DistanceUnit } from "../distance";
-import { DEFAULT_RADIUS_METERS } from "../distance";
 import type { MapTool } from "../tools";
 import type { TransitStationFilter } from "../transit";
 import type { PoiPinCategoryId } from "./poiPinCategories";
@@ -288,21 +287,8 @@ export {
   annotationSupportsGeometryEdit,
   annotationSupportsPostAnswerEdit,
 } from "./annotationEditPolicy";
-
-export function migrateAnnotationRecord(annotation: AnnotationRecord): AnnotationRecord {
-  if (annotation.type === "thermometer" && annotation.metadata.measuringSubject) {
-    return {
-      ...annotation,
-      type: "measuring",
-    };
-  }
-
-  return annotation;
-}
-
-export function migrateAnnotations(annotations: readonly AnnotationRecord[]): AnnotationRecord[] {
-  return annotations.map(migrateAnnotationRecord);
-}
+export { migrateAnnotationRecord, migrateAnnotations } from "./annotations.migration";
+export { pointToolRadiusFromMetadata } from "./annotations.radius";
 
 export function annotationSummary(
   annotation: AnnotationRecord,
@@ -352,21 +338,4 @@ export function annotationSummary(
     default:
       return "Annotation";
   }
-}
-
-export function pointToolRadiusFromMetadata(
-  metadata: Pick<AnnotationMetadata, "radiusMeters" | "tentacleAnswerRadiusMeters">,
-  fallbackMeters: number = DEFAULT_RADIUS_METERS,
-): number {
-  const radius = metadata.radiusMeters;
-  if (typeof radius === "number" && Number.isFinite(radius) && radius > 0) {
-    return radius;
-  }
-
-  const answerRadius = metadata.tentacleAnswerRadiusMeters;
-  if (typeof answerRadius === "number" && Number.isFinite(answerRadius) && answerRadius > 0) {
-    return answerRadius;
-  }
-
-  return fallbackMeters;
 }
