@@ -1,6 +1,7 @@
 import type { MatchingCategoryId } from "../../../questions/matchingQuestions";
 import type { MeasuringFromKind } from "../../../questions/measuringQuestions";
 import type { DublinCouncilFilter, RegionPackId, RegionPackLabelOverride } from "../../regionPack";
+import { metroRegionPack, type RegionPackConfig } from "../../regionPackConfigHelpers";
 
 export const DUBLIN_REGION_PACK_ID = "dublin" satisfies RegionPackId;
 
@@ -41,3 +42,16 @@ export const DUBLIN_MEASURING_LABEL_OVERRIDES: Partial<
 export function isDublinRegionPack(regionPackId: RegionPackId | undefined): boolean {
   return regionPackId === DUBLIN_REGION_PACK_ID;
 }
+
+export const DUBLIN_REGION_PACK_CONFIG: RegionPackConfig = metroRegionPack({
+  id: DUBLIN_REGION_PACK_ID,
+  geoAssets: {
+    primary: DUBLIN_GEO_ASSETS.councils,
+    secondary: DUBLIN_GEO_ASSETS.leas,
+    secondaryBySubregion: (subregionId) =>
+      DUBLIN_GEO_ASSETS.leasByCouncil(subregionId as "dcc" | "fingal" | "sdcc" | "dlr"),
+  },
+  subregionPropertyKey: "councilId",
+  matchingLabelOverrides: DUBLIN_MATCHING_LABEL_OVERRIDES,
+  measuringLabelOverrides: DUBLIN_MEASURING_LABEL_OVERRIDES,
+});

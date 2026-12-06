@@ -1,6 +1,7 @@
 import type { MatchingCategoryId } from "../../../questions/matchingQuestions";
 import type { MeasuringFromKind } from "../../../questions/measuringQuestions";
 import type { RegionPackId, RegionPackLabelOverride } from "../../regionPack";
+import { type RegionPackConfig, singleDepthMetroRegionPack } from "../../regionPackConfigHelpers";
 
 export const SINGAPORE_REGION_PACK_ID = "singapore" satisfies RegionPackId;
 
@@ -27,3 +28,14 @@ export const SINGAPORE_MEASURING_LABEL_OVERRIDES: Partial<
     promptNoun: "a planning area border",
   },
 };
+
+export const SINGAPORE_REGION_PACK_CONFIG: RegionPackConfig = singleDepthMetroRegionPack({
+  id: SINGAPORE_REGION_PACK_ID,
+  geoAssets: {
+    primary: SINGAPORE_GEO_ASSETS.planningAreas,
+    playArea: SINGAPORE_GEO_ASSETS.city,
+  },
+  subregionPropertyKey: "planningAreaId",
+  matchingLabelOverrides: SINGAPORE_MATCHING_LABEL_OVERRIDES,
+  measuringLabelOverrides: SINGAPORE_MEASURING_LABEL_OVERRIDES,
+});

@@ -1,6 +1,7 @@
 import type { MatchingCategoryId } from "../../../questions/matchingQuestions";
 import type { MeasuringFromKind } from "../../../questions/measuringQuestions";
 import type { RegionPackId, RegionPackLabelOverride } from "../../regionPack";
+import { metroRegionPack, type RegionPackConfig } from "../../regionPackConfigHelpers";
 
 export const NYC_REGION_PACK_ID = "nyc" satisfies RegionPackId;
 
@@ -42,3 +43,15 @@ export const NYC_MEASURING_LABEL_OVERRIDES: Partial<
 export function isNycRegionPack(regionPackId: RegionPackId | undefined): boolean {
   return regionPackId === NYC_REGION_PACK_ID;
 }
+
+export const NYC_REGION_PACK_CONFIG: RegionPackConfig = metroRegionPack({
+  id: NYC_REGION_PACK_ID,
+  geoAssets: {
+    primary: NYC_GEO_ASSETS.boroughs,
+    secondary: NYC_GEO_ASSETS.districts,
+    secondaryBySubregion: (subregionId) => NYC_GEO_ASSETS.districtsByBorough(subregionId),
+  },
+  subregionPropertyKey: "boroughId",
+  matchingLabelOverrides: NYC_MATCHING_LABEL_OVERRIDES,
+  measuringLabelOverrides: NYC_MEASURING_LABEL_OVERRIDES,
+});

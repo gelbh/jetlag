@@ -1,6 +1,14 @@
 import type { MatchingCategoryId } from "../../../questions/matchingQuestions";
 import type { MeasuringFromKind } from "../../../questions/measuringQuestions";
 import type { RegionPackId, RegionPackLabelOverride } from "../../regionPack";
+import type { RegionPackConfig } from "../../regionPackConfigHelpers";
+
+/** Australia: show admin 1–4 (CED/SED/S/T/LGA); hide empty land international border. */
+const AUSTRALIA_UNSUPPORTED_MATCHING = new Set<
+  "admin_division_1" | "admin_division_2" | "admin_division_3" | "admin_division_4"
+>();
+
+const AUSTRALIA_UNSUPPORTED_BORDERS = new Set<MeasuringFromKind>(["international_border"]);
 
 export const AUSTRALIA_REGION_PACK_ID = "australia" satisfies RegionPackId;
 
@@ -63,4 +71,23 @@ export const AUSTRALIA_MEASURING_LABEL_OVERRIDES: Partial<
     label: "LGA border",
     promptNoun: "an LGA border",
   },
+};
+
+export const AUSTRALIA_REGION_PACK_CONFIG: RegionPackConfig = {
+  id: AUSTRALIA_REGION_PACK_ID,
+  geoAssets: {
+    primary: AUSTRALIA_GEO_ASSETS.states,
+    primaryBySubregion: (subregionId) => AUSTRALIA_GEO_ASSETS.statesByState(subregionId),
+    secondary: AUSTRALIA_GEO_ASSETS.lgas,
+    secondaryBySubregion: (subregionId) => AUSTRALIA_GEO_ASSETS.lgasByState(subregionId),
+    matchingLevel4: AUSTRALIA_GEO_ASSETS.ced,
+    matchingLevel4BySubregion: (subregionId) => AUSTRALIA_GEO_ASSETS.cedByState(subregionId),
+    matchingLevel6: AUSTRALIA_GEO_ASSETS.sed,
+    matchingLevel6BySubregion: (subregionId) => AUSTRALIA_GEO_ASSETS.sedByState(subregionId),
+  },
+  subregionPropertyKey: "stateId",
+  matchingLabelOverrides: AUSTRALIA_MATCHING_LABEL_OVERRIDES,
+  measuringLabelOverrides: AUSTRALIA_MEASURING_LABEL_OVERRIDES,
+  unsupportedMatching: AUSTRALIA_UNSUPPORTED_MATCHING,
+  unsupportedBorders: AUSTRALIA_UNSUPPORTED_BORDERS,
 };
