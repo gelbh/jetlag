@@ -1256,6 +1256,8 @@ service cloud.firestore {
           && request.resource.data.placement is map
           && request.resource.data.replyOptions is list
           && request.resource.data.promptText is string
+          && !('cardSpend' in request.resource.data)
+          && !('cardSpendKind' in request.resource.data)
           && (!('receivedAt' in request.resource.data)
             || request.resource.data.receivedAt == request.time)
           && (!('answerableAt' in request.resource.data)

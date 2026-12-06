@@ -95,6 +95,23 @@ describe("firestore.rules — batched question asks", () => {
     );
   });
 
+  it("denies cardSpend fields on create", async () => {
+    const { sessionRef } = await seekerSession();
+
+    await assertFails(
+      sessionRef
+        .collection("pendingQuestions")
+        .doc("pq-forged-spend")
+        .set(questionPayload({ cardSpend: "owed", cardSpendKind: "veto" })),
+    );
+    await assertFails(
+      sessionRef
+        .collection("pendingQuestions")
+        .doc("pq-forged-kind")
+        .set(questionPayload({ cardSpendKind: "veto" })),
+    );
+  });
+
   it("still allows walking asks without receivedAt or answerableAt", async () => {
     const { sessionRef } = await seekerSession();
     const { answerableAt: _omit, ...walking } = questionPayload({

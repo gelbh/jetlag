@@ -239,6 +239,32 @@ describe("useCardSpendReconciler", () => {
     expect(captureException).toHaveBeenCalled();
   });
 
+  it("does not grant after the session changes mid-flight", async () => {
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const spendQuestionCard = vi.fn(async () => {
+      await gate;
+      return "spent" as const;
+    });
+    const { rerender } = renderReconciler([owedQuestion()], { spendQuestionCard });
+
+    await waitFor(() => expect(spendQuestionCard).toHaveBeenCalledTimes(1));
+    rerender({
+      pendingQuestions: [],
+      economyRevision: 0,
+      enabled: true,
+      sessionId: "session-2",
+    });
+    release();
+    await act(async () => {
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+    expect(updatePendingQuestion).not.toHaveBeenCalled();
+  });
+
   it("does not spend a second same-kind card when the drain re-enters for one question", async () => {
     let release!: () => void;
     const gate = new Promise<void>((resolve) => {

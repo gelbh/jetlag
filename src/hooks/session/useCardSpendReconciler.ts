@@ -64,6 +64,7 @@ export function useCardSpendReconciler(params: {
     exhaustedRef.current.clear();
     waitingRef.current.clear();
     attemptsRef.current.clear();
+    inFlightRef.current.clear();
   }, [sessionId]);
 
   useEffect(() => {
@@ -107,9 +108,13 @@ export function useCardSpendReconciler(params: {
       return true;
     };
 
+    let cancelled = false;
     void (async () => {
       let shouldRetry = false;
       for (const question of owed) {
+        if (sessionRef.current !== sessionId) {
+          break;
+        }
         if (
           inFlightRef.current.has(question.id) ||
           waitingRef.current.has(question.id) ||
@@ -136,6 +141,9 @@ export function useCardSpendReconciler(params: {
           result = await spendRef.current(kind, question.id);
         } catch (error) {
           inFlightRef.current.delete(question.id);
+          if (sessionRef.current !== claimSessionId) {
+            break;
+          }
           if (recordFailure(question.id, error)) {
             shouldRetry = true;
           }
@@ -144,7 +152,7 @@ export function useCardSpendReconciler(params: {
 
         if (sessionRef.current !== claimSessionId) {
           inFlightRef.current.delete(question.id);
-          continue;
+          break;
         }
 
         if (result === "blocked") {
@@ -164,6 +172,9 @@ export function useCardSpendReconciler(params: {
           await updatePendingQuestion(claimSessionId, question.id, { cardSpend: "granted" });
         } catch (error) {
           inFlightRef.current.delete(question.id);
+          if (sessionRef.current !== claimSessionId) {
+            break;
+          }
           if (recordFailure(question.id, error)) {
             shouldRetry = true;
           }
@@ -172,7 +183,7 @@ export function useCardSpendReconciler(params: {
 
         if (sessionRef.current !== claimSessionId) {
           inFlightRef.current.delete(question.id);
-          continue;
+          break;
         }
 
         markedRef.current.add(question.id);
@@ -181,9 +192,14 @@ export function useCardSpendReconciler(params: {
 
       if (shouldRetry) {
         queueMicrotask(() => {
-          setRetryTick((tick) => tick + 1);
+          if (!cancelled) {
+            setRetryTick((tick) => tick + 1);
+          }
         });
       }
     })();
+    return () => {
+      cancelled = true;
+    };
   }, [enabled, economyRevision, pendingQuestions, retryTick, sessionId]);
 }
