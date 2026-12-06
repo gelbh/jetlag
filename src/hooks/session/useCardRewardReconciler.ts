@@ -197,6 +197,5 @@ export function useCardRewardReconciler(params: {
         });
       }
     })();
-    // economyRevision clears waitingPickRef and retriggers after the hand moves.
   }, [enabled, economyRevision, pendingQuestions, retryTick, sessionId]);
 }
