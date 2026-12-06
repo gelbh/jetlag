@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { generateHealSecret, hashHealSecret } from "./healSecret";
 
-// Same vector as functions/test/memberProofs.test.mjs.
+// Same vector as functions/test/session/memberProofs.test.mjs.
 const ABC_SHA256 = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad";
 
 describe("healSecret", () => {

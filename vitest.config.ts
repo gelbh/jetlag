@@ -1,6 +1,10 @@
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import wasm from "vite-plugin-wasm";
 import { defineConfig } from "vitest/config";
 import { optionalKernelWasmPkg } from "./vite.optional-kernel-wasm-pkg";
+
+const rootPackageJson = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "package.json");
 
 export default defineConfig({
   test: {
@@ -10,7 +14,7 @@ export default defineConfig({
       "**/vitest.shared.ts",
       "**/vite.resolve-shared.ts",
       "**/vite.config.ts",
-      "**/package.json",
+      rootPackageJson,
       "**/src/test/setup.ts",
     ],
     coverage: {

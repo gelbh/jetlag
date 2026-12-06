@@ -1,7 +1,15 @@
 {
   "functions": {
     "source": "functions",
-    "runtime": "nodejs24"
+    "runtime": "nodejs24",
+    "ignore": [
+      ".git",
+      ".runtimeconfig.json",
+      "firebase-debug.log",
+      "firebase-debug.*.log",
+      "node_modules",
+      "test"
+    ]
   },
   "firestore": {
     "rules": "firestore.rules",
