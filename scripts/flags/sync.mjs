@@ -22,6 +22,7 @@ import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 import { ensureAllLocalInitialOverridePngs, PACK_FLAG_OVERRIDES } from "./local-initial-packs.mjs";
 import { LOCAL_OVERRIDE_CATALOG } from "./local-override-catalog.mjs";
+import { regionFlagDestPath, regionFlagPublicSrc } from "./packPaths.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, "../..");
@@ -538,9 +539,9 @@ async function finalizePng(srcPath, destPath, presentation) {
     .toFile(destPath);
 }
 
-async function writeAsset(assets, segmentId, { alt, source, identity, presentation, destPath }) {
+async function writeAsset(assets, segmentId, { alt, source, identity, presentation }) {
   assets[segmentId] = {
-    src: `/region-flags/${path.basename(destPath)}`,
+    src: regionFlagPublicSrc(segmentId),
     alt,
     source,
     identity,
@@ -551,7 +552,8 @@ async function writeAsset(assets, segmentId, { alt, source, identity, presentati
 async function applyLocalOverrideEntries(assets, entries, srcRoot) {
   for (const [segmentId, { file, alt, identity, presentation }] of Object.entries(entries)) {
     const srcPath = path.join(srcRoot, file);
-    const dest = path.join(outDir, file);
+    const dest = regionFlagDestPath(outDir, segmentId);
+    await mkdir(path.dirname(dest), { recursive: true });
     process.stdout.write(`Local ${segmentId} ← ${file}… `);
     try {
       await finalizePng(srcPath, dest, presentation);
@@ -560,7 +562,6 @@ async function applyLocalOverrideEntries(assets, entries, srcRoot) {
         source: `local:${file}`,
         identity,
         presentation,
-        destPath: dest,
       });
       console.log("ok");
     } catch (error) {
@@ -578,7 +579,8 @@ async function main() {
 
   for (const [segmentId, { code, alt }] of Object.entries(FLAGCDN)) {
     const file = `${segmentId}.png`;
-    const dest = path.join(outDir, file);
+    const dest = regionFlagDestPath(outDir, segmentId);
+    await mkdir(path.dirname(dest), { recursive: true });
     const tmp = path.join(outDir, `${segmentId}.src.bin`);
     const url = `https://flagcdn.com/w80/${code}.png`;
     process.stdout.write(`FlagCDN ${segmentId} ← ${code}… `);
@@ -590,7 +592,6 @@ async function main() {
       source: `flagcdn:${code}`,
       identity: `flagcdn:${code}`,
       presentation: "flag",
-      destPath: dest,
     });
     console.log("ok");
   }
@@ -608,7 +609,8 @@ async function main() {
     const prop = hit?.flag ? "P41" : hit?.arms ? "P94" : "commons";
     const presentation = prop === "P94" ? "cutout" : "flag";
     const file = `${segmentId}.png`;
-    const dest = path.join(outDir, file);
+    const dest = regionFlagDestPath(outDir, segmentId);
+    await mkdir(path.dirname(dest), { recursive: true });
     const tmp = path.join(outDir, `${segmentId}.src.bin`);
     const url = commonsThumbUrl(imageUrl, 256);
     process.stdout.write(`RegionOrg ${segmentId} ← ${prop}… `);
@@ -621,7 +623,6 @@ async function main() {
         source: `wikidata:${qid}:${prop}`,
         identity: commonsIdentity(imageUrl),
         presentation,
-        destPath: dest,
       });
       console.log("ok");
     } catch (error) {
@@ -640,7 +641,8 @@ async function main() {
     const prop = hit.flag ? "P41" : "P94";
     const presentation = prop === "P94" ? "cutout" : "flag";
     const file = `${segmentId}.png`;
-    const dest = path.join(outDir, file);
+    const dest = regionFlagDestPath(outDir, segmentId);
+    await mkdir(path.dirname(dest), { recursive: true });
     const tmp = path.join(outDir, `${segmentId}.src.bin`);
     const url = commonsThumbUrl(imageUrl, 256);
     process.stdout.write(`Wikidata ${segmentId} ← ${prop}… `);
@@ -653,7 +655,6 @@ async function main() {
         source: `wikidata:${qid}:${prop}`,
         identity: commonsIdentity(imageUrl),
         presentation,
-        destPath: dest,
       });
       console.log("ok");
     } catch (error) {
@@ -665,7 +666,8 @@ async function main() {
   for (const [segmentId, { commonsFile, alt }] of Object.entries(COMMONS_FLAGS)) {
     const imageUrl = `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(commonsFile)}`;
     const file = `${segmentId}.png`;
-    const dest = path.join(outDir, file);
+    const dest = regionFlagDestPath(outDir, segmentId);
+    await mkdir(path.dirname(dest), { recursive: true });
     const tmp = path.join(outDir, `${segmentId}.src.bin`);
     const url = commonsThumbUrl(imageUrl, 256);
     process.stdout.write(`Commons ${segmentId} ← ${commonsFile}… `);
@@ -678,7 +680,6 @@ async function main() {
         source: `commons:${commonsFile}`,
         identity: commonsIdentity(imageUrl),
         presentation: "flag",
-        destPath: dest,
       });
       console.log("ok");
     } catch (error) {
@@ -690,7 +691,8 @@ async function main() {
   for (const [segmentId, { jpg, alt }] of Object.entries(OSAKA_WARD_FLOWERS)) {
     const url = `${OSAKA_WARD_FLOWERS_BASE}/${jpg}`;
     const file = `${segmentId}.png`;
-    const dest = path.join(outDir, file);
+    const dest = regionFlagDestPath(outDir, segmentId);
+    await mkdir(path.dirname(dest), { recursive: true });
     const tmp = path.join(outDir, `${segmentId}.src.jpg`);
     process.stdout.write(`OsakaFlower ${segmentId} ← ${jpg}… `);
     try {
@@ -702,7 +704,6 @@ async function main() {
         source: `osaka-ward-flower:${jpg}`,
         identity: `osaka-ward-flower:${jpg}`,
         presentation: "cutout",
-        destPath: dest,
       });
       console.log("ok");
     } catch (error) {
