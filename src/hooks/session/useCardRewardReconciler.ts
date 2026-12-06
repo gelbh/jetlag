@@ -59,11 +59,8 @@ export function useCardRewardReconciler(params: {
   } = params;
 
   const applyRef = useRef(applyAnswerReward);
-  applyRef.current = applyAnswerReward;
   const onGrantedRef = useRef(onGranted);
-  onGrantedRef.current = onGranted;
   const onExhaustedRef = useRef(onExhausted);
-  onExhaustedRef.current = onExhausted;
 
   const markedRef = useRef(new Set<string>());
   const exhaustedRef = useRef(new Set<string>());
@@ -74,7 +71,16 @@ export function useCardRewardReconciler(params: {
   const economyRevisionRef = useRef(economyRevision);
   const [retryTick, setRetryTick] = useState(0);
 
-  if (sessionRef.current !== sessionId) {
+  useEffect(() => {
+    applyRef.current = applyAnswerReward;
+    onGrantedRef.current = onGranted;
+    onExhaustedRef.current = onExhausted;
+  });
+
+  useEffect(() => {
+    if (sessionRef.current === sessionId) {
+      return;
+    }
     sessionRef.current = sessionId;
     markedRef.current.clear();
     exhaustedRef.current.clear();
@@ -82,14 +88,17 @@ export function useCardRewardReconciler(params: {
     attemptsRef.current.clear();
     // Do not clear inFlightRef: an in-flight claim must see the session change
     // after await and skip apply into the new session's economy.
-  }
+  }, [sessionId]);
 
-  if (economyRevisionRef.current !== economyRevision) {
+  useEffect(() => {
+    if (economyRevisionRef.current === economyRevision) {
+      return;
+    }
     economyRevisionRef.current = economyRevision;
     waitingPickRef.current.clear();
     // Transient claim/apply failures may clear after the hand moves.
     exhaustedRef.current.clear();
-  }
+  }, [economyRevision]);
 
   useEffect(() => {
     if (!enabled || !sessionId) {
@@ -130,65 +139,64 @@ export function useCardRewardReconciler(params: {
         }
         inFlightRef.current.add(question.id);
         const claimSessionId = sessionId;
+        // Claim first so a reload cannot double-draw if apply succeeds and a
+        // later marker write would have failed.
         try {
-          // Claim first so a reload cannot double-draw if apply succeeds and a
-          // later marker write would have failed.
-          try {
-            await updatePendingQuestion(claimSessionId, question.id, { cardReward: "granted" });
-          } catch (error) {
-            if (recordFailure(question.id, error)) {
-              shouldRetry = true;
-            }
-            continue;
-          }
-
-          if (sessionRef.current !== claimSessionId) {
-            await revertCardRewardOwed(claimSessionId, question.id);
-            continue;
-          }
-
-          let result: AnswerRewardResult;
-          try {
-            result = await applyRef.current(
-              question.toolType,
-              question.cardDraw,
-              question.cardKeep,
-            );
-          } catch (error) {
-            await revertCardRewardOwed(claimSessionId, question.id);
-            if (recordFailure(question.id, error)) {
-              shouldRetry = true;
-            }
-            continue;
-          }
-
-          if (sessionRef.current !== claimSessionId) {
-            await revertCardRewardOwed(claimSessionId, question.id);
-            continue;
-          }
-
-          if (result?.granted === false) {
-            waitingPickRef.current.add(question.id);
-            await revertCardRewardOwed(claimSessionId, question.id);
-            continue;
-          }
-
-          if (!result?.granted) {
-            await revertCardRewardOwed(claimSessionId, question.id);
-            if (recordFailure(question.id, new Error("card reward reconcile missed"))) {
-              shouldRetry = true;
-            }
-            continue;
-          }
-
-          markedRef.current.add(question.id);
-          onGrantedRef.current({
-            questionId: question.id,
-            needsPick: result.needsPick,
-          });
-        } finally {
+          await updatePendingQuestion(claimSessionId, question.id, { cardReward: "granted" });
+        } catch (error) {
           inFlightRef.current.delete(question.id);
+          if (recordFailure(question.id, error)) {
+            shouldRetry = true;
+          }
+          continue;
         }
+
+        if (sessionRef.current !== claimSessionId) {
+          await revertCardRewardOwed(claimSessionId, question.id);
+          inFlightRef.current.delete(question.id);
+          continue;
+        }
+
+        let result: AnswerRewardResult;
+        try {
+          result = await applyRef.current(question.toolType, question.cardDraw, question.cardKeep);
+        } catch (error) {
+          await revertCardRewardOwed(claimSessionId, question.id);
+          inFlightRef.current.delete(question.id);
+          if (recordFailure(question.id, error)) {
+            shouldRetry = true;
+          }
+          continue;
+        }
+
+        if (sessionRef.current !== claimSessionId) {
+          await revertCardRewardOwed(claimSessionId, question.id);
+          inFlightRef.current.delete(question.id);
+          continue;
+        }
+
+        if (result?.granted === false) {
+          waitingPickRef.current.add(question.id);
+          await revertCardRewardOwed(claimSessionId, question.id);
+          inFlightRef.current.delete(question.id);
+          continue;
+        }
+
+        if (!result?.granted) {
+          await revertCardRewardOwed(claimSessionId, question.id);
+          inFlightRef.current.delete(question.id);
+          if (recordFailure(question.id, new Error("card reward reconcile missed"))) {
+            shouldRetry = true;
+          }
+          continue;
+        }
+
+        markedRef.current.add(question.id);
+        onGrantedRef.current({
+          questionId: question.id,
+          needsPick: result.needsPick,
+        });
+        inFlightRef.current.delete(question.id);
       }
 
       if (shouldRetry) {
