@@ -20,7 +20,14 @@ vi.mock("./sessions/listenError", () => ({
   handleFirestoreListenError,
 }));
 
-import { subscribeBoardEconomyState } from "./boardEconomy";
+import { createInitialBoardEconomyState } from "../../domain/boardEconomy";
+import {
+  appendSpentQuestionId,
+  deserializeBoardEconomyState,
+  SPENT_QUESTION_IDS_MAX,
+  serializeBoardEconomyState,
+  subscribeBoardEconomyState,
+} from "./boardEconomy";
 
 describe("subscribeBoardEconomyState", () => {
   beforeEach(() => {
@@ -44,5 +51,26 @@ describe("subscribeBoardEconomyState", () => {
     expect(handleFirestoreListenError).toHaveBeenCalledExactlyOnceWith(boom, onError, {
       firestoreOp: "subscribe:boardEconomyState",
     });
+  });
+});
+
+describe("board economy spentQuestionIds", () => {
+  it("round-trips spent ids and trims an oversize list to the cap", () => {
+    const ids = Array.from({ length: SPENT_QUESTION_IDS_MAX }, (_, index) => `pq-${index}`);
+    const state = { ...createInitialBoardEconomyState("spent-ids"), spentQuestionIds: ids };
+    const serialized = serializeBoardEconomyState(state);
+
+    expect(serialized.spentQuestionIds).toEqual(ids);
+    expect(deserializeBoardEconomyState(serialized)?.spentQuestionIds).toEqual(ids);
+
+    const oversize = [...ids, "pq-extra"];
+    expect(
+      deserializeBoardEconomyState({ ...serialized, spentQuestionIds: oversize })?.spentQuestionIds,
+    ).toEqual(oversize.slice(-SPENT_QUESTION_IDS_MAX));
+    expect(appendSpentQuestionId(ids, "pq-new")).toEqual([...ids.slice(1), "pq-new"]);
+    expect(
+      deserializeBoardEconomyState({ ...serialized, spentQuestionIds: undefined })
+        ?.spentQuestionIds,
+    ).toEqual([]);
   });
 });

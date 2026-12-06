@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ANALYTICS_EVENTS, track } from "@/services/core/analytics/analytics";
 import { commitWrite } from "@/services/firestore/commitWrite";
 import {
   advanceUntilInteractivePick,
+  appendSpentQuestionId,
   type BoardEconomyState,
   beginSequentialRewardPick,
   continueSequentialRewardPick,
@@ -36,24 +37,35 @@ export function useBoardEconomy(params: {
   const roundSeed = seed ? `${seed}:${roundNumber}` : null;
   const [state, setState] = useState<BoardEconomyState | null>(null);
   const [ready, setReady] = useState(false);
+  const stateRef = useRef<BoardEconomyState | null>(null);
+  const spendBlockReasonRef = useRef<"transient" | "hard" | null>(null);
 
   useEffect(() => {
+    stateRef.current = null;
+    // react-doctor-disable-next-line react-hooks-js/set-state-in-effect -- drop prior session/round cache before subscribe
+    setState(null);
+    // react-doctor-disable-next-line react-hooks-js/set-state-in-effect -- ready tracks the same scope clear
+    setReady(false);
     if (!enabled || !sessionId || !roundSeed) {
-      setState(null);
-      setReady(false);
       return;
     }
     let unsub: (() => void) | undefined;
     let cancelled = false;
+    const scopeSessionId = sessionId;
+    const scopeRoundSeed = roundSeed;
     void (async () => {
       try {
-        await ensureBoardEconomyState(sessionId, roundSeed);
+        await ensureBoardEconomyState(scopeSessionId, scopeRoundSeed);
         if (cancelled) {
           return;
         }
         unsub = subscribeBoardEconomyState(
-          sessionId,
+          scopeSessionId,
           (next) => {
+            if (cancelled) {
+              return;
+            }
+            stateRef.current = next;
             setState(next);
             setReady(true);
           },
@@ -82,6 +94,7 @@ export function useBoardEconomy(params: {
       if (!sessionId || !enabled) {
         return;
       }
+      stateRef.current = next;
       setState(next);
       commitWrite("economy.update", () => writeBoardEconomyState(sessionId, next));
     },
@@ -135,23 +148,53 @@ export function useBoardEconomy(params: {
     [enabled, persist, roundSeed, sessionId],
   );
 
-  /** Reads the stored state: callers play this after the question write lands. */
-  const playQuestionCard = useCallback(
-    async (powerUpId: QuestionPowerUpId): Promise<void> => {
+  const spendQuestionCard = useCallback(
+    async (
+      kind: QuestionPowerUpId,
+      questionId: string,
+    ): Promise<"spent" | "absent" | "blocked"> => {
       if (!enabled || !sessionId || !roundSeed) {
-        return;
+        spendBlockReasonRef.current = "hard";
+        return "blocked";
       }
-      const current = await ensureBoardEconomyState(sessionId, roundSeed);
+      const current = stateRef.current;
+      if (!ready || !current) {
+        spendBlockReasonRef.current = "transient";
+        return "blocked";
+      }
+      if (current.pendingPick) {
+        spendBlockReasonRef.current = "transient";
+        return "blocked";
+      }
+      const spentIds = current.spentQuestionIds ?? [];
+      if (spentIds.includes(questionId)) {
+        return "absent";
+      }
       const card = current.hand.find(
-        (entry) => entry.def.kind === "powerUp" && entry.def.id === powerUpId,
+        (entry) => entry.def.kind === "powerUp" && entry.def.id === kind,
       );
-      if (!card || current.pendingPick) {
-        return;
+      if (!card) {
+        return "absent";
       }
-      persistPlay(current, playQuestionPowerUp(current, powerUpId), card.instanceId);
+      const played = playQuestionPowerUp(current, kind);
+      if (played === current) {
+        return "absent";
+      }
+      const next = {
+        ...played,
+        spentQuestionIds: appendSpentQuestionId(spentIds, questionId),
+      };
+      persistPlay(current, next, card.instanceId);
+      return "spent";
     },
-    [enabled, persistPlay, roundSeed, sessionId],
+    [enabled, persistPlay, ready, roundSeed, sessionId],
   );
+
+  const readSpendBlockReason = useCallback((): "transient" | "hard" | null => {
+    const reason = spendBlockReasonRef.current;
+    spendBlockReasonRef.current = null;
+    return reason;
+  }, []);
 
   const confirmDrawPick = useCallback(
     async (keepInstanceIds: readonly string[]): Promise<boolean> => {
@@ -242,7 +285,8 @@ export function useBoardEconomy(params: {
     mustDiscard: state ? enforceHandLimit(state.hand, state.handLimit).mustDiscard : 0,
     heldQuestionCards: state ? heldQuestionPowerUps(state.hand) : [],
     applyAnswerReward,
-    playQuestionCard,
+    spendQuestionCard,
+    readSpendBlockReason,
     confirmDrawPick,
     discardCards,
     runExpandHand,

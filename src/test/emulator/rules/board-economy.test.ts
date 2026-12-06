@@ -318,4 +318,47 @@ describe("firestore.rules — boardEconomyEnabled host gate", () => {
         .get(),
     );
   });
+
+  async function enabledHiderEconomy(sessionId: string) {
+    const host = rules.testEnv.authenticatedContext("host-1");
+    await host
+      .firestore()
+      .collection("sessions")
+      .doc(sessionId)
+      .set(
+        sessionPayload("host-1", {
+          memberRoles: { "host-1": "hider" },
+          boardEconomyEnabled: true,
+        }),
+      );
+    return host
+      .firestore()
+      .collection("sessions")
+      .doc(sessionId)
+      .collection("boardEconomy")
+      .doc("state");
+  }
+
+  function economyDoc(spentQuestionIds?: string[]) {
+    return {
+      deck: [],
+      hand: [],
+      discard: [],
+      handLimit: 6,
+      activeCurses: [],
+      updatedAt: "2026-01-01T00:00:00.000Z",
+      ...(spentQuestionIds ? { spentQuestionIds } : {}),
+    };
+  }
+
+  it("allows spentQuestionIds at the cap and denies a longer list", async () => {
+    const under = await enabledHiderEconomy("session-be-spent-ok");
+    await assertSucceeds(
+      under.set(economyDoc(Array.from({ length: 64 }, (_, index) => `pq-${index}`))),
+    );
+    const over = await enabledHiderEconomy("session-be-spent-over");
+    await assertFails(
+      over.set(economyDoc(Array.from({ length: 65 }, (_, index) => `pq-${index}`))),
+    );
+  });
 });

@@ -74,6 +74,7 @@ export function createInitialBoardEconomyState(seed: string): BoardEconomyState 
     handLimit: DEFAULT_HAND_LIMIT,
     activeCurses: [],
     pendingPick: null,
+    spentQuestionIds: [],
   };
 }
 

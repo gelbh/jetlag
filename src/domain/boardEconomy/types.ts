@@ -69,9 +69,32 @@ export interface BoardEconomyState {
   handLimit: number;
   activeCurses: ActiveCurseState[];
   pendingPick: PendingPickState | null;
+  spentQuestionIds: string[];
 }
 
 export const DEFAULT_HAND_LIMIT = 6;
+
+export const SPENT_QUESTION_IDS_MAX = 64;
+
+export function normalizeSpentQuestionIds(value: unknown): string[] {
+  if (!Array.isArray(value)) {
+    return [];
+  }
+  const ids: string[] = [];
+  for (const entry of value) {
+    if (typeof entry === "string" && entry.length > 0) {
+      ids.push(entry);
+    }
+  }
+  return ids.slice(-SPENT_QUESTION_IDS_MAX);
+}
+
+export function appendSpentQuestionId(ids: readonly string[], questionId: string): string[] {
+  if (ids.includes(questionId)) {
+    return [...ids];
+  }
+  return [...ids, questionId].slice(-SPENT_QUESTION_IDS_MAX);
+}
 
 export function timeBonusMinutesForGameSize(
   durations: TimeBonusDurations,

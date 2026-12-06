@@ -5,6 +5,8 @@ import type { LatLngTuple } from "@/domain/geometry/gameArea/geometry";
 import { buildThermometerLineGeometry } from "@/domain/questions";
 import { VETO_ANSWER, VETO_SELECTED_REPLY } from "@/domain/questions/questionPowerUps";
 import {
+  type CardSpendKind,
+  type CardSpendStatus,
   createMessageId,
   createPendingQuestionId,
   type GameReplyOption,
@@ -36,6 +38,19 @@ import {
 } from "@/services/session/chrome/emitSessionActivity";
 
 type QuestionCancelCard = "veto" | "randomize";
+
+function cardSpendStamp(options: { card?: QuestionCancelCard; boardEconomyEnabled?: boolean }): {
+  cardSpend?: CardSpendStatus;
+  cardSpendKind?: CardSpendKind;
+} {
+  if (options.card !== "veto" && options.card !== "randomize") {
+    return {};
+  }
+  if (!options.boardEconomyEnabled) {
+    return { cardSpend: "skipped" };
+  }
+  return { cardSpend: "owed", cardSpendKind: options.card };
+}
 
 function cardRewardForAnswer(options?: {
   toolType?: PendingQuestionToolType;
@@ -82,16 +97,19 @@ function commitQuestionCancel(options: {
   notice: string;
   card?: QuestionCancelCard;
   randomizedTo?: RandomizedTo;
+  boardEconomyEnabled?: boolean;
 }): { acknowledged: Promise<void> } {
   const isVeto = options.card === "veto";
+  const spend = cardSpendStamp(options);
   return commitWrite("question.cancel", () =>
     writePendingQuestionUpdateBatch(options.sessionId, {
       questionId: options.pendingQuestionId,
       questionPatch: isVeto
-        ? { status: "cancelled", answer: VETO_ANSWER }
+        ? { status: "cancelled", answer: VETO_ANSWER, ...spend }
         : {
             status: "cancelled",
             ...(options.randomizedTo ? { randomizedTo: options.randomizedTo } : {}),
+            ...spend,
           },
       gameMessage: {
         id: options.messageId,
@@ -352,6 +370,7 @@ export function usePendingQuestionActions() {
       notice: string;
       card?: QuestionCancelCard;
       randomizedTo?: RandomizedTo;
+      boardEconomyEnabled?: boolean;
     }) => commitQuestionCancel({ ...options, senderRole: "hider" }),
     [],
   );

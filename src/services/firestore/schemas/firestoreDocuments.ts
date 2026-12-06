@@ -157,6 +157,9 @@ export const pendingQuestionDocumentSchema = z
     cardKeep: z.number().finite().optional(),
     /** Filtered in the deserializer so an unknown marker never drops the question. */
     cardReward: z.unknown().optional(),
+    /** Filtered in the deserializer so an unknown marker never drops the question. */
+    cardSpend: z.unknown().optional(),
+    cardSpendKind: z.unknown().optional(),
     /** Validated in the deserializer so a malformed roll never fails the whole document. */
     randomizedTo: z.unknown().optional(),
   })

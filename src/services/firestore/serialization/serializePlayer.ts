@@ -120,6 +120,8 @@ export function buildPendingQuestionDocument(
     cardDraw: question.cardDraw,
     cardKeep: question.cardKeep,
     cardReward: question.cardReward,
+    cardSpend: question.cardSpend,
+    cardSpendKind: question.cardSpendKind,
   }) as Record<string, unknown>;
   assertNoNestedArrays(payload);
   return payload;
@@ -127,6 +129,20 @@ export function buildPendingQuestionDocument(
 
 function deserializeCardReward(value: unknown): PendingQuestionRecord["cardReward"] {
   if (value === "owed" || value === "granted" || value === "skipped") {
+    return value;
+  }
+  return undefined;
+}
+
+function deserializeCardSpend(value: unknown): PendingQuestionRecord["cardSpend"] {
+  if (value === "owed" || value === "granted" || value === "skipped") {
+    return value;
+  }
+  return undefined;
+}
+
+function deserializeCardSpendKind(value: unknown): PendingQuestionRecord["cardSpendKind"] {
+  if (value === "veto" || value === "randomize") {
     return value;
   }
   return undefined;
@@ -191,6 +207,8 @@ export function deserializePendingQuestionFromFirestore(
     cardDraw: typeof document.cardDraw === "number" ? document.cardDraw : undefined,
     cardKeep: typeof document.cardKeep === "number" ? document.cardKeep : undefined,
     cardReward: deserializeCardReward(document.cardReward),
+    cardSpend: deserializeCardSpend(document.cardSpend),
+    cardSpendKind: deserializeCardSpendKind(document.cardSpendKind),
     randomizedTo: deserializeRandomizedTo(document.randomizedTo),
   };
 }

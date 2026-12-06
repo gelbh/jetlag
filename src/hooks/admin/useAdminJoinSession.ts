@@ -3,6 +3,7 @@ import { resolvePlayerRole } from "../../domain/session/players/playerRole";
 import type { AdminSessionSummary } from "../../services/admin/adminSessions";
 import { setPremiumApiContext } from "../../services/core/auth/premiumApiContext";
 import { joinRemoteSessionByCode } from "../../services/firestore/firestoreAnnotations";
+import { JOIN_UNREAD_MESSAGE } from "../../services/firestore/sessions/join";
 import { useSessionStore } from "../../state/sessionStore";
 import { usePermanentAuthUser } from "../billing/usePermanentAuthUser";
 import { useAppNavigate } from "../navigation/useAppNavigate";
@@ -47,6 +48,11 @@ export function useAdminJoinSession(options: UseAdminJoinSessionOptions = {}) {
 
         if (result.status === "incompatible") {
           setError("Your app version is older than the host's.");
+          return false;
+        }
+
+        if (result.status === "unread") {
+          setError(JOIN_UNREAD_MESSAGE);
           return false;
         }
 

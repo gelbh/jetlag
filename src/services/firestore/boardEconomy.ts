@@ -1,9 +1,18 @@
 import { doc, getDoc, onSnapshot, setDoc, type Unsubscribe, updateDoc } from "firebase/firestore";
 import type { BoardEconomyState } from "../../domain/boardEconomy";
-import { createInitialBoardEconomyState } from "../../domain/boardEconomy";
+import {
+  createInitialBoardEconomyState,
+  normalizeSpentQuestionIds,
+} from "../../domain/boardEconomy";
 import { getFirestoreDb } from "../core/firebase/firebase";
 import { commitWrite } from "./commitWrite";
 import { handleFirestoreListenError } from "./sessions/listenError";
+
+export {
+  appendSpentQuestionId,
+  normalizeSpentQuestionIds,
+  SPENT_QUESTION_IDS_MAX,
+} from "../../domain/boardEconomy";
 
 const STATE_DOC = "state";
 
@@ -19,6 +28,7 @@ export function serializeBoardEconomyState(state: BoardEconomyState): Record<str
     handLimit: state.handLimit,
     activeCurses: state.activeCurses,
     pendingPick: state.pendingPick,
+    spentQuestionIds: normalizeSpentQuestionIds(state.spentQuestionIds),
     updatedAt: new Date().toISOString(),
   };
 }
@@ -89,6 +99,7 @@ export function deserializeBoardEconomyState(
     handLimit: data.handLimit,
     activeCurses: data.activeCurses as BoardEconomyState["activeCurses"],
     pendingPick,
+    spentQuestionIds: normalizeSpentQuestionIds(data.spentQuestionIds),
   };
 }
 

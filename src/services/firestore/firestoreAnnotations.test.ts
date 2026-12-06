@@ -186,7 +186,7 @@ describe("joinRemoteSessionByCode without initial read", () => {
     );
   });
 
-  it("falls back to join preview when post-membership re-read fails", async () => {
+  it("returns unread when post-membership re-read fails", async () => {
     getDoc
       .mockResolvedValueOnce({
         exists: () => true,
@@ -202,16 +202,12 @@ describe("joinRemoteSessionByCode without initial read", () => {
       .mockRejectedValueOnce(
         new FirebaseError("permission-denied", "Missing or insufficient permissions."),
       );
-    getDocFromServer.mockRejectedValueOnce(new Error("re-read failed"));
+    getDocFromServer.mockRejectedValue(new Error("re-read failed"));
 
     const result = await joinRemoteSessionByCode("ABCD", "admin-1", "admin", "0.8.2");
 
-    expect(result.status).toBe("joined");
-    if (result.status !== "joined") {
-      return;
-    }
-
-    expect(isPlaceholderGameArea(result.session.gameArea)).toBe(true);
+    expect(result).toEqual({ status: "unread" });
+    expect(getDocFromServer).toHaveBeenCalledTimes(3);
   });
 
   it("retries once after forced token refresh on permission-denied", async () => {
@@ -243,6 +239,12 @@ describe("joinRemoteSessionByCode without initial read", () => {
       id: "session-1",
       data: () => ({
         code: "ABCD",
+        gameArea: {
+          south: 53.3,
+          west: -6.3,
+          north: 53.4,
+          east: -6.2,
+        },
         hostUid: "host-1",
         createdAt: "2026-05-14T00:00:00.000Z",
         memberUids: ["host-1", "admin-1"],

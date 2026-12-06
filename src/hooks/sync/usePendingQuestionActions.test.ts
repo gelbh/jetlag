@@ -483,7 +483,7 @@ describe("usePendingQuestionActions", () => {
     expect(commitWriteMock).toHaveBeenCalledWith("question.cancel", expect.any(Function));
     expect(firestoreMocks.writePendingQuestionUpdateBatch).toHaveBeenCalledWith("session-1", {
       questionId: "pq-1",
-      questionPatch: { status: "cancelled", answer: { kind: "veto" } },
+      questionPatch: { status: "cancelled", answer: { kind: "veto" }, cardSpend: "skipped" },
       gameMessage: {
         id: "msg-1",
         patch: { status: "cancelled", selectedReply: "veto" },
@@ -513,7 +513,7 @@ describe("usePendingQuestionActions", () => {
 
     expect(firestoreMocks.writePendingQuestionUpdateBatch).toHaveBeenCalledWith("session-1", {
       questionId: "pq-1",
-      questionPatch: { status: "cancelled" },
+      questionPatch: { status: "cancelled", cardSpend: "skipped" },
       gameMessage: { id: "msg-1", patch: { status: "cancelled" } },
       newMessage: expect.objectContaining({ text: "Hider played Randomize." }),
     });
@@ -539,9 +539,86 @@ describe("usePendingQuestionActions", () => {
       questionPatch: {
         status: "cancelled",
         randomizedTo: { optionKey: 1609.344, label: "1 mi" },
+        cardSpend: "skipped",
       },
       gameMessage: { id: "msg-1", patch: { status: "cancelled" } },
       newMessage: expect.objectContaining({ text: "Hider played Randomize." }),
     });
+  });
+
+  it("stamps cardSpend owed and kind when board economy is on", () => {
+    const { result } = renderHook(() => usePendingQuestionActions());
+
+    act(() => {
+      result.current.cancelPendingQuestionWithCard({
+        sessionId: "session-1",
+        pendingQuestionId: "pq-1",
+        messageId: "msg-1",
+        senderUid: "hider-1",
+        notice: "Hider played Veto.",
+        card: "veto",
+        boardEconomyEnabled: true,
+      });
+    });
+
+    expect(firestoreMocks.writePendingQuestionUpdateBatch).toHaveBeenCalledWith(
+      "session-1",
+      expect.objectContaining({
+        questionPatch: expect.objectContaining({
+          status: "cancelled",
+          answer: { kind: "veto" },
+          cardSpend: "owed",
+          cardSpendKind: "veto",
+        }),
+      }),
+    );
+
+    act(() => {
+      result.current.cancelPendingQuestionWithCard({
+        sessionId: "session-1",
+        pendingQuestionId: "pq-2",
+        messageId: "msg-2",
+        senderUid: "hider-1",
+        notice: "Hider played Randomize.",
+        card: "randomize",
+        boardEconomyEnabled: true,
+        randomizedTo: { optionKey: "airport", label: "Airport" },
+      });
+    });
+
+    expect(firestoreMocks.writePendingQuestionUpdateBatch).toHaveBeenCalledWith(
+      "session-1",
+      expect.objectContaining({
+        questionId: "pq-2",
+        questionPatch: {
+          status: "cancelled",
+          randomizedTo: { optionKey: "airport", label: "Airport" },
+          cardSpend: "owed",
+          cardSpendKind: "randomize",
+        },
+      }),
+    );
+  });
+
+  it("omits the cardSpend stamp when economy is on but no card was played", () => {
+    const { result } = renderHook(() => usePendingQuestionActions());
+
+    act(() => {
+      result.current.cancelPendingQuestionWithCard({
+        sessionId: "session-1",
+        pendingQuestionId: "pq-1",
+        messageId: "msg-1",
+        senderUid: "hider-1",
+        notice: "Question cancelled.",
+        boardEconomyEnabled: true,
+      });
+    });
+
+    expect(firestoreMocks.writePendingQuestionUpdateBatch).toHaveBeenCalledWith(
+      "session-1",
+      expect.objectContaining({
+        questionPatch: { status: "cancelled" },
+      }),
+    );
   });
 });

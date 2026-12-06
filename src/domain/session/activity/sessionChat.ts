@@ -11,6 +11,10 @@ export type PendingQuestionStatus = "walking" | "pending" | "answered" | "resolv
 
 export type CardRewardStatus = "owed" | "granted" | "skipped";
 
+export type CardSpendStatus = "owed" | "granted" | "skipped";
+
+export type CardSpendKind = "veto" | "randomize";
+
 export interface GameReplyOption {
   id: string;
   label: string;
@@ -64,6 +68,8 @@ export interface PendingQuestionRecord {
   cardDraw?: number;
   cardKeep?: number;
   cardReward?: CardRewardStatus;
+  cardSpend?: CardSpendStatus;
+  cardSpendKind?: CardSpendKind;
   randomizedTo?: RandomizedTo;
   /** View-only: local write not yet acked by the server. Never serialized. */
   pendingSync?: boolean;
