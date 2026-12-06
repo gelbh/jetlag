@@ -3,7 +3,9 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { PendingQuestionRecord } from "../../domain/session/activity/sessionChat";
 import { CARD_REWARD_ATTEMPT_BUDGET, useCardRewardReconciler } from "./useCardRewardReconciler";
 
-const updatePendingQuestion = vi.hoisted(() => vi.fn(async () => undefined));
+const updatePendingQuestion = vi.hoisted(() =>
+  vi.fn(async (_sessionId?: string, _id?: string, _patch?: { cardReward?: string }) => undefined),
+);
 const captureException = vi.hoisted(() => vi.fn());
 
 vi.mock("@/services/firestore/firestoreSessionExtras", () => ({
@@ -275,7 +277,7 @@ describe("useCardRewardReconciler", () => {
       releaseClaim = resolve;
     });
     updatePendingQuestion.mockImplementation(async (_sessionId, _id, patch) => {
-      if (patch.cardReward === "granted") {
+      if (patch?.cardReward === "granted") {
         await claimGate;
       }
     });
