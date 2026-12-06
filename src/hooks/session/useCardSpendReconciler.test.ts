@@ -211,6 +211,33 @@ describe("useCardSpendReconciler", () => {
     expect(onExhausted).not.toHaveBeenCalled();
   });
 
+  it("retries after economyRevision changes while a grant is still pending", async () => {
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    let grants = 0;
+    updatePendingQuestion.mockImplementation(async () => {
+      grants += 1;
+      await gate;
+      if (grants === 1) {
+        throw new Error("grant rejected");
+      }
+    });
+    const { rerender, spendQuestionCard } = renderReconciler([owedQuestion()]);
+
+    await waitFor(() => expect(spendQuestionCard).toHaveBeenCalledTimes(1));
+    rerender({
+      pendingQuestions: [owedQuestion()],
+      economyRevision: 1,
+      enabled: true,
+      sessionId: "session-1",
+    });
+    release();
+    await waitFor(() => expect(updatePendingQuestion).toHaveBeenCalledTimes(2));
+    expect(spendQuestionCard).toHaveBeenCalledTimes(2);
+  });
+
   it("spends one card when granted fails, then grants on the idempotent retry", async () => {
     const removed = { count: 0 };
     const spent = new Set<string>();

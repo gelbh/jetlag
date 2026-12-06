@@ -95,7 +95,7 @@ describe("firestore.rules — batched question asks", () => {
     );
   });
 
-  it("denies cardSpend fields on create", async () => {
+  it("denies cardSpend and cancel-effect fields on create", async () => {
     const { sessionRef } = await seekerSession();
 
     await assertFails(
@@ -109,6 +109,18 @@ describe("firestore.rules — batched question asks", () => {
         .collection("pendingQuestions")
         .doc("pq-forged-kind")
         .set(questionPayload({ cardSpendKind: "veto" })),
+    );
+    await assertFails(
+      sessionRef
+        .collection("pendingQuestions")
+        .doc("pq-forged-answer")
+        .set(questionPayload({ answer: { kind: "veto" } })),
+    );
+    await assertFails(
+      sessionRef
+        .collection("pendingQuestions")
+        .doc("pq-forged-random")
+        .set(questionPayload({ randomizedTo: { optionKey: "yes", label: "Yes" } })),
     );
   });
 

@@ -108,7 +108,6 @@ export function useCardSpendReconciler(params: {
       return true;
     };
 
-    let cancelled = false;
     void (async () => {
       let shouldRetry = false;
       for (const question of owed) {
@@ -191,15 +190,13 @@ export function useCardSpendReconciler(params: {
       }
 
       if (shouldRetry) {
+        const retrySessionId = sessionId;
         queueMicrotask(() => {
-          if (!cancelled) {
+          if (sessionRef.current === retrySessionId) {
             setRetryTick((tick) => tick + 1);
           }
         });
       }
     })();
-    return () => {
-      cancelled = true;
-    };
   }, [enabled, economyRevision, pendingQuestions, retryTick, sessionId]);
 }

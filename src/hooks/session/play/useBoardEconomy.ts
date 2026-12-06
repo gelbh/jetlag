@@ -42,7 +42,9 @@ export function useBoardEconomy(params: {
 
   useEffect(() => {
     stateRef.current = null;
+    // react-doctor-disable-next-line react-hooks-js/set-state-in-effect -- drop prior session/round cache before subscribe
     setState(null);
+    // react-doctor-disable-next-line react-hooks-js/set-state-in-effect -- ready tracks the same scope clear
     setReady(false);
     if (!enabled || !sessionId || !roundSeed) {
       return;
