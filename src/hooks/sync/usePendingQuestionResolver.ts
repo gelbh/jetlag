@@ -15,7 +15,7 @@ import {
   emitPhotoAnsweredActivity,
   emitQuestionAnsweredActivity,
   isAnnotationQuestionTool,
-} from "../../services/session/emitSessionActivity";
+} from "../../services/session/chrome/emitSessionActivity";
 
 const TERMINAL_WRITE_RETRY_BUDGET = 3;
 

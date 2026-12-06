@@ -1,11 +1,11 @@
-import { APP_VERSION } from "../../domain/device/changelog";
-import type { CastleSiegeTeamRole } from "../../domain/session/castleSiege/teamRole";
-import { JOIN_ERROR_HEAL_PROOF_INVALID } from "../../domain/session/join/joinErrorCopy";
-import { JOIN_ERROR_MARKERS } from "../../domain/session/join/joinErrorMarkers";
-import type { JoinRequestRole } from "../../domain/session/players/joinRequest";
-import type { PlayerRole } from "../../domain/session/players/playerRole";
-import { callWithResilience, isCallableError } from "../core/firebase/callWithResilience";
-import { isFirebaseConfigured } from "../core/firebase/firebase";
+import { APP_VERSION } from "../../../domain/device/changelog";
+import type { CastleSiegeTeamRole } from "../../../domain/session/castleSiege/teamRole";
+import { JOIN_ERROR_HEAL_PROOF_INVALID } from "../../../domain/session/join/joinErrorCopy";
+import { JOIN_ERROR_MARKERS } from "../../../domain/session/join/joinErrorMarkers";
+import type { JoinRequestRole } from "../../../domain/session/players/joinRequest";
+import type { PlayerRole } from "../../../domain/session/players/playerRole";
+import { callWithResilience, isCallableError } from "../../core/firebase/callWithResilience";
+import { isFirebaseConfigured } from "../../core/firebase/firebase";
 
 export type JoinSessionWithRoleResult = {
   sessionId: string;

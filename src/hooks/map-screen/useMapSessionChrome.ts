@@ -18,17 +18,17 @@ import {
   endRemoteSession,
   resetRemoteSession,
 } from "../../services/firestore/firestoreAnnotations";
-import { emitGameEndedActivity } from "../../services/session/emitSessionActivity";
+import { emitGameEndedActivity } from "../../services/session/chrome/emitSessionActivity";
 import {
   isAloneHost,
   leaveRemoteSessionOnDevice,
-} from "../../services/session/leaveRemoteSessionOnDevice";
+} from "../../services/session/lifecycle/leaveRemoteSessionOnDevice";
 import {
   clearSessionLocalArtifacts,
   teardownSessionUiState,
-} from "../../services/session/sessionCleanup";
-import { isExpectedSessionLeaveError } from "../../services/session/sessionLeaveErrors";
-import { endSession } from "../../services/session/sessionLifecycle";
+} from "../../services/session/lifecycle/sessionCleanup";
+import { isExpectedSessionLeaveError } from "../../services/session/lifecycle/sessionLeaveErrors";
+import { endSession } from "../../services/session/lifecycle/sessionLifecycle";
 import { useSessionStore } from "../../state/sessionStore";
 import { useSubmitLock } from "../forms/useSubmitLock";
 import { useSessionExit } from "../session/lifecycle/useSessionExit";

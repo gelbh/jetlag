@@ -8,8 +8,9 @@ import { MapScreen } from "./MapScreen";
 
 const teardownSessionUiState = vi.hoisted(() => vi.fn());
 
-vi.mock("../services/session/sessionCleanup", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("../services/session/sessionCleanup")>();
+vi.mock("../services/session/lifecycle/sessionCleanup", async (importOriginal) => {
+  const actual =
+    await importOriginal<typeof import("../services/session/lifecycle/sessionCleanup")>();
   return {
     ...actual,
     teardownSessionUiState,
@@ -77,7 +78,7 @@ vi.mock("../services/geo/matching/resolveSessionMatchingAreas", async (importOri
   };
 });
 
-vi.mock("../services/session/gameAreaPreload", () => ({
+vi.mock("../services/session/map/gameAreaPreload", () => ({
   preloadGameAreaCaches: vi.fn(),
   preloadGameAreaCachesAsync: vi.fn(async () => undefined),
   gameAreaPreloadKey: () => "test-game-area",

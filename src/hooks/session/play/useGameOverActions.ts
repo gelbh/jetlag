@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useState } from "react";
 import { LOCAL_SESSION_ID, type SessionRecord } from "../../../domain/map/annotations";
 import { ensureAnonymousUser } from "../../../services/core/firebase/firebase";
-import { clearLiveLocationOnLeave } from "../../../services/session/clearLiveLocationOnLeave";
+import { clearLiveLocationOnLeave } from "../../../services/session/lifecycle/clearLiveLocationOnLeave";
+import { teardownSessionUiState } from "../../../services/session/lifecycle/sessionCleanup";
+import { resetSessionForRematch } from "../../../services/session/lifecycle/sessionRematch";
+import { mapRematchError } from "../../../services/session/lifecycle/sessionRematchErrors";
 import {
   allowPlayerLocationPublishes,
   blockPlayerLocationPublishes,
-} from "../../../services/session/playerLocationPublishGate";
-import { teardownSessionUiState } from "../../../services/session/sessionCleanup";
-import { resetSessionForRematch } from "../../../services/session/sessionRematch";
-import { mapRematchError } from "../../../services/session/sessionRematchErrors";
+} from "../../../services/session/sync/playerLocationPublishGate";
 import { useTimerStore } from "../../../state/timerStore";
 import { useSessionExit } from "../lifecycle/useSessionExit";
 import { useGameOver } from "./useGameOver";

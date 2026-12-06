@@ -35,12 +35,12 @@ vi.mock("../../services/firestore/firestoreAnnotations", () => ({
   writeRemoteAnnotationsBatch,
 }));
 
-vi.mock("../../services/session/offlineQueue", () => ({
+vi.mock("../../services/session/sync/offlineQueue", () => ({
   countOfflineQueueForSession: vi.fn(async () => offlineQueue.items.length),
   enqueueOfflineWrites,
 }));
 
-vi.mock("../../services/session/backgroundSync", () => ({
+vi.mock("../../services/session/sync/backgroundSync", () => ({
   registerAnnotationBackgroundSync: vi.fn(async () => undefined),
 }));
 

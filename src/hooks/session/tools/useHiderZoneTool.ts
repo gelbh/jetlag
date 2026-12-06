@@ -9,7 +9,7 @@ import {
 import { HIDER_STATIONS_TASK } from "@/services/core/progress/namedTasks";
 import { commitWrite } from "@/services/firestore/commitWrite";
 import { overpassLoadFromTask } from "@/services/geo/overpass/overpassLoad";
-import { enqueueMoveTimerIntent } from "@/services/session/sessionIntents";
+import { enqueueMoveTimerIntent } from "@/services/session/play/sessionIntents";
 import { expandBoundingBox } from "../../../domain/geometry/gameArea/gameAreaBounds";
 import type { LatLngTuple } from "../../../domain/geometry/gameArea/geometry";
 import { isPointInGameArea } from "../../../domain/geometry/gameArea/geometry";

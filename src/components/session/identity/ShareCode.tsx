@@ -8,7 +8,7 @@ import { trackLazy } from "@/services/core/analytics/lazyTelemetry";
 import {
   buildSessionInviteUrl,
   resolveSessionInviteOrigin,
-} from "@/services/session/sessionInviteUrl";
+} from "@/services/session/chrome/sessionInviteUrl";
 
 interface ShareCodeProps {
   code: string;

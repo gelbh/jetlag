@@ -51,7 +51,7 @@ import { isAbortError } from "../../services/core/network/anySignal";
 import { overpassErrorMessage } from "../../services/core/overpass/overpassClient";
 import { createLoadTask, type LoadTask } from "../../services/core/progress/loadTask";
 import { fetchTentaclePois } from "../../services/geo/overpass/tentacleOverpass";
-import type { AnswerCastleSiegeOracleAskFn } from "../../services/session/castleSiegeOracleAsk";
+import type { AnswerCastleSiegeOracleAskFn } from "../../services/session/tools/castleSiegeOracleAsk";
 import { useDebouncedValue } from "../forms/useDebouncedValue";
 import { useLatestRequest } from "../forms/useLatestRequest";
 import { useAutoPlacementGps } from "./framework/useAutoPlacementGps";

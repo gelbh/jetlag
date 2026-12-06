@@ -8,7 +8,7 @@ vi.mock("firebase/functions", () => ({
   httpsCallable,
 }));
 
-vi.mock("../core/firebase/firebase", () => ({
+vi.mock("../../core/firebase/firebase", () => ({
   isFirebaseConfigured: () => true,
   getFirebaseFunctions: async () => ({}),
 }));

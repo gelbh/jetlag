@@ -4,7 +4,7 @@ import { commitPhoto } from "./commitPhoto";
 
 const emitPhotoAnsweredActivity = vi.hoisted(() => vi.fn());
 
-vi.mock("@/services/session/emitSessionActivity", () => ({
+vi.mock("@/services/session/chrome/emitSessionActivity", () => ({
   emitPhotoAnsweredActivity: (...args: unknown[]) => emitPhotoAnsweredActivity(...args),
 }));
 

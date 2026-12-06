@@ -27,7 +27,10 @@ import { useResolvedSessionRules } from "@/hooks/session/play/useResolvedSession
 import { useSessionDistanceUnit } from "@/hooks/session/play/useSessionDistanceUnit";
 import { useGameAreaTileCacheSync } from "@/hooks/session/sync/useGameAreaTileCacheSync";
 import { startSeaLevelBackgroundSampling } from "@/services/geo/elevation/seaLevelProgressive";
-import { gameAreaPreloadKey, preloadGameAreaCachesAsync } from "@/services/session/gameAreaPreload";
+import {
+  gameAreaPreloadKey,
+  preloadGameAreaCachesAsync,
+} from "@/services/session/map/gameAreaPreload";
 import { useAnnotationStore, useMapStore, useSessionStore } from "@/state/sessionStore";
 import { getMapScreenRoleConfig, type MapScreenRole } from "./mapScreenRoleConfig";
 

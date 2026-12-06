@@ -17,12 +17,12 @@ import type { CastleSiegeOracleReceipt } from "../../../domain/session/castleSie
 import type { CastleSiegePlayingTeam } from "../../../domain/session/castleSiege/pregame";
 import { resolveAskPath } from "../../../domain/session/castleSiege/resolveAskPath";
 import type { GameSize } from "../../../domain/session/size/gameSize";
+import { emitQuestionAnsweredActivity } from "../../../services/session/chrome/emitSessionActivity";
 import type {
   AnswerCastleSiegeOracleAskFn,
   CastleSiegeOracleAskPayload,
-} from "../../../services/session/castleSiegeOracleAsk";
-import { resolveAskAnswer } from "../../../services/session/castleSiegeOracleAsk";
-import { emitQuestionAnsweredActivity } from "../../../services/session/emitSessionActivity";
+} from "../../../services/session/tools/castleSiegeOracleAsk";
+import { resolveAskAnswer } from "../../../services/session/tools/castleSiegeOracleAsk";
 import type { SubmitPendingQuestionInput } from "../../sync/usePendingQuestionActions";
 
 export interface CommitRadarInput {

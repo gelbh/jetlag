@@ -8,12 +8,12 @@ import type { SessionMode } from "../../../domain/session/castleSiege/mode";
 import type { CastleSiegeOracleReceipt } from "../../../domain/session/castleSiege/oracleAskReceipt";
 import type { CastleSiegePlayingTeam } from "../../../domain/session/castleSiege/pregame";
 import { resolveAskPath } from "../../../domain/session/castleSiege/resolveAskPath";
+import { emitPhotoAnsweredActivity } from "../../../services/session/chrome/emitSessionActivity";
 import type {
   AnswerCastleSiegeOracleAskFn,
   CastleSiegeOracleAskPayload,
-} from "../../../services/session/castleSiegeOracleAsk";
-import { resolveAskAnswer } from "../../../services/session/castleSiegeOracleAsk";
-import { emitPhotoAnsweredActivity } from "../../../services/session/emitSessionActivity";
+} from "../../../services/session/tools/castleSiegeOracleAsk";
+import { resolveAskAnswer } from "../../../services/session/tools/castleSiegeOracleAsk";
 import type { SubmitPendingQuestionInput } from "../../sync/usePendingQuestionActions";
 
 export interface CommitPhotoInput {

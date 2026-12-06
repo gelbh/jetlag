@@ -13,11 +13,14 @@ import { retryAsync } from "../../../services/core/network/retryAsync";
 import { withTimeout } from "../../../services/core/withTimeout";
 import { lookupRemoteSessionByCode } from "../../../services/firestore/firestoreAnnotations";
 import {
+  isValidSessionCode,
+  normalizeSessionCode,
+} from "../../../services/session/chrome/sessionCodes";
+import {
   JOIN_PREVIEW_DEBOUNCE_MS,
   JOIN_PREVIEW_TIMEOUT_MS,
   JOIN_PREVIEW_TTL_MS,
-} from "../../../services/session/joinSessionPreviewCache";
-import { isValidSessionCode, normalizeSessionCode } from "../../../services/session/sessionCodes";
+} from "../../../services/session/lifecycle/joinSessionPreviewCache";
 import { useDebouncedValue } from "../../forms/useDebouncedValue";
 
 type JoinPreviewResult = Awaited<ReturnType<typeof lookupRemoteSessionByCode>>;

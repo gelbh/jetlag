@@ -127,7 +127,7 @@ jobs:
               - 'src/services/firestore/**'
               - 'src/services/core/firebase/**'
               - 'src/services/core/time/serverClock*'
-              - 'src/services/session/rolePasscodeLifecycle*'
+              - 'src/services/session/lifecycle/rolePasscodeLifecycle*'
               - 'src/hooks/session/**'
               - 'src/domain/session/**'
               - 'src/domain/map/distance*'

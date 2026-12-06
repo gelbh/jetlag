@@ -28,7 +28,7 @@ import {
   JOIN_ERROR_LEGACY_JOIN,
   JOIN_ERROR_SESSION_ENDED,
   JOIN_ERROR_SESSION_NOT_FOUND,
-} from "@/services/session/rolePasscodeLifecycle";
+} from "@/services/session/lifecycle/rolePasscodeLifecycle";
 import { cancelWalkingThermometersAfterIdentityHeal } from "../firestoreSessionExtras";
 import { joinGatedRemoteSessionByCode } from "../joinGatedRemoteSession";
 import { ensureMemberProof } from "../memberProofs";

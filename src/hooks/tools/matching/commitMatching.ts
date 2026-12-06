@@ -22,12 +22,12 @@ import type { CastleSiegePlayingTeam } from "@/domain/session/castleSiege/pregam
 import { resolveAskPath } from "@/domain/session/castleSiege/resolveAskPath";
 import type { SessionCustomCategory } from "@/domain/session/catalog/sessionCustomContent";
 import type { MatchingFeature } from "@/services/geo/matching";
+import { emitQuestionAnsweredActivity } from "@/services/session/chrome/emitSessionActivity";
 import type {
   AnswerCastleSiegeOracleAskFn,
   CastleSiegeOracleAskPayload,
-} from "@/services/session/castleSiegeOracleAsk";
-import { resolveAskAnswer } from "@/services/session/castleSiegeOracleAsk";
-import { emitQuestionAnsweredActivity } from "@/services/session/emitSessionActivity";
+} from "@/services/session/tools/castleSiegeOracleAsk";
+import { resolveAskAnswer } from "@/services/session/tools/castleSiegeOracleAsk";
 import type { SubmitPendingQuestionInput } from "../../sync/usePendingQuestionActions";
 import { buildMatchingPendingInput } from "./matchingPendingInput";
 

@@ -4,24 +4,24 @@ const mockCancel = vi.hoisted(() => vi.fn(async () => undefined));
 const mockDelete = vi.hoisted(() => vi.fn(async () => undefined));
 const mockCapture = vi.hoisted(() => vi.fn());
 
-vi.mock("../firestore/firestoreSessionExtras", () => ({
+vi.mock("../../firestore/firestoreSessionExtras", () => ({
   cancelWalkingThermometersAndAnnounce: mockCancel,
   deletePlayerLocation: mockDelete,
 }));
 
-vi.mock("../core/analytics/clientErrors", () => ({
+vi.mock("../../core/analytics/clientErrors", () => ({
   captureException: mockCapture,
 }));
 
-vi.mock("../../domain/questions", () => ({
+vi.mock("../../../domain/questions", () => ({
   listWalkingThermometerQuestionIds: () => ["pq-1"],
 }));
 
-import { clearLiveLocationOnLeave } from "./clearLiveLocationOnLeave";
 import {
   arePlayerLocationPublishesBlocked,
   resetPlayerLocationPublishGateForTests,
-} from "./playerLocationPublishGate";
+} from "../sync/playerLocationPublishGate";
+import { clearLiveLocationOnLeave } from "./clearLiveLocationOnLeave";
 
 describe("clearLiveLocationOnLeave", () => {
   beforeEach(() => {

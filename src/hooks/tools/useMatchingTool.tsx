@@ -39,7 +39,7 @@ import {
   matchingFeatureCountLabel,
 } from "../../services/geo/matching";
 import { isAdminDivisionCategoryAvailable } from "../../services/geo/overpass/adminDivisionAvailability";
-import { retryAdminDivisionProbe } from "../../services/session/gameAreaPreload";
+import { retryAdminDivisionProbe } from "../../services/session/map/gameAreaPreload";
 import { useDebouncedValue } from "../forms/useDebouncedValue";
 import { useLatestRequest } from "../forms/useLatestRequest";
 import { useAutoPlacementGps } from "./framework/useAutoPlacementGps";

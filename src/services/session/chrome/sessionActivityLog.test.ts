@@ -1,16 +1,16 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { LOCAL_SESSION_ID } from "../../domain/map/annotations";
-import type { SessionActivityEvent } from "../../domain/session/activity/sessionActivityLog";
-import { useActivityLogStore } from "../../state/activityLogStore";
+import { LOCAL_SESSION_ID } from "../../../domain/map/annotations";
+import type { SessionActivityEvent } from "../../../domain/session/activity/sessionActivityLog";
+import { useActivityLogStore } from "../../../state/activityLogStore";
 
 const isFirebaseConfigured = vi.hoisted(() => vi.fn(() => true));
 const createActivityLogEventIfAbsent = vi.hoisted(() => vi.fn(async () => ({ wrote: true })));
 
-vi.mock("../core/firebase/firebase", () => ({
+vi.mock("../../core/firebase/firebase", () => ({
   isFirebaseConfigured,
 }));
 
-vi.mock("../firestore/firestoreActivityLog", () => ({
+vi.mock("../../firestore/firestoreActivityLog", () => ({
   createActivityLogEventIfAbsent,
 }));
 

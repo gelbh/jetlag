@@ -28,7 +28,7 @@ import { sessionCustomContentFromRules } from "../../domain/session/catalog/sess
 import { firstUnusedCatalogOption } from "../../domain/session/tools/toolSessionOptions";
 import { GeocodedPlaceLeading } from "../../services/geo/geocoding";
 import { adminBorderKindAvailability } from "../../services/geo/overpass/adminDivisionAvailability";
-import { retryAdminDivisionProbe } from "../../services/session/gameAreaPreload";
+import { retryAdminDivisionProbe } from "../../services/session/map/gameAreaPreload";
 import { useAutoPlacementGps } from "./framework/useAutoPlacementGps";
 import { useToolPreset } from "./framework/useToolPreset";
 import { useToolSession } from "./framework/useToolSession";

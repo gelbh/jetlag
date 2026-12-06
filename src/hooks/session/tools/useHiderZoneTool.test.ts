@@ -39,7 +39,7 @@ vi.mock("../../../services/geo/matching", () => ({
   fetchTransitStationsForHidingZoneViewport,
 }));
 
-vi.mock("@/services/session/sessionIntents", () => ({
+vi.mock("@/services/session/play/sessionIntents", () => ({
   enqueueMoveTimerIntent,
 }));
 

@@ -7,7 +7,7 @@ import type { GameArea } from "@/domain/map/annotations";
 import { describeCastleSiegeOracleCommit } from "../castleSiegeOracleCommit.testHarness";
 import { type CommitMatchingInput, commitMatching, performMatchingCommit } from "./commitMatching";
 
-vi.mock("@/services/session/emitSessionActivity", () => ({
+vi.mock("@/services/session/chrome/emitSessionActivity", () => ({
   emitQuestionAnsweredActivity: vi.fn(),
 }));
 

@@ -5,7 +5,10 @@ import { generateHealSecret, hashHealSecret } from "../../domain/session/join/he
 import type { PlayerRole } from "../../domain/session/players/playerRole";
 import { useSessionStore } from "../../state/sessionStore";
 import { getFirestoreDb } from "../core/firebase/firebase";
-import { joinSessionWithRole, mapRolePasscodeJoinError } from "../session/rolePasscodeLifecycle";
+import {
+  joinSessionWithRole,
+  mapRolePasscodeJoinError,
+} from "../session/lifecycle/rolePasscodeLifecycle";
 import { deserializeSessionFromFirestore } from "./serialization/serializeSession";
 
 export type SessionCodeRecord = {

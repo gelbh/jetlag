@@ -1,7 +1,7 @@
 import {
   writeRemoteAnnotation,
   writeRemoteAnnotationsBatch,
-} from "../firestore/firestoreAnnotations";
+} from "../../firestore/firestoreAnnotations";
 import {
   readOfflineQueueForSession,
   recordOfflineWriteFailure,

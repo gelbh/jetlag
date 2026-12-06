@@ -9,7 +9,7 @@ import {
 } from "../../test/emulator/connectEmulators";
 import { DUBLIN_CITY_GAME_AREA } from "../../test/fixtures/dublinGameArea";
 import { createTestPinAnnotation } from "../../test/fixtures/sessions";
-import { JOIN_ERROR_HEAL_PROOF_INVALID } from "../session/rolePasscodeLifecycle";
+import { JOIN_ERROR_HEAL_PROOF_INVALID } from "../session/lifecycle/rolePasscodeLifecycle";
 import {
   createRemoteSession,
   endRemoteSession,

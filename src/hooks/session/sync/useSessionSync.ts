@@ -16,10 +16,10 @@ import {
   subscribeToRemoteAnnotations,
   subscribeToSession,
 } from "../../../services/firestore/firestoreAnnotations";
-import { ANNOTATION_SYNC_MESSAGE_TYPE } from "../../../services/session/backgroundSync";
-import { flushOfflineQueue } from "../../../services/session/flushOfflineQueue";
-import { readOfflineQueueForSession } from "../../../services/session/offlineQueue";
-import { bindOfflineQueueResumeFlush } from "../../../services/session/sessionResumeFlush";
+import { ANNOTATION_SYNC_MESSAGE_TYPE } from "../../../services/session/sync/backgroundSync";
+import { flushOfflineQueue } from "../../../services/session/sync/flushOfflineQueue";
+import { readOfflineQueueForSession } from "../../../services/session/sync/offlineQueue";
+import { bindOfflineQueueResumeFlush } from "../../../services/session/sync/sessionResumeFlush";
 import { useAnnotationStore, useMapStore, useSessionStore } from "../../../state/sessionStore";
 
 export const SESSION_STALE_GRACE_MS = 1500;

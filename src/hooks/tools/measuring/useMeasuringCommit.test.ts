@@ -14,7 +14,7 @@ vi.mock("@/domain/geometry/measuring/measuringRegions", () => ({
   buildMeasuringRegions: (...args: unknown[]) => buildMeasuringRegions(...args),
 }));
 
-vi.mock("@/services/session/emitSessionActivity", () => ({
+vi.mock("@/services/session/chrome/emitSessionActivity", () => ({
   emitQuestionAnsweredActivity: vi.fn(),
 }));
 

@@ -17,7 +17,7 @@ import type { SubmitPendingQuestionInput } from "../../hooks/sync/usePendingQues
 import { useMatchingTool } from "../../hooks/tools/useMatchingTool";
 import { useMeasuringTool } from "../../hooks/tools/useMeasuringTool";
 import { useTentacleTool } from "../../hooks/tools/useTentacleTool";
-import type { AnswerCastleSiegeOracleAskFn } from "../../services/session/castleSiegeOracleAsk";
+import type { AnswerCastleSiegeOracleAskFn } from "../../services/session/tools/castleSiegeOracleAsk";
 import type { MapTool } from "../../state/sessionStore";
 
 export type HeavyToolHostModel = {

@@ -77,11 +77,11 @@ import {
 } from "../../services/geo/geocoding";
 import { loadRegionPackSessionBoundaries } from "../../services/geo/matching/regionPackBoundaries";
 import { resolveSessionMatchingAreas } from "../../services/geo/matching/resolveSessionMatchingAreas";
-import { emitSessionStartedActivity } from "../../services/session/emitSessionActivity";
+import { emitSessionStartedActivity } from "../../services/session/chrome/emitSessionActivity";
 import {
   preloadCriticalGameAreaCaches,
   preloadGameAreaCaches,
-} from "../../services/session/gameAreaPreload";
+} from "../../services/session/map/gameAreaPreload";
 import { inferTransitMetroId, listTransitMetros } from "../../services/transit/transitCatalog";
 import { useGamePresetStore } from "../../state/gamePresetStore";
 import { useMapStore, useSessionStore } from "../../state/sessionStore";

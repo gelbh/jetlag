@@ -41,7 +41,7 @@ import {
   JOIN_ERROR_LEGACY_JOIN,
   JOIN_ERROR_SESSION_ENDED,
   JOIN_ERROR_SESSION_NOT_FOUND,
-} from "@/services/session/rolePasscodeLifecycle";
+} from "@/services/session/lifecycle/rolePasscodeLifecycle";
 import { joinRemoteSessionByCode } from "./join";
 
 const healOptions = { returningMemberUid: "old-uid", persistedMyUid: "old-uid" };

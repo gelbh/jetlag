@@ -56,11 +56,11 @@ vi.mock("@/state/sessionStore", () => ({
     sel({ session: store.session, myUid: store.myUid }),
 }));
 
-vi.mock("@/services/session/sessionExit", () => ({
+vi.mock("@/services/session/lifecycle/sessionExit", () => ({
   exitSession,
 }));
 
-vi.mock("@/services/session/leaveRemoteSessionOnDevice", () => ({
+vi.mock("@/services/session/lifecycle/leaveRemoteSessionOnDevice", () => ({
   leaveRemoteSessionOnDevice,
   isAloneHost,
 }));

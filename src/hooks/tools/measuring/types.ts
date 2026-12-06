@@ -5,7 +5,7 @@ import type { PendingQuestionRecord } from "@/domain/session/activity/sessionCha
 import type { SessionMode } from "@/domain/session/castleSiege/mode";
 import type { CastleSiegePlayingTeam } from "@/domain/session/castleSiege/pregame";
 import type { SessionRulesInput } from "@/domain/session/rules";
-import type { AnswerCastleSiegeOracleAskFn } from "@/services/session/castleSiegeOracleAsk";
+import type { AnswerCastleSiegeOracleAskFn } from "@/services/session/tools/castleSiegeOracleAsk";
 import type { SubmitPendingQuestionInput } from "../../sync/usePendingQuestionActions";
 
 export interface UseMeasuringToolParams {

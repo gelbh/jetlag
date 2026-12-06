@@ -25,7 +25,7 @@ vi.mock("@/services/core/firebase/firebase", () => ({
 import {
   JOIN_ERROR_HEAL_PROOF_INVALID,
   JOIN_ERROR_HEAL_ROLE_MISMATCH,
-} from "@/services/session/rolePasscodeLifecycle";
+} from "@/services/session/lifecycle/rolePasscodeLifecycle";
 import { joinRemoteSessionByCode } from "./join";
 
 const healOptions = { returningMemberUid: "old-uid", persistedMyUid: "old-uid" };

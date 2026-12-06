@@ -12,7 +12,7 @@ vi.mock("./sessionCleanup", () => ({
   clearSessionLocalArtifacts,
 }));
 
-vi.mock("../../state/sessionStore", () => ({
+vi.mock("../../../state/sessionStore", () => ({
   useSessionStore: {
     getState: () => ({
       setSession,

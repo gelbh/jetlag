@@ -28,7 +28,7 @@ vi.mock("../core/firebase/firebase", () => ({
   getFirebaseAuth: () => ({ currentUser: null }),
 }));
 
-vi.mock("../session/rolePasscodeLifecycle", () => ({
+vi.mock("../session/lifecycle/rolePasscodeLifecycle", () => ({
   initSessionRoleGates,
 }));
 

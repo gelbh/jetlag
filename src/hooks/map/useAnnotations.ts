@@ -11,11 +11,11 @@ import {
   writeRemoteAnnotationsBatch,
 } from "../../services/firestore/firestoreAnnotations";
 import { withSessionWriteAccess } from "../../services/firestore/sessionMembershipHeal";
-import { registerAnnotationBackgroundSync } from "../../services/session/backgroundSync";
+import { registerAnnotationBackgroundSync } from "../../services/session/sync/backgroundSync";
 import {
   countOfflineQueueForSession,
   enqueueOfflineWrites,
-} from "../../services/session/offlineQueue";
+} from "../../services/session/sync/offlineQueue";
 import type { MapTool } from "../../state/sessionStore";
 import { useAnnotationStore, useSessionStore } from "../../state/sessionStore";
 

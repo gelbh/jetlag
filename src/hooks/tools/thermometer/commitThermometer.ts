@@ -13,7 +13,7 @@ import {
   thermometerQuestionPrompt,
 } from "@/domain/questions";
 import type { PendingQuestionRecord } from "@/domain/session/activity/sessionChat";
-import { emitQuestionAnsweredActivity } from "@/services/session/emitSessionActivity";
+import { emitQuestionAnsweredActivity } from "@/services/session/chrome/emitSessionActivity";
 import type { SubmitPendingQuestionInput } from "../../sync/usePendingQuestionActions";
 
 export interface CommitThermometerManualInput {

@@ -14,8 +14,8 @@ import {
 import { type GameSize, hidingZoneRadiusMeters } from "@/domain/session/size/gameSize";
 import type { SessionRulesPatch } from "@/domain/session/tools/advancedSessionSettings";
 import { getFirestoreDb } from "@/services/core/firebase/firebase";
-import { initSessionRoleGates } from "@/services/session/rolePasscodeLifecycle";
-import { generateSessionCode } from "@/services/session/sessionCodes";
+import { generateSessionCode } from "@/services/session/chrome/sessionCodes";
+import { initSessionRoleGates } from "@/services/session/lifecycle/rolePasscodeLifecycle";
 import { useSessionStore } from "@/state/sessionStore";
 import { ensureMemberProof } from "../memberProofs";
 import { buildSessionDocument } from "../serialization/serializeSession";

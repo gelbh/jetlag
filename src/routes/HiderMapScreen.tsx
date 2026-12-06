@@ -100,7 +100,7 @@ import {
   resetFoundHiderSession,
 } from "../services/firestore/firestoreAnnotations";
 import { randomizePresenceFromPreload } from "../services/questions/randomizePresence";
-import { emitGameEndedActivity } from "../services/session/emitSessionActivity";
+import { emitGameEndedActivity } from "../services/session/chrome/emitSessionActivity";
 import { useAnnotationStore } from "../state/annotationStore";
 import { useMapStore, useSessionStore } from "../state/sessionStore";
 import { HiderBoardEconomySheets } from "./hider-map-screen/HiderBoardEconomySheets";

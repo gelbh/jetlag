@@ -24,8 +24,8 @@ import {
   isValidSessionCode,
   normalizeSessionCode,
   SESSION_CODE_INPUT_PLACEHOLDER,
-} from "@/services/session/sessionCodes";
-import { parseSessionInviteCode } from "@/services/session/sessionInviteUrl";
+} from "@/services/session/chrome/sessionCodes";
+import { parseSessionInviteCode } from "@/services/session/chrome/sessionInviteUrl";
 import { CastleSiegeSeatPicker } from "./join-session/CastleSiegeSeatPicker";
 import { JoinSessionDetails } from "./join-session/JoinSessionDetails";
 import { useJoinSession } from "./join-session/useJoinSession";

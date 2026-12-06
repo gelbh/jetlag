@@ -1,7 +1,7 @@
 import { ActionIcon, Box, Group, Stack, Text, TextInput } from "@mantine/core";
 import { PaperPlaneTiltIcon } from "@phosphor-icons/react";
 import { useMemo, useState } from "react";
-import { sendSocialMessage } from "@/services/session/socialChat";
+import { sendSocialMessage } from "@/services/session/chrome/socialChat";
 import type { SessionMessageRecord } from "../../domain/session/activity/sessionChat";
 import type { PlayerRole } from "../../domain/session/players/playerRole";
 import { useStickScrollToBottom } from "../../hooks/ui/useStickScrollToBottom";

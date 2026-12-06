@@ -1,6 +1,6 @@
-import { trackSessionEnded } from "../core/analytics/analytics";
-import { callWithResilience } from "../core/firebase/callWithResilience";
-import { isFirebaseConfigured } from "../core/firebase/firebase";
+import { trackSessionEnded } from "../../core/analytics/analytics";
+import { callWithResilience } from "../../core/firebase/callWithResilience";
+import { isFirebaseConfigured } from "../../core/firebase/firebase";
 
 export type LeaveHostSessionResult =
   | { action: "promoted"; newHostUid: string }

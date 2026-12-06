@@ -80,7 +80,7 @@ const ChatLogGalleryLazy = import.meta.env.DEV
     )
   : null;
 
-const loadSessionCleanup = () => import("./services/session/sessionCleanup");
+const loadSessionCleanup = () => import("./services/session/lifecycle/sessionCleanup");
 
 function RouteFallback() {
   return (

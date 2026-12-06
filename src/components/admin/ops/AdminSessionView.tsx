@@ -4,7 +4,7 @@ import { formatClockDurationFromMs } from "@/domain/time/formatClockDuration";
 import { useAppNavigate } from "@/hooks/navigation/useAppNavigate";
 import { adminModerateSession } from "@/services/admin/adminModeration";
 import type { AdminSessionSummary } from "@/services/admin/adminSessions";
-import { clearSessionLocalArtifacts } from "@/services/session/sessionCleanup";
+import { clearSessionLocalArtifacts } from "@/services/session/lifecycle/sessionCleanup";
 import { useSessionStore } from "@/state/sessionStore";
 import {
   type ModerationAction,

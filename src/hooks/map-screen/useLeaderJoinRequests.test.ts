@@ -3,21 +3,23 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { RoleJoinRequest } from "../../domain/session/players/joinRequest";
 import { useLeaderJoinRequests } from "./useLeaderJoinRequests";
 
-vi.mock("../../services/session/joinRequestListen");
-vi.mock("../../services/session/rolePasscodeLifecycle");
+vi.mock("../../services/session/lifecycle/joinRequestListen");
+vi.mock("../../services/session/lifecycle/rolePasscodeLifecycle");
 
 const mockListenLeaderJoinRequests = vi.mocked(
-  await import("../../services/session/joinRequestListen").then((m) => m.listenLeaderJoinRequests),
+  await import("../../services/session/lifecycle/joinRequestListen").then(
+    (m) => m.listenLeaderJoinRequests,
+  ),
 );
 
 const mockResolveRoleJoinRequest = vi.mocked(
-  await import("../../services/session/rolePasscodeLifecycle").then(
+  await import("../../services/session/lifecycle/rolePasscodeLifecycle").then(
     (m) => m.resolveRoleJoinRequest,
   ),
 );
 
 const mockMapLeaderJoinResolveError = vi.mocked(
-  await import("../../services/session/rolePasscodeLifecycle").then(
+  await import("../../services/session/lifecycle/rolePasscodeLifecycle").then(
     (m) => m.mapLeaderJoinResolveError,
   ),
 );

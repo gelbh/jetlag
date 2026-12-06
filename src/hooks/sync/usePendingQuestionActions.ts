@@ -33,7 +33,7 @@ import {
   emitThermometerWalkSeparatedActivity,
   emitThermometerWalkStartedActivity,
   isAnnotationQuestionTool,
-} from "@/services/session/emitSessionActivity";
+} from "@/services/session/chrome/emitSessionActivity";
 
 type QuestionCancelCard = "veto" | "randomize";
 

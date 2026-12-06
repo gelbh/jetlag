@@ -1,17 +1,18 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { selectPreloadBanner, usePreloadStore } from "../../state/preloadStore";
-import { DUBLIN_CITY_GAME_AREA } from "../../test/fixtures/dublinGameArea";
-import { trackLazy } from "../core/analytics/lazyTelemetry";
-import { OverpassUnavailableError } from "../core/overpass/overpassClient";
-import { getGlobalLoadTasks } from "../core/progress/loadTask";
-import * as adminDivisionAvailability from "../geo/overpass/adminDivisionAvailability";
-import { fetchAdminDivisionFeaturesInArea } from "../geo/overpass/adminDivisionBoundaries";
-import { fetchPreparedCoastlineSegments } from "../geo/overpass/coastline";
-import { fetchLandmassFeaturesInArea } from "../geo/overpass/landmassFeatures";
-import { fetchPreparedMeasuringLinearSegments } from "../geo/overpass/measuringLinearFeatures";
-import { fetchMeasuringPlacesInArea } from "../geo/overpass/measuringPlaces";
-import * as playAreaCategoryPresenceProbe from "../geo/overpass/playAreaCategoryPresenceProbe";
-import { fetchStaticTransit } from "../transit/transitStatic";
+import { selectPreloadBanner, usePreloadStore } from "../../../state/preloadStore";
+import { DUBLIN_CITY_GAME_AREA } from "../../../test/fixtures/dublinGameArea";
+import { trackLazy } from "../../core/analytics/lazyTelemetry";
+import { OverpassUnavailableError } from "../../core/overpass/overpassClient";
+import { getGlobalLoadTasks } from "../../core/progress/loadTask";
+import * as adminDivisionAvailability from "../../geo/overpass/adminDivisionAvailability";
+import { fetchAdminDivisionFeaturesInArea } from "../../geo/overpass/adminDivisionBoundaries";
+import { fetchPreparedCoastlineSegments } from "../../geo/overpass/coastline";
+import { fetchLandmassFeaturesInArea } from "../../geo/overpass/landmassFeatures";
+import { fetchPreparedMeasuringLinearSegments } from "../../geo/overpass/measuringLinearFeatures";
+import { fetchMeasuringPlacesInArea } from "../../geo/overpass/measuringPlaces";
+import * as playAreaCategoryPresenceProbe from "../../geo/overpass/playAreaCategoryPresenceProbe";
+import { fetchStaticTransit } from "../../transit/transitStatic";
+import { teardownSessionUiState } from "../lifecycle/sessionCleanup";
 import {
   abortActiveGameAreaPreload,
   abortCriticalGameAreaPreload,
@@ -23,35 +24,34 @@ import {
   preloadJobGapPremiumMsForTests,
   preloadMeasuringCategoriesForTests,
 } from "./gameAreaPreload";
-import { teardownSessionUiState } from "./sessionCleanup";
 
-vi.mock("../core/analytics/lazyTelemetry", () => ({
+vi.mock("../../core/analytics/lazyTelemetry", () => ({
   trackLazy: vi.fn(),
 }));
 
 // Mock implementation modules (not barrels) so importOriginal of availability
 // and other overpass/matching importers see the stub.
-vi.mock("../geo/overpass/adminDivisionBoundaries", () => ({
+vi.mock("../../geo/overpass/adminDivisionBoundaries", () => ({
   fetchAdminDivisionFeaturesInArea: vi.fn(async () => []),
 }));
 
-vi.mock("../geo/overpass/coastline", () => ({
+vi.mock("../../geo/overpass/coastline", () => ({
   fetchPreparedCoastlineSegments: vi.fn(async () => []),
 }));
 
-vi.mock("../geo/overpass/landmassFeatures", () => ({
+vi.mock("../../geo/overpass/landmassFeatures", () => ({
   fetchLandmassFeaturesInArea: vi.fn(async () => []),
 }));
 
-vi.mock("../geo/overpass/measuringPlaces", () => ({
+vi.mock("../../geo/overpass/measuringPlaces", () => ({
   fetchMeasuringPlacesInArea: vi.fn(async () => []),
 }));
 
-vi.mock("../geo/overpass/measuringLinearFeatures", () => ({
+vi.mock("../../geo/overpass/measuringLinearFeatures", () => ({
   fetchPreparedMeasuringLinearSegments: vi.fn(async () => []),
 }));
 
-vi.mock("../transit/transitStatic", () => ({
+vi.mock("../../transit/transitStatic", () => ({
   fetchStaticTransit: vi.fn(async () => ({
     stops: [],
     routes: [],
@@ -59,17 +59,18 @@ vi.mock("../transit/transitStatic", () => ({
   })),
 }));
 
-vi.mock("../geo/overpass/adminDivisionAvailability", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("../geo/overpass/adminDivisionAvailability")>();
+vi.mock("../../geo/overpass/adminDivisionAvailability", async (importOriginal) => {
+  const actual =
+    await importOriginal<typeof import("../../geo/overpass/adminDivisionAvailability")>();
   return {
     ...actual,
     probeAdminDivisionCounts: vi.fn(actual.probeAdminDivisionCounts),
   };
 });
 
-vi.mock("../geo/overpass/playAreaCategoryPresenceProbe", async (importOriginal) => {
+vi.mock("../../geo/overpass/playAreaCategoryPresenceProbe", async (importOriginal) => {
   const actual =
-    await importOriginal<typeof import("../geo/overpass/playAreaCategoryPresenceProbe")>();
+    await importOriginal<typeof import("../../geo/overpass/playAreaCategoryPresenceProbe")>();
   return {
     ...actual,
     probePlayAreaCategoryCounts: vi.fn(actual.probePlayAreaCategoryCounts),

@@ -1,6 +1,6 @@
 import { isUnableToPreloadCssMessage } from "@/domain/device/updates/unableToPreloadCss";
 import { isMapLibreShaderCompileFailure } from "@/domain/map/runtime/mapLibreShaderCompileFailure";
-import { isExpectedSessionLeaveMessage } from "../../session/sessionLeaveErrors";
+import { isExpectedSessionLeaveMessage } from "../../session/lifecycle/sessionLeaveErrors";
 import { isHtml2CanvasUnsupportedColorMessage } from "../capture/html2canvasErrors";
 import {
   isAppCheckSoftFailureMessage,

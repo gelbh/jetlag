@@ -8,7 +8,7 @@ const submitPendingQuestion = vi.fn();
 const setMapError = vi.fn();
 const onSuccess = vi.fn();
 
-vi.mock("@/services/session/emitSessionActivity", () => ({
+vi.mock("@/services/session/chrome/emitSessionActivity", () => ({
   emitQuestionAnsweredActivity: vi.fn(),
 }));
 

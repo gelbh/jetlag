@@ -12,7 +12,7 @@ vi.mock("firebase/firestore", () => ({
 
 vi.mock("../core/firebase/firebase", () => ({ getFirestoreDb: () => ({}) }));
 
-vi.mock("../session/rolePasscodeLifecycle", () => ({
+vi.mock("../session/lifecycle/rolePasscodeLifecycle", () => ({
   joinSessionWithRole,
   mapRolePasscodeJoinError: (error: unknown) =>
     error instanceof Error ? error.message : "Couldn't join the session.",

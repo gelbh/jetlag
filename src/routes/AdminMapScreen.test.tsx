@@ -7,8 +7,9 @@ import { AdminMapScreen } from "./AdminMapScreen";
 
 const teardownSessionUiState = vi.hoisted(() => vi.fn());
 
-vi.mock("../services/session/sessionCleanup", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("../services/session/sessionCleanup")>();
+vi.mock("../services/session/lifecycle/sessionCleanup", async (importOriginal) => {
+  const actual =
+    await importOriginal<typeof import("../services/session/lifecycle/sessionCleanup")>();
   return {
     ...actual,
     teardownSessionUiState,

@@ -2,7 +2,7 @@ import { useEffect, useMemo } from "react";
 import { gameAreaToBoundingBox } from "@/domain/geometry/gameArea/gameAreaBounds";
 import type { GameArea } from "@/domain/map/annotations";
 import { isPlaceholderGameArea } from "@/domain/session/join/joinPreviewGameArea";
-import { retainGameAreaForServiceWorker } from "@/services/session/postGameAreaToServiceWorker";
+import { retainGameAreaForServiceWorker } from "@/services/session/map/postGameAreaToServiceWorker";
 
 const MAX_GAME_AREA_LNG_SPAN = 180;
 
