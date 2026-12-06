@@ -1,6 +1,12 @@
 import type { MatchingCategoryId } from "../../../questions/matchingQuestions";
 import type { MeasuringFromKind } from "../../../questions/measuringQuestions";
 import type { RegionPackId, RegionPackLabelOverride } from "../../regionPack";
+import { metroRegionPack, type RegionPackConfig } from "../../regionPackConfigHelpers";
+
+const SWITZERLAND_UNSUPPORTED_BORDERS = new Set<MeasuringFromKind>([
+  "admin1_border",
+  "admin2_border",
+]);
 
 export const SWITZERLAND_REGION_PACK_ID = "switzerland" satisfies RegionPackId;
 
@@ -37,4 +43,20 @@ export const SWITZERLAND_MEASURING_LABEL_OVERRIDES: Partial<
     label: "Municipality border",
     promptNoun: "a municipality border",
   },
+};
+
+export const SWITZERLAND_REGION_PACK_CONFIG: RegionPackConfig = {
+  ...metroRegionPack({
+    id: SWITZERLAND_REGION_PACK_ID,
+    geoAssets: {
+      primary: SWITZERLAND_GEO_ASSETS.cantons,
+      secondary: SWITZERLAND_GEO_ASSETS.municipalities,
+      secondaryBySubregion: (subregionId) =>
+        SWITZERLAND_GEO_ASSETS.municipalitiesByCanton(subregionId),
+    },
+    subregionPropertyKey: "cantonId",
+    matchingLabelOverrides: SWITZERLAND_MATCHING_LABEL_OVERRIDES,
+    measuringLabelOverrides: SWITZERLAND_MEASURING_LABEL_OVERRIDES,
+  }),
+  unsupportedBorders: SWITZERLAND_UNSUPPORTED_BORDERS,
 };

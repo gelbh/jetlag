@@ -1,6 +1,7 @@
 import type { MatchingCategoryId } from "../../../questions/matchingQuestions";
 import type { MeasuringFromKind } from "../../../questions/measuringQuestions";
 import type { RegionPackId, RegionPackLabelOverride } from "../../regionPack";
+import { type RegionPackConfig, singleDepthMetroRegionPack } from "../../regionPackConfigHelpers";
 
 export const BRISBANE_REGION_PACK_ID = "brisbane" satisfies RegionPackId;
 
@@ -27,3 +28,14 @@ export const BRISBANE_MEASURING_LABEL_OVERRIDES: Partial<
     promptNoun: "a ward border",
   },
 };
+
+export const BRISBANE_REGION_PACK_CONFIG: RegionPackConfig = singleDepthMetroRegionPack({
+  id: BRISBANE_REGION_PACK_ID,
+  geoAssets: {
+    primary: BRISBANE_GEO_ASSETS.wards,
+    playArea: BRISBANE_GEO_ASSETS.city,
+  },
+  subregionPropertyKey: "wardId",
+  matchingLabelOverrides: BRISBANE_MATCHING_LABEL_OVERRIDES,
+  measuringLabelOverrides: BRISBANE_MEASURING_LABEL_OVERRIDES,
+});

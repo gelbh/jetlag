@@ -1,6 +1,7 @@
 import type { MatchingCategoryId } from "../../../questions/matchingQuestions";
 import type { MeasuringFromKind } from "../../../questions/measuringQuestions";
 import type { RegionPackId, RegionPackLabelOverride } from "../../regionPack";
+import { metroRegionPack, type RegionPackConfig } from "../../regionPackConfigHelpers";
 
 export const OSAKA_REGION_PACK_ID = "osaka" satisfies RegionPackId;
 
@@ -41,3 +42,15 @@ export const OSAKA_MEASURING_LABEL_OVERRIDES: Partial<
 export function isOsakaRegionPack(regionPackId: RegionPackId | undefined): boolean {
   return regionPackId === OSAKA_REGION_PACK_ID;
 }
+
+export const OSAKA_REGION_PACK_CONFIG: RegionPackConfig = metroRegionPack({
+  id: OSAKA_REGION_PACK_ID,
+  geoAssets: {
+    primary: OSAKA_GEO_ASSETS.wards,
+    secondary: OSAKA_GEO_ASSETS.areas,
+    secondaryBySubregion: (subregionId) => OSAKA_GEO_ASSETS.areasByWard(subregionId),
+  },
+  subregionPropertyKey: "wardId",
+  matchingLabelOverrides: OSAKA_MATCHING_LABEL_OVERRIDES,
+  measuringLabelOverrides: OSAKA_MEASURING_LABEL_OVERRIDES,
+});

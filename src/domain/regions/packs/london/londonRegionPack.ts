@@ -1,6 +1,7 @@
 import type { MatchingCategoryId } from "../../../questions/matchingQuestions";
 import type { MeasuringFromKind } from "../../../questions/measuringQuestions";
 import type { RegionPackId, RegionPackLabelOverride } from "../../regionPack";
+import { metroRegionPack, type RegionPackConfig } from "../../regionPackConfigHelpers";
 
 export const LONDON_REGION_PACK_ID = "london" satisfies RegionPackId;
 
@@ -41,3 +42,15 @@ export const LONDON_MEASURING_LABEL_OVERRIDES: Partial<
 export function isLondonRegionPack(regionPackId: RegionPackId | undefined): boolean {
   return regionPackId === LONDON_REGION_PACK_ID;
 }
+
+export const LONDON_REGION_PACK_CONFIG: RegionPackConfig = metroRegionPack({
+  id: LONDON_REGION_PACK_ID,
+  geoAssets: {
+    primary: LONDON_GEO_ASSETS.boroughs,
+    secondary: LONDON_GEO_ASSETS.areas,
+    secondaryBySubregion: (subregionId) => LONDON_GEO_ASSETS.areasByBorough(subregionId),
+  },
+  subregionPropertyKey: "boroughId",
+  matchingLabelOverrides: LONDON_MATCHING_LABEL_OVERRIDES,
+  measuringLabelOverrides: LONDON_MEASURING_LABEL_OVERRIDES,
+});
