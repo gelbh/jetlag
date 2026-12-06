@@ -1,6 +1,9 @@
 import { act, renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { type BoardEconomyState, createInitialBoardEconomyState } from "../../../domain/boardEconomy";
+import {
+  type BoardEconomyState,
+  createInitialBoardEconomyState,
+} from "../../../domain/boardEconomy";
 import { useSessionStore } from "../../../state/sessionStore";
 import { createTestRemoteSession } from "../../../test/fixtures/sessions";
 import { resetAllStores } from "../../../test/helpers/storeReset";
