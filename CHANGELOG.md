@@ -6,6 +6,24 @@
 
 - Geometry kernel (G5e): production always uses the WASM geometry kernel; client localStorage/env override removed. Wasm dispatch failures rethrow instead of silent TypeScript fail-soft.
 
+## 1.12.9 - 2026-12-06
+
+### Fixes
+
+- cancel game-area preload Overpass work promptly when the session tears down
+- recover stuck Firestore listeners, pending question resolve, and hider answer card rewards
+- cancel category presence Overpass probe when the last preload waiter leaves
+- Keep map area preload running when leaving the map without ending the session
+
+### Improvements
+
+- Map tool slots respond before heavy tool UI mounts
+
+### Technical
+
+- Admin Needs-you can enrich PostHog alert summaries, multi-select Suppress/Resolve synced to PostHog, and copy an agent triage prompt.
+- Upload production PostHog source maps during deploy builds
+
 ## 1.12.8 - 2026-12-04
 
 ### Fixes
