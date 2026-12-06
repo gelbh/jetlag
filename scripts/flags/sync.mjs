@@ -26,7 +26,7 @@ import {
   BRISBANE_WARD_FLAG_OVERRIDES,
   ensureBrisbaneWardOverridePngs,
 } from "./brisbane-ward-flags.mjs";
-import { packPathForSegmentId, regionFlagDestPath, regionFlagPublicSrc } from "./packPaths.mjs";
+import { regionFlagDestPath, regionFlagPublicSrc } from "./packPaths.mjs";
 import {
   ensureSingaporePlanningOverridePngs,
   SINGAPORE_PLANNING_FLAG_OVERRIDES,
@@ -653,7 +653,6 @@ async function finalizePng(srcPath, destPath, presentation) {
 }
 
 async function writeAsset(assets, segmentId, { alt, source, identity, presentation }) {
-  packPathForSegmentId(segmentId); // fail closed
   assets[segmentId] = {
     src: regionFlagPublicSrc(segmentId),
     alt,
