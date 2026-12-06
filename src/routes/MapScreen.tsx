@@ -1,5 +1,5 @@
 import { type ReactNode } from "react";
-import { useSessionHeartbeat } from "../hooks/session/useSessionHeartbeat";
+import { useSessionHeartbeat } from "../hooks/session/sync/useSessionHeartbeat";
 import { AppNavigate } from "../navigation/AppNavigate";
 import { useSessionStore } from "../state/sessionStore";
 import { AdminMapScreen } from "./AdminMapScreen";

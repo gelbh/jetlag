@@ -4,11 +4,11 @@ import { randomizeManualNotice } from "@/domain/questions/randomizeQuestion";
 import { sessionDistanceUnit } from "@/domain/session/meta/sessionDistanceUnit";
 import type { PlayerRole } from "@/domain/session/players/playerRole";
 import { isHidingTimerEffectivelyRunning } from "@/domain/session/timer/timer";
-import { useQuestionDeadlineEnforcement } from "@/hooks/session/useQuestionDeadlineEnforcement";
+import { useQuestionDeadlineEnforcement } from "@/hooks/session/play/useQuestionDeadlineEnforcement";
 import {
   type UseRandomizeAutoAskParams,
   useRandomizeAutoAsk,
-} from "@/hooks/session/useRandomizeAutoAsk";
+} from "@/hooks/session/tools/useRandomizeAutoAsk";
 import { useCancelOrphanThermometerWalks } from "@/hooks/sync/useCancelOrphanThermometerWalks";
 import { usePendingQuestionResolver } from "@/hooks/sync/usePendingQuestionResolver";
 import { useSeekerLocationSync } from "@/hooks/sync/useSeekerLocationSync";

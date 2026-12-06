@@ -55,11 +55,11 @@ vi.mock("../components/map/layers/MapDraftLayer", () => ({
   MapDraftLayer: () => null,
 }));
 
-vi.mock("../hooks/session/useSessionSync", () => ({
+vi.mock("../hooks/session/sync/useSessionSync", () => ({
   useSessionSync: () => undefined,
 }));
 
-vi.mock("../hooks/session/useSessionEndedRedirect", () => ({
+vi.mock("../hooks/session/lifecycle/useSessionEndedRedirect", () => ({
   useSessionEndedRedirect: () => undefined,
 }));
 

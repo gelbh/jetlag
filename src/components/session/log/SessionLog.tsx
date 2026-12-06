@@ -1,6 +1,6 @@
 import { Text } from "@mantine/core";
 import { type AnnotationRecord } from "@/domain/map/annotations";
-import { useSessionActivityLog } from "@/hooks/session/useSessionActivityLog";
+import { useSessionActivityLog } from "@/hooks/session/chrome/useSessionActivityLog";
 import { SheetHost } from "../../ui/sheets/SheetHost";
 import { SessionLogBody } from "./SessionLogBody";
 

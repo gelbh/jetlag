@@ -29,7 +29,7 @@ const mockEndSession = vi.hoisted(() =>
 );
 const mockEndRemoteSession = vi.hoisted(() => vi.fn(async () => undefined));
 
-vi.mock("../session/useSessionExit", () => ({
+vi.mock("../session/lifecycle/useSessionExit", () => ({
   useSessionExit: () => exitSession,
 }));
 

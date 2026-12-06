@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import { useMapLibreMap } from "../../../components/map/helpers/useMapLibreMap";
 import { useAdminMonitorFocus } from "../../../domain/admin/adminMonitorFocus";
-import { usePlayerLocationsSync } from "../../../hooks/session/useSessionExtrasSync";
+import { usePlayerLocationsSync } from "../../../hooks/session/sync/useSessionExtrasSync";
 import { useSessionStore } from "../../../state/sessionStore";
 
 export function AdminMonitorPlayerFocus() {

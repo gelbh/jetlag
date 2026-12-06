@@ -59,7 +59,7 @@ import { usePremiumHostEligibility } from "../../hooks/billing/usePremiumHostEli
 import { useLatestRequest } from "../../hooks/forms/useLatestRequest";
 import { useSubmitLock } from "../../hooks/forms/useSubmitLock";
 import { useAppNavigate } from "../../hooks/navigation/useAppNavigate";
-import { useGameAreaFraming } from "../../hooks/session/useGameAreaFraming";
+import { useGameAreaFraming } from "../../hooks/session/map/useGameAreaFraming";
 import { createPremiumRemoteSession } from "../../services/billing/premiumBilling";
 import { ANALYTICS_EVENTS, track } from "../../services/core/analytics/analytics";
 import { isCastleSiegeModeEnabled } from "../../services/core/analytics/castleSiegeFlag";

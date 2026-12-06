@@ -102,7 +102,7 @@ vi.mock("@/hooks/app/useAppUpdateState", () => ({
   }),
 }));
 
-vi.mock("@/hooks/session/useLeaveSessionAndUpdate", () => ({
+vi.mock("@/hooks/session/lifecycle/useLeaveSessionAndUpdate", () => ({
   useLeaveSessionAndUpdate: () => ({
     leaving: false,
     handleLeaveAndUpdate: vi.fn(),

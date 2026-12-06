@@ -28,7 +28,7 @@ import {
 } from "@/domain/session/players/roleGates";
 import { useSubmitLock } from "@/hooks/forms/useSubmitLock";
 import { useAppNavigate } from "@/hooks/navigation/useAppNavigate";
-import { useJoinSessionPreview } from "@/hooks/session/useJoinSessionPreview";
+import { useJoinSessionPreview } from "@/hooks/session/lifecycle/useJoinSessionPreview";
 import { copyToClipboard } from "@/platform/copyToClipboard";
 import { ANALYTICS_EVENTS, track } from "@/services/core/analytics/analytics";
 import { setPremiumApiContext } from "@/services/core/auth/premiumApiContext";

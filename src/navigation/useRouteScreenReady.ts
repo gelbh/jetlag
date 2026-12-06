@@ -1,6 +1,6 @@
 import { usePermanentAuthUser } from "../hooks/billing/usePermanentAuthUser";
 import { usePremiumEntitlements } from "../hooks/billing/usePremiumEntitlements";
-import { usePlayAreaReady } from "../hooks/session/usePlayAreaReady";
+import { usePlayAreaReady } from "../hooks/session/map/usePlayAreaReady";
 import { useSessionStore } from "../state/sessionStore";
 
 export type RouteReadinessKind = "play-area" | "admin-auth" | "premium" | "layout";

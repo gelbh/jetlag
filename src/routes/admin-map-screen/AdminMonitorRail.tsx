@@ -9,7 +9,7 @@ import { countLiveLocations } from "../../domain/session/live/liveLocationFreshn
 import type { PlayerRole } from "../../domain/session/players/playerRole";
 import type { SessionRulesInput } from "../../domain/session/rules";
 import { useLiveLocationNowMs } from "../../hooks/map/useLiveLocationNowMs";
-import { useSessionActivityLog } from "../../hooks/session/useSessionActivityLog";
+import { useSessionActivityLog } from "../../hooks/session/chrome/useSessionActivityLog";
 import { useAnnotationStore } from "../../state/annotationStore";
 import type { LayerVisibility } from "../../state/sessionStore";
 import type { ObserverMapScreenController } from "../observer-map-screen/useObserverMapScreen";

@@ -50,13 +50,13 @@ vi.mock("../components/admin/monitor/AdminMonitorPlayerFocus", () => ({
   AdminMonitorPlayerFocus: () => null,
 }));
 
-vi.mock("../hooks/session/useSessionExtrasSync", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../hooks/session/useSessionExtrasSync")>()),
+vi.mock("../hooks/session/sync/useSessionExtrasSync", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../hooks/session/sync/useSessionExtrasSync")>()),
   usePlayerLocationsSync: vi.fn(() => []),
 }));
 
 import { useAdminMapWideLayout } from "../hooks/admin/useAdminMapWideLayout";
-import { usePlayerLocationsSync } from "../hooks/session/useSessionExtrasSync";
+import { usePlayerLocationsSync } from "../hooks/session/sync/useSessionExtrasSync";
 import {
   type ObserverMapScreenController,
   useObserverMapScreen,

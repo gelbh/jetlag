@@ -31,7 +31,7 @@ import { isExpectedSessionLeaveError } from "../../services/session/sessionLeave
 import { endSession } from "../../services/session/sessionLifecycle";
 import { useSessionStore } from "../../state/sessionStore";
 import { useSubmitLock } from "../forms/useSubmitLock";
-import { useSessionExit } from "../session/useSessionExit";
+import { useSessionExit } from "../session/lifecycle/useSessionExit";
 
 function alertIfNeedsConnection(error: unknown): boolean {
   if (!isNeedsConnectionError(error)) {

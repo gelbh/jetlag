@@ -10,7 +10,7 @@ vi.mock("../../../components/map/helpers/useMapLibreMap", () => ({
   useMapLibreMap: () => ({ flyTo, getZoom: () => 10 }),
 }));
 
-vi.mock("../../../hooks/session/useSessionExtrasSync", () => ({
+vi.mock("../../../hooks/session/sync/useSessionExtrasSync", () => ({
   usePlayerLocationsSync: () => locations,
 }));
 

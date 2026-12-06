@@ -1,7 +1,7 @@
 import { DrawPickSheet } from "@/components/session/board/DrawPickSheet";
 import { HiderHandSheet } from "@/components/session/board/HiderHandSheet";
 import type { GameSize } from "@/domain/session/size/gameSize";
-import type { useBoardEconomy } from "@/hooks/session/useBoardEconomy";
+import type { useBoardEconomy } from "@/hooks/session/play/useBoardEconomy";
 
 type BoardEconomyApi = ReturnType<typeof useBoardEconomy>;
 
