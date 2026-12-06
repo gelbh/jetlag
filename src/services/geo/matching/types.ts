@@ -1,6 +1,7 @@
 import type { MatchingFeature } from "@/domain/geo/types";
 import type { LatLngTuple } from "@/domain/geometry/kernel/types";
 import type { TransitStationFilter } from "@/domain/map/transit";
+import type { LoadPriority } from "@/domain/progress/progressTree";
 import type { RegionPackId } from "@/domain/regions/regionPack";
 import type {
   CustomMatchingAreasByLevel,
@@ -19,6 +20,10 @@ export interface MatchingFetchOptions extends PackThenOverpassProgress {
   /** Map pins tagged with this point category; appended after Overpass / pack features. */
   poiPins?: readonly { id: string; name: string; point: LatLngTuple }[];
   onEnrich?: (features: MatchingFeature[]) => void;
+  /** Pool lane when no task drives the point-resolver Overpass load. */
+  priority?: LoadPriority;
+  /** Cancels point-resolver Overpass when no createEnrichTask / task owns the load. */
+  signal?: AbortSignal;
 }
 
 export type OverpassElement = {

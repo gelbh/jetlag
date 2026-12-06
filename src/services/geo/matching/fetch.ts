@@ -211,13 +211,23 @@ async function fetchOverpassPointMatchingFeaturesInArea(
   };
 
   if (bundledFeatures.length > 0 && options?.onEnrich) {
-    enrichInBackground(options.createEnrichTask, searchSpec, mergeWithOverpass, (merged) => {
-      options.onEnrich?.(merged);
-    });
+    enrichInBackground(
+      options.createEnrichTask,
+      searchSpec,
+      mergeWithOverpass,
+      (merged) => {
+        options.onEnrich?.(merged);
+      },
+      { priority: options.priority, signal: options.signal },
+    );
     return withPins(bundledFeatures);
   }
 
-  return mergeWithOverpass(overpassLoadFromTask(task, searchSpec));
+  return mergeWithOverpass(
+    task
+      ? overpassLoadFromTask(task, searchSpec)
+      : { priority: options?.priority, signal: options?.signal },
+  );
 }
 
 async function fetchAdminMatchingFeaturesInArea(

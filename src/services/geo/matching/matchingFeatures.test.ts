@@ -11,7 +11,7 @@ import {
 } from "@/hooks/tools/matching/resolveMatchingAnchor";
 import { DUBLIN_CITY_GAME_AREA, DUBLIN_COUNTY_GAME_AREA } from "@/test/fixtures/dublinGameArea";
 import * as overpassClient from "../../core/overpass/overpassClient";
-import { clearGeographicFeatureCacheForTests } from "../cache";
+import { ABANDON_GRACE_MS, clearGeographicFeatureCacheForTests } from "../cache";
 import { formatOverpassBboxFromGameArea } from "../overpass/queryHelpers";
 import { clearBundledPoiCacheForTests } from "../overpass/regionPackPoi";
 import {
@@ -63,6 +63,7 @@ function stubDublinAirportPackFetch() {
 
 describe("matching features", () => {
   afterEach(async () => {
+    vi.useRealTimers();
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
     clearBundledPoiCacheForTests();
@@ -238,6 +239,62 @@ describe("matching features", () => {
       "Science Museum",
       "British Museum",
     ]);
+  });
+
+  it("forwards options.signal into enrich Overpass when createEnrichTask is absent", async () => {
+    // Matching enrich goes through getOrFetchCached: queryOverpass sees the
+    // owned flight signal, which aborts after abandon grace when the last waiter leaves.
+    const controller = new AbortController();
+    let overpassSignal: AbortSignal | undefined;
+    const overpassStarted = new Promise<void>((resolveStarted) => {
+      vi.spyOn(overpassClient, "queryOverpass").mockImplementation((_ql, load) => {
+        overpassSignal = load?.signal;
+        resolveStarted();
+        return new Promise(() => {});
+      });
+    });
+
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL) => {
+        if (String(input) === "/geo/london/poi/museum.json") {
+          return {
+            ok: true,
+            json: async () => ({
+              category: "museum",
+              source: "wikidata",
+              places: [
+                {
+                  id: "Q6373",
+                  name: "British Museum",
+                  lat: 51.45,
+                  lng: -0.16,
+                },
+              ],
+            }),
+          };
+        }
+        throw new Error(`Unexpected fetch: ${String(input)}`);
+      }),
+    );
+
+    const enrich = vi.fn();
+    const features = await fetchMatchingFeaturesInArea(sampleGameArea, "museum", {
+      regionPackId: "london",
+      onEnrich: enrich,
+      signal: controller.signal,
+      priority: "background",
+    });
+
+    expect(features).toHaveLength(1);
+    await overpassStarted;
+    expect(overpassSignal).toBeInstanceOf(AbortSignal);
+    expect(overpassSignal?.aborted).toBe(false);
+
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    controller.abort();
+    await vi.advanceTimersByTimeAsync(ABANDON_GRACE_MS);
+    expect(overpassSignal?.aborted).toBe(true);
   });
 
   it("resolves zoo from the pack without awaiting slow Overpass when onEnrich is set", async () => {
