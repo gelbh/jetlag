@@ -4,7 +4,7 @@ import type { DiskSpec, EliminationUnionInput, GameAreaGeometry, PolygonFeature 
 
 const maskWasm = createLazyWasmImport(() => import("./maskWasm"));
 
-export async function runMaskFromUnionInput(
+export async function dispatchMaskFromUnionInput(
   input: EliminationUnionInput,
   gameArea: GameAreaGeometry,
 ): Promise<PolygonFeature | null> {
@@ -18,7 +18,7 @@ export async function runMaskFromUnionInput(
   });
 }
 
-export async function runEndGameMaskFromDisks(
+export async function dispatchEndGameMaskFromDisks(
   gameArea: GameAreaGeometry,
   disks: readonly DiskSpec[],
 ): Promise<PolygonFeature | null> {

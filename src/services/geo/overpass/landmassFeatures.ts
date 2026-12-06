@@ -9,7 +9,7 @@ import {
   type LatLngTuple,
   simplifyGameArea,
 } from "@/domain/geometry/gameArea/geometry";
-import { runUnionPolygonFeatures } from "@/domain/geometry/kernel/union/unionKernelRunner";
+import { dispatchUnionPolygonFeatures } from "@/domain/geometry/kernel/union/unionKernelRunner";
 import { dispatchGeodesicLineBuffer } from "@/domain/geometry/measuring/geodesicLineBuffer";
 import type { GameArea } from "@/domain/map/annotations";
 import type { ProgressNode } from "@/domain/progress/progressTree";
@@ -214,7 +214,7 @@ export async function computeLandmassFeatures(
   let remaining: Feature<Polygon | MultiPolygon> | null = gameFeature;
 
   if (obstacles.length > 0) {
-    const mergedObstacles = await runUnionPolygonFeatures(obstacles);
+    const mergedObstacles = await dispatchUnionPolygonFeatures(obstacles);
     if (mergedObstacles) {
       remaining = difference({
         type: "FeatureCollection",

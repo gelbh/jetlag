@@ -138,7 +138,9 @@ describe("tentacle wasm failure", () => {
       resetTentacleWasmForTests: vi.fn(),
     }));
 
-    const { runTentacleEliminationRegion: runWithMock } = await import("./tentacleKernelRunner");
+    const { dispatchTentacleEliminationRegion: runWithMock } = await import(
+      "./tentacleKernelRunner"
+    );
     const cells = await wasmBuildSpatialVoronoiFromSites(
       [westSite, eastSite].map((s) => ({
         lng: s.lng,

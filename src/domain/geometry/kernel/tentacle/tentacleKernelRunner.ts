@@ -58,7 +58,3 @@ export async function dispatchTentaclePoiAnswerEliminationRegion(
     },
   });
 }
-
-export const runTentacleEliminationRegion = dispatchTentacleEliminationRegion;
-
-export const runTentaclePoiAnswerEliminationRegion = dispatchTentaclePoiAnswerEliminationRegion;

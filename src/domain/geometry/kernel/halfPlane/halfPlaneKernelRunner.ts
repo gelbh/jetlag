@@ -36,7 +36,3 @@ export async function dispatchRadarShadedRegion(
     },
   });
 }
-
-export const runHalfPlane = dispatchHalfPlane;
-
-export const runRadarShadedRegion = dispatchRadarShadedRegion;

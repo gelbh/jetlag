@@ -6,7 +6,7 @@ import {
   gameAreaToPolygon,
   type LatLngTuple,
 } from "../gameArea/geometryCore";
-import { runUnionPolygonFeatures } from "../kernel/union/unionKernelRunner";
+import { dispatchUnionPolygonFeatures } from "../kernel/union/unionKernelRunner";
 import {
   COASTLINE_NEAR_REGION_YIELD_EVERY,
   nearestPointToCoastlines,
@@ -255,7 +255,7 @@ export async function buildLinearNearRegionIsoline(
     return null;
   }
 
-  const united = await runUnionPolygonFeatures(parts);
+  const united = await dispatchUnionPolygonFeatures(parts);
   if (!united) {
     return null;
   }

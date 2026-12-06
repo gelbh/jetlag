@@ -34,7 +34,7 @@ describe("dispatchKernel", () => {
     expect(runWasm).not.toHaveBeenCalled();
   });
 
-  it("runUnionPolygonFeatures throws while unionPolygonFeatures ready=false", async () => {
+  it("dispatchUnionPolygonFeatures throws while unionPolygonFeatures ready=false", async () => {
     vi.resetModules();
     vi.doMock("./kernelWasmReady", () => ({
       KERNEL_WASM_READY: {
@@ -50,8 +50,8 @@ describe("dispatchKernel", () => {
       shouldUseWasm: (entrypoint: string) => entrypoint !== "unionPolygonFeatures",
     }));
 
-    const { runUnionPolygonFeatures } = await import("./union/unionKernelRunner");
-    await expect(runUnionPolygonFeatures([])).rejects.toThrow(/not wasm-ready/);
+    const { dispatchUnionPolygonFeatures } = await import("./union/unionKernelRunner");
+    await expect(dispatchUnionPolygonFeatures([])).rejects.toThrow(/not wasm-ready/);
   });
 
   it("uses WASM for ready entrypoints", async () => {

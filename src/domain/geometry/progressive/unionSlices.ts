@@ -1,5 +1,5 @@
 import type { PolygonFeature } from "../kernel/types";
-import { runUnionPolygonFeatures } from "../kernel/union/unionKernelRunner";
+import { dispatchUnionPolygonFeatures } from "../kernel/union/unionKernelRunner";
 
 export const POLYGON_UNION_SLICE_BATCH = 8;
 
@@ -20,9 +20,9 @@ export async function unionPolygonFeaturesInSlices(
   let running: PolygonFeature | null = null;
   for (let i = 0; i < features.length; i += batchSize) {
     const batch = features.slice(i, i + batchSize);
-    const batchUnion = await runUnionPolygonFeatures(batch);
+    const batchUnion = await dispatchUnionPolygonFeatures(batch);
     if (running && batchUnion) {
-      running = await runUnionPolygonFeatures([running, batchUnion]);
+      running = await dispatchUnionPolygonFeatures([running, batchUnion]);
     } else {
       running = running ?? batchUnion;
     }

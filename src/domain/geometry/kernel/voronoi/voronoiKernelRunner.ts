@@ -17,5 +17,3 @@ export async function dispatchSpatialVoronoi<
     },
   });
 }
-
-export const runSpatialVoronoi = dispatchSpatialVoronoi;

@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 import type { GameArea } from "../../map/annotations";
 import { gameAreaToFeature } from "../core/gameAreaConvert";
 import { featureToGameAreaGeometry } from "../kernel/featureConvert";
-import { runHalfPlane } from "../kernel/halfPlane/halfPlaneKernelRunner";
+import { dispatchHalfPlane } from "../kernel/halfPlane/halfPlaneKernelRunner";
 import {
   buildCoastlineEliminationRegion,
   buildCoastlineNearRegion,
@@ -111,7 +111,7 @@ describe("geometry helpers", () => {
   });
 
   it.skipIf(!wasmPkgReady)("returns a clipped polygon for thermometer shading", async () => {
-    const colderSide = await runHalfPlane(
+    const colderSide = await dispatchHalfPlane(
       [51.45, -0.18],
       [51.46, -0.12],
       featureToGameAreaGeometry(gameAreaToFeature(sampleGameArea)),
@@ -123,8 +123,8 @@ describe("geometry helpers", () => {
     const pointA: [number, number] = [51.45, -0.18];
     const pointB: [number, number] = [51.46, -0.12];
     const geometry = featureToGameAreaGeometry(gameAreaToFeature(sampleGameArea));
-    const colderAnswerSide = await runHalfPlane(pointA, pointB, geometry, "cold");
-    const hotterAnswerSide = await runHalfPlane(pointA, pointB, geometry, "hot");
+    const colderAnswerSide = await dispatchHalfPlane(pointA, pointB, geometry, "cold");
+    const hotterAnswerSide = await dispatchHalfPlane(pointA, pointB, geometry, "hot");
 
     expect(colderAnswerSide?.geometry.type).toBe("Polygon");
     expect(hotterAnswerSide?.geometry.type).toBe("Polygon");

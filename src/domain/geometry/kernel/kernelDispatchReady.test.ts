@@ -3,7 +3,7 @@ import booleanPointInPolygon from "@turf/boolean-point-in-polygon";
 import { point as turfPoint } from "@turf/helpers";
 import type { Feature, MultiPolygon, Polygon } from "geojson";
 import { describe, expect, it } from "vitest";
-import { runTentacleEliminationRegion } from "./tentacle/tentacleKernelRunner";
+import { dispatchTentacleEliminationRegion } from "./tentacle/tentacleKernelRunner";
 import { wasmBuildTentacleEliminationRegion } from "./tentacle/tentacleWasm";
 import type { GameAreaGeometry, LatLngTuple } from "./types";
 import { dispatchSpatialVoronoi } from "./voronoi/voronoiKernelRunner";
@@ -63,7 +63,7 @@ describe("kernel dispatch ready", () => {
       params.gameArea,
       params.voronoiCells,
     );
-    const result = await runTentacleEliminationRegion(params);
+    const result = await dispatchTentacleEliminationRegion(params);
     expect(result).not.toBeNull();
     expect(result?.geometry.type).toMatch(/Polygon|MultiPolygon/);
 
@@ -86,7 +86,7 @@ describe("kernel dispatch ready", () => {
         properties: { poiId: s.id },
       })),
     );
-    const region = await runTentacleEliminationRegion({
+    const region = await dispatchTentacleEliminationRegion({
       anchor,
       radiusMeters: oneMileMeters,
       sites,

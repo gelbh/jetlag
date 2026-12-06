@@ -19,5 +19,3 @@ export async function dispatchGeodesicLineBuffer(
     },
   });
 }
-
-export const runGeodesicLineBuffer = dispatchGeodesicLineBuffer;

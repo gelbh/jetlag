@@ -5,7 +5,7 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 import { loadPolygonGolden } from "../loadPolygonGolden";
 import { assertPolygonTopologyParity } from "../parity";
 import type { DiskSpec, GameAreaGeometry, PolygonFeature } from "../types";
-import { runEndGameMaskFromDisks } from "./maskKernelRunner";
+import { dispatchEndGameMaskFromDisks } from "./maskKernelRunner";
 
 const pkgEntry = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -92,7 +92,7 @@ describe.skipIf(!wasmPkgReady)("mask wasm parity", () => {
   it("wasm mode matches golden topology for multi-disk end-game", async () => {
     const disks = overlappingEndGameDisks();
     const golden = loadPolygonGolden("mask", "multi-endgame-disks.json");
-    const result = await runEndGameMaskFromDisks(gameArea, disks);
+    const result = await dispatchEndGameMaskFromDisks(gameArea, disks);
     assertPolygonTopologyParity(result, golden, topologyBbox);
   });
 });
@@ -110,7 +110,7 @@ describe("mask wasm failure", () => {
       resetMaskWasmForTests: vi.fn(),
     }));
 
-    const { runMaskFromUnionInput: runWithMock } = await import("./maskKernelRunner");
+    const { dispatchMaskFromUnionInput: runWithMock } = await import("./maskKernelRunner");
 
     const input = { polygons: [square(-0.18)], disks: [] };
     const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
@@ -132,7 +132,7 @@ describe("mask wasm failure", () => {
       resetMaskWasmForTests: vi.fn(),
     }));
 
-    const { runEndGameMaskFromDisks: runWithMock } = await import("./maskKernelRunner");
+    const { dispatchEndGameMaskFromDisks: runWithMock } = await import("./maskKernelRunner");
 
     const disks: DiskSpec[] = [{ center: [51.45, -0.15], radiusMeters: 400 }];
     await runWithMock(gameArea, disks);

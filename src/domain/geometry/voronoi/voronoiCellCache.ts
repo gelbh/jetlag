@@ -1,6 +1,6 @@
 import type { FeatureCollection } from "geojson";
 import { LRUCache } from "lru-cache";
-import { runSpatialVoronoi } from "../kernel/voronoi/voronoiKernelRunner";
+import { dispatchSpatialVoronoi } from "../kernel/voronoi/voronoiKernelRunner";
 
 const VORONOI_CACHE_MAX = 8;
 
@@ -47,7 +47,7 @@ export async function getCachedVoronoiCellsAsync(
     return existing;
   }
 
-  const pending = runSpatialVoronoi(sites)
+  const pending = dispatchSpatialVoronoi(sites)
     .then((cells) => {
       voronoiCellCache.set(key, cells);
       return cells;

@@ -27,7 +27,7 @@ describe("voronoiWasmParity", () => {
       resetVoronoiWasmForTests: vi.fn(),
     }));
 
-    const { runSpatialVoronoi: runWithMock } = await import("./voronoiKernelRunner");
+    const { dispatchSpatialVoronoi: runWithMock } = await import("./voronoiKernelRunner");
 
     const sites = [
       { lng: -0.18, lat: 51.45, properties: { poiId: "west" } },

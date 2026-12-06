@@ -1,4 +1,1 @@
-export {
-  dispatchGeodesicLineBuffer,
-  runGeodesicLineBuffer,
-} from "../kernel/geodesic/geodesicKernelRunner";
+export { dispatchGeodesicLineBuffer } from "../kernel/geodesic/geodesicKernelRunner";

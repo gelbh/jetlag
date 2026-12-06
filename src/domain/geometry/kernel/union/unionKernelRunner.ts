@@ -4,7 +4,7 @@ import type { PolygonFeature } from "../types";
 
 const unionWasm = createLazyWasmImport(() => import("./unionWasm"));
 
-export async function runUnionPolygonFeatures(
+export async function dispatchUnionPolygonFeatures(
   features: readonly PolygonFeature[],
 ): Promise<PolygonFeature | null> {
   return dispatchKernel({
