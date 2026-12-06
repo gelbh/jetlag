@@ -48,8 +48,10 @@ export function useConnectionRecovery(
         now: Date.now(),
       };
       if (shouldCycleFirestoreNetwork(input)) {
-        lastCycle.current = input.now;
-        void cycleFirestoreNetwork();
+        const cycleAtMs = input.now;
+        void cycleFirestoreNetwork().then((ok) => {
+          if (ok) lastCycle.current = cycleAtMs;
+        });
         // No reschedule after a cycle: another attempt needs a fresh
         // reachable / fromCache transition, so a listener that never recovers
         // can't churn the network every 30 s.

@@ -808,6 +808,25 @@ service cloud.firestore {
         : (answer == null || answer is string);
     }
 
+    function validAnswerCardReward(data) {
+      return !('cardReward' in data)
+        || data.cardReward == 'skipped'
+        || (
+          data.cardReward == 'owed'
+          && (!('answeredLate' in data) || data.answeredLate != true)
+        );
+    }
+
+    function isHiderCardRewardFlip(sessionId) {
+      return isHiderMember(sessionId)
+        && resource.data.status in ['answered', 'resolved']
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['cardReward'])
+        && (
+          (resource.data.cardReward == 'owed' && request.resource.data.cardReward == 'granted')
+          || (resource.data.cardReward == 'granted' && request.resource.data.cardReward == 'owed')
+        );
+    }
+
     function isSessionHost(sessionId) {
       return isSignedIn()
         && request.auth.uid == sessionData(sessionId).hostUid;
@@ -1217,56 +1236,23 @@ service cloud.firestore {
             || request.resource.data.receivedAt == request.time)
           && (!('answerableAt' in request.resource.data)
             || request.resource.data.answerableAt is string);
+        // Host/seeker single-key branches first so OR eval stays under the expression ceiling.
         allow update: if (
-          isHiderMember(sessionId)
+          isSessionHost(sessionId)
           && resource.data.status == 'pending'
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['answer', 'status', 'answeredLate'])
-          && request.resource.data.status == 'answered'
-          && validHiderPendingAnswer(resource.data.toolType, request.resource.data.answer)
-        ) || (
-          // Randomize: status cancel, optionally with the rolled option. Veto: sticky { kind: 'veto' } answer.
-          isHiderMember(sessionId)
-          && resource.data.status == 'pending'
-          && request.resource.data.status == 'cancelled'
-          && (
-            request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
-            || (
-              request.resource.data.diff(resource.data).affectedKeys()
-                .hasOnly(['status', 'randomizedTo'])
-              && validRandomizedTo(request.resource.data.randomizedTo)
-            )
-            || (
-              request.resource.data.diff(resource.data).affectedKeys()
-                .hasOnly(['status', 'answer'])
-              && isVetoAnswer(request.resource.data.answer)
-            )
-          )
-        ) || (
-          isSeekerMember(sessionId)
-          && resource.data.status == 'pending'
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['answerableAt'])
-          && request.resource.data.answerableAt is string
-        ) || (
-          isSeekerMember(sessionId)
-          && resource.data.status == 'walking'
-          && request.resource.data.status == 'pending'
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-            'status', 'placement', 'promptText', 'replyOptions', 'answerableAt', 'cardDraw', 'cardKeep',
-            'receivedAt'
-          ])
-          && request.resource.data.answerableAt is string
-          && (!('receivedAt' in request.resource.data)
-            || request.resource.data.receivedAt == request.time)
-        ) || (
-          isSeekerMember(sessionId)
-          && resource.data.status == 'answered'
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'resolvedAnnotationId'])
-          && request.resource.data.status in ['resolved', 'cancelled']
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['deadlineExpiredAt'])
+          && request.resource.data.deadlineExpiredAt is string
+          && request.resource.data.deadlineExpiredAt.size() > 0
         ) || (
           isSessionHost(sessionId)
           && resource.data.status in ['pending', 'walking', 'answered']
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
           && request.resource.data.status == 'cancelled'
+        ) || (
+          isSeekerMember(sessionId)
+          && resource.data.status == 'pending'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['answerableAt'])
+          && request.resource.data.answerableAt is string
         ) || (
           isSeekerMember(sessionId)
           && resource.data.status == 'pending'
@@ -1287,11 +1273,48 @@ service cloud.firestore {
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
           && request.resource.data.status == 'cancelled'
         ) || (
-          isSessionHost(sessionId)
+          isSeekerMember(sessionId)
+          && resource.data.status == 'answered'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'resolvedAnnotationId'])
+          && request.resource.data.status in ['resolved', 'cancelled']
+        ) || (
+          isSeekerMember(sessionId)
+          && resource.data.status == 'walking'
+          && request.resource.data.status == 'pending'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'status', 'placement', 'promptText', 'replyOptions', 'answerableAt', 'cardDraw', 'cardKeep',
+            'receivedAt'
+          ])
+          && request.resource.data.answerableAt is string
+          && (!('receivedAt' in request.resource.data)
+            || request.resource.data.receivedAt == request.time)
+        ) || (
+          isHiderCardRewardFlip(sessionId)
+        ) || (
+          isHiderMember(sessionId)
           && resource.data.status == 'pending'
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['deadlineExpiredAt'])
-          && request.resource.data.deadlineExpiredAt is string
-          && request.resource.data.deadlineExpiredAt.size() > 0
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['answer', 'status', 'answeredLate', 'cardReward'])
+          && request.resource.data.status == 'answered'
+          && validHiderPendingAnswer(resource.data.toolType, request.resource.data.answer)
+          && validAnswerCardReward(request.resource.data)
+        ) || (
+          // Randomize: status cancel, optionally with the rolled option. Veto: sticky { kind: 'veto' } answer.
+          isHiderMember(sessionId)
+          && resource.data.status == 'pending'
+          && request.resource.data.status == 'cancelled'
+          && (
+            request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+            || (
+              request.resource.data.diff(resource.data).affectedKeys()
+                .hasOnly(['status', 'randomizedTo'])
+              && validRandomizedTo(request.resource.data.randomizedTo)
+            )
+            || (
+              request.resource.data.diff(resource.data).affectedKeys()
+                .hasOnly(['status', 'answer'])
+              && isVetoAnswer(request.resource.data.answer)
+            )
+          )
         );
         allow delete: if false;
       }

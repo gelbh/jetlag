@@ -366,6 +366,7 @@ export type PendingQuestionPatch = Partial<
     | "answeredLate"
     | "cardDraw"
     | "cardKeep"
+    | "cardReward"
     | "randomizedTo"
   >
 >;
