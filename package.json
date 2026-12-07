@@ -106,7 +106,7 @@
     "@posthog/rollup-plugin": "^1.8.0",
     "@tailwindcss/vite": "~4.3.5",
     "@testing-library/dom": "^10.4.2",
-    "@testing-library/jest-dom": "^7.0.1",
+    "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
     "@types/node": "^26.6.11",
     "@types/rbush": "^4.0.0",
