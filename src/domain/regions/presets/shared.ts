@@ -1,7 +1,12 @@
 import type { DistanceUnit } from "../../map/distance";
 import type { AdvancedSessionSettingsValue } from "../../session/tools/advancedSessionSettings";
-import type { PresetHierarchySegment } from "../bundledPresetHierarchy";
 import type { RegionPackId } from "../regionPack";
+
+export interface PresetHierarchySegment {
+  id: string;
+  category: string;
+  name: string;
+}
 
 export interface BundledGamePresetDefinition {
   id: string;

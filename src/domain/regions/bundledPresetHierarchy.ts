@@ -1,11 +1,6 @@
-import type { BundledGamePresetDefinition } from "./presets";
-import { bundledPresetDefinition } from "./presets";
+import type { BundledGamePresetDefinition, PresetHierarchySegment } from "./presets/shared";
 
-export interface PresetHierarchySegment {
-  id: string;
-  category: string;
-  name: string;
-}
+export type { PresetHierarchySegment } from "./presets/shared";
 
 export type BundledPresetTreeNode =
   | {
@@ -20,7 +15,11 @@ export type BundledPresetTreeNode =
       presetId: string;
     };
 
-function compareTreeNodes(left: BundledPresetTreeNode, right: BundledPresetTreeNode): number {
+function compareTreeNodes(
+  left: BundledPresetTreeNode,
+  right: BundledPresetTreeNode,
+  presetNames: ReadonlyMap<string, string>,
+): number {
   if (left.kind === "group" && right.kind === "group") {
     const nameOrder = left.name.localeCompare(right.name);
     if (nameOrder !== 0) {
@@ -30,8 +29,8 @@ function compareTreeNodes(left: BundledPresetTreeNode, right: BundledPresetTreeN
   }
 
   if (left.kind === "preset" && right.kind === "preset") {
-    const leftName = bundledPresetDefinition(left.presetId)?.name ?? left.presetId;
-    const rightName = bundledPresetDefinition(right.presetId)?.name ?? right.presetId;
+    const leftName = presetNames.get(left.presetId) ?? left.presetId;
+    const rightName = presetNames.get(right.presetId) ?? right.presetId;
     return leftName.localeCompare(rightName);
   }
 
@@ -41,6 +40,7 @@ function compareTreeNodes(left: BundledPresetTreeNode, right: BundledPresetTreeN
 function findOrCreateGroup(
   nodes: BundledPresetTreeNode[],
   segment: PresetHierarchySegment,
+  presetNames: ReadonlyMap<string, string>,
 ): BundledPresetTreeNode[] {
   const existing = nodes.find(
     (node): node is Extract<BundledPresetTreeNode, { kind: "group" }> =>
@@ -58,7 +58,7 @@ function findOrCreateGroup(
     name: segment.name,
     children: [],
   });
-  nodes.sort(compareTreeNodes);
+  nodes.sort((left, right) => compareTreeNodes(left, right, presetNames));
   return nodes.find(
     (node): node is Extract<BundledPresetTreeNode, { kind: "group" }> =>
       node.kind === "group" && node.id === segment.id,
@@ -89,14 +89,17 @@ function findSolePreset(
 
 const KEEP_UNARY_GROUP_CATEGORIES = new Set(["Continent", "Country", "Constituent country"]);
 
-function collapseUnaryPresetChains(nodes: BundledPresetTreeNode[]): BundledPresetTreeNode[] {
+function collapseUnaryPresetChains(
+  nodes: BundledPresetTreeNode[],
+  presetNames: ReadonlyMap<string, string>,
+): BundledPresetTreeNode[] {
   const collapsed: BundledPresetTreeNode[] = [];
   for (const node of nodes) {
     if (node.kind === "preset") {
       collapsed.push(node);
       continue;
     }
-    const children = collapseUnaryPresetChains(node.children);
+    const children = collapseUnaryPresetChains(node.children, presetNames);
     const group: BundledPresetTreeNode = { ...node, children };
     const keep = KEEP_UNARY_GROUP_CATEGORIES.has(node.category) || countPresetsInTree(group) !== 1;
     if (keep) {
@@ -106,25 +109,26 @@ function collapseUnaryPresetChains(nodes: BundledPresetTreeNode[]): BundledPrese
       collapsed.push(sole ?? group);
     }
   }
-  return collapsed.sort(compareTreeNodes);
+  return collapsed.sort((left, right) => compareTreeNodes(left, right, presetNames));
 }
 
 export function buildBundledPresetTree(
   definitions: readonly BundledGamePresetDefinition[],
 ): BundledPresetTreeNode[] {
+  const presetNames = new Map(definitions.map((definition) => [definition.id, definition.name]));
   const root: BundledPresetTreeNode[] = [];
 
   for (const definition of definitions) {
     let children = root;
     for (const segment of definition.hierarchy) {
-      children = findOrCreateGroup(children, segment);
+      children = findOrCreateGroup(children, segment, presetNames);
     }
 
     children.push({ kind: "preset", presetId: definition.id });
-    children.sort(compareTreeNodes);
+    children.sort((left, right) => compareTreeNodes(left, right, presetNames));
   }
 
-  return collapseUnaryPresetChains(root);
+  return collapseUnaryPresetChains(root, presetNames);
 }
 
 export function formatBundledPresetLocation(definition: BundledGamePresetDefinition): string {
