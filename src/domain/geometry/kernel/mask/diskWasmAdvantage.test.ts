@@ -4,8 +4,7 @@ import { fileURLToPath } from "node:url";
 import { beforeAll, describe, expect, it } from "vitest";
 import { loadPolygonGolden } from "../loadPolygonGolden";
 import { assertPolygonTopologyParity } from "../parity";
-import type { GameAreaGeometry } from "../types";
-import { type DiskSpec } from "../union/unionPolygonFeatures";
+import type { DiskSpec, GameAreaGeometry } from "../types";
 import { wasmBuildEndGameMaskFromDisks } from "./maskWasm";
 
 const pkgEntry = path.resolve(
