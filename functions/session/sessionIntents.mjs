@@ -16,13 +16,30 @@ export const INTENT_MAX_AGE_MS = 30 * 60_000;
 export const INTENT_MAX_BACKDATE_MS = 10 * 60_000;
 
 /**
- * Most recent earlier intents scanned per invocation. Trigger delivery order is
- * not guaranteed, so a queued offline pause+resume pair can arrive resume-first;
- * draining earlier unprocessed intents in `createdAt` order keeps the timer from
- * sticking paused. The scan reads newest-first so processed history (intents
- * are never deleted mid-session) cannot crowd out the pending ones.
+ * Page size for earlier-intent drain queries. Trigger delivery order is not
+ * guaranteed, so a queued offline pause+resume pair can arrive resume-first;
+ * draining earlier eligible intents in `createdAt` order keeps the timer from
+ * sticking paused. Eligible means unprocessed and either `status: "pending"` or
+ * legacy creates that omit `status` (CF only stamped status on process).
  */
-export const INTENT_DRAIN_LIMIT = 25;
+export const INTENT_DRAIN_PAGE_SIZE = 25;
+
+/** Hard cap on earlier pending docs folded in one transaction (under Firestore's 500). */
+export const INTENT_DRAIN_MAX_DOCS = 450;
+
+/** Scan ceiling so a long processed prefix cannot spin forever in one invoke. */
+export const INTENT_DRAIN_MAX_PAGES = 40;
+
+function isDrainEligible(data) {
+  if (data.processedAt) {
+    return false;
+  }
+  // ponytail: independent of processedAt; outcome status alone must not re-fold
+  if (data.status != null && data.status !== "pending") {
+    return false;
+  }
+  return true;
+}
 
 function toMillis(value) {
   if (value && typeof value.toMillis === "function") {
@@ -139,77 +156,118 @@ export async function processSessionIntentHandler(db, sessionId, intentId, nowMs
   const intentsRef = sessionRef.collection("intents");
   const intentRef = intentsRef.doc(intentId);
 
-  return db.runTransaction(async (tx) => {
-    const [intentSnap, sessionSnap] = await Promise.all([tx.get(intentRef), tx.get(sessionRef)]);
-    if (!intentSnap.exists) {
-      return { status: "noop", reason: "missing" };
-    }
-    const target = intentSnap.data() ?? {};
-    if (target.processedAt) {
-      return { status: "noop", reason: "already-processed" };
-    }
+  for (let round = 0; round < INTENT_DRAIN_MAX_PAGES; round += 1) {
+    const step = await db.runTransaction(async (tx) => {
+      const [intentSnap, sessionSnap] = await Promise.all([tx.get(intentRef), tx.get(sessionRef)]);
+      if (!intentSnap.exists) {
+        return { done: true, outcome: { status: "noop", reason: "missing" } };
+      }
+      const target = intentSnap.data() ?? {};
+      if (target.processedAt) {
+        return { done: true, outcome: { status: "noop", reason: "already-processed" } };
+      }
 
-    const pending = new Map();
-    pending.set(intentId, {
-      id: intentId,
-      ref: intentRef,
-      data: target,
-      createdMs: toMillis(target.createdAt),
-    });
+      const pending = new Map();
+      let collectedEarlier = 0;
+      let hitEarlierCap = false;
 
-    if (target.createdAt && Number.isFinite(toMillis(target.createdAt))) {
-      const earlier = await tx.get(
-        intentsRef
-          .where("createdAt", "<=", target.createdAt)
-          .orderBy("createdAt", "desc")
-          .limit(INTENT_DRAIN_LIMIT),
-      );
-      for (const doc of earlier.docs) {
-        const data = doc.data() ?? {};
-        if (doc.id === intentId || data.processedAt) {
-          continue;
+      if (target.createdAt && Number.isFinite(toMillis(target.createdAt))) {
+        let lastDoc = null;
+        let pages = 0;
+        while (collectedEarlier < INTENT_DRAIN_MAX_DOCS && pages < INTENT_DRAIN_MAX_PAGES) {
+          let query = intentsRef
+            .where("createdAt", "<=", target.createdAt)
+            .orderBy("createdAt", "asc")
+            .limit(INTENT_DRAIN_PAGE_SIZE);
+          if (lastDoc) {
+            query = query.startAfter(lastDoc);
+          }
+          const page = await tx.get(query);
+          if (page.docs.length === 0) {
+            break;
+          }
+          for (const doc of page.docs) {
+            if (doc.id === intentId) {
+              continue;
+            }
+            const data = doc.data() ?? {};
+            if (!isDrainEligible(data)) {
+              continue;
+            }
+            pending.set(doc.id, {
+              id: doc.id,
+              ref: doc.ref,
+              data,
+              createdMs: toMillis(data.createdAt),
+            });
+            collectedEarlier += 1;
+            if (collectedEarlier >= INTENT_DRAIN_MAX_DOCS) {
+              hitEarlierCap = true;
+              break;
+            }
+          }
+          lastDoc = page.docs[page.docs.length - 1];
+          pages += 1;
+          if (page.docs.length < INTENT_DRAIN_PAGE_SIZE || hitEarlierCap) {
+            break;
+          }
         }
-        pending.set(doc.id, {
-          id: doc.id,
-          ref: doc.ref,
-          data,
-          createdMs: toMillis(data.createdAt),
+      }
+
+      const includeTarget = !hitEarlierCap;
+      if (includeTarget) {
+        pending.set(intentId, {
+          id: intentId,
+          ref: intentRef,
+          data: target,
+          createdMs: toMillis(target.createdAt),
         });
       }
-    }
 
-    const session = sessionSnap.exists ? (sessionSnap.data() ?? {}) : null;
-    const initial = session ? readTimerState(session) : { accumulatedMs: 0, runningSinceMs: null };
-    let state = initial;
-    let targetOutcome = { status: "noop", reason: null };
+      const session = sessionSnap.exists ? (sessionSnap.data() ?? {}) : null;
+      const initial = session
+        ? readTimerState(session)
+        : { accumulatedMs: 0, runningSinceMs: null };
+      let state = initial;
+      let targetOutcome = { status: "noop", reason: null };
 
-    for (const entry of [...pending.values()].sort(compareIntents)) {
-      const outcome = applyIntentToTimer({ intent: entry.data, session, state, nowMs });
-      state = outcome.state;
-      tx.update(entry.ref, {
-        processedAt: FieldValue.serverTimestamp(),
-        status: outcome.status,
-        reason: outcome.reason ?? null,
-      });
-      if (entry.id === intentId) {
-        targetOutcome = { status: outcome.status, reason: outcome.reason ?? null };
+      for (const entry of [...pending.values()].sort(compareIntents)) {
+        const outcome = applyIntentToTimer({ intent: entry.data, session, state, nowMs });
+        state = outcome.state;
+        tx.update(entry.ref, {
+          processedAt: FieldValue.serverTimestamp(),
+          status: outcome.status,
+          reason: outcome.reason ?? null,
+        });
+        if (entry.id === intentId) {
+          targetOutcome = { status: outcome.status, reason: outcome.reason ?? null };
+        }
       }
-    }
 
-    if (
-      session &&
-      (state.accumulatedMs !== initial.accumulatedMs ||
-        state.runningSinceMs !== initial.runningSinceMs)
-    ) {
-      tx.update(sessionRef, {
-        timerAccumulatedMs: state.accumulatedMs,
-        timerRunningSince:
-          state.runningSinceMs === null
-            ? FieldValue.delete()
-            : new Date(state.runningSinceMs).toISOString(),
-      });
-    }
+      if (
+        session &&
+        (state.accumulatedMs !== initial.accumulatedMs ||
+          state.runningSinceMs !== initial.runningSinceMs)
+      ) {
+        tx.update(sessionRef, {
+          timerAccumulatedMs: state.accumulatedMs,
+          timerRunningSince:
+            state.runningSinceMs === null
+              ? FieldValue.delete()
+              : new Date(state.runningSinceMs).toISOString(),
+        });
+      }
 
-    return targetOutcome;
-  });
+      if (!includeTarget) {
+        return { done: false, outcome: null };
+      }
+      return { done: true, outcome: targetOutcome };
+    });
+
+    if (step.done) {
+      return step.outcome;
+    }
+  }
+
+  throw new Error("intent-drain-cap-exhausted");
 }

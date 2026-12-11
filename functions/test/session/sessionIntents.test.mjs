@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { FieldValue } from "firebase-admin/firestore";
 import {
-  INTENT_DRAIN_LIMIT,
+  INTENT_DRAIN_MAX_DOCS,
+  INTENT_DRAIN_PAGE_SIZE,
   INTENT_MAX_AGE_MS,
   INTENT_MAX_BACKDATE_MS,
   processSessionIntentHandler,
@@ -41,15 +42,21 @@ function createIntentDb({ session, intents = {} }) {
     }
   }
 
-  function makeQuery(filters = [], order = null, max = Infinity) {
+  function makeQuery(filters = [], order = null, max = Infinity, startAfterDoc = null) {
     return {
       kind: "query",
-      where: (field, op, value) => makeQuery([...filters, { field, op, value }], order, max),
-      orderBy: (field, direction = "asc") => makeQuery(filters, { field, direction }, max),
-      limit: (n) => makeQuery(filters, order, n),
+      where: (field, op, value) =>
+        makeQuery([...filters, { field, op, value }], order, max, startAfterDoc),
+      orderBy: (field, direction = "asc") =>
+        makeQuery(filters, { field, direction }, max, startAfterDoc),
+      limit: (n) => makeQuery(filters, order, n, startAfterDoc),
+      startAfter: (docSnap) => makeQuery(filters, order, max, docSnap),
       run() {
         let rows = [...state.intents.entries()].filter(([, data]) =>
           filters.every(({ field, op, value }) => {
+            if (op === "==") {
+              return data[field] === value;
+            }
             assert.equal(op, "<=");
             const left = data[field]?.toMillis?.();
             return Number.isFinite(left) && left <= value.toMillis();
@@ -57,9 +64,21 @@ function createIntentDb({ session, intents = {} }) {
         );
         if (order) {
           const sign = order.direction === "desc" ? -1 : 1;
-          rows.sort(
-            ([, a], [, b]) => sign * (a[order.field].toMillis() - b[order.field].toMillis()),
-          );
+          rows.sort((a, b) => {
+            const byField = sign * (a[1][order.field].toMillis() - b[1][order.field].toMillis());
+            if (byField !== 0) {
+              return byField;
+            }
+            return a[0] < b[0] ? -sign : a[0] > b[0] ? sign : 0;
+          });
+        }
+        if (startAfterDoc) {
+          const cursorMs = startAfterDoc.data().createdAt.toMillis();
+          const cursorId = startAfterDoc.id;
+          rows = rows.filter(([id, data]) => {
+            const ms = data.createdAt.toMillis();
+            return ms > cursorMs || (ms === cursorMs && id > cursorId);
+          });
         }
         rows = rows.slice(0, max);
         return {
@@ -134,6 +153,7 @@ function moveIntent(overrides = {}) {
     action: "pause",
     uid: "hider-1",
     requestedAtMs: T0 + 60_000,
+    status: "pending",
     createdAt: ts(T0 + 600_000),
     ...overrides,
   };
@@ -292,7 +312,7 @@ test("unknown action is rejected", async () => {
 test("drain finds a pending pause behind more than a page of processed history", async () => {
   const now = T0 + 600_000;
   const history = {};
-  for (let i = 0; i < INTENT_DRAIN_LIMIT + 5; i += 1) {
+  for (let i = 0; i < INTENT_DRAIN_PAGE_SIZE + 5; i += 1) {
     history[`old-${i}`] = moveIntent({
       createdAt: ts(T0 + i),
       processedAt: ts(T0 + i),
@@ -313,6 +333,83 @@ test("drain finds a pending pause behind more than a page of processed history",
   assert.equal(db.state.intents.get("pause").status, "applied");
   assert.equal(db.state.session.timerRunningSince, new Date(now).toISOString());
   assert.equal(db.state.session.timerAccumulatedMs, 10_000 + (now - 60_000 - T0));
+});
+
+test("drain finds a pending pause older than a page of newer processed intents", async () => {
+  const now = T0 + 600_000;
+  const history = {};
+  for (let i = 0; i < INTENT_DRAIN_PAGE_SIZE + 5; i += 1) {
+    history[`newer-${i}`] = moveIntent({
+      createdAt: ts(T0 + 100_000 + i),
+      processedAt: ts(T0 + 100_000 + i),
+      status: "applied",
+    });
+  }
+  const db = createIntentDb({
+    session: runningSession(),
+    intents: {
+      pause: moveIntent({ requestedAtMs: T0 + 60_000, createdAt: ts(T0 + 50_000) }),
+      ...history,
+      resume: moveIntent({ action: "resume", createdAt: ts(now - 1) }),
+    },
+  });
+
+  await processSessionIntentHandler(db, "s1", "resume", now);
+
+  assert.equal(db.state.intents.get("pause").status, "applied");
+  assert.equal(db.state.session.timerRunningSince, new Date(now).toISOString());
+  assert.equal(db.state.session.timerAccumulatedMs, 10_000 + 60_000);
+});
+
+test("drain folds legacy status-less pause before a pending resume", async () => {
+  const now = T0 + 600_000;
+  const db = createIntentDb({
+    session: runningSession(),
+    intents: {
+      pause: moveIntent({
+        requestedAtMs: now - 60_000,
+        createdAt: ts(now - 2),
+        status: undefined,
+      }),
+      resume: moveIntent({ action: "resume", createdAt: ts(now - 1) }),
+    },
+  });
+  delete db.state.intents.get("pause").status;
+
+  await processSessionIntentHandler(db, "s1", "resume", now);
+
+  assert.equal(db.state.intents.get("pause").status, "applied");
+  assert.equal(db.state.session.timerRunningSince, new Date(now).toISOString());
+});
+
+test("drain cap folds earlier backlog before the target resume", async () => {
+  const now = T0 + 600_000;
+  const backlog = {};
+  for (let i = 0; i < INTENT_DRAIN_MAX_DOCS; i += 1) {
+    const action = i % 2 === 0 ? "pause" : "resume";
+    backlog[`back-${i}`] = moveIntent({
+      action,
+      requestedAtMs: T0 + 1_000 + i,
+      createdAt: ts(T0 + 1_000 + i),
+    });
+  }
+  const db = createIntentDb({
+    session: runningSession(),
+    intents: {
+      ...backlog,
+      "final-pause": moveIntent({
+        requestedAtMs: now - 30_000,
+        createdAt: ts(now - 2),
+      }),
+      resume: moveIntent({ action: "resume", createdAt: ts(now - 1) }),
+    },
+  });
+
+  await processSessionIntentHandler(db, "s1", "resume", now);
+
+  assert.ok(db.state.intents.get("final-pause").processedAt);
+  assert.ok(db.state.intents.get("resume").processedAt);
+  assert.equal(db.state.session.timerRunningSince, new Date(now).toISOString());
 });
 
 test("missing session rejects and writes nothing to the session", async () => {
