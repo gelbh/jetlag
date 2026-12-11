@@ -1,0 +1,27 @@
+export const WIKIDATA = {
+  // Kantō / Kansai have no P41/P94 on Wikidata — local overrides.
+  // Tokyo special wards (List of municipal flags of Kantō region).
+  "ward-13101": { qid: "Q214051", alt: "Chiyoda" },
+  "ward-13102": { qid: "Q212704", alt: "Chūō" },
+  "ward-13103": { qid: "Q190088", alt: "Minato" },
+  "ward-13104": { qid: "Q179645", alt: "Shinjuku" },
+  "ward-13105": { qid: "Q212713", alt: "Bunkyō" },
+  "ward-13106": { qid: "Q232641", alt: "Taitō" },
+  "ward-13107": { qid: "Q235135", alt: "Sumida" },
+  "ward-13108": { qid: "Q215175", alt: "Kōtō" },
+  "ward-13109": { qid: "Q233495", alt: "Shinagawa" },
+  "ward-13110": { qid: "Q233903", alt: "Meguro" },
+  "ward-13111": { qid: "Q217234", alt: "Ōta" },
+  "ward-13112": { qid: "Q231645", alt: "Setagaya" },
+  "ward-13113": { qid: "Q193638", alt: "Shibuya" },
+  "ward-13114": { qid: "Q234087", alt: "Nakano" },
+  "ward-13115": { qid: "Q232631", alt: "Suginami" },
+  "ward-13116": { qid: "Q236680", alt: "Toshima" },
+  "ward-13117": { qid: "Q235130", alt: "Kita" },
+  "ward-13118": { qid: "Q232624", alt: "Arakawa" },
+  "ward-13119": { qid: "Q232635", alt: "Itabashi" },
+  "ward-13120": { qid: "Q232655", alt: "Nerima" },
+  "ward-13121": { qid: "Q213464", alt: "Adachi" },
+  "ward-13122": { qid: "Q232628", alt: "Katsushika" },
+  "ward-13123": { qid: "Q214056", alt: "Edogawa" },
+};
