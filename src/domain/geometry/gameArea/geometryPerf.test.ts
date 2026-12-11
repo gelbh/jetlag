@@ -11,15 +11,15 @@ import {
   wasmBuildEndGameMaskFromDisks,
   wasmBuildMaskFromUnionInput,
 } from "../kernel/mask/maskWasm";
-import type { GameAreaGeometry, LatLngTuple } from "../kernel/types";
-import {
-  type DiskSpec,
-  type EliminationUnionInput,
-  type PolygonFeature,
-  unionDiskSpecs,
-  unionEliminationParts,
-  unionPolygonFeatures,
-} from "../kernel/union/unionPolygonFeatures";
+import type {
+  DiskSpec,
+  EliminationUnionInput,
+  GameAreaGeometry,
+  LatLngTuple,
+  PolygonFeature,
+} from "../kernel/types";
+import { unionDiskSpecs } from "../kernel/union/unionDiskSpecs";
+import { unionEliminationParts, unionPolygonFeatures } from "../kernel/union/unionPolygonFeatures";
 
 const runGeometryPerf = process.env.GEOMETRY_PERF === "1";
 

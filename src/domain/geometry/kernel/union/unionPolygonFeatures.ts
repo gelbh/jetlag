@@ -1,11 +1,11 @@
 import bbox from "@turf/bbox";
 import { featureCollection } from "@turf/helpers";
 import union from "@turf/union";
-import { CircleUnion } from "circle-union";
 import type { Feature, Polygon as GeoPolygon, MultiPolygon } from "geojson";
 import { type Geometry, union as martinezUnion } from "martinez-polygon-clipping";
 import RBush from "rbush";
-import type { DiskSpec, EliminationUnionInput, PolygonFeature } from "../types";
+import type { EliminationUnionInput, PolygonFeature } from "../types";
+import { unionDiskSpecs } from "./unionDiskSpecs";
 
 export type { DiskSpec, EliminationUnionInput, PolygonFeature } from "../types";
 
@@ -217,40 +217,6 @@ function divideAndConquerUnion(
   }
 
   return layer[0] ?? null;
-}
-
-export function unionDiskSpecs(disks: readonly DiskSpec[]): PolygonFeature | null {
-  if (disks.length === 0) {
-    return null;
-  }
-
-  if (disks.length === 1) {
-    const disk = disks[0];
-    if (!disk) {
-      return null;
-    }
-
-    const circleUnion = new CircleUnion(1);
-    circleUnion.add(disk.center[1], disk.center[0], disk.radiusMeters / 1000);
-    const geometry = circleUnion.geojson();
-    return {
-      type: "Feature",
-      properties: {},
-      geometry,
-    };
-  }
-
-  const circleUnion = new CircleUnion(disks.length);
-  for (const disk of disks) {
-    circleUnion.add(disk.center[1], disk.center[0], disk.radiusMeters / 1000);
-  }
-
-  const geometry = circleUnion.geojson();
-  return {
-    type: "Feature",
-    properties: {},
-    geometry,
-  };
 }
 
 function mergeUnionResults(

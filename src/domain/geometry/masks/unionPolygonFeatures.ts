@@ -3,8 +3,8 @@ export type {
   EliminationUnionInput,
   PolygonFeature,
 } from "../kernel/types";
+export { unionDiskSpecs } from "../kernel/union/unionDiskSpecs";
 export {
-  unionDiskSpecs,
   unionEliminationParts,
   unionPolygonFeatures,
 } from "../kernel/union/unionPolygonFeatures";
