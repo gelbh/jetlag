@@ -97,7 +97,7 @@
     "@axe-core/playwright": "^4.14.1",
     "@biomejs/biome": "2.6.10",
     "@changesets/cli": "^3.1.0",
-    "@cloudflare/workers-types": "^5.20261202.1",
+    "@cloudflare/workers-types": "^5.20261207.1",
     "@commitlint/cli": "~21.3.0",
     "@commitlint/config-conventional": "~21.3.0",
     "@firebase/rules-unit-testing": "^6.0.0",
@@ -115,7 +115,7 @@
     "@vitejs/plugin-react": "~6.3.1",
     "@vitest/coverage-v8": "~5.1.2",
     "concurrently": "^10.1.0",
-    "fake-indexeddb": "^6.2.8",
+    "fake-indexeddb": "^6.2.9",
     "firebase-tools": "^15.38.1",
     "husky": "^9.1.7",
     "jsdom": "~31.0.1",
@@ -126,11 +126,11 @@
     "postcss-simple-vars": "^7.0.1",
     "tailwindcss": "~4.3.0",
     "typescript": "~7.0.2",
-    "vite": "~8.4.1",
+    "vite": "~8.4.2",
     "vite-plugin-pwa": "^2.0.0",
     "vite-plugin-wasm": "^3.6.0",
     "vitest": "~5.1.2",
-    "wrangler": "^4.171.0"
+    "wrangler": "^4.172.0"
   },
   "optionalDependencies": {
     "@rolldown/binding-darwin-arm64": "1.4.0",
