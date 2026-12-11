@@ -162,6 +162,31 @@ describe("adapter/eliminationMask", () => {
     expect(booleanPointInPolygon(turfPoint([-0.14, 51.44]), shade!)).toBe(true);
   });
 
+  it("skips empty thermometer LineString without wiping sibling shade", async () => {
+    const emptyThermo: AnnotationRecord = {
+      id: "thermo-empty",
+      sessionId: "session",
+      status: "active",
+      type: "thermometer",
+      geometry: {
+        type: "Feature",
+        properties: {},
+        geometry: { type: "LineString", coordinates: [] },
+      },
+      metadata: {
+        createdAt: "2026-01-01T00:00:00.000Z",
+        thermometerAnswer: "hotter",
+      },
+    };
+    const sibling = matchingAnnotation("matching-sibling", -0.18);
+
+    await expect(eliminationFeatureForAnnotation(emptyThermo, gameArea)).resolves.toBeNull();
+
+    const input = await computeEliminationUnionInput([emptyThermo, sibling], gameArea);
+    expect(input.polygons).toHaveLength(1);
+    expect(input.polygons[0]?.geometry.type).toMatch(/Polygon|MultiPolygon/);
+  });
+
   it("rebuilds matching shade from stored features when geometry is a point", async () => {
     const annotation: AnnotationRecord = {
       id: "matching-deferred",

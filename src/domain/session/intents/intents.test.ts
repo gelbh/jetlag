@@ -12,8 +12,15 @@ describe("buildMoveTimerIntent", () => {
         action,
         uid: "hider-1",
         requestedAtMs: 1_700_000_000_124,
+        status: "pending",
       });
-      expect(Object.keys(intent).sort()).toEqual(["action", "requestedAtMs", "type", "uid"]);
+      expect(Object.keys(intent).sort()).toEqual([
+        "action",
+        "requestedAtMs",
+        "status",
+        "type",
+        "uid",
+      ]);
     },
   );
 });

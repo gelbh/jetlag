@@ -47,6 +47,7 @@ import {
 } from "../domain/map/annotations";
 import { MAP_ANNOTATION_COLORS } from "../domain/map/annotations/mapAnnotationColors";
 import type { MapViewportBounds } from "../domain/map/transit/transitViewport";
+import { reportHiderTruthRevealFailure } from "../domain/questions/hiderTruth/reportHiderTruthRevealFailure";
 import { resolveHiderTruthReference } from "../domain/questions/hiderTruth/resolveHiderTruthReference";
 import {
   pickRandomizeOption,
@@ -377,7 +378,9 @@ export function HiderMapScreen() {
       }
 
       const messageBeforeAnswer = messages.find((entry) => entry.id === messageId);
+      let answerSaveFailed = false;
       const rollBackOptimisticAnswer = (error: unknown) => {
+        answerSaveFailed = true;
         setOptimisticAnswers((previous) => {
           const next = new Map(previous);
           if (next.get(pendingQuestionId) === selectedReply) {
@@ -456,7 +459,9 @@ export function HiderMapScreen() {
               selectedReply;
             setTruthReveal({ truth, selectedReply, selectedLabel });
           }
-        } catch {}
+        } catch (truthError) {
+          reportHiderTruthRevealFailure(truthError, answerSaveFailed ? null : setChatAnswerError);
+        }
       } catch (error) {
         rollBackOptimisticAnswer(error);
       }

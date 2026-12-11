@@ -43,6 +43,7 @@ describe("enqueueMoveTimerIntent", () => {
         action: "pause",
         uid: "hider-1",
         requestedAtMs: 1_700_000_000_000,
+        status: "pending",
         createdAt: "SERVER_TS",
       },
     );

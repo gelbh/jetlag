@@ -1516,11 +1516,14 @@ service cloud.firestore {
         allow get: if isSignedIn() && resource.data.uid == request.auth.uid;
         allow list: if false;
         allow create: if isHiderMember(sessionId)
-          && request.resource.data.keys().hasOnly(['type', 'action', 'uid', 'requestedAtMs', 'createdAt'])
+          && request.resource.data.keys().hasOnly(['type', 'action', 'uid', 'requestedAtMs', 'status', 'createdAt'])
           && request.resource.data.type == 'moveTimer'
           && request.resource.data.action in ['pause', 'resume']
           && request.resource.data.uid == request.auth.uid
           && request.resource.data.requestedAtMs is number
+          // Legacy offline queue may omit status; new clients stamp pending.
+          && (!('status' in request.resource.data)
+            || request.resource.data.status == 'pending')
           && request.resource.data.createdAt == request.time;
         allow update, delete: if false;
       }

@@ -207,6 +207,9 @@ export async function eliminationFeatureForAnnotation(
     annotation.metadata.thermometerAnswer
   ) {
     const coordinates = annotation.geometry.geometry.coordinates;
+    if (!Array.isArray(coordinates) || coordinates.length < 2) {
+      return null;
+    }
     const thermoA: LatLngTuple = [coordinates[0][1], coordinates[0][0]];
     const thermoB: LatLngTuple = [
       coordinates[coordinates.length - 1][1],

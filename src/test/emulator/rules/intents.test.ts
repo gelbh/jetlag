@@ -9,6 +9,7 @@ function intentPayload(uid: string, overrides: Record<string, unknown> = {}) {
     action: "pause",
     uid,
     requestedAtMs: Date.now(),
+    status: "pending",
     createdAt: serverTimestamp(),
     ...overrides,
   };
@@ -50,6 +51,12 @@ describe("firestore.rules — session intents", () => {
     );
   });
 
+  it("allows a legacy create that omits status", async () => {
+    const legacy = intentPayload("hider-1");
+    delete legacy.status;
+    await assertSucceeds(intents("hider-1").doc("legacy-1").set(legacy));
+  });
+
   it("denies seekers creating intents", async () => {
     await assertFails(intents("seeker-1").doc("i1").set(intentPayload("seeker-1")));
   });
@@ -77,7 +84,7 @@ describe("firestore.rules — session intents", () => {
     await assertFails(intents("hider-1").doc("i1").set(intentPayload("seeker-1")));
   });
 
-  it("denies extra keys, bad actions, and client-chosen createdAt", async () => {
+  it("denies extra keys, bad actions, non-pending status, and client-chosen createdAt", async () => {
     await assertFails(
       intents("hider-1")
         .doc("i1")
@@ -97,6 +104,11 @@ describe("firestore.rules — session intents", () => {
       intents("hider-1")
         .doc("i4")
         .set(intentPayload("hider-1", { requestedAtMs: "soon" })),
+    );
+    await assertFails(
+      intents("hider-1")
+        .doc("i5")
+        .set(intentPayload("hider-1", { status: "applied" })),
     );
   });
 
