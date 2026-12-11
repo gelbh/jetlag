@@ -29,9 +29,9 @@ describe("PlayerPhoneShell", () => {
     );
     const shell = screen.getByTestId("player-phone-shell");
     // Mantine rem-scales maw={PHONE_SHELL_MAX_WIDTH_PX} via the token.
-    expect(shell).toHaveStyle({
-      maxWidth: `calc(${PHONE_SHELL_MAX_WIDTH_PX / 16}rem * var(--mantine-scale))`,
-    });
+    expect(shell.style.maxWidth).toBe(
+      `calc(${PHONE_SHELL_MAX_WIDTH_PX / 16}rem * var(--mantine-scale))`,
+    );
     expect(shell).toHaveAttribute("data-player-phone-shell");
     expect(shell).toHaveStyle({ transform: "translateZ(0)" });
     expect(screen.getByTestId("child")).toBeInTheDocument();

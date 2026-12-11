@@ -177,7 +177,7 @@ describe("CreateSessionMapPane", () => {
 
     const status = screen.getByText("Couldn't use your location.");
     expect(status).toHaveAttribute("role", "status");
-    expect(status).toHaveStyle({ color: "var(--color-halt)" });
+    expect(status.style.color).toBe("var(--color-halt)");
   });
 
   it("renders an accessible facade instead of the map until intent", () => {
