@@ -1,4 +1,4 @@
-export const APP_VERSION = "1.12.9";
+export const APP_VERSION = "1.12.10";
 
 export interface ChangelogEntry {
   version: string;
@@ -10,6 +10,19 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "1.12.10",
+    date: "2026-12-11",
+    sections: [
+      {
+        title: "Fixes",
+        items: [
+          "a cancelled veto or randomize card leaves your hand, a hiding zone catches up after sign-in changes, and join waits for the real map instead of a placeholder",
+          "Move pause/resume keeps timer fold order after many intents, empty thermometer lines no longer blank the mask, and a failed truth check shows a soft error without undoing your answer",
+        ],
+      },
+    ],
+  },
   {
     version: "1.12.9",
     date: "2026-12-06",

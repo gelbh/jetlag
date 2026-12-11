@@ -6,6 +6,13 @@
 
 - Geometry kernel (G5e): production always uses the WASM geometry kernel; client localStorage/env override removed. Wasm dispatch failures rethrow instead of silent TypeScript fail-soft.
 
+## 1.12.10 - 2026-12-11
+
+### Fixes
+
+- a cancelled veto or randomize card leaves your hand, a hiding zone catches up after sign-in changes, and join waits for the real map instead of a placeholder
+- Move pause/resume keeps timer fold order after many intents, empty thermometer lines no longer blank the mask, and a failed truth check shows a soft error without undoing your answer
+
 ## 1.12.9 - 2026-12-06
 
 ### Fixes
