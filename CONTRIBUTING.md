@@ -118,7 +118,7 @@ Do not add a test that another test would already fail for. Prefer one specific 
 
 **Merge** prefers `it.each` or a longer workflow `it` when cases overlap.
 
-**Retire** means quarantine, then hard-delete (skip in place with `[quarantine:<id>]`, or a unit file named `*.quarantine.test.*`). Do not hard-delete in the quarantine change. Before re-adding a retired case, grep [`docs/test-disposition-ledger.md`](docs/test-disposition-ledger.md).
+**Retire** means quarantine, then hard-delete (skip in place with `[quarantine:<id>]`, or a unit file named `*.quarantine.test.*`). Do not hard-delete in the quarantine change. Ledger `survivor_or_target` is the Keep survivor, or `none` plus why when the feature is gone. Before re-adding a retired case, grep [`docs/test-disposition-ledger.md`](docs/test-disposition-ledger.md).
 
 **Delete (or do not add):** tautologies (`{children}` / title echo), duplicate predicates of the same branch, `className` forwarding, computed-style restatements of CSS, third-party passthrough with no local contract.
 
