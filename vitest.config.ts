@@ -46,6 +46,7 @@ export default defineConfig({
             // node:test suite; run via `npm run test:changeset-map`.
             ".changeset/**",
             "**/*.emulator.test.*",
+            "**/*.quarantine.test.*",
             "src/test/emulator/**",
             // Sibling git worktrees must not be collected from the primary clone.
             ".worktrees/**",
