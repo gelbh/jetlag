@@ -212,6 +212,7 @@ export function MeasuringPanel({ model }: MeasuringPanelProps) {
             catalogOptions={catalogOptions}
             subject={subject}
             locationCategory={locationCategory}
+            session={session}
             onMeasureFromChange={onMeasureFromChange}
             hideExhaustedMessage={Boolean(catalogProbeError)}
           />
