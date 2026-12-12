@@ -236,7 +236,7 @@ export function AdminCaseBrief({ meta = "Case brief", text }: { meta?: string; t
         hidden={!expanded}
         style={{
           padding: expanded ? "12px 14px 14px" : 0,
-          maxHeight: expanded ? "16rem" : 0,
+          maxHeight: expanded ? "12rem" : 0,
           overflow: "auto",
         }}
       >

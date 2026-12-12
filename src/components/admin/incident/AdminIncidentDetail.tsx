@@ -265,7 +265,11 @@ function AdminIncidentDetailBody({
         {tab === "chat" ? (
           <>
             {incident.adminPrompt.trim() ? (
-              <Box px={20} pb={10} style={{ flex: "none" }}>
+              <Box
+                px={20}
+                pb={10}
+                style={{ flex: "none", maxHeight: "42%", minHeight: 0, overflow: "auto" }}
+              >
                 <AdminCaseBrief text={incident.adminPrompt} />
               </Box>
             ) : null}
