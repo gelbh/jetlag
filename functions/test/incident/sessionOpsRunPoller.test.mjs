@@ -776,6 +776,23 @@ test("sets pendingEnqueue with LIVE finished and clears it after enqueue", async
   assert.equal(db.documents.get("incidents/inc-1").fixCase.pendingEnqueue, false);
 });
 
+test("keeps pendingEnqueue when a fresh deduping claim returns already_launched", async () => {
+  const db = createInMemoryFirestore(liveFinishSeed());
+  let id = 0;
+  await finalizeSessionOpsRunIfReady(db, "inc-1", db.documents.get("incidents/inc-1"), {
+    apiKey: "k",
+    now: () => new Date("2026-07-26T01:00:00.000Z"),
+    generateId: () => `msg-${(id += 1)}`,
+    getRun: async () => ({ status: "FINISHED", text: "Done." }),
+    maybeEnqueueFixCaseCode: async () => ({
+      enqueued: false,
+      phase: "deduping",
+      reason: "already_launched",
+    }),
+  });
+  assert.equal(db.documents.get("incidents/inc-1").fixCase.pendingEnqueue, true);
+});
+
 test("retries a finished LIVE handoff that still has pendingEnqueue", async () => {
   const db = createInMemoryFirestore({
     "incidents/inc-1": {

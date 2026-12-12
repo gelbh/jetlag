@@ -72,6 +72,22 @@ const TRANSITIONS = Object.freeze({
   }),
 });
 
+export function fixCaseCodeHistoryIsTerminal(fixCase) {
+  const phase = PHASE_SET.has(fixCase?.phase) ? fixCase.phase : "idle";
+  if (phase === "code_running" || phase === "code_pr_open") {
+    return false;
+  }
+  if (phase === "blocked") {
+    return true;
+  }
+  const blockReason = typeof fixCase?.blockReason === "string" ? fixCase.blockReason.trim() : "";
+  if (blockReason) {
+    return true;
+  }
+  const dedupe = fixCase?.dedupeResult;
+  return Boolean(dedupe && typeof dedupe === "object" && dedupe.action === "blocked");
+}
+
 export function readFixCase(incident) {
   const raw = incident?.fixCase;
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) {

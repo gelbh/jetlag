@@ -7,6 +7,7 @@
 
 import { randomUUID } from "node:crypto";
 import { INCIDENT_RATE_LIMITED } from "./createIncident.mjs";
+import { fixCaseCodeHistoryIsTerminal } from "./fixCase.mjs";
 import {
   INCIDENT_FORBIDDEN,
   INCIDENT_INVALID_MESSAGE,
@@ -69,7 +70,9 @@ export {
 
 function phaseAfterLiveTurn(fixCase) {
   const phase = typeof fixCase?.phase === "string" ? fixCase.phase : "";
-  const codeAgentId = typeof fixCase?.codeAgentId === "string" && fixCase.codeAgentId.trim();
+  const historyTerminal = fixCaseCodeHistoryIsTerminal(fixCase);
+  const codeAgentId =
+    !historyTerminal && typeof fixCase?.codeAgentId === "string" && fixCase.codeAgentId.trim();
   const prUrl = typeof fixCase?.prUrl === "string" && fixCase.prUrl.trim();
   if (phase === "code_pr_open" || ((phase === "code_running" || codeAgentId) && prUrl)) {
     return "code_pr_open";

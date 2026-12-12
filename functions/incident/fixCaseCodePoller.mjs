@@ -1,4 +1,4 @@
-import { readFixCase, transitionFixCase } from "./fixCase.mjs";
+import { fixCaseCodeHistoryIsTerminal, readFixCase, transitionFixCase } from "./fixCase.mjs";
 import { extractCursorBranchPrUrl } from "./fixCaseDedupe.mjs";
 import { getSessionOpsRun } from "./sessionOpsCursorAgent.mjs";
 import { isSessionOpsRunTerminal, pollSessionOpsRuns } from "./sessionOpsRunPoller.mjs";
@@ -54,11 +54,11 @@ function sameBlockedCodeOutcome(fixCase, reason, runId) {
 
 function includeInCodePoll(incident) {
   const fixCase = readFixCase(incident);
-  if (fixCase.phase === "blocked") {
-    return false;
-  }
   if (fixCase.phase === "code_running") {
     return true;
+  }
+  if (fixCaseCodeHistoryIsTerminal(fixCase)) {
+    return false;
   }
   return CODE_FOLLOWUP_PHASES.has(fixCase.phase) && Boolean(nonEmpty(fixCase.codeAgentId));
 }

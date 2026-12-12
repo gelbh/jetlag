@@ -573,6 +573,196 @@ test("does not claim or launch when the transaction reads closed", async () => {
   assert.equal(result.phase, "closed");
 });
 
+test("force_code from blocked with a stored codeAgentId launches a new run", async () => {
+  const sets = [];
+  const writes = [];
+  let launches = 0;
+  const blocked = {
+    phase: "blocked",
+    pendingDurable: true,
+    codeAgentId: "bc-old",
+    codeRunId: "run-old",
+    blockReason: "code_run_error",
+  };
+  const result = await maybeEnqueueFixCaseCode(
+    {},
+    "inc-1",
+    {
+      triage: { outcome: "agent", reason: "clear_bug" },
+      fixCase: blocked,
+    },
+    {
+      forceCode: true,
+      now: () => new Date("2026-12-12T21:00:00.000Z"),
+      dedupe: async () => ({ action: "launch", reason: "none" }),
+      runTransaction: async (fn) =>
+        fn({
+          get: async () => ({
+            exists: true,
+            data: () => ({ fixCase: blocked }),
+          }),
+          set: (_ref, data) => {
+            sets.push(data);
+          },
+        }),
+      launchCode: async () => {
+        launches += 1;
+        return { agentId: "bc-new", runId: "run-new" };
+      },
+      writeIncident: async (patch) => {
+        writes.push(patch);
+      },
+      appendSupportMessage: async () => ({ messageId: "m-relaunch" }),
+    },
+  );
+  assert.equal(launches, 1);
+  assert.equal(result.enqueued, true);
+  assert.equal(result.phase, "code_running");
+  assert.notEqual(result.reason, "already_launched");
+  assert.equal(sets[0].fixCase.phase, "deduping");
+  assert.equal(sets[0].fixCase.codeAgentId, "bc-old");
+  assert.equal(sets[0].fixCase.codeRunId, "run-old");
+  assert.equal(writes[0].fixCase.codeAgentId, "bc-new");
+  assert.equal(writes[0].fixCase.codeRunId, "run-new");
+});
+
+test("fresh deduping claim with a leftover codeAgentId does not launch again", async () => {
+  let launches = 0;
+  const fixCase = {
+    phase: "deduping",
+    pendingDurable: true,
+    codeAgentId: "bc-old",
+    codeRunId: "run-old",
+    blockReason: "code_run_error",
+    codeClaimToken: "fresh-token",
+    codeClaimAt: "2026-12-12T20:59:30.000Z",
+  };
+  const result = await maybeEnqueueFixCaseCode(
+    {},
+    "inc-1",
+    {
+      triage: { outcome: "agent", reason: "clear_bug" },
+      fixCase,
+    },
+    {
+      now: () => new Date("2026-12-12T21:00:00.000Z"),
+      dedupe: async () => ({ action: "launch", reason: "none" }),
+      runTransaction: async (fn) =>
+        fn({
+          get: async () => ({
+            exists: true,
+            data: () => ({ fixCase }),
+          }),
+          set: () => {
+            throw new Error("should not reclaim a fresh claim");
+          },
+        }),
+      launchCode: async () => {
+        launches += 1;
+        return { agentId: "bc-new", runId: "run-new" };
+      },
+      writeIncident: async () => {
+        throw new Error("should not write code_running");
+      },
+      appendSupportMessage: async () => ({ messageId: "m-fresh-old" }),
+    },
+  );
+  assert.equal(launches, 0);
+  assert.equal(result.enqueued, false);
+  assert.equal(result.reason, "already_launched");
+  assert.equal(result.phase, "deduping");
+});
+
+test("expired deduping claim with a leftover codeAgentId launches", async () => {
+  let launches = 0;
+  const fixCase = {
+    phase: "deduping",
+    pendingDurable: true,
+    codeAgentId: "bc-old",
+    codeRunId: "run-old",
+    blockReason: "code_run_error",
+    codeClaimToken: "old-token",
+    codeClaimAt: "2026-12-12T20:57:00.000Z",
+  };
+  const result = await maybeEnqueueFixCaseCode(
+    {},
+    "inc-1",
+    {
+      triage: { outcome: "agent", reason: "clear_bug" },
+      fixCase,
+    },
+    {
+      now: () => new Date("2026-12-12T21:00:00.000Z"),
+      dedupe: async () => ({ action: "launch", reason: "none" }),
+      runTransaction: async (fn) =>
+        fn({
+          get: async () => ({
+            exists: true,
+            data: () => ({ fixCase }),
+          }),
+          set: () => {},
+        }),
+      launchCode: async () => {
+        launches += 1;
+        return { agentId: "bc-reclaim", runId: "run-reclaim" };
+      },
+      writeIncident: async () => {},
+      appendSupportMessage: async () => ({ messageId: "m-reclaim-old" }),
+    },
+  );
+  assert.equal(launches, 1);
+  assert.equal(result.enqueued, true);
+  assert.equal(result.runId, "run-reclaim");
+});
+
+test("live_done after a terminal code block does not restore code_running", async () => {
+  const writes = [];
+  let launches = 0;
+  const fixCase = {
+    phase: "live_done",
+    pendingDurable: true,
+    codeAgentId: "bc-dead",
+    codeRunId: "run-dead",
+    blockReason: "code_run_error",
+  };
+  const result = await maybeEnqueueFixCaseCode(
+    {},
+    "inc-1",
+    {
+      triage: { outcome: "agent", reason: "clear_bug" },
+      fixCase,
+    },
+    {
+      now: () => new Date("2026-12-12T21:00:00.000Z"),
+      dedupe: async () => ({ action: "launch", reason: "none" }),
+      runTransaction: async (fn) =>
+        fn({
+          get: async () => ({
+            exists: true,
+            data: () => ({ fixCase }),
+          }),
+          set: () => {
+            throw new Error("should not claim a dead code run");
+          },
+        }),
+      launchCode: async () => {
+        launches += 1;
+        return { agentId: "bc-new", runId: "run-new" };
+      },
+      writeIncident: async (patch) => {
+        writes.push(patch);
+      },
+      appendSupportMessage: async () => ({ messageId: "m-dead" }),
+    },
+  );
+  assert.equal(launches, 0);
+  assert.equal(result.reason, "already_launched");
+  assert.equal(
+    writes.some((patch) => patch.fixCase?.phase === "code_running"),
+    false,
+  );
+});
+
 test("code_started stores fixCase fields read in the claim transaction", async () => {
   const writes = [];
   await maybeEnqueueFixCaseCode(

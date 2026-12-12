@@ -331,6 +331,9 @@ function handoffSettled(result) {
   if (result.enqueued === true || result.skipped === "not_durable") {
     return true;
   }
+  if (result.reason === "already_launched" && result.phase === "deduping") {
+    return false;
+  }
   if (result.reason === "already_launched") {
     return true;
   }

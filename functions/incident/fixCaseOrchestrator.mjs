@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { readFixCase, transitionFixCase } from "./fixCase.mjs";
+import { fixCaseCodeHistoryIsTerminal, readFixCase, transitionFixCase } from "./fixCase.mjs";
 import { launchFixCaseCode } from "./fixCaseCodeLaunch.mjs";
 import { dedupeFixCaseCode, findGithubMergedOrOpenFix } from "./fixCaseDedupe.mjs";
 import { buildFixCaseHandoff } from "./fixCaseHandoff.mjs";
@@ -25,7 +25,7 @@ function legacyCodeAgentActive(incident) {
 }
 
 function isCodeRunActive(fixCase, incident) {
-  if (fixCase.phase === "blocked") {
+  if (fixCaseCodeHistoryIsTerminal(fixCase)) {
     return false;
   }
   if (nonEmpty(fixCase.codeAgentId)) {
@@ -35,6 +35,9 @@ function isCodeRunActive(fixCase, incident) {
 }
 
 function restoredCodePhase(fixCase) {
+  if (fixCaseCodeHistoryIsTerminal(fixCase)) {
+    return "";
+  }
   if (nonEmpty(fixCase.prUrl)) {
     return "code_pr_open";
   }
@@ -81,7 +84,9 @@ async function claimFixCaseCodeLaunch(db, incidentId, incident, now, deps) {
     const snap = await transaction.get(ref);
     const fresh = snap?.exists ? (snap.data() ?? {}) : {};
     const current = readFixCase(snap?.exists ? fresh : incident);
-    if (nonEmpty(current.codeAgentId) || CLAIMED_CODE_PHASES.has(current.phase)) {
+    const codeAgentIsLive =
+      nonEmpty(current.codeAgentId) && current.phase !== "blocked" && current.phase !== "deduping";
+    if (codeAgentIsLive || CLAIMED_CODE_PHASES.has(current.phase)) {
       const phase = CLAIMED_CODE_PHASES.has(current.phase)
         ? current.phase
         : nonEmpty(current.prUrl)

@@ -344,6 +344,70 @@ test("LIVE follow-up keeps code_running so CODE finalize still runs", async () =
   assert.equal(writes[0].fixCase.phase, "code_pr_open");
 });
 
+test("LIVE turn after a blocked CODE run does not revive that run on the next poll", async () => {
+  const db = createInMemoryFirestore();
+  seedIncidentDb(db, {
+    incident: {
+      cursorAgentId: "bc-live",
+      activeSessionOpsSummonId: "summon-1",
+      fixCase: {
+        phase: "blocked",
+        pendingDurable: true,
+        codeAgentId: "bc-dead",
+        codeRunId: "run-dead",
+        blockReason: "code_run_error",
+        liveAgentId: "bc-live",
+      },
+    },
+  });
+  let id = 0;
+  await supportAgentTurnHandler(
+    db,
+    {
+      incidentId: "inc-1",
+      uid: "reporter-1",
+      text: "Still blank.",
+      summonId: "summon-1",
+    },
+    {
+      ...cursorDepsBase,
+      now: () => new Date("2026-07-26T00:00:00.000Z"),
+      generateId: () => `id-${(id += 1)}`,
+      consumeSummon: async () => ({ ok: true }),
+      consumeTurn: async () => ({ ok: true }),
+      createAgent: async () => {
+        throw new Error("createAgent should not run");
+      },
+      createRun: async () => ({ runId: "run-live" }),
+    },
+  );
+
+  const afterTurn = db.documents.get("incidents/inc-1");
+  assert.equal(afterTurn.fixCase.phase, "live_running");
+  assert.equal(afterTurn.fixCase.codeAgentId, "bc-dead");
+  assert.equal(afterTurn.fixCase.codeRunId, "run-dead");
+  assert.equal(afterTurn.fixCase.blockReason, "code_run_error");
+
+  const messages = [];
+  const polled = await finalizeFixCaseCodeRunIfReady(db, "inc-1", afterTurn, {
+    now: () => new Date("2026-07-26T00:10:00.000Z"),
+    getRun: async () => ({ status: "ERROR", text: null }),
+    appendSupportMessage: async (message) => {
+      messages.push(message);
+      return { messageId: "m-revive" };
+    },
+    writeIncident: async (patch) => {
+      const current = db.documents.get("incidents/inc-1");
+      db.documents.set("incidents/inc-1", { ...current, ...patch });
+    },
+  });
+  assert.equal(polled.handled, false);
+  assert.equal(polled.reason, "not_code_running");
+  assert.equal(messages.length, 0);
+  assert.equal(db.documents.get("incidents/inc-1").fixCase.phase, "live_running");
+  assert.equal(db.documents.get("incidents/inc-1").fixCase.codeAgentId, "bc-dead");
+});
+
 test("overlapping working run throws SESSION_OPS_AGENT_BUSY", async () => {
   const db = createInMemoryFirestore();
   seedIncidentDb(db, {
