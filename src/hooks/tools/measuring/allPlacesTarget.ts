@@ -12,6 +12,7 @@ import {
   setupPinsForCategory,
 } from "@/domain/session/catalog/sessionCustomCatalog";
 import type { SessionCustomLocationPin } from "@/domain/session/catalog/sessionCustomContent";
+import type { SessionRulesInput } from "@/domain/session/rules";
 
 export function resolveAllPlacesTarget(input: {
   seekerPoint: LatLngTuple;
@@ -20,6 +21,7 @@ export function resolveAllPlacesTarget(input: {
   annotations: readonly AnnotationRecord[];
   category: MeasuringLocationCategory;
   kind: MeasuringFromKind;
+  session?: SessionRulesInput;
 }): {
   places: MeasuringPlace[];
   targetPoint: LatLngTuple;
@@ -52,7 +54,7 @@ export function resolveAllPlacesTarget(input: {
   return {
     places,
     targetPoint: nearestPlace.point,
-    targetName: measuringMultiPlaceTargetLabel(places.length, input.kind),
+    targetName: measuringMultiPlaceTargetLabel(places.length, input.kind, input.session),
     distanceMeters: nearestDistance,
   };
 }

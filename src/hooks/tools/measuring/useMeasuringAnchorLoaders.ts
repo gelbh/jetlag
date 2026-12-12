@@ -171,6 +171,7 @@ export function useMeasuringAnchorLoaders({
         annotations,
         category,
         kind: measureFromKind,
+        session: sessionRules ?? { gameSize: "medium" },
       });
 
       // Keep seeker answer + nearest target stable once chosen; enrich only refreshes the list.
@@ -679,6 +680,14 @@ export function useMeasuringAnchorLoaders({
     }
 
     const timeoutId = window.setTimeout(() => {
+      const liveSeekerPoint = measuringSeekerPoint;
+      if (
+        !liveSeekerPoint ||
+        liveSeekerPoint[0] !== debouncedSeekerPoint[0] ||
+        liveSeekerPoint[1] !== debouncedSeekerPoint[1]
+      ) {
+        return;
+      }
       resolveSeekerAnchorAtRef.current(debouncedSeekerPoint);
     }, 0);
 
@@ -688,6 +697,7 @@ export function useMeasuringAnchorLoaders({
     debouncedSeekerPoint,
     measureFromKind,
     measuringOptionChosen,
+    measuringSeekerPoint,
     measuringSubject,
     sessionRules,
   ]);

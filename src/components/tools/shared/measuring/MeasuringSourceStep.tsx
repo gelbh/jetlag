@@ -8,6 +8,7 @@ import {
   type MeasuringSubject,
   measuringQuestionFor,
 } from "@/domain/questions";
+import type { SessionRulesInput } from "@/domain/session/rules";
 import { QuestionPromptBlock } from "../controls/QuestionPromptBlock";
 import { ToolSection } from "../panels/ToolSection";
 import { CatalogExhaustedMessage } from "../readout/CatalogExhaustedMessage";
@@ -20,6 +21,7 @@ interface MeasuringSourceStepProps {
   catalogOptions?: readonly MeasuringCatalogOption[];
   subject: MeasuringSubject;
   locationCategory?: MeasuringLocationCategory;
+  session?: SessionRulesInput;
   onMeasureFromChange: (kind: MeasuringFromKind) => void;
   hideExhaustedMessage?: boolean;
 }
@@ -32,6 +34,7 @@ export function MeasuringSourceStep({
   catalogOptions,
   subject,
   locationCategory,
+  session,
   onMeasureFromChange,
   hideExhaustedMessage = false,
 }: MeasuringSourceStepProps) {
@@ -54,7 +57,9 @@ export function MeasuringSourceStep({
       !usedMeasuringFromKinds.has(option.id) && !unavailableMeasuringFromKinds.has(option.id),
   );
   const question =
-    optionChosen && locationCategory ? measuringQuestionFor(subject, locationCategory) : null;
+    optionChosen && locationCategory
+      ? measuringQuestionFor(subject, locationCategory, session)
+      : null;
 
   return (
     <ToolSection first compact status="active">
