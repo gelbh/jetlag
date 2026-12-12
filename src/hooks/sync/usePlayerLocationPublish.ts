@@ -6,11 +6,13 @@ import type {
   PlayerLocationRecord,
   PlayerLocationRole,
 } from "@/domain/session/activity/sessionChat";
+import { playerLocationPublishEligible } from "@/domain/session/players/playerLocationPublishEligible";
 import { captureException } from "@/services/core/analytics/clientErrors";
 import { isFirebaseConfigured } from "@/services/core/firebase/firebase";
 import type { GeolocationReading } from "@/services/core/location/geolocation";
 import { isFirestorePermissionDenied } from "@/services/firestore/firestoreAnnotations";
 import { writePlayerLocation } from "@/services/firestore/firestoreSessionExtras";
+import { withSessionWriteAccess } from "@/services/firestore/sessionMembershipHeal";
 import { arePlayerLocationPublishesBlocked } from "@/services/session/sync/playerLocationPublishGate";
 import { useSessionStore } from "@/state/sessionStore";
 import { maybeAppendPlayerTrailPoint } from "./appendPlayerTrailPoint";
@@ -49,6 +51,60 @@ function reportLocationPublishError(error: unknown, sessionId: string): void {
   captureException(error);
 }
 
+function isPublishEligible(sessionId: string, uid: string, role: PlayerLocationRole): boolean {
+  const session = useSessionStore.getState().session;
+  if (!session || session.id !== sessionId) {
+    return false;
+  }
+  return playerLocationPublishEligible({
+    memberUids: session.memberUids,
+    memberRoles: session.memberRoles,
+    uid,
+    role,
+  });
+}
+
+async function writePlayerLocationResilient(
+  location: PlayerLocationRecord,
+  isWriteCurrent: () => boolean,
+): Promise<void> {
+  try {
+    await writePlayerLocation(location.sessionId, location);
+  } catch (error) {
+    if (!isFirestorePermissionDenied(error)) {
+      throw error;
+    }
+    if (!isWriteCurrent()) {
+      return;
+    }
+
+    const store = useSessionStore.getState();
+    const session = store.session;
+    if (!session || session.id !== location.sessionId) {
+      throw error;
+    }
+
+    await withSessionWriteAccess({
+      session,
+      uid: location.uid,
+      myUid: store.myUid,
+      onSessionChange: (next) => {
+        const latest = useSessionStore.getState();
+        if (latest.session?.id !== next.id) {
+          return;
+        }
+        latest.setSession(next, latest.myUid);
+      },
+      write: async (sessionId) => {
+        if (!isWriteCurrent()) {
+          return;
+        }
+        await writePlayerLocation(sessionId, { ...location, sessionId });
+      },
+    });
+  }
+}
+
 interface PublishState {
   /** Token of the newest issued location write still awaiting its ack. */
   inFlight: number | null;
@@ -79,6 +135,13 @@ export function usePlayerLocationPublish({
   role,
   reading,
 }: UsePlayerLocationPublishParams): void {
+  const membershipEpoch = useSessionStore((state) => {
+    const session = state.session;
+    if (!session || !sessionId || session.id !== sessionId) {
+      return "";
+    }
+    return `${session.memberUids.join("\0")}\0${JSON.stringify(session.memberRoles ?? null)}`;
+  });
   const stateRef = useRef<PublishState>(createPublishState());
 
   // Cleanup (target change or unmount) detaches in-flight acks so a held
@@ -98,7 +161,8 @@ export function usePlayerLocationPublish({
       !uid ||
       !isFirebaseConfigured() ||
       sessionId === LOCAL_SESSION_ID ||
-      arePlayerLocationPublishesBlocked()
+      arePlayerLocationPublishesBlocked() ||
+      !isPublishEligible(sessionId, uid, role)
     ) {
       return;
     }
@@ -108,6 +172,10 @@ export function usePlayerLocationPublish({
 
     const publish = (next: PlayerLocationRecord) => {
       if (arePlayerLocationPublishesBlocked()) {
+        state.pending = null;
+        return;
+      }
+      if (!isPublishEligible(next.sessionId, next.uid, role)) {
         state.pending = null;
         return;
       }
@@ -137,7 +205,7 @@ export function usePlayerLocationPublish({
         }
       };
 
-      void writePlayerLocation(next.sessionId, next).then(
+      void writePlayerLocationResilient(next, () => isCurrent() && state.inFlight === token).then(
         () => settle(true),
         (error: unknown) => {
           settle(!isFirestorePermissionDenied(error));
@@ -163,5 +231,5 @@ export function usePlayerLocationPublish({
       role,
       reading: { lat: reading.lat, lng: reading.lng, accuracyMeters },
     }).catch((error: unknown) => captureException(error));
-  }, [enabled, reading, role, sessionId, uid]);
+  }, [enabled, reading, role, sessionId, uid, membershipEpoch]);
 }

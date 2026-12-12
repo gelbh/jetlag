@@ -1,6 +1,7 @@
 import { renderHook, waitFor } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { LOCAL_SESSION_ID } from "../../domain/map/annotations";
+import { useSessionStore } from "../../state/sessionStore";
 import { useSeekerLocationSync } from "./useSeekerLocationSync";
 
 const { writePlayerLocation, appendPlayerTrailPoint, isFirebaseConfigured } = vi.hoisted(() => ({
@@ -18,6 +19,12 @@ vi.mock("../../services/firestore/firestoreSessionExtras", () => ({
   appendPlayerTrailPoint,
 }));
 
+vi.mock("../../services/firestore/sessionMembershipHeal", () => ({
+  withSessionWriteAccess: vi.fn(async ({ write }: { write: (id: string) => Promise<void> }) => {
+    await write("remote-session");
+  }),
+}));
+
 vi.mock("../location/useLiveLocation", () => ({
   useLiveLocation: vi.fn(() => ({
     reading: { lat: 53.35, lng: -6.26, accuracy: 12 },
@@ -32,6 +39,22 @@ vi.mock("../../state/mapStore", () => ({
 }));
 
 describe("useSeekerLocationSync", () => {
+  beforeEach(() => {
+    writePlayerLocation.mockClear();
+    appendPlayerTrailPoint.mockClear();
+    useSessionStore.setState({
+      session: {
+        id: "remote-session",
+        code: "ABCD",
+        createdAt: "2026-01-01T00:00:00.000Z",
+        gameArea: { type: "Polygon", coordinates: [] },
+        memberUids: ["user-1"],
+        memberRoles: { "user-1": "seeker" },
+      } as never,
+      myUid: "user-1",
+    });
+  });
+
   it("skips writes for local sessions", () => {
     renderHook(() =>
       useSeekerLocationSync({

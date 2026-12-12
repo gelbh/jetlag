@@ -2,6 +2,7 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import { FirebaseError } from "firebase/app";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { GeolocationReading } from "@/services/core/location/geolocation";
+import type { SessionWriteAccessInput } from "@/services/firestore/sessionMembershipHeal";
 import {
   allowPlayerLocationPublishes,
   blockPlayerLocationPublishes,
@@ -13,11 +14,13 @@ import {
   usePlayerLocationPublish,
 } from "./usePlayerLocationPublish";
 
-const { writePlayerLocation, appendPlayerTrailPoint, captureException } = vi.hoisted(() => ({
-  writePlayerLocation: vi.fn<(...args: unknown[]) => Promise<void>>(),
-  appendPlayerTrailPoint: vi.fn(async () => undefined),
-  captureException: vi.fn(),
-}));
+const { writePlayerLocation, appendPlayerTrailPoint, captureException, withSessionWriteAccess } =
+  vi.hoisted(() => ({
+    writePlayerLocation: vi.fn<(...args: unknown[]) => Promise<void>>(),
+    appendPlayerTrailPoint: vi.fn(async () => undefined),
+    captureException: vi.fn(),
+    withSessionWriteAccess: vi.fn<(input: SessionWriteAccessInput) => Promise<void>>(),
+  }));
 
 vi.mock("@/services/core/firebase/firebase", () => ({
   isFirebaseConfigured: () => true,
@@ -26,6 +29,10 @@ vi.mock("@/services/core/firebase/firebase", () => ({
 vi.mock("@/services/firestore/firestoreSessionExtras", () => ({
   writePlayerLocation,
   appendPlayerTrailPoint,
+}));
+
+vi.mock("@/services/firestore/sessionMembershipHeal", () => ({
+  withSessionWriteAccess,
 }));
 
 vi.mock("@/services/core/analytics/clientErrors", () => ({ captureException }));
@@ -74,20 +81,52 @@ function renderPublisher(initial: GeolocationReading) {
   );
 }
 
+function seedMemberSession(overrides?: {
+  memberUids?: string[];
+  memberRoles?: Record<string, "seeker" | "hider">;
+}) {
+  useSessionStore.setState({
+    networkReachable: true,
+    myUid: "user-1",
+    session: {
+      id: "remote-session",
+      code: "ABCD",
+      createdAt: "2026-01-01T00:00:00.000Z",
+      gameArea: { type: "Polygon", coordinates: [] },
+      memberUids: overrides?.memberUids ?? ["user-1"],
+      memberRoles: overrides?.memberRoles ?? { "user-1": "seeker" },
+    } as never,
+  });
+}
+
 describe("usePlayerLocationPublish", () => {
   beforeEach(() => {
     writePlayerLocation.mockReset();
     appendPlayerTrailPoint.mockReset();
     appendPlayerTrailPoint.mockResolvedValue(undefined);
+    withSessionWriteAccess.mockReset();
+    withSessionWriteAccess.mockImplementation(async ({ write }) => {
+      await write("remote-session");
+    });
     captureException.mockClear();
     resetTrailPointCacheForTests();
     resetLocationPermissionDeniedTagsForTests();
-    useSessionStore.setState({ networkReachable: true });
+    seedMemberSession();
   });
 
   afterEach(() => {
-    useSessionStore.setState({ networkReachable: null });
+    useSessionStore.setState({ networkReachable: null, session: null });
     allowPlayerLocationPublishes();
+  });
+
+  it("skips publish when uid is not yet a session member", () => {
+    seedMemberSession({ memberUids: ["other"], memberRoles: { other: "seeker" } });
+    writePlayerLocation.mockResolvedValue(undefined);
+
+    renderPublisher(readingAt(53.1));
+
+    expect(writePlayerLocation).not.toHaveBeenCalled();
+    expect(appendPlayerTrailPoint).not.toHaveBeenCalled();
   });
 
   it("keeps only the latest reading while offline with an unacked write", async () => {
@@ -142,15 +181,72 @@ describe("usePlayerLocationPublish", () => {
     await waitFor(() => expect(captureException).toHaveBeenCalledWith(failure));
   });
 
-  it("tags the first permission-denied failure without unhandled rejection", async () => {
+  it("does not let a stale heal overwrite a newer online publish", async () => {
+    const error = new FirebaseError("permission-denied", "Missing or insufficient permissions.");
+    const healGate = deferred();
+    writePlayerLocation.mockRejectedValueOnce(error).mockResolvedValue(undefined);
+    withSessionWriteAccess.mockImplementation(async ({ write }) => {
+      await healGate.promise;
+      await write("remote-session");
+    });
+
+    const { rerender } = renderPublisher(readingAt(53.1));
+    await waitFor(() => expect(withSessionWriteAccess).toHaveBeenCalled());
+
+    rerender({ reading: readingAt(53.9) });
+    await waitFor(() => expect(writePlayerLocation).toHaveBeenCalledTimes(2));
+    expect(writePlayerLocation).toHaveBeenLastCalledWith(
+      "remote-session",
+      expect.objectContaining({ lat: 53.9 }),
+    );
+
+    await act(async () => {
+      healGate.resolve();
+      await healGate.promise;
+    });
+    await flushMicrotasks();
+
+    expect(writePlayerLocation).toHaveBeenCalledTimes(2);
+    expect(
+      writePlayerLocation.mock.calls.filter(
+        ([, record]) => (record as { lat: number }).lat === 53.1,
+      ),
+    ).toHaveLength(1);
+  });
+
+  it("does not restore a healed session after the user left", async () => {
+    const error = new FirebaseError("permission-denied", "Missing or insufficient permissions.");
+    writePlayerLocation.mockRejectedValueOnce(error);
+    withSessionWriteAccess.mockImplementation(async ({ onSessionChange, write }) => {
+      useSessionStore.setState({ session: null, myUid: null });
+      onSessionChange({
+        id: "remote-session",
+        code: "ABCD",
+        createdAt: "2026-01-01T00:00:00.000Z",
+        gameArea: { type: "Polygon", coordinates: [] },
+        memberUids: ["user-1"],
+        memberRoles: { "user-1": "seeker" },
+      } as never);
+      await write("remote-session");
+    });
+
+    renderPublisher(readingAt(53.1));
+    await waitFor(() => expect(withSessionWriteAccess).toHaveBeenCalled());
+    await flushMicrotasks();
+
+    expect(useSessionStore.getState().session).toBeNull();
+  });
+
+  it("heals once on permission-denied then tags if still denied", async () => {
     const error = new FirebaseError("permission-denied", "Missing or insufficient permissions.");
     writePlayerLocation.mockRejectedValue(error);
+    withSessionWriteAccess.mockRejectedValue(error);
 
     const unhandled = vi.fn();
     process.on("unhandledRejection", unhandled);
     try {
       renderPublisher(readingAt(53.1));
-      await waitFor(() => expect(writePlayerLocation).toHaveBeenCalled());
+      await waitFor(() => expect(withSessionWriteAccess).toHaveBeenCalled());
       await flushMicrotasks();
       await flushMicrotasks();
 
@@ -164,9 +260,9 @@ describe("usePlayerLocationPublish", () => {
   });
 
   it("does not retag location permission-denied later in the same session", async () => {
-    writePlayerLocation.mockRejectedValue(
-      new FirebaseError("permission-denied", "Missing or insufficient permissions."),
-    );
+    const error = new FirebaseError("permission-denied", "Missing or insufficient permissions.");
+    writePlayerLocation.mockRejectedValue(error);
+    withSessionWriteAccess.mockRejectedValue(error);
 
     const { rerender } = renderPublisher(readingAt(53.1));
     await flushMicrotasks();
