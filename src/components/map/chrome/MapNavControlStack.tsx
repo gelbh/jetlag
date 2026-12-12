@@ -4,6 +4,7 @@ import { createPortal } from "react-dom";
 import { mapChromeSurfaceStyles } from "@/components/ui/entry/entryChrome";
 import { getMapBasemap, type MapStyle, type StreetBasemap } from "@/domain/map/basemap";
 import { previewTileUrlsFromOrigin } from "@/domain/map/basemap/mapTilePreview";
+import { scheduleMapStyleChange } from "@/domain/map/basemap/scheduleMapStyleChange";
 import { useMapNavDockSide } from "@/hooks/map/useMapNavDockSide";
 import { HudCompassIcon, HudMinusIcon, HudPlusIcon } from "../../ui/brand/HudIcons";
 import {
@@ -140,7 +141,16 @@ export function MapNavControlStack({
             aria-label={styleLabel}
             title={styleLabel}
             aria-pressed={satelliteActive}
-            onClick={() => onMapStyleChange?.(nextStyle)}
+            onClick={() => {
+              if (!onMapStyleChange) {
+                return;
+              }
+              const apply = onMapStyleChange;
+              const style = nextStyle;
+              scheduleMapStyleChange(() => {
+                apply(style);
+              });
+            }}
             styles={{
               root: {
                 ...navControlStyles.root,
