@@ -1,5 +1,7 @@
 import type { AnnotationRecord } from "../map/annotations";
 import type { PendingQuestionRecord } from "../session/activity/sessionChat";
+import { resolveAvailableMeasuringOption } from "../session/catalog/sessionMeasuringAvailability";
+import type { SessionRulesInput } from "../session/rules";
 import { buildCatalogHelpers } from "./catalogHelpers";
 import { resolveCustomPackMeasuringOption } from "./customQuestionPack";
 import {
@@ -18,6 +20,8 @@ import {
   type MeasuringTargetKind,
   SEA_LEVEL_MEASURING_QUESTION,
 } from "./measuring/measuringCatalog";
+
+const DEFAULT_MEASURING_SESSION: SessionRulesInput = { gameSize: "medium" };
 
 export type {
   MeasuringAnswer,
@@ -50,13 +54,20 @@ export {
 
 export function measuringCatalogOption(
   kind: MeasuringFromKind,
+  session: SessionRulesInput = DEFAULT_MEASURING_SESSION,
 ): MeasuringCatalogOption | undefined {
-  const builtIn = MEASURING_CATALOG.find((option) => option.id === kind);
-  if (builtIn) {
-    return builtIn;
+  const available = resolveAvailableMeasuringOption(kind, session);
+  if (available) {
+    return available;
   }
 
-  return resolveCustomPackMeasuringOption(kind) ?? undefined;
+  // Definitional fallback for labels / prompts on ids that are not currently pickable
+  // (pack-gated, historical). Pick paths must use applyMeasuringFromKind instead.
+  return (
+    MEASURING_CATALOG.find((option) => option.id === kind) ??
+    resolveCustomPackMeasuringOption(kind) ??
+    undefined
+  );
 }
 
 export function measuringCatalogOptionsForGroup(
@@ -84,16 +95,16 @@ export function measuringFromKind(
   return locationCategory ?? DEFAULT_MEASURING_FROM_KIND;
 }
 
-export function applyMeasuringFromKind(kind: MeasuringFromKind): {
+export function applyMeasuringFromKind(
+  kind: MeasuringFromKind,
+  session: SessionRulesInput = DEFAULT_MEASURING_SESSION,
+): {
   subject: MeasuringSubject;
   locationCategory: MeasuringLocationCategory;
-} {
-  const option = measuringCatalogOption(kind);
+} | null {
+  const option = resolveAvailableMeasuringOption(kind, session);
   if (!option) {
-    return {
-      subject: "location",
-      locationCategory: DEFAULT_MEASURING_FROM_KIND,
-    };
+    return null;
   }
 
   if (option.subject === "coastline" || option.subject === "sea_level") {
@@ -111,24 +122,32 @@ export function applyMeasuringFromKind(kind: MeasuringFromKind): {
 
 export function measuringLocationOverpassSelectors(
   category: MeasuringLocationCategory,
+  session: SessionRulesInput = DEFAULT_MEASURING_SESSION,
 ): readonly string[] {
-  return measuringCatalogOption(category)?.overpassSelectors ?? [];
+  return measuringCatalogOption(category, session)?.overpassSelectors ?? [];
 }
 
-export function measuringLinearOverpassSelectors(kind: MeasuringFromKind): readonly string[] {
-  return measuringCatalogOption(kind)?.linearSelectors ?? [];
+export function measuringLinearOverpassSelectors(
+  kind: MeasuringFromKind,
+  session: SessionRulesInput = DEFAULT_MEASURING_SESSION,
+): readonly string[] {
+  return measuringCatalogOption(kind, session)?.linearSelectors ?? [];
 }
 
-export function measuringLocationLabel(kind: MeasuringFromKind): string {
-  return measuringCatalogOption(kind)?.label ?? "Place";
+export function measuringLocationLabel(
+  kind: MeasuringFromKind,
+  session: SessionRulesInput = DEFAULT_MEASURING_SESSION,
+): string {
+  return measuringCatalogOption(kind, session)?.label ?? "Place";
 }
 
 export function measuringQuestionFor(
   subject: MeasuringSubject,
   locationCategory?: MeasuringLocationCategory,
+  session: SessionRulesInput = DEFAULT_MEASURING_SESSION,
 ): MeasuringQuestionDefinition {
   const kind = measuringFromKind(subject, locationCategory);
-  const option = measuringCatalogOption(kind);
+  const option = measuringCatalogOption(kind, session);
 
   if (subject === "sea_level") {
     return SEA_LEVEL_MEASURING_QUESTION;
@@ -152,34 +171,48 @@ export function measuringQuestionFor(
 export function measuringQuestionLabel(
   subject: MeasuringSubject,
   locationCategory?: MeasuringLocationCategory,
+  session: SessionRulesInput = DEFAULT_MEASURING_SESSION,
 ): string {
   const kind = measuringFromKind(subject, locationCategory);
-  const option = measuringCatalogOption(kind);
+  const option = measuringCatalogOption(kind, session);
   return `Measure · ${option?.label.toLowerCase() ?? "place"}`;
 }
 
 export function measuringTargetLabel(
   subject: MeasuringSubject,
   locationCategory?: MeasuringLocationCategory,
+  session: SessionRulesInput = DEFAULT_MEASURING_SESSION,
 ): string {
   const kind = measuringFromKind(subject, locationCategory);
-  return measuringLocationLabel(kind);
+  return measuringLocationLabel(kind, session);
 }
 
-export function measuringSupportsSearch(kind: MeasuringFromKind): boolean {
-  return measuringCatalogOption(kind)?.supportsSearch ?? false;
+export function measuringSupportsSearch(
+  kind: MeasuringFromKind,
+  session: SessionRulesInput = DEFAULT_MEASURING_SESSION,
+): boolean {
+  return measuringCatalogOption(kind, session)?.supportsSearch ?? false;
 }
 
-export function measuringSupportsNearest(kind: MeasuringFromKind): boolean {
-  return measuringCatalogOption(kind)?.supportsNearest ?? false;
+export function measuringSupportsNearest(
+  kind: MeasuringFromKind,
+  session: SessionRulesInput = DEFAULT_MEASURING_SESSION,
+): boolean {
+  return measuringCatalogOption(kind, session)?.supportsNearest ?? false;
 }
 
-export function measuringSupportsMapTarget(kind: MeasuringFromKind): boolean {
-  return measuringCatalogOption(kind)?.supportsMapTarget ?? false;
+export function measuringSupportsMapTarget(
+  kind: MeasuringFromKind,
+  session: SessionRulesInput = DEFAULT_MEASURING_SESSION,
+): boolean {
+  return measuringCatalogOption(kind, session)?.supportsMapTarget ?? false;
 }
 
-export function measuringUsesAllPlacesInArea(kind: MeasuringFromKind): boolean {
-  const option = measuringCatalogOption(kind);
+export function measuringUsesAllPlacesInArea(
+  kind: MeasuringFromKind,
+  session: SessionRulesInput = DEFAULT_MEASURING_SESSION,
+): boolean {
+  const option = resolveAvailableMeasuringOption(kind, session);
   if (!option) {
     return false;
   }
@@ -192,8 +225,12 @@ export function measuringUsesAllPlacesInArea(kind: MeasuringFromKind): boolean {
   );
 }
 
-export function measuringMultiPlaceTargetLabel(count: number, kind: MeasuringFromKind): string {
-  const label = measuringLocationLabel(kind).toLowerCase();
+export function measuringMultiPlaceTargetLabel(
+  count: number,
+  kind: MeasuringFromKind,
+  session: SessionRulesInput = DEFAULT_MEASURING_SESSION,
+): string {
+  const label = measuringLocationLabel(kind, session).toLowerCase();
   if (count === 1) {
     return `1 ${label}`;
   }
@@ -201,19 +238,23 @@ export function measuringMultiPlaceTargetLabel(count: number, kind: MeasuringFro
   return `${count} ${label}s`;
 }
 
-export function measuringTargetKind(kind: MeasuringFromKind): MeasuringTargetKind {
-  return measuringCatalogOption(kind)?.targetKind ?? "point";
+export function measuringTargetKind(
+  kind: MeasuringFromKind,
+  session: SessionRulesInput = DEFAULT_MEASURING_SESSION,
+): MeasuringTargetKind {
+  return measuringCatalogOption(kind, session)?.targetKind ?? "point";
 }
 
 export function isMeasuringLinearLocation(
   subject: MeasuringSubject,
   locationCategory?: MeasuringLocationCategory | "place",
+  session: SessionRulesInput = DEFAULT_MEASURING_SESSION,
 ): boolean {
   if (subject !== "location") {
     return false;
   }
 
-  const targetKind = measuringTargetKind(measuringFromKind(subject, locationCategory));
+  const targetKind = measuringTargetKind(measuringFromKind(subject, locationCategory), session);
   return targetKind === "linear" || targetKind === "polygon";
 }
 

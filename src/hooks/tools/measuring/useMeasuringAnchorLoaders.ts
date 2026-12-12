@@ -9,6 +9,7 @@ import {
   isMeasuringLinearLocation,
   type MeasuringFromKind,
   type MeasuringLocationCategory,
+  type MeasuringSubject,
   type MeasuringTargetMode,
   measuringFromKind,
   measuringLocationLabel,
@@ -170,6 +171,7 @@ export function useMeasuringAnchorLoaders({
         annotations,
         category,
         kind: measureFromKind,
+        session: sessionRules ?? { gameSize: "medium" },
       });
 
       // Keep seeker answer + nearest target stable once chosen; enrich only refreshes the list.
@@ -182,7 +184,11 @@ export function useMeasuringAnchorLoaders({
       }
 
       if (!target) {
-        const notice = measuringPlaceNotFoundMessage(category);
+        const notice = measuringPlaceNotFoundMessage(
+          category,
+          false,
+          sessionRules ?? { gameSize: "medium" },
+        );
         const kind = measuringFromKind("location", category);
         setUnavailableMeasuringFromKinds((prev) => {
           const next = new Map(prev);
@@ -513,9 +519,18 @@ export function useMeasuringAnchorLoaders({
   );
 
   const loadMeasuringLinearAt = useCallback(
-    async (seekerPoint: LatLngTuple) => {
-      const kind = measuringFromKind(measuringSubject, measuringLocationCategory);
-      if (!isMeasuringLinearLocation(measuringSubject, measuringLocationCategory)) {
+    async (
+      seekerPoint: LatLngTuple,
+      override?: {
+        subject: MeasuringSubject;
+        category: MeasuringLocationCategory;
+      },
+    ) => {
+      const subject = override?.subject ?? measuringSubject;
+      const category = override?.category ?? measuringLocationCategory;
+      const kind = measuringFromKind(subject, category);
+      const sessionForResolve = sessionRules ?? { gameSize: "medium" as const };
+      if (!isMeasuringLinearLocation(subject, category, sessionForResolve)) {
         return;
       }
 
@@ -523,15 +538,15 @@ export function useMeasuringAnchorLoaders({
       setMeasuringLoading(true);
       setMeasuringError(null);
       const { task } = beginLoadTask(
-        `Finding ${measuringLocationLabel(kind).toLowerCase()} in the play area`,
+        `Finding ${measuringLocationLabel(kind, sessionForResolve).toLowerCase()} in the play area`,
       );
 
       try {
         const result = await fetchMeasuringLinearContext(
           seekerPoint,
           gameArea,
-          measuringSubject,
-          measuringLocationCategory,
+          subject,
+          category,
           customMeasureGeometries,
           customMatchingAreas,
           sessionRules?.regionPackId,
@@ -546,7 +561,9 @@ export function useMeasuringAnchorLoaders({
             setMeasuringDistanceMeters(result.distanceMeters);
             setMeasuringCoastSegments(result.segments);
           } else {
-            const notice = result.ok ? measuringLinearNotFoundMessage(kind) : result.message;
+            const notice = result.ok
+              ? measuringLinearNotFoundMessage(kind, sessionRules ?? { gameSize: "medium" })
+              : result.message;
             setUnavailableMeasuringFromKinds((prev) => {
               const next = new Map(prev);
               next.set(kind, notice);
@@ -569,7 +586,12 @@ export function useMeasuringAnchorLoaders({
           setMeasuringTargetPlaceName(null);
           setMeasuringDistanceMeters(null);
           setMeasuringCoastSegments([]);
-          setMeasuringError(overpassErrorMessage(error, measuringLinearNotFoundMessage(kind)));
+          setMeasuringError(
+            overpassErrorMessage(
+              error,
+              measuringLinearNotFoundMessage(kind, sessionRules ?? { gameSize: "medium" }),
+            ),
+          );
         }
       }
       if (requestId === linearRequestIdRef.current) {
@@ -600,6 +622,7 @@ export function useMeasuringAnchorLoaders({
 
   const resolveSeekerAnchorAt = useCallback(
     (seekerPoint: LatLngTuple) => {
+      const sessionForResolve = sessionRules ?? { gameSize: "medium" as const };
       if (measuringSubject === "sea_level") {
         void loadSeaLevelContextAt(seekerPoint);
         return;
@@ -610,12 +633,14 @@ export function useMeasuringAnchorLoaders({
         return;
       }
 
-      if (isMeasuringLinearLocation(measuringSubject, measuringLocationCategory)) {
+      if (
+        isMeasuringLinearLocation(measuringSubject, measuringLocationCategory, sessionForResolve)
+      ) {
         void loadMeasuringLinearAt(seekerPoint);
         return;
       }
 
-      if (measuringUsesAllPlacesInArea(measureFromKind)) {
+      if (measuringUsesAllPlacesInArea(measureFromKind, sessionForResolve)) {
         void loadAllPlacesAt(seekerPoint);
       }
     },
@@ -627,6 +652,7 @@ export function useMeasuringAnchorLoaders({
       measureFromKind,
       measuringLocationCategory,
       measuringSubject,
+      sessionRules,
     ],
   );
 
@@ -643,20 +669,46 @@ export function useMeasuringAnchorLoaders({
       return;
     }
 
-    if (!usesDebouncedSeekerResolve(measuringSubject, measureFromKind)) {
+    if (
+      !usesDebouncedSeekerResolve(
+        measuringSubject,
+        measureFromKind,
+        sessionRules ?? { gameSize: "medium" },
+      )
+    ) {
       return;
     }
 
     const timeoutId = window.setTimeout(() => {
+      const liveSeekerPoint = measuringSeekerPoint;
+      if (
+        !liveSeekerPoint ||
+        liveSeekerPoint[0] !== debouncedSeekerPoint[0] ||
+        liveSeekerPoint[1] !== debouncedSeekerPoint[1]
+      ) {
+        return;
+      }
       resolveSeekerAnchorAtRef.current(debouncedSeekerPoint);
     }, 0);
 
     return () => window.clearTimeout(timeoutId);
-  }, [active, debouncedSeekerPoint, measureFromKind, measuringOptionChosen, measuringSubject]);
+  }, [
+    active,
+    debouncedSeekerPoint,
+    measureFromKind,
+    measuringOptionChosen,
+    measuringSeekerPoint,
+    measuringSubject,
+    sessionRules,
+  ]);
 
   const handleUnavailableMeasuringOption = useCallback(
     (nextKind: MeasuringFromKind) => {
-      const next = applyMeasuringFromKind(nextKind);
+      const sessionForResolve = sessionRules ?? { gameSize: "medium" as const };
+      const next = applyMeasuringFromKind(nextKind, sessionForResolve);
+      if (!next) {
+        return;
+      }
       setMeasuringOptionChosen(true);
       setMeasuringSubject(next.subject);
       setMeasuringLocationCategory(next.locationCategory);
@@ -676,12 +728,15 @@ export function useMeasuringAnchorLoaders({
         return;
       }
 
-      if (isMeasuringLinearLocation(next.subject, next.locationCategory)) {
-        void loadMeasuringLinearAt(measuringSeekerPoint);
+      if (isMeasuringLinearLocation(next.subject, next.locationCategory, sessionForResolve)) {
+        void loadMeasuringLinearAt(measuringSeekerPoint, {
+          subject: next.subject,
+          category: next.locationCategory,
+        });
         return;
       }
 
-      if (measuringUsesAllPlacesInArea(nextKind)) {
+      if (measuringUsesAllPlacesInArea(nextKind, sessionForResolve)) {
         void loadAllPlacesAt(measuringSeekerPoint, next.locationCategory);
       }
     },
@@ -692,6 +747,7 @@ export function useMeasuringAnchorLoaders({
       loadMeasuringLinearAt,
       loadSeaLevelContextAt,
       measuringSeekerPoint,
+      sessionRules,
       setMeasuringLocationCategory,
       setMeasuringOptionChosen,
       setMeasuringSubject,
@@ -730,7 +786,14 @@ export function useMeasuringAnchorLoaders({
       setMeasuringError(null);
       setMapError(null);
 
-      if (measuringOptionChosen && usesDebouncedSeekerResolve(measuringSubject, measureFromKind)) {
+      if (
+        measuringOptionChosen &&
+        usesDebouncedSeekerResolve(
+          measuringSubject,
+          measureFromKind,
+          sessionRules ?? { gameSize: "medium" },
+        )
+      ) {
         setMeasuringLoading(true);
         return;
       }
@@ -749,6 +812,7 @@ export function useMeasuringAnchorLoaders({
       measureFromKind,
       measuringOptionChosen,
       measuringSubject,
+      sessionRules,
       setMapError,
       setMeasuringAnchorElevationMeters,
       setMeasuringAnswer,
@@ -770,7 +834,14 @@ export function useMeasuringAnchorLoaders({
   const setMeasuringSeekerAnchorAndResolve = useCallback(
     (point: LatLngTuple, placeName?: string | null) => {
       updateSeekerPosition(point, placeName);
-      if (measuringOptionChosen && usesDebouncedSeekerResolve(measuringSubject, measureFromKind)) {
+      if (
+        measuringOptionChosen &&
+        usesDebouncedSeekerResolve(
+          measuringSubject,
+          measureFromKind,
+          sessionRules ?? { gameSize: "medium" },
+        )
+      ) {
         resolveSeekerAnchorAt(point);
       }
     },
@@ -779,6 +850,7 @@ export function useMeasuringAnchorLoaders({
       measuringOptionChosen,
       measuringSubject,
       resolveSeekerAnchorAt,
+      sessionRules,
       updateSeekerPosition,
     ],
   );
@@ -788,9 +860,13 @@ export function useMeasuringAnchorLoaders({
       if (usedMeasuringFromKindsSet.has(kind) || unavailableMeasuringFromKinds.has(kind)) {
         return;
       }
+      const sessionForResolve = sessionRules ?? { gameSize: "medium" as const };
+      const next = applyMeasuringFromKind(kind, sessionForResolve);
+      if (!next) {
+        return;
+      }
       setCatalogNotice(null);
       setMeasuringOptionChosen(true);
-      const next = applyMeasuringFromKind(kind);
       setMeasuringSubject(next.subject);
       setMeasuringLocationCategory(next.locationCategory);
       clearSubjectDerivedState();
@@ -801,10 +877,13 @@ export function useMeasuringAnchorLoaders({
         void loadSeaLevelContextAt(measuringSeekerPoint);
       } else if (
         measuringSeekerPoint &&
-        isMeasuringLinearLocation(next.subject, next.locationCategory)
+        isMeasuringLinearLocation(next.subject, next.locationCategory, sessionForResolve)
       ) {
-        void loadMeasuringLinearAt(measuringSeekerPoint);
-      } else if (measuringSeekerPoint && measuringUsesAllPlacesInArea(kind)) {
+        void loadMeasuringLinearAt(measuringSeekerPoint, {
+          subject: next.subject,
+          category: next.locationCategory,
+        });
+      } else if (measuringSeekerPoint && measuringUsesAllPlacesInArea(kind, sessionForResolve)) {
         void loadAllPlacesAt(measuringSeekerPoint, next.locationCategory);
       }
     },
@@ -815,6 +894,7 @@ export function useMeasuringAnchorLoaders({
       loadMeasuringLinearAt,
       loadSeaLevelContextAt,
       measuringSeekerPoint,
+      sessionRules,
       setCatalogNotice,
       setMeasuringLocationCategory,
       setMeasuringOptionChosen,

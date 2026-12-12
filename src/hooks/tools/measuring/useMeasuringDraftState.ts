@@ -143,15 +143,20 @@ export function useMeasuringDraftState(
         probePending,
       });
       if (!presence.available) {
+        const sessionForResolve = sessionRules ?? { gameSize: "medium" as const };
         const notice =
-          measuringTargetKind(option.id) === "point"
-            ? measuringPlaceNotFoundMessage(option.id as MeasuringLocationCategory)
-            : measuringLinearNotFoundMessage(option.id);
+          measuringTargetKind(option.id, sessionForResolve) === "point"
+            ? measuringPlaceNotFoundMessage(
+                option.id as MeasuringLocationCategory,
+                false,
+                sessionForResolve,
+              )
+            : measuringLinearNotFoundMessage(option.id, sessionForResolve);
         next.set(option.id, notice);
       }
     }
     return next;
-  }, [adminDivisionCounts, categoryPresenceCounts, measuringCatalog, regionPackId]);
+  }, [adminDivisionCounts, categoryPresenceCounts, measuringCatalog, regionPackId, sessionRules]);
 
   useEffect(() => {
     const seeded = seedUnavailableFromPresence();
@@ -187,7 +192,10 @@ export function useMeasuringDraftState(
   );
 
   const measureFromKind = measuringFromKind(measuringSubject, measuringLocationCategory);
-  const usesAllPlacesInArea = measuringUsesAllPlacesInArea(measureFromKind);
+  const usesAllPlacesInArea = measuringUsesAllPlacesInArea(
+    measureFromKind,
+    sessionRules ?? { gameSize: "medium" },
+  );
 
   const clearSubjectDerivedState = useCallback(() => {
     placesRequestIdRef.current += 1;
@@ -222,7 +230,11 @@ export function useMeasuringDraftState(
 
       const nextKind =
         firstAvailableMeasuringFromKind(usedKinds, measuringCatalog) ?? DEFAULT_MEASURING_FROM_KIND;
-      const next = applyMeasuringFromKind(nextKind);
+      const sessionForResolve = sessionRules ?? { gameSize: "medium" as const };
+      const next = applyMeasuringFromKind(nextKind, sessionForResolve) ?? {
+        subject: "location" as const,
+        locationCategory: DEFAULT_MEASURING_FROM_KIND,
+      };
 
       setMeasuringSeekerPoint(null);
       setMeasuringTargetPoint(null);
@@ -255,7 +267,13 @@ export function useMeasuringDraftState(
             : null),
       );
     },
-    [catalogProbeError, measuringCatalog, seedUnavailableFromPresence, usedMeasuringFromKindsSet],
+    [
+      catalogProbeError,
+      measuringCatalog,
+      seedUnavailableFromPresence,
+      sessionRules,
+      usedMeasuringFromKindsSet,
+    ],
   );
 
   const reopenCatalog = useCallback(() => {
@@ -267,6 +285,7 @@ export function useMeasuringDraftState(
   }, [clearSubjectDerivedState]);
 
   return {
+    sessionRules,
     wizardStepRef,
     setWizardStep,
     seaLevelRequestIdRef,

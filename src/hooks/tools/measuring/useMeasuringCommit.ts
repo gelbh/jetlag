@@ -73,6 +73,7 @@ export function useMeasuringCommit({
   onOracleReceipt,
 }: UseMeasuringCommitParams) {
   const {
+    sessionRules,
     adminDivisionCounts,
     regionPackId,
     previewBeforeSend,
@@ -117,7 +118,11 @@ export function useMeasuringCommit({
 
     const locationCategory =
       measuringSubject === "location" ? measuringLocationCategory : undefined;
-    const question = measuringQuestionFor(measuringSubject, locationCategory);
+    const question = measuringQuestionFor(
+      measuringSubject,
+      locationCategory,
+      sessionRules ?? { gameSize: "medium" },
+    );
     const askPath = resolveAskPath(sessionMode);
 
     if (askPath === "oracle") {
@@ -307,6 +312,7 @@ export function useMeasuringCommit({
           usesAllPlacesInArea,
           cardDraw,
           cardKeep,
+          session: sessionRules ?? { gameSize: "medium" },
         }),
       );
 
@@ -452,6 +458,7 @@ export function useMeasuringCommit({
     senderUid,
     sessionId,
     sessionMode,
+    sessionRules,
     setMeasuringError,
     setPreviewOpen,
     submitPendingQuestion,

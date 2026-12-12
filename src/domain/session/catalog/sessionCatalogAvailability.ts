@@ -1,6 +1,5 @@
 import {
   CUSTOM_QUESTION_PACK_MATCHING,
-  CUSTOM_QUESTION_PACK_MEASURING,
   isCustomQuestionPackCategoryId,
 } from "../../questions/customQuestionPack";
 import type { MatchingCategoryDefinition } from "../../questions/matchingQuestions";
@@ -8,20 +7,18 @@ import {
   customCategoryToMatchingDefinition,
   MATCHING_CATEGORIES,
 } from "../../questions/matchingQuestions";
-import type { MeasuringCatalogOption } from "../../questions/measuringQuestions";
-import {
-  BASE_MEASURING_CATALOG,
-  CUSTOM_PACK_GATED_MEASURING,
-  isCustomPackGatedMeasuringId,
-} from "../../questions/measuringQuestions";
-import {
-  applyRegionPackMatchingLabels,
-  applyRegionPackMeasuringLabels,
-} from "../../regions/regionPackLabels";
+import { isCustomPackGatedMeasuringId } from "../../questions/measuring/measuringCatalog";
+import { applyRegionPackMatchingLabels } from "../../regions/regionPackLabels";
 import type { SessionRulesInput } from "../rules";
 import type { SessionCustomMeasureGeometry } from "./customMeasureGeometry";
-import { customMeasureGeometryToMeasuringOption } from "./customMeasureGeometryCatalog";
-import { customCategoryToMeasuringOption } from "./sessionCustomCatalog";
+import { baseMeasuringCatalog, isCustomQuestionPackEnabled } from "./sessionMeasuringAvailability";
+
+export {
+  availableMeasuringCatalog,
+  baseMeasuringCatalog,
+  isCustomQuestionPackEnabled,
+  resolveAvailableMeasuringOption,
+} from "./sessionMeasuringAvailability";
 
 function withRegionPackMatchingLabels(
   categories: MatchingCategoryDefinition[],
@@ -32,22 +29,11 @@ function withRegionPackMatchingLabels(
   );
 }
 
-function withRegionPackMeasuringLabels(
-  options: MeasuringCatalogOption[],
-  session: SessionRulesInput,
-): MeasuringCatalogOption[] {
-  return options.map((option) => applyRegionPackMeasuringLabels(option, session.regionPackId));
-}
-
 export const BASE_MATCHING_CATEGORY_COUNT = 20;
 export const BASE_MEASURING_CATALOG_COUNT = 20;
 
 export function isExpansionPackEnabled(session: SessionRulesInput): boolean {
   return session.expansionPackEnabled === true;
-}
-
-export function isCustomQuestionPackEnabled(session: SessionRulesInput): boolean {
-  return session.customQuestionPackEnabled === true;
 }
 
 export function isPreviewQuestionBeforeSendEnabled(session: SessionRulesInput): boolean {
@@ -56,10 +42,6 @@ export function isPreviewQuestionBeforeSendEnabled(session: SessionRulesInput): 
 
 export function baseMatchingCategories(): readonly MatchingCategoryDefinition[] {
   return MATCHING_CATEGORIES.filter((category) => category.phase === 1);
-}
-
-export function baseMeasuringCatalog(): readonly MeasuringCatalogOption[] {
-  return BASE_MEASURING_CATALOG;
 }
 
 export function availableMatchingCategories(
@@ -72,19 +54,6 @@ export function availableMatchingCategories(
   return withRegionPackMatchingLabels([...base, ...pack, ...hostCustom], session);
 }
 
-export function availableMeasuringCatalog(session: SessionRulesInput): MeasuringCatalogOption[] {
-  const base = [...baseMeasuringCatalog()];
-  const pack = isCustomQuestionPackEnabled(session)
-    ? [...CUSTOM_PACK_GATED_MEASURING, ...CUSTOM_QUESTION_PACK_MEASURING]
-    : [];
-  const hostCustom = (session.customCategories ?? []).map(customCategoryToMeasuringOption);
-  const customGeo = (session.customMeasureGeometries ?? []).map(
-    customMeasureGeometryToMeasuringOption,
-  );
-
-  return withRegionPackMeasuringLabels([...base, ...pack, ...hostCustom, ...customGeo], session);
-}
-
 export function resolveAvailableMatchingCategory(
   categoryId: string,
   session: SessionRulesInput,
@@ -92,13 +61,6 @@ export function resolveAvailableMatchingCategory(
   return (
     availableMatchingCategories(session).find((category) => category.id === categoryId) ?? null
   );
-}
-
-export function resolveAvailableMeasuringOption(
-  kind: string,
-  session: SessionRulesInput,
-): MeasuringCatalogOption | null {
-  return availableMeasuringCatalog(session).find((option) => option.id === kind) ?? null;
 }
 
 export function isCategoryInDefaultPicker(categoryId: string, session: SessionRulesInput): boolean {

@@ -6,8 +6,25 @@ import {
   type MeasuringAnswer,
   type MeasuringLocationCategory,
   type MeasuringSubject,
+  measuringFromKind,
 } from "../../questions/measuringQuestions";
+import { isCustomMeasureGeometryId } from "../../session/catalog/customMeasureGeometry";
 import type { LatLngTuple } from "../gameArea/geometry";
+
+function isLinearMeasuringRegion(
+  measuringSubject: MeasuringSubject,
+  measuringLocationCategory: MeasuringLocationCategory | null,
+): boolean {
+  if (measuringSubject === "coastline") {
+    return true;
+  }
+  const kind = measuringFromKind(measuringSubject, measuringLocationCategory ?? undefined);
+  return (
+    isCustomMeasureGeometryId(kind) ||
+    isMeasuringLinearLocation(measuringSubject, measuringLocationCategory ?? undefined)
+  );
+}
+
 import { buildMeasuringEliminationRegion } from "./eliminationRegions";
 import {
   buildCoastlineEliminationRegion,
@@ -56,10 +73,7 @@ async function buildMeasuringNearRegion(
     return null;
   }
 
-  if (
-    measuringSubject === "coastline" ||
-    isMeasuringLinearLocation(measuringSubject, measuringLocationCategory ?? undefined)
-  ) {
+  if (isLinearMeasuringRegion(measuringSubject, measuringLocationCategory)) {
     if (measuringCoastSegments.length === 0) {
       return null;
     }
@@ -109,10 +123,7 @@ export async function buildMeasuringRegions(
     usesAllPlacesInArea,
   } = input;
 
-  if (
-    measuringSubject === "coastline" ||
-    isMeasuringLinearLocation(measuringSubject, measuringLocationCategory ?? undefined)
-  ) {
+  if (isLinearMeasuringRegion(measuringSubject, measuringLocationCategory)) {
     const elimination = await buildCoastlineEliminationRegion(
       measuringCoastSegments,
       measuringDistanceMeters,

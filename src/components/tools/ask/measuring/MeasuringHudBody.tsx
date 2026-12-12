@@ -45,6 +45,7 @@ import {
   measuringTargetKind,
   measuringTargetLabel,
 } from "@/domain/questions";
+import type { SessionRulesInput } from "@/domain/session/rules";
 import type { LoadTask } from "@/services/core/progress/loadTask";
 import { type GeocodedPlace, GeocodedPlaceLeading } from "@/services/geo/geocoding";
 import { measuringCategoryIcon } from "./measuringCategoryIcons";
@@ -85,6 +86,7 @@ export type MeasuringHudBodyModel = {
   catalogProbeError?: string | null;
   onCatalogProbeRetry?: () => void;
   catalogOptions?: readonly MeasuringCatalogOption[];
+  session?: SessionRulesInput;
   anchorLat?: number | null;
   anchorLng?: number | null;
   subject: MeasuringSubject;
@@ -138,6 +140,7 @@ export function MeasuringHudBody({ model }: MeasuringHudBodyProps) {
     catalogProbeError = null,
     onCatalogProbeRetry,
     catalogOptions,
+    session,
     anchorLat = null,
     anchorLng = null,
     subject,
@@ -178,11 +181,11 @@ export function MeasuringHudBody({ model }: MeasuringHudBodyProps) {
 
   const locationCategory: MeasuringLocationCategory | undefined =
     subject === "location" ? (measureFrom as MeasuringLocationCategory) : undefined;
-  const targetLabel = measuringTargetLabel(subject, locationCategory);
-  const targetKind = measuringTargetKind(measureFrom);
+  const targetLabel = measuringTargetLabel(subject, locationCategory, session);
+  const targetKind = measuringTargetKind(measureFrom, session);
   const isCoastline = targetKind === "coastline";
   const isSeaLevel = targetKind === "sea_level";
-  const allowsSearch = measuringSupportsSearch(measureFrom);
+  const allowsSearch = measuringSupportsSearch(measureFrom, session);
   const measureCatalog = catalogOptions ?? BASE_MEASURING_CATALOG;
 
   const availableOptions = measureCatalog.filter(
@@ -224,10 +227,15 @@ export function MeasuringHudBody({ model }: MeasuringHudBodyProps) {
   );
 
   const question = optionChosen
-    ? measuringQuestionFor(subject, locationCategory)
+    ? measuringQuestionFor(subject, locationCategory, session)
     : MEASURING_QUESTION_INTRO;
 
-  const anchorLoadingMessage = anchorResolveLoadingMessage(subject, measureFrom, locationCategory);
+  const anchorLoadingMessage = anchorResolveLoadingMessage(
+    subject,
+    measureFrom,
+    locationCategory,
+    session,
+  );
 
   const showAnswer =
     hasAvailableMeasureOptions &&
@@ -351,6 +359,7 @@ export function MeasuringHudBody({ model }: MeasuringHudBodyProps) {
             distanceUnit={distanceUnit}
             error={error}
             anchorLoadingMessage={anchorLoadingMessage}
+            session={session}
             onTargetModeChange={onTargetModeChange}
             onSearchQueryChange={onSearchQueryChange}
             onSearchSubmit={() => onSearchSubmit("target")}

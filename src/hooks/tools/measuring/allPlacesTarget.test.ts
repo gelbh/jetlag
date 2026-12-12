@@ -67,4 +67,41 @@ describe("resolveAllPlacesTarget", () => {
       }),
     ).toBeNull();
   });
+
+  it("names custom categories from the session catalog", () => {
+    const result = resolveAllPlacesTarget({
+      seekerPoint,
+      fetched: [{ id: "brew-1", name: "Local brewery", point: [53.35, -6.3] }],
+      customLocationPins: [],
+      annotations: [],
+      category: "custom:brewery",
+      kind: "custom:brewery",
+      session: {
+        gameSize: "medium",
+        customCategories: [
+          {
+            id: "custom:brewery",
+            label: "Brewery",
+            promptNoun: "a brewery",
+            overpassSelectors: ['["amenity"="pub"]'],
+          },
+        ],
+      },
+    });
+
+    expect(result?.targetName).toBe(
+      measuringMultiPlaceTargetLabel(1, "custom:brewery", {
+        gameSize: "medium",
+        customCategories: [
+          {
+            id: "custom:brewery",
+            label: "Brewery",
+            promptNoun: "a brewery",
+            overpassSelectors: ['["amenity"="pub"]'],
+          },
+        ],
+      }),
+    );
+    expect(result?.targetName).toBe("1 brewery");
+  });
 });

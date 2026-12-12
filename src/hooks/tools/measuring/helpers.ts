@@ -8,6 +8,7 @@ import {
   measuringTargetKind,
   measuringUsesAllPlacesInArea,
 } from "@/domain/questions";
+import type { SessionRulesInput } from "@/domain/session/rules";
 
 export function measuringCommitReady(input: {
   measuringSubject: MeasuringSubject;
@@ -26,12 +27,13 @@ export function measuringCommitReady(input: {
 export function usesDebouncedSeekerResolve(
   subject: MeasuringSubject,
   kind: MeasuringFromKind,
+  session?: SessionRulesInput,
 ): boolean {
-  const targetKind = measuringTargetKind(kind);
+  const targetKind = measuringTargetKind(kind, session);
   return (
     subject === "coastline" ||
     subject === "sea_level" ||
-    measuringUsesAllPlacesInArea(kind) ||
+    measuringUsesAllPlacesInArea(kind, session) ||
     targetKind === "linear" ||
     targetKind === "polygon"
   );

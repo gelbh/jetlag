@@ -8,8 +8,9 @@ import type { MeasuringRegionInput } from "../../geometry/measuring/measuringReg
 import type { AnnotationMetadata, AnnotationRecord, GameArea } from "../../map/annotations";
 import { isActive } from "../../map/annotations/annotationActive";
 import type { PendingQuestionRecord } from "../../session/activity/sessionChat";
+import { isCustomMeasureGeometryId } from "../../session/catalog/customMeasureGeometry";
 import { measuringPlacesFromMetadata } from "../measuringPlacesFromMetadata";
-import { isMeasuringLinearLocation } from "../measuringQuestions";
+import { isMeasuringLinearLocation, measuringFromKind } from "../measuringQuestions";
 import { NEAR_ELIMINATION_EDGE_METERS } from "./nearRadarEliminationEdge";
 import {
   type HiderTruthResult,
@@ -88,8 +89,10 @@ export function measuringStationSeekerDistances(
     return null;
   }
 
+  const measureKind = measuringFromKind(measuringSubject, measuringLocationCategory ?? undefined);
   if (
     measuringSubject === "coastline" ||
+    isCustomMeasureGeometryId(measureKind) ||
     isMeasuringLinearLocation(measuringSubject, measuringLocationCategory ?? undefined)
   ) {
     const effectiveGameArea = resolvedMeasuringGameArea(sessionGameArea, regionInput.gameArea);
