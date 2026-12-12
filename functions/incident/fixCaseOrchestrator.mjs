@@ -31,6 +31,16 @@ function isCodeRunActive(fixCase, incident) {
   return legacyCodeAgentActive(incident);
 }
 
+function restoredCodePhase(fixCase) {
+  if (nonEmpty(fixCase.prUrl)) {
+    return "code_pr_open";
+  }
+  if (nonEmpty(fixCase.codeAgentId)) {
+    return "code_running";
+  }
+  return "";
+}
+
 function statusMessage(text, now) {
   return {
     sender: "system",
@@ -69,10 +79,6 @@ export async function maybeEnqueueFixCaseCode(db, incidentId, incident, deps = {
     return { enqueued: false, phase: fixCase.phase };
   }
 
-  if (isCodeRunActive(fixCase, incident)) {
-    return { enqueued: false, phase: fixCase.phase, reason: "already_launched" };
-  }
-
   const writeIncident =
     deps.writeIncident ??
     (async (patch) => {
@@ -81,6 +87,19 @@ export async function maybeEnqueueFixCaseCode(db, incidentId, incident, deps = {
   const appendSupportMessage =
     deps.appendSupportMessage ??
     ((message) => appendSupportThreadMessage(db, incidentId, message, deps.generateId));
+
+  if (isCodeRunActive(fixCase, incident)) {
+    const restored = restoredCodePhase(fixCase);
+    const phase = restored || fixCase.phase;
+    if (restored && restored !== fixCase.phase) {
+      const updatedAt = now().toISOString();
+      await writeIncident({
+        fixCase: { ...fixCase, phase: restored, updatedAt },
+        updatedAt,
+      });
+    }
+    return { enqueued: false, phase, reason: "already_launched" };
+  }
 
   let phaseState = fixCase;
   if (deps.forceCode === true) {

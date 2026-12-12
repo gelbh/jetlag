@@ -331,31 +331,41 @@ export async function supportAgentTurnHandler(db, input, deps = {}) {
     incident.fixCase && typeof incident.fixCase === "object" && !Array.isArray(incident.fixCase)
       ? incident.fixCase
       : {};
-  await incidentRef.set(
-    {
-      cursorAgentId: agentId,
-      fixCase: {
-        ...priorFixCase,
-        phase: "live_running",
-        liveAgentId: agentId,
+  const runTransaction = deps.runTransaction ?? ((fn) => db.runTransaction(fn));
+  await runTransaction(async (transaction) => {
+    const freshSnap = await transaction.get(incidentRef);
+    const fresh = freshSnap.exists ? (freshSnap.data() ?? {}) : {};
+    const freshFixCase =
+      fresh.fixCase && typeof fresh.fixCase === "object" && !Array.isArray(fresh.fixCase)
+        ? fresh.fixCase
+        : priorFixCase;
+    transaction.set(
+      incidentRef,
+      {
+        cursorAgentId: agentId,
+        fixCase: {
+          ...freshFixCase,
+          phase: "live_running",
+          liveAgentId: agentId,
+          updatedAt: nowIso,
+        },
+        ...(agentUrl ? { cursorAgentUrl: agentUrl } : {}),
+        supportAgentRun: {
+          runId,
+          agentId,
+          status: "working",
+          startedAt: nowIso,
+          workingMessageId: working?.messageId ?? null,
+          summonId,
+          actorUid: uid,
+          claimToken,
+        },
         updatedAt: nowIso,
+        ...(incident.status === "open" ? { status: "chatting" } : {}),
       },
-      ...(agentUrl ? { cursorAgentUrl: agentUrl } : {}),
-      supportAgentRun: {
-        runId,
-        agentId,
-        status: "working",
-        startedAt: nowIso,
-        workingMessageId: working?.messageId ?? null,
-        summonId,
-        actorUid: uid,
-        claimToken,
-      },
-      updatedAt: nowIso,
-      ...(incident.status === "open" ? { status: "chatting" } : {}),
-    },
-    { merge: true },
-  );
+      { merge: true },
+    );
+  });
 
   return {
     summonId,

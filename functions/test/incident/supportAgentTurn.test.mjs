@@ -221,6 +221,68 @@ test("follow-up turn uses createRun when cursorAgentId exists", async () => {
   assert.match(incident.fixCase.prUrl, /pull\/1/);
 });
 
+test("live turn write keeps codeAgentId stored after the turn snapshot", async () => {
+  const db = createInMemoryFirestore();
+  seedIncidentDb(db, {
+    incident: {
+      cursorAgentId: "bc-existing",
+      activeSessionOpsSummonId: "summon-1",
+      fixCase: {
+        phase: "live_done",
+        pendingDurable: true,
+        liveAgentId: "bc-existing",
+      },
+    },
+  });
+  let id = 0;
+
+  await supportAgentTurnHandler(
+    db,
+    {
+      incidentId: "inc-1",
+      uid: "reporter-1",
+      text: "Still blank.",
+      summonId: "summon-1",
+    },
+    {
+      ...cursorDepsBase,
+      now: () => new Date("2026-07-26T00:00:00.000Z"),
+      generateId: () => `id-${(id += 1)}`,
+      consumeSummon: async () => ({ ok: true }),
+      consumeTurn: async () => ({ ok: true }),
+      createAgent: async () => {
+        throw new Error("createAgent should not run");
+      },
+      createRun: async () => {
+        const current = db.documents.get("incidents/inc-1");
+        db.documents.set("incidents/inc-1", {
+          ...current,
+          fixCase: {
+            ...current.fixCase,
+            phase: "code_running",
+            codeAgentId: "bc-code",
+            prUrl: "https://github.com/gelbh/jetlag/pull/9",
+            dedupeResult: { action: "launch", reason: "none" },
+            handoffId: "handoff-1",
+            codeRunId: "code-run-1",
+          },
+        });
+        return { runId: "run-live" };
+      },
+    },
+  );
+
+  const fixCase = db.documents.get("incidents/inc-1").fixCase;
+  assert.equal(fixCase.codeAgentId, "bc-code");
+  assert.equal(fixCase.prUrl, "https://github.com/gelbh/jetlag/pull/9");
+  assert.deepEqual(fixCase.dedupeResult, { action: "launch", reason: "none" });
+  assert.equal(fixCase.handoffId, "handoff-1");
+  assert.equal(fixCase.pendingDurable, true);
+  assert.equal(fixCase.codeRunId, "code-run-1");
+  assert.equal(fixCase.phase, "live_running");
+  assert.equal(fixCase.liveAgentId, "bc-existing");
+});
+
 test("overlapping working run throws SESSION_OPS_AGENT_BUSY", async () => {
   const db = createInMemoryFirestore();
   seedIncidentDb(db, {
