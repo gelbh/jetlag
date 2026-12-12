@@ -6,6 +6,7 @@ import {
   cursorHotfixStartingRef,
   posthogProjectApiKey,
 } from "../handlers/incident/shared.mjs";
+import { pollFixCaseCodeRuns } from "../incident/fixCaseCodePoller.mjs";
 import { pollSessionOpsRuns } from "../incident/sessionOpsRunPoller.mjs";
 import { withFunctionsExceptionHandler } from "../lib/functionsException.mjs";
 
@@ -17,10 +18,12 @@ export const pollSessionOpsAgentRuns = onSchedule(
   },
   withFunctionsExceptionHandler(async () => {
     const db = getFirestore();
-    await pollSessionOpsRuns(db, {
+    const deps = {
       apiKey: cursorApiKey.value(),
       repositoryUrl: cursorHotfixRepoUrl.value(),
       startingRef: cursorHotfixStartingRef.value(),
-    });
+    };
+    await pollSessionOpsRuns(db, deps);
+    await pollFixCaseCodeRuns(db, deps);
   }),
 );
