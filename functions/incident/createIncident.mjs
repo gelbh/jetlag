@@ -73,12 +73,9 @@ function nullableString(value) {
  * prompt message, then attempts the (best-effort) email hop. Email failures are
  * recorded on the incident but never fail creation.
  *
- * Clear-bug triage may call `deps.launchCursorHotfix` (session-ops follow-up).
- * Desk v1 had no Cursor launch here — keep a single launch path via that dep.
- *
  * @param db Firestore instance (admin SDK or a compatible mock).
  * @param input { uid, reporterRole, playerNote, diagnostics }
- * @param deps { rateLimit, sendEmail, now, generateId, incidentUrlBase, launchCursorHotfix?, triage? }
+ * @param deps { rateLimit, sendEmail, now, generateId, incidentUrlBase, triage? }
  */
 export async function createIncidentHandler(db, input, deps) {
   const { uid } = input;
@@ -137,6 +134,15 @@ export async function createIncidentHandler(db, input, deps) {
     adminPrompt,
     triage,
     email: {},
+    ...(triage.outcome === "agent"
+      ? {
+          fixCase: {
+            phase: "idle",
+            pendingDurable: true,
+            updatedAt: nowIso,
+          },
+        }
+      : {}),
   });
 
   await incidentRef.collection("messages").doc(generateId()).set({
@@ -166,23 +172,6 @@ export async function createIncidentHandler(db, input, deps) {
       email = { error: INCIDENT_EMAIL_FAILED_CODE };
     }
     await incidentRef.update({ email, updatedAt: now().toISOString() });
-  }
-
-  // Clear-bug → private hotfix coding agent (best-effort; never fail create).
-  // Sole create-path launch: call `deps.launchCursorHotfix` at most once here.
-  // Idempotency for retries lives in `launchCursorHotfixForIncident` (already_launched).
-  if (triage.outcome === "agent" && typeof deps.launchCursorHotfix === "function") {
-    try {
-      await deps.launchCursorHotfix({
-        incidentId,
-        diagnostics: safeDiagnostics,
-        adminPrompt,
-        triage,
-      });
-    } catch (error) {
-      const detail = error instanceof Error ? error.message : String(error);
-      console.warn("[createIncident] cursor hotfix launch failed:", detail);
-    }
   }
 
   return { incidentId, status, triage };

@@ -158,6 +158,8 @@ test("async turn creates no-repo agent and writes working placeholder", async ()
   assert.equal(incident.cursorAgentId, "bc-agent-1");
   assert.equal(incident.supportAgentRun.runId, "run-1");
   assert.equal(incident.supportAgentRun.status, "working");
+  assert.equal(incident.fixCase.phase, "live_running");
+  assert.equal(incident.fixCase.liveAgentId, "bc-agent-1");
 
   const supportMsgs = [...db.documents.entries()].filter(
     ([path, data]) =>
@@ -174,6 +176,11 @@ test("follow-up turn uses createRun when cursorAgentId exists", async () => {
     incident: {
       cursorAgentId: "bc-existing",
       activeSessionOpsSummonId: "summon-1",
+      fixCase: {
+        phase: "live_done",
+        pendingDurable: true,
+        prUrl: "https://github.com/gelbh/jetlag/pull/1",
+      },
     },
   });
   let id = 0;
@@ -207,6 +214,11 @@ test("follow-up turn uses createRun when cursorAgentId exists", async () => {
   assert.equal(createRunCalls, 1);
   assert.equal(result.runId, "run-2");
   assert.equal(result.status, "working");
+  const incident = db.documents.get("incidents/inc-1");
+  assert.equal(incident.fixCase.phase, "live_running");
+  assert.equal(incident.fixCase.pendingDurable, true);
+  assert.equal(incident.fixCase.liveAgentId, "bc-existing");
+  assert.match(incident.fixCase.prUrl, /pull\/1/);
 });
 
 test("overlapping working run throws SESSION_OPS_AGENT_BUSY", async () => {

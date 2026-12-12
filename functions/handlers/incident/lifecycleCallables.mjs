@@ -5,7 +5,6 @@ import { isAdminAuth, requireAdminAuth, resolveAdminEmail } from "../../admin/ad
 import { cancelOpenPendingQuestions, moderateSession } from "../../admin/moderateSession.mjs";
 import { applyIncidentMitigationHandler } from "../../incident/applyIncidentMitigation.mjs";
 import { createIncidentHandler } from "../../incident/createIncident.mjs";
-import { launchCursorHotfixForIncident } from "../../incident/launchCursorHotfix.mjs";
 import { launchIncidentCursorAgentHandler } from "../../incident/launchIncidentCursorAgent.mjs";
 import { notifyReporterResolved } from "../../incident/notifyReporterResolved.mjs";
 import { patchPosthogIssueStatus } from "../../incident/posthogIssueStatus.mjs";
@@ -29,7 +28,7 @@ import {
 
 export const createIncident = onCall(
   {
-    secrets: [posthogProjectApiKey, incidentEmailSecret, cursorApiKey],
+    secrets: [posthogProjectApiKey, incidentEmailSecret],
     enforceAppCheck,
   },
   withFunctionsExceptionHandler(async (request) => {
@@ -63,12 +62,6 @@ export const createIncident = onCall(
               incidentUrl,
             }),
           incidentUrlBase: workerBaseUrl,
-          launchCursorHotfix: (payload) =>
-            launchCursorHotfixForIncident(db, payload, {
-              apiKey: cursorApiKey.value(),
-              repositoryUrl: cursorHotfixRepoUrl.value(),
-              startingRef: cursorHotfixStartingRef.value(),
-            }),
         },
       );
     } catch (error) {

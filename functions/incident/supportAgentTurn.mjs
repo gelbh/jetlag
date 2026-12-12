@@ -327,9 +327,19 @@ export async function supportAgentTurnHandler(db, input, deps = {}) {
   });
 
   const nowIso = now().toISOString();
+  const priorFixCase =
+    incident.fixCase && typeof incident.fixCase === "object" && !Array.isArray(incident.fixCase)
+      ? incident.fixCase
+      : {};
   await incidentRef.set(
     {
       cursorAgentId: agentId,
+      fixCase: {
+        ...priorFixCase,
+        phase: "live_running",
+        liveAgentId: agentId,
+        updatedAt: nowIso,
+      },
       ...(agentUrl ? { cursorAgentUrl: agentUrl } : {}),
       supportAgentRun: {
         runId,

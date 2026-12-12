@@ -1,4 +1,6 @@
 import { randomUUID } from "node:crypto";
+import { readFixCase, transitionFixCase } from "./fixCase.mjs";
+import { maybeEnqueueFixCaseCode } from "./fixCaseOrchestrator.mjs";
 import { getSessionOpsRun } from "./sessionOpsCursorAgent.mjs";
 import { appendSupportThreadMessage, SUPPORT_AGENT_WORKING_TEXT } from "./sessionOpsThread.mjs";
 
@@ -255,11 +257,106 @@ export async function finalizeSessionOpsRunIfReady(db, incidentId, incident, dep
       { merge: true },
     );
 
+  if (succeeded) {
+    await recordLiveFinishedFixCase(db, incidentId, incident, fresh, {
+      ...deps,
+      agentId,
+      assistantText,
+      appendMessage,
+      now,
+      generateId,
+    });
+  }
+
   return {
     handled: true,
     status: agedOut ? "EXPIRED" : snapshot.status,
     assistantMessageId: appended?.messageId ?? null,
   };
+}
+
+async function recordLiveFinishedFixCase(db, incidentId, incident, fresh, deps) {
+  const now = deps.now ?? (() => new Date());
+  const agentId = typeof deps.agentId === "string" ? deps.agentId : "";
+  const assistantText = typeof deps.assistantText === "string" ? deps.assistantText : "";
+  const appendMessage = deps.appendMessage;
+  const storedFix =
+    fresh?.fixCase && typeof fresh.fixCase === "object" ? fresh.fixCase : incident?.fixCase;
+  const current = readFixCase({ fixCase: storedFix });
+  let nextFix = current;
+  if (current.phase === "live_running") {
+    const finished = transitionFixCase(current, { type: "live_finished" });
+    if (finished.ok) {
+      nextFix = finished.next;
+    }
+  } else if (current.phase === "idle" || current.phase === "blocked") {
+    nextFix = { ...current, phase: "live_done" };
+  }
+  const liveAgentId =
+    (typeof nextFix.liveAgentId === "string" && nextFix.liveAgentId) ||
+    agentId ||
+    (typeof incident?.cursorAgentId === "string" ? incident.cursorAgentId : "") ||
+    null;
+  const fixCase = {
+    ...nextFix,
+    liveAgentId: liveAgentId || null,
+    updatedAt: now().toISOString(),
+  };
+  await db
+    .collection("incidents")
+    .doc(incidentId)
+    .set({ fixCase, updatedAt: fixCase.updatedAt }, { merge: true });
+
+  const enqueue = deps.maybeEnqueueFixCaseCode ?? maybeEnqueueFixCaseCode;
+  try {
+    await enqueue(
+      db,
+      incidentId,
+      {
+        ...incident,
+        ...fresh,
+        fixCase,
+        cursorAgentId: agentId || incident?.cursorAgentId,
+      },
+      {
+        now,
+        generateId: deps.generateId,
+        liveSummary: assistantText,
+        apiKey: deps.apiKey,
+        repositoryUrl: deps.repositoryUrl,
+        startingRef: deps.startingRef,
+        fetch: deps.fetch,
+        githubToken: deps.githubToken,
+        appendSupportMessage: appendMessage,
+      },
+    );
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : String(error);
+    console.warn("[sessionOpsRunPoller] fixCase enqueue failed:", detail);
+    try {
+      const blocked = transitionFixCase(fixCase, { type: "blocked" });
+      const blockedFix = {
+        ...(blocked.ok ? blocked.next : { ...fixCase, phase: "blocked" }),
+        updatedAt: now().toISOString(),
+      };
+      await db
+        .collection("incidents")
+        .doc(incidentId)
+        .set({ fixCase: blockedFix, updatedAt: blockedFix.updatedAt }, { merge: true });
+      if (typeof appendMessage === "function") {
+        await appendMessage({
+          sender: "system",
+          kind: "status",
+          visibility: "support",
+          text: "The durable code fix is blocked.",
+          createdAt: blockedFix.updatedAt,
+        });
+      }
+    } catch (inner) {
+      const innerDetail = inner instanceof Error ? inner.message : String(inner);
+      console.warn("[sessionOpsRunPoller] fixCase blocked write failed:", innerDetail);
+    }
+  }
 }
 
 /**

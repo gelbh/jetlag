@@ -1,0 +1,223 @@
+import { readFixCase, transitionFixCase } from "./fixCase.mjs";
+import { launchFixCaseCode } from "./fixCaseCodeLaunch.mjs";
+import { dedupeFixCaseCode, findGithubMergedOrOpenFix } from "./fixCaseDedupe.mjs";
+import { buildFixCaseHandoff } from "./fixCaseHandoff.mjs";
+import { appendSupportThreadMessage } from "./sessionOpsThread.mjs";
+
+const QUIET_TERMINAL = new Set(["code_running", "code_pr_open", "already_fixed", "closed"]);
+
+function nonEmpty(value) {
+  return typeof value === "string" && value.trim() ? value.trim() : "";
+}
+
+function legacyCodeAgentActive(incident) {
+  const agent = incident?.agent;
+  if (!agent || typeof agent !== "object") {
+    return false;
+  }
+  if (agent.status === "failed" || agent.status === "misconfigured") {
+    return false;
+  }
+  return Boolean(nonEmpty(agent.cursorAgentId) && nonEmpty(agent.cursorAgentUrl));
+}
+
+function isCodeRunActive(fixCase, incident) {
+  if (fixCase.phase === "blocked") {
+    return false;
+  }
+  if (nonEmpty(fixCase.codeAgentId)) {
+    return true;
+  }
+  return legacyCodeAgentActive(incident);
+}
+
+function statusMessage(text, now) {
+  return {
+    sender: "system",
+    kind: "status",
+    visibility: "support",
+    text,
+    createdAt: now().toISOString(),
+  };
+}
+
+async function blockFixCase({ writeIncident, appendSupportMessage, now, phaseState, code }) {
+  const blocked = transitionFixCase(phaseState, { type: "blocked" });
+  const updatedAt = now().toISOString();
+  const stored = {
+    ...(blocked.ok ? blocked.next : { ...phaseState, phase: "blocked" }),
+    updatedAt,
+    dedupeResult: { action: "blocked", reason: code },
+  };
+  await writeIncident({ fixCase: stored, updatedAt });
+  await appendSupportMessage(statusMessage("The durable code fix is blocked.", now));
+  return { enqueued: false, phase: "blocked", code };
+}
+
+export async function maybeEnqueueFixCaseCode(db, incidentId, incident, deps = {}) {
+  const now = deps.now ?? (() => new Date());
+  const fixCase = readFixCase(incident);
+  const wantsCode =
+    fixCase.pendingDurable === true ||
+    incident?.triage?.outcome === "agent" ||
+    deps.forceCode === true;
+  if (!wantsCode) {
+    return { enqueued: false, phase: fixCase.phase, skipped: "not_durable" };
+  }
+
+  if (QUIET_TERMINAL.has(fixCase.phase) && deps.forceCode !== true) {
+    return { enqueued: false, phase: fixCase.phase };
+  }
+
+  if (isCodeRunActive(fixCase, incident)) {
+    return { enqueued: false, phase: fixCase.phase, reason: "already_launched" };
+  }
+
+  const writeIncident =
+    deps.writeIncident ??
+    (async (patch) => {
+      await db.collection("incidents").doc(incidentId).set(patch, { merge: true });
+    });
+  const appendSupportMessage =
+    deps.appendSupportMessage ??
+    ((message) => appendSupportThreadMessage(db, incidentId, message, deps.generateId));
+
+  let phaseState = fixCase;
+  if (deps.forceCode === true) {
+    const forced = transitionFixCase(fixCase, { type: "force_code" });
+    if (!forced.ok) {
+      return { enqueued: false, phase: fixCase.phase, reason: forced.reason };
+    }
+    phaseState = forced.next;
+  } else if (fixCase.phase !== "deduping") {
+    const started = transitionFixCase(fixCase, { type: "dedupe_started" });
+    if (!started.ok) {
+      return { enqueued: false, phase: fixCase.phase, reason: started.reason };
+    }
+    phaseState = started.next;
+  }
+
+  const toolOutcomes = Array.isArray(deps.toolOutcomes)
+    ? deps.toolOutcomes
+    : Array.isArray(incident?.toolOutcomes)
+      ? incident.toolOutcomes
+      : [];
+  const handoff = buildFixCaseHandoff({
+    incidentId,
+    diagnostics: incident?.diagnostics,
+    triage: incident?.triage,
+    adminPrompt: incident?.adminPrompt,
+    toolOutcomes,
+    liveSummary: typeof deps.liveSummary === "string" ? deps.liveSummary : "",
+  });
+
+  const dedupe =
+    deps.dedupe ??
+    ((query) =>
+      dedupeFixCaseCode({
+        ...query,
+        github: deps.github ?? {
+          findMergedOrOpenFix: (githubQuery) =>
+            findGithubMergedOrOpenFix({
+              ...githubQuery,
+              githubToken: deps.githubToken,
+              repoUrl: deps.repositoryUrl,
+              fetch: deps.fetch,
+            }),
+        },
+        cursor: deps.cursor,
+      }));
+
+  let decision;
+  try {
+    decision = await dedupe({
+      incident: { ...incident, fixCase: phaseState },
+      handoff,
+    });
+  } catch (error) {
+    const code = error instanceof Error ? error.message : "fix_case_dedupe_failed";
+    return blockFixCase({
+      writeIncident,
+      appendSupportMessage,
+      now,
+      phaseState,
+      code,
+    });
+  }
+
+  const updatedAt = now().toISOString();
+
+  if (decision?.action === "skip_already_fixed") {
+    const next = transitionFixCase(phaseState, { type: "already_fixed" });
+    const stored = {
+      ...(next.ok ? next.next : { ...phaseState, phase: "already_fixed" }),
+      phase: "already_fixed",
+      prUrl: decision.prUrl ?? phaseState.prUrl ?? null,
+      dedupeResult: decision,
+      updatedAt,
+    };
+    await writeIncident({ fixCase: stored, updatedAt });
+    const pr = stored.prUrl ? ` ${stored.prUrl}` : "";
+    await appendSupportMessage(
+      statusMessage(`A fix for this incident is already merged.${pr}`, now),
+    );
+    return { enqueued: false, phase: "already_fixed", prUrl: stored.prUrl ?? null };
+  }
+
+  if (decision?.action === "skip_in_flight") {
+    const next = transitionFixCase(phaseState, { type: "code_pr_recorded" });
+    const stored = {
+      ...(next.ok ? next.next : { ...phaseState, phase: "code_pr_open" }),
+      prUrl: decision.prUrl ?? phaseState.prUrl ?? null,
+      dedupeResult: decision,
+      updatedAt,
+    };
+    await writeIncident({ fixCase: stored, updatedAt });
+    const pr = stored.prUrl ? ` ${stored.prUrl}` : "";
+    await appendSupportMessage(
+      statusMessage(`A fix for this incident is already in progress.${pr}`, now),
+    );
+    return { enqueued: false, phase: stored.phase, prUrl: stored.prUrl ?? null };
+  }
+
+  const launchCode = deps.launchCode ?? ((launchInput) => launchFixCaseCode(launchInput, deps));
+  try {
+    const launched = await launchCode({ handoff, incidentId, incident });
+    const started = transitionFixCase(phaseState, { type: "code_started" });
+    const stored = {
+      ...(started.ok ? started.next : { ...phaseState, phase: "code_running" }),
+      codeAgentId: launched?.agentId ?? null,
+      dedupeResult: decision ?? { action: "launch" },
+      updatedAt,
+    };
+    await writeIncident({
+      fixCase: stored,
+      agent: {
+        status: "launched",
+        cursorAgentId: launched?.agentId ?? null,
+        cursorAgentUrl: launched?.agentUrl ?? null,
+        cursorRunId: launched?.runId ?? null,
+        launchedAt: updatedAt,
+        source: "fix_case",
+      },
+      updatedAt,
+    });
+    await appendSupportMessage(statusMessage("A durable code fix is running.", now));
+    return {
+      enqueued: true,
+      phase: "code_running",
+      agentId: launched?.agentId ?? null,
+      agentUrl: launched?.agentUrl ?? null,
+      runId: launched?.runId ?? null,
+    };
+  } catch (error) {
+    const code = error instanceof Error ? error.message : "CURSOR_HOTFIX_FAILED";
+    return blockFixCase({
+      writeIncident,
+      appendSupportMessage,
+      now,
+      phaseState,
+      code,
+    });
+  }
+}

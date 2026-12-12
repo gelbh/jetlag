@@ -3,11 +3,11 @@
  * AuthZ (admin) is enforced by the callable wrapper.
  */
 
+import { maybeEnqueueFixCaseCode } from "./fixCaseOrchestrator.mjs";
 import {
   CURSOR_HOTFIX_FAILED,
   CURSOR_HOTFIX_MISCONFIGURED,
   CURSOR_HOTFIX_SKIPPED,
-  forceLaunchCursorHotfixForIncident,
 } from "./launchCursorHotfix.mjs";
 import { INCIDENT_NOT_FOUND } from "./postIncidentMessage.mjs";
 
@@ -17,7 +17,7 @@ export const CURSOR_HOTFIX_ALREADY_LAUNCHED = "CURSOR_HOTFIX_ALREADY_LAUNCHED";
  * @param db
  * @param {{ incidentId: string, uid: string }} input
  * @param {{
- *   forceLaunchCursorHotfix?: typeof forceLaunchCursorHotfixForIncident,
+ *   forceLaunchCursorHotfix?: Function,
  *   launchDeps?: object,
  * }} [deps]
  */
@@ -28,16 +28,33 @@ export async function launchIncidentCursorAgentHandler(db, input, deps = {}) {
     throw new Error(INCIDENT_NOT_FOUND);
   }
 
-  const launch = deps.forceLaunchCursorHotfix ?? forceLaunchCursorHotfixForIncident;
-  const result = await launch(
-    db,
-    {
-      incidentId,
-      forcedByUid: uid || null,
-    },
-    deps.launchDeps ?? {},
-  );
+  if (typeof deps.forceLaunchCursorHotfix === "function") {
+    const result = await deps.forceLaunchCursorHotfix(
+      db,
+      {
+        incidentId,
+        forcedByUid: uid || null,
+      },
+      deps.launchDeps ?? {},
+    );
+    return mapCursorHotfixLaunchResult(result);
+  }
 
+  const snap = await db.collection("incidents").doc(incidentId).get();
+  if (!snap.exists) {
+    throw new Error(INCIDENT_NOT_FOUND);
+  }
+  const incident = snap.data() ?? {};
+  const enqueue = deps.maybeEnqueueFixCaseCode ?? maybeEnqueueFixCaseCode;
+  const result = await enqueue(db, incidentId, incident, {
+    ...(deps.launchDeps ?? {}),
+    forceCode: true,
+    now: deps.now,
+  });
+  return mapFixCaseEnqueueResult(result);
+}
+
+function mapCursorHotfixLaunchResult(result) {
   if (result?.launched) {
     return {
       launched: true,
@@ -47,7 +64,6 @@ export async function launchIncidentCursorAgentHandler(db, input, deps = {}) {
       status: "launched",
     };
   }
-
   if (result?.reason === "not_found" || result?.reason === "no_incident") {
     throw new Error(INCIDENT_NOT_FOUND);
   }
@@ -59,6 +75,31 @@ export async function launchIncidentCursorAgentHandler(db, input, deps = {}) {
   }
   if (result?.code === CURSOR_HOTFIX_FAILED) {
     throw new Error(CURSOR_HOTFIX_FAILED);
+  }
+  throw new Error(CURSOR_HOTFIX_SKIPPED);
+}
+
+function mapFixCaseEnqueueResult(result) {
+  if (result?.enqueued) {
+    return {
+      launched: true,
+      agentId: result.agentId ?? null,
+      agentUrl: result.agentUrl ?? null,
+      runId: result.runId ?? null,
+      status: "launched",
+    };
+  }
+  if (result?.code === CURSOR_HOTFIX_MISCONFIGURED) {
+    throw new Error(CURSOR_HOTFIX_MISCONFIGURED);
+  }
+  if (result?.code === CURSOR_HOTFIX_FAILED) {
+    throw new Error(CURSOR_HOTFIX_FAILED);
+  }
+  if (result?.reason === "not_found" || result?.reason === "no_incident") {
+    throw new Error(INCIDENT_NOT_FOUND);
+  }
+  if (result?.reason === "already_launched") {
+    throw new Error(CURSOR_HOTFIX_ALREADY_LAUNCHED);
   }
   throw new Error(CURSOR_HOTFIX_SKIPPED);
 }

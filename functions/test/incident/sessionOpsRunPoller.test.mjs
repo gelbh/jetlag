@@ -345,3 +345,116 @@ test("pollSessionOpsRuns isolates per-incident errors", async () => {
   assert.equal(results[0].reason, "error");
   assert.equal(results[1].handled, true);
 });
+
+test("finalizeSessionOpsRunIfReady enqueues FixCase after a successful live run", async () => {
+  const db = createInMemoryFirestore({
+    "incidents/inc-1": {
+      cursorAgentId: "bc-1",
+      triage: { outcome: "agent", reason: "clear_bug" },
+      adminPrompt: "summary",
+      diagnostics: { route: "/map" },
+      fixCase: { phase: "live_running", pendingDurable: true, liveAgentId: "bc-1" },
+      supportAgentRun: {
+        runId: "run-1",
+        agentId: "bc-1",
+        status: "working",
+        workingMessageId: "work-1",
+        summonId: "sum-1",
+        startedAt: "2026-07-26T00:50:00.000Z",
+      },
+    },
+    "incidents/inc-1/threads/support/messages/work-1": {
+      id: "work-1",
+      text: SUPPORT_AGENT_WORKING_TEXT,
+      working: true,
+      sender: "ops_agent",
+    },
+    "incidents/inc-1/messages/work-1": {
+      id: "work-1",
+      text: SUPPORT_AGENT_WORKING_TEXT,
+      working: true,
+      sender: "ops_agent",
+    },
+  });
+
+  const enqueues = [];
+  let id = 0;
+  const result = await finalizeSessionOpsRunIfReady(
+    db,
+    "inc-1",
+    db.documents.get("incidents/inc-1"),
+    {
+      apiKey: "k",
+      now: () => new Date("2026-07-26T01:00:00.000Z"),
+      generateId: () => `msg-${(id += 1)}`,
+      getRun: async () => ({
+        status: "FINISHED",
+        text: "Cancelled the stuck question.",
+      }),
+      maybeEnqueueFixCaseCode: async (_db, incidentId, incident, deps) => {
+        enqueues.push({
+          incidentId,
+          phase: incident.fixCase?.phase,
+          liveSummary: deps.liveSummary,
+        });
+        return { enqueued: false, phase: "already_fixed" };
+      },
+    },
+  );
+
+  assert.equal(result.handled, true);
+  assert.equal(enqueues.length, 1);
+  assert.equal(enqueues[0].incidentId, "inc-1");
+  assert.equal(enqueues[0].phase, "live_done");
+  assert.equal(enqueues[0].liveSummary, "Cancelled the stuck question.");
+  assert.equal(db.documents.get("incidents/inc-1").fixCase.liveAgentId, "bc-1");
+});
+
+test("finalizeSessionOpsRunIfReady blocks FixCase when enqueue throws", async () => {
+  const db = createInMemoryFirestore({
+    "incidents/inc-1": {
+      cursorAgentId: "bc-1",
+      fixCase: { phase: "live_running", pendingDurable: true },
+      supportAgentRun: {
+        runId: "run-1",
+        agentId: "bc-1",
+        status: "working",
+        workingMessageId: "work-1",
+        summonId: "sum-1",
+        startedAt: "2026-07-26T00:50:00.000Z",
+      },
+    },
+    "incidents/inc-1/threads/support/messages/work-1": {
+      id: "work-1",
+      text: SUPPORT_AGENT_WORKING_TEXT,
+      working: true,
+      sender: "ops_agent",
+    },
+    "incidents/inc-1/messages/work-1": {
+      id: "work-1",
+      text: SUPPORT_AGENT_WORKING_TEXT,
+      working: true,
+      sender: "ops_agent",
+    },
+  });
+
+  let id = 0;
+  const result = await finalizeSessionOpsRunIfReady(
+    db,
+    "inc-1",
+    db.documents.get("incidents/inc-1"),
+    {
+      apiKey: "k",
+      now: () => new Date("2026-07-26T01:00:00.000Z"),
+      generateId: () => `msg-${(id += 1)}`,
+      getRun: async () => ({ status: "FINISHED", text: "Done." }),
+      maybeEnqueueFixCaseCode: async () => {
+        throw new Error("dedupe down");
+      },
+    },
+  );
+
+  assert.equal(result.handled, true);
+  assert.equal(db.documents.get("incidents/inc-1").supportAgentRun.status, "finished");
+  assert.equal(db.documents.get("incidents/inc-1").fixCase.phase, "blocked");
+});

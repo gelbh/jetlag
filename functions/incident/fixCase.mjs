@@ -1,0 +1,92 @@
+export const FIX_CASE_PHASES = Object.freeze([
+  "idle",
+  "live_running",
+  "live_done",
+  "deduping",
+  "code_running",
+  "code_pr_open",
+  "already_fixed",
+  "blocked",
+  "closed",
+]);
+
+const PHASE_SET = new Set(FIX_CASE_PHASES);
+
+const TRANSITIONS = Object.freeze({
+  live_started: Object.freeze({
+    idle: "live_running",
+    live_done: "live_running",
+    blocked: "live_running",
+  }),
+  live_finished: Object.freeze({
+    live_running: "live_done",
+  }),
+  dedupe_started: Object.freeze({
+    idle: "deduping",
+    live_done: "deduping",
+  }),
+  already_fixed: Object.freeze({
+    deduping: "already_fixed",
+  }),
+  code_started: Object.freeze({
+    deduping: "code_running",
+  }),
+  code_pr_recorded: Object.freeze({
+    deduping: "code_pr_open",
+    code_running: "code_pr_open",
+  }),
+  blocked: Object.freeze({
+    idle: "blocked",
+    live_running: "blocked",
+    live_done: "blocked",
+    deduping: "blocked",
+    code_running: "blocked",
+  }),
+  closed: Object.freeze({
+    idle: "closed",
+    live_running: "closed",
+    live_done: "closed",
+    deduping: "closed",
+    code_running: "closed",
+    code_pr_open: "closed",
+    already_fixed: "closed",
+    blocked: "closed",
+  }),
+  reopen_live: Object.freeze({
+    idle: "live_running",
+    live_done: "live_running",
+    blocked: "live_running",
+    already_fixed: "live_running",
+    closed: "live_running",
+    code_pr_open: "live_running",
+  }),
+  force_code: Object.freeze({
+    idle: "deduping",
+    live_done: "deduping",
+    blocked: "deduping",
+    already_fixed: "deduping",
+  }),
+});
+
+export function readFixCase(incident) {
+  const raw = incident?.fixCase;
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
+    return { phase: "idle" };
+  }
+  const phase = PHASE_SET.has(raw.phase) ? raw.phase : "idle";
+  return { ...raw, phase };
+}
+
+export function transitionFixCase(current, event) {
+  const phase = PHASE_SET.has(current?.phase) ? current.phase : "idle";
+  const type = typeof event?.type === "string" ? event.type : "";
+  const nextPhase = TRANSITIONS[type]?.[phase];
+  if (!nextPhase) {
+    return { ok: false, reason: "illegal_transition" };
+  }
+  const base = current && typeof current === "object" && !Array.isArray(current) ? current : {};
+  return {
+    ok: true,
+    next: { ...base, phase: nextPhase },
+  };
+}
