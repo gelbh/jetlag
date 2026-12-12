@@ -3,9 +3,9 @@ export type MapLibreRuntimeOptions = {
   maxTileCacheSize: number | null;
 };
 
-/** Default MapLibre fade; null tile cache = dynamic sizing. */
+/** Symbol-collision fade off; null tile cache = dynamic sizing. */
 const NORMAL_MAP_RUNTIME: MapLibreRuntimeOptions = {
-  fadeDuration: 300,
+  fadeDuration: 0,
   maxTileCacheSize: null,
 };
 
