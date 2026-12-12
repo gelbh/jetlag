@@ -181,6 +181,39 @@ describe("usePlayerLocationPublish", () => {
     await waitFor(() => expect(captureException).toHaveBeenCalledWith(failure));
   });
 
+  it("does not let a stale heal overwrite a newer online publish", async () => {
+    const error = new FirebaseError("permission-denied", "Missing or insufficient permissions.");
+    const healGate = deferred();
+    writePlayerLocation.mockRejectedValueOnce(error).mockResolvedValue(undefined);
+    withSessionWriteAccess.mockImplementation(async ({ write }) => {
+      await healGate.promise;
+      await write("remote-session");
+    });
+
+    const { rerender } = renderPublisher(readingAt(53.1));
+    await waitFor(() => expect(withSessionWriteAccess).toHaveBeenCalled());
+
+    rerender({ reading: readingAt(53.9) });
+    await waitFor(() => expect(writePlayerLocation).toHaveBeenCalledTimes(2));
+    expect(writePlayerLocation).toHaveBeenLastCalledWith(
+      "remote-session",
+      expect.objectContaining({ lat: 53.9 }),
+    );
+
+    await act(async () => {
+      healGate.resolve();
+      await healGate.promise;
+    });
+    await flushMicrotasks();
+
+    expect(writePlayerLocation).toHaveBeenCalledTimes(2);
+    expect(
+      writePlayerLocation.mock.calls.filter(
+        ([, record]) => (record as { lat: number }).lat === 53.1,
+      ),
+    ).toHaveLength(1);
+  });
+
   it("does not restore a healed session after the user left", async () => {
     const error = new FirebaseError("permission-denied", "Missing or insufficient permissions.");
     writePlayerLocation.mockRejectedValueOnce(error);

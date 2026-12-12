@@ -64,12 +64,18 @@ function isPublishEligible(sessionId: string, uid: string, role: PlayerLocationR
   });
 }
 
-async function writePlayerLocationResilient(location: PlayerLocationRecord): Promise<void> {
+async function writePlayerLocationResilient(
+  location: PlayerLocationRecord,
+  isWriteCurrent: () => boolean,
+): Promise<void> {
   try {
     await writePlayerLocation(location.sessionId, location);
   } catch (error) {
     if (!isFirestorePermissionDenied(error)) {
       throw error;
+    }
+    if (!isWriteCurrent()) {
+      return;
     }
 
     const store = useSessionStore.getState();
@@ -89,7 +95,12 @@ async function writePlayerLocationResilient(location: PlayerLocationRecord): Pro
         }
         latest.setSession(next, latest.myUid);
       },
-      write: (sessionId) => writePlayerLocation(sessionId, { ...location, sessionId }),
+      write: async (sessionId) => {
+        if (!isWriteCurrent()) {
+          return;
+        }
+        await writePlayerLocation(sessionId, { ...location, sessionId });
+      },
     });
   }
 }
@@ -194,7 +205,7 @@ export function usePlayerLocationPublish({
         }
       };
 
-      void writePlayerLocationResilient(next).then(
+      void writePlayerLocationResilient(next, () => isCurrent() && state.inFlight === token).then(
         () => settle(true),
         (error: unknown) => {
           settle(!isFirestorePermissionDenied(error));
