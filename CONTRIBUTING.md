@@ -110,9 +110,7 @@ npm test
 just e2e-smoke
 ```
 
-Follow the agent OS test-quality contract: Admission, Floor, Ceiling (`jevons`), dispositions Keep, Merge, Rewrite, Move, and Retire, and write-fewer-longer. This section cites that contract. It does not restate the full body.
-
-Do not add a test that another test would already fail for. Prefer one specific case over two overlapping ones.
+Do not add a test that another test would already fail for. Prefer one specific case over two overlapping ones. Prefer fewer, longer workflow `it`s over many near-identical cases that share the same arrange.
 
 **Keep** (jetlag exceptions): unique regressions; empty/hidden states; a11y roles and names; emulator security rules (`src/test/emulator/`); import-ban tests; auth, App Check, billing, join/role gates, timer reconcile, offline writes; local wrapper contracts (`cn` merge, GPS copy in `InlineError`, frosted vs wash float tones, MapFloatSurface `title` → Alert branch); Playwright `@smoke` wiring. Coverage floors in `vitest.config.ts` (`src/domain/**`, `src/services/**`) must stay green. Do not delete emulator rules tests to shrink the suite. Collapse extra e2e only when a unit test already owns the rule and the e2e adds no wiring check.
 

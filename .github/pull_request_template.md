@@ -9,7 +9,7 @@
 ## Evidence
 
 <!-- Commands run, tests added or updated. Screenshot or log only if UI or prod-adjacent. -->
-- [ ] If this diff adds or changes tests: note disposition (Keep, Merge, Rewrite, Move, or Retire) against CONTRIBUTING Tests and the test-quality contract. For Merge, name the survivor and the ledger `id` in `docs/test-disposition-ledger.md`. For Retire, name the survivor (or `none` plus why, when the feature is gone) and the ledger `id`.
+- [ ] If this diff adds or changes tests: note disposition (Keep, Merge, Rewrite, Move, or Retire) against CONTRIBUTING Tests. For Merge, name the survivor and the ledger `id` in `docs/test-disposition-ledger.md`. For Retire, name the survivor (or `none` plus why, when the feature is gone) and the ledger `id`.
 -
 
 ## Risk
