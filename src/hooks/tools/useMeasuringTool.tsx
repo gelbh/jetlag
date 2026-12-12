@@ -293,13 +293,16 @@ export function useMeasuringTool({
     placementPhase = "locating";
   }
 
+  const sessionForResolve = sessionRules ?? { gameSize: "medium" as const };
   const question = measuringQuestionFor(
     draft.measuringSubject,
     draft.measuringSubject === "location" ? draft.measuringLocationCategory : undefined,
+    sessionForResolve,
   );
   const configureLabel = measuringTargetLabel(
     draft.measuringSubject,
     draft.measuringSubject === "location" ? draft.measuringLocationCategory : undefined,
+    sessionForResolve,
   );
 
   const reopenCatalog = () => {
@@ -331,7 +334,7 @@ export function useMeasuringTool({
 
   const locationCategory =
     draft.measuringSubject === "location" ? draft.measuringLocationCategory : undefined;
-  const allowsSearch = measuringSupportsSearch(measureFromKey);
+  const allowsSearch = measuringSupportsSearch(measureFromKey, sessionForResolve);
   const statusTitle =
     placementPhase === "locating"
       ? "Getting your location"
@@ -345,7 +348,12 @@ export function useMeasuringTool({
       ? "Waiting for GPS…"
       : placementPhase === "resolving"
         ? (draft.measuringTargetPlaceName ??
-          anchorResolveLoadingMessage(draft.measuringSubject, measureFromKey, locationCategory))
+          anchorResolveLoadingMessage(
+            draft.measuringSubject,
+            measureFromKey,
+            locationCategory,
+            draft.sessionRules ?? { gameSize: "medium" },
+          ))
         : configureLabel;
 
   const midSlot =
@@ -381,7 +389,9 @@ export function useMeasuringTool({
             draft.measuringSubject,
             measureFromKey,
             locationCategory,
+            draft.sessionRules ?? { gameSize: "medium" },
           )}
+          session={draft.sessionRules ?? { gameSize: "medium" }}
           onTargetModeChange={loaders.handleTargetModeChange}
           onSearchQueryChange={draft.setMeasuringSearchQuery}
           onSearchSubmit={() => void interactions.handleSearch("target")}
@@ -464,6 +474,7 @@ export function useMeasuringTool({
               ? handleAdminDivisionProbeRetry
               : undefined,
             catalogOptions: draft.measuringCatalog,
+            session: sessionForResolve,
             anchorLat: draft.measuringSeekerPoint?.[0] ?? null,
             anchorLng: draft.measuringSeekerPoint?.[1] ?? null,
             measureFrom: measureFromKey,

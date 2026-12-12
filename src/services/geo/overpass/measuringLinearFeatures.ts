@@ -16,6 +16,7 @@ import type {
   CustomMatchingAreasByLevel,
   MatchingAdminLevel,
 } from "@/domain/session/catalog/sessionCustomContent";
+import type { SessionRulesInput } from "@/domain/session/rules";
 import type { LoadTask } from "../../core/progress/loadTask";
 import { yieldToMain } from "../../core/progress/yieldToMain";
 import { getOrFetchCached, linearSegmentsCacheKey } from "../cache";
@@ -259,7 +260,10 @@ export async function loadMeasuringLinearContext(
   };
 }
 
-export function measuringLinearNotFoundMessage(kind: MeasuringFromKind): string {
-  const label = measuringLocationLabel(kind).toLowerCase();
+export function measuringLinearNotFoundMessage(
+  kind: MeasuringFromKind,
+  session?: SessionRulesInput,
+): string {
+  const label = measuringLocationLabel(kind, session).toLowerCase();
   return `No ${label} found in this play area.`;
 }

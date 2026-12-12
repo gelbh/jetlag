@@ -10,6 +10,7 @@ import { type MeasuringLocationCategory, measuringLocationLabel } from "@/domain
 import type { RegionPackId } from "@/domain/regions/regionPack";
 import { measuringOverpassSelectorsForKind } from "@/domain/session/catalog/sessionCustomCatalog";
 import type { SessionCustomCategory } from "@/domain/session/catalog/sessionCustomContent";
+import type { SessionRulesInput } from "@/domain/session/rules";
 import {
   fetchGtfsMeasuringStationsForPlayArea,
   type GtfsStationQuery,
@@ -305,8 +306,9 @@ export async function findNearestMeasuringPlace(
 export function measuringPlaceNotFoundMessage(
   category: MeasuringLocationCategory,
   nearMapTap = false,
+  session?: SessionRulesInput,
 ): string {
-  const label = measuringLocationLabel(category).toLowerCase();
+  const label = measuringLocationLabel(category, session).toLowerCase();
   if (nearMapTap) {
     return `No named ${label} found near that map tap. Try Nearest or tap closer to the venue.`;
   }

@@ -183,7 +183,9 @@ async function resolveMeasuringTarget(
   ctx: HeavyResolveContext,
 ): Promise<MeasuringTarget | null> {
   const { session, annotations, gameArea } = ctx;
-  const { subject, locationCategory } = applyMeasuringFromKind(kind);
+  const applied = applyMeasuringFromKind(kind, session);
+  if (!applied) return null;
+  const { subject, locationCategory } = applied;
 
   if (subject === "coastline") {
     const result = await fetchMeasuringCoastlineContext(anchor, gameArea, {
@@ -200,7 +202,7 @@ async function resolveMeasuringTarget(
     };
   }
 
-  if (isMeasuringLinearLocation(subject, locationCategory)) {
+  if (isMeasuringLinearLocation(subject, locationCategory, session)) {
     const result = await fetchMeasuringLinearContext(
       anchor,
       gameArea,
@@ -221,7 +223,7 @@ async function resolveMeasuringTarget(
     };
   }
 
-  if (measuringUsesAllPlacesInArea(kind)) {
+  if (measuringUsesAllPlacesInArea(kind, session)) {
     const fetched = await fetchMeasuringPlacesInArea(
       gameArea,
       locationCategory,
@@ -274,7 +276,9 @@ export async function resolveRandomizedMeasuring(
   }
   if (!target) return null;
 
-  const { subject, locationCategory } = applyMeasuringFromKind(kind);
+  const applied = applyMeasuringFromKind(kind, ctx.session);
+  if (!applied) return null;
+  const { subject, locationCategory } = applied;
   return buildMeasuringPendingInput({
     seekerPoint: anchor,
     subject,
@@ -286,8 +290,9 @@ export async function resolveRandomizedMeasuring(
     coastSegments: target.coastSegments,
     seaLevelNearRegion: null,
     anchorElevationMeters: null,
-    usesAllPlacesInArea: measuringUsesAllPlacesInArea(kind),
+    usesAllPlacesInArea: measuringUsesAllPlacesInArea(kind, ctx.session),
     cardDraw: cards.cardDraw,
     cardKeep: cards.cardKeep,
+    session: ctx.session,
   });
 }

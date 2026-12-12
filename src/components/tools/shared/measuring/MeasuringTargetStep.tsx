@@ -12,6 +12,7 @@ import {
   measuringTargetKind,
   measuringTargetLabel,
 } from "@/domain/questions";
+import type { SessionRulesInput } from "@/domain/session/rules";
 import type { LoadTask } from "@/services/core/progress/loadTask";
 import { BinaryAnswerPicker } from "../answers/BinaryAnswerPicker";
 import { closerFurtherAnswerOptions } from "../answers/binaryAnswerOptions";
@@ -41,6 +42,7 @@ interface MeasuringTargetSectionProps {
   distanceUnit: DistanceUnit;
   error?: string | null;
   anchorLoadingMessage: string | null;
+  session?: SessionRulesInput;
   onTargetModeChange: (mode: MeasuringTargetMode) => void;
   onSearchQueryChange: (value: string) => void;
   onSearchSubmit: () => void;
@@ -69,6 +71,7 @@ export function MeasuringTargetSection(props: MeasuringTargetSectionProps) {
     distanceUnit,
     error,
     anchorLoadingMessage,
+    session,
     onTargetModeChange,
     onSearchQueryChange,
     onSearchSubmit,
@@ -78,14 +81,14 @@ export function MeasuringTargetSection(props: MeasuringTargetSectionProps) {
     onFindNearest,
   } = props;
 
-  const targetLabel = measuringTargetLabel(subject, locationCategory);
-  const targetKind = measuringTargetKind(measureFrom);
+  const targetLabel = measuringTargetLabel(subject, locationCategory, session);
+  const targetKind = measuringTargetKind(measureFrom, session);
   const isCoastline = targetKind === "coastline";
   const isSeaLevel = targetKind === "sea_level";
   const isLinear = targetKind === "linear" || targetKind === "polygon";
-  const allowsSearch = measuringSupportsSearch(measureFrom);
-  const canFindNearest = measuringSupportsNearest(measureFrom);
-  const canUseMapTarget = measuringSupportsMapTarget(measureFrom);
+  const allowsSearch = measuringSupportsSearch(measureFrom, session);
+  const canFindNearest = measuringSupportsNearest(measureFrom, session);
+  const canUseMapTarget = measuringSupportsMapTarget(measureFrom, session);
   const targetSummary = isSeaLevel
     ? hasTargetPoint && anchorAltitudeMeters !== null
       ? `Elevation loaded · ${formatAltitudeLabel(anchorAltitudeMeters, distanceUnit)}`
