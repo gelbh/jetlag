@@ -1,6 +1,6 @@
 import type { AnnotationRecord } from "../map/annotations";
 import type { PendingQuestionRecord } from "../session/activity/sessionChat";
-import { resolveAvailableMeasuringOption } from "../session/catalog/sessionCatalogAvailability";
+import { resolveAvailableMeasuringOption } from "../session/catalog/sessionMeasuringAvailability";
 import type { SessionRulesInput } from "../session/rules";
 import { buildCatalogHelpers } from "./catalogHelpers";
 import { resolveCustomPackMeasuringOption } from "./customQuestionPack";

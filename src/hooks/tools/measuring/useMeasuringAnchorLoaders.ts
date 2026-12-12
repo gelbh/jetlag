@@ -9,6 +9,7 @@ import {
   isMeasuringLinearLocation,
   type MeasuringFromKind,
   type MeasuringLocationCategory,
+  type MeasuringSubject,
   type MeasuringTargetMode,
   measuringFromKind,
   measuringLocationLabel,
@@ -517,12 +518,18 @@ export function useMeasuringAnchorLoaders({
   );
 
   const loadMeasuringLinearAt = useCallback(
-    async (seekerPoint: LatLngTuple) => {
-      const kind = measuringFromKind(measuringSubject, measuringLocationCategory);
+    async (
+      seekerPoint: LatLngTuple,
+      override?: {
+        subject: MeasuringSubject;
+        category: MeasuringLocationCategory;
+      },
+    ) => {
+      const subject = override?.subject ?? measuringSubject;
+      const category = override?.category ?? measuringLocationCategory;
+      const kind = measuringFromKind(subject, category);
       const sessionForResolve = sessionRules ?? { gameSize: "medium" as const };
-      if (
-        !isMeasuringLinearLocation(measuringSubject, measuringLocationCategory, sessionForResolve)
-      ) {
+      if (!isMeasuringLinearLocation(subject, category, sessionForResolve)) {
         return;
       }
 
@@ -537,8 +544,8 @@ export function useMeasuringAnchorLoaders({
         const result = await fetchMeasuringLinearContext(
           seekerPoint,
           gameArea,
-          measuringSubject,
-          measuringLocationCategory,
+          subject,
+          category,
           customMeasureGeometries,
           customMatchingAreas,
           sessionRules?.regionPackId,
@@ -712,7 +719,10 @@ export function useMeasuringAnchorLoaders({
       }
 
       if (isMeasuringLinearLocation(next.subject, next.locationCategory, sessionForResolve)) {
-        void loadMeasuringLinearAt(measuringSeekerPoint);
+        void loadMeasuringLinearAt(measuringSeekerPoint, {
+          subject: next.subject,
+          category: next.locationCategory,
+        });
         return;
       }
 
@@ -859,7 +869,10 @@ export function useMeasuringAnchorLoaders({
         measuringSeekerPoint &&
         isMeasuringLinearLocation(next.subject, next.locationCategory, sessionForResolve)
       ) {
-        void loadMeasuringLinearAt(measuringSeekerPoint);
+        void loadMeasuringLinearAt(measuringSeekerPoint, {
+          subject: next.subject,
+          category: next.locationCategory,
+        });
       } else if (measuringSeekerPoint && measuringUsesAllPlacesInArea(kind, sessionForResolve)) {
         void loadAllPlacesAt(measuringSeekerPoint, next.locationCategory);
       }
