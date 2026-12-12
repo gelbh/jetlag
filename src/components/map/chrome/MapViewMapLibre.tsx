@@ -10,7 +10,10 @@ import {
 import "maplibre-gl/dist/maplibre-gl.css";
 import "@/styles/map-touch-gestures.css";
 import mapLibreWorkerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
-import { mapLibreRuntimeOptions } from "@/domain/device/perf/mapLibreRuntimeOptions";
+import {
+  mapLibreRuntimeOptions,
+  preferLeanMapRuntime,
+} from "@/domain/device/perf/mapLibreRuntimeOptions";
 import { isUsableMapBounds } from "@/domain/geometry/gameArea/geometry";
 import { getBasemapSurface, getMapLibreStyle } from "@/domain/map/basemap";
 import { DEFAULT_MAP_CENTER, DEFAULT_MAP_LNGLAT } from "@/domain/map/basemap/defaultMapCenter";
@@ -372,7 +375,7 @@ export function MapViewMapLibre({ model, children }: MapViewMapLibreProps) {
   const maxPitchDegrees = resolveMapPitchDegrees(lowPowerMode);
   const pitchGesturesEnabled = interactive && maxPitchDegrees > 0;
   const touchRotateEnabled = interactive && compassControlEnabled;
-  const runtimeOptions = mapLibreRuntimeOptions(lowPowerMode);
+  const runtimeOptions = mapLibreRuntimeOptions(lowPowerMode, preferLeanMapRuntime());
 
   useEffect(() => {
     onBoundsChangeRef.current = onBoundsChange;
