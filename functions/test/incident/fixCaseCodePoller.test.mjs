@@ -501,3 +501,67 @@ test("live poll failure still polls CODE runs", async () => {
   assert.equal(codePolled, true);
   assert.deepEqual(results, []);
 });
+
+test("blocks an aged CODE run when status lookup throws and keeps run ids", async () => {
+  const writes = [];
+  const result = await finalizeFixCaseCodeRunIfReady(
+    {},
+    "inc-1",
+    {
+      fixCase: {
+        phase: "code_running",
+        codeAgentId: "bc-code",
+        codeRunId: "run-9",
+      },
+      agent: { launchedAt: "2026-12-12T20:00:00.000Z" },
+    },
+    {
+      now: () => new Date("2026-12-12T21:00:00.000Z"),
+      getRun: async () => {
+        throw new Error("cursor run missing");
+      },
+      writeIncident: async (patch) => {
+        writes.push(patch);
+      },
+      appendSupportMessage: async () => ({ messageId: "m-lookup" }),
+    },
+  );
+  assert.equal(result.handled, true);
+  assert.equal(result.phase, "blocked");
+  assert.equal(result.reason, "code_run_lookup_failed");
+  assert.equal(writes[0].fixCase.blockReason, "code_run_lookup_failed");
+  assert.equal(writes[0].fixCase.codeAgentId, "bc-code");
+  assert.equal(writes[0].fixCase.codeRunId, "run-9");
+});
+
+test("status lookup failure before the deadline stays retryable", async () => {
+  const writes = [];
+  const results = await pollFixCaseCodeRuns(
+    {},
+    {
+      now: () => new Date("2026-12-12T21:00:00.000Z"),
+      listCodeRunningIncidents: async () => [
+        {
+          id: "inc-young",
+          data: {
+            fixCase: {
+              phase: "code_running",
+              codeAgentId: "bc-code",
+              codeRunId: "run-9",
+            },
+            agent: { launchedAt: "2026-12-12T20:40:00.000Z" },
+          },
+        },
+      ],
+      getRun: async () => {
+        throw new Error("cursor blip");
+      },
+      writeIncident: async (patch) => {
+        writes.push(patch);
+      },
+      appendSupportMessage: async () => ({ messageId: "m-blip" }),
+    },
+  );
+  assert.equal(results[0].reason, "error");
+  assert.equal(writes.length, 0);
+});

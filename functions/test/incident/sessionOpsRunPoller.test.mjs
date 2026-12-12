@@ -631,3 +631,183 @@ test("quoted player text in the LIVE reply does not reach the CODE prompt", asyn
   assert.equal(promptText.includes("haunted"), false);
   assert.match(promptText, /LIVE support run finished\./);
 });
+
+function liveFinishSeed() {
+  return {
+    "incidents/inc-1": {
+      cursorAgentId: "bc-1",
+      triage: { outcome: "agent", reason: "clear_bug" },
+      fixCase: { phase: "live_running", pendingDurable: true, liveAgentId: "bc-1" },
+      supportAgentRun: {
+        runId: "run-1",
+        agentId: "bc-1",
+        status: "working",
+        workingMessageId: "work-1",
+        summonId: "sum-1",
+        startedAt: "2026-07-26T00:50:00.000Z",
+      },
+    },
+    "incidents/inc-1/threads/support/messages/work-1": {
+      id: "work-1",
+      text: SUPPORT_AGENT_WORKING_TEXT,
+      working: true,
+      sender: "ops_agent",
+    },
+    "incidents/inc-1/messages/work-1": {
+      id: "work-1",
+      text: SUPPORT_AGENT_WORKING_TEXT,
+      working: true,
+      sender: "ops_agent",
+    },
+  };
+}
+
+test("writes blocked when CODE enqueue returns CURSOR_HOTFIX_FAILED without persisting", async () => {
+  const db = createInMemoryFirestore(liveFinishSeed());
+  const messages = [];
+  let id = 0;
+  await finalizeSessionOpsRunIfReady(db, "inc-1", db.documents.get("incidents/inc-1"), {
+    apiKey: "k",
+    now: () => new Date("2026-07-26T01:00:00.000Z"),
+    generateId: () => `msg-${(id += 1)}`,
+    getRun: async () => ({ status: "FINISHED", text: "Done." }),
+    appendSupportMessage: async (message) => {
+      messages.push(message);
+      return { messageId: "m-hotfix" };
+    },
+    maybeEnqueueFixCaseCode: async () => ({
+      enqueued: false,
+      code: "CURSOR_HOTFIX_FAILED",
+    }),
+  });
+  assert.equal(db.documents.get("incidents/inc-1").fixCase.phase, "blocked");
+  assert.equal(
+    messages.filter((message) => message.text === "The durable code fix is blocked.").length,
+    1,
+  );
+});
+
+test("does not append another blocked status when enqueue already persisted blocked", async () => {
+  const db = createInMemoryFirestore(liveFinishSeed());
+  const messages = [];
+  let id = 0;
+  await finalizeSessionOpsRunIfReady(db, "inc-1", db.documents.get("incidents/inc-1"), {
+    apiKey: "k",
+    now: () => new Date("2026-07-26T01:00:00.000Z"),
+    generateId: () => `msg-${(id += 1)}`,
+    getRun: async () => ({ status: "FINISHED", text: "Done." }),
+    appendSupportMessage: async (message) => {
+      messages.push(message);
+      return { messageId: "m-already" };
+    },
+    maybeEnqueueFixCaseCode: async () => {
+      const current = db.documents.get("incidents/inc-1");
+      db.documents.set("incidents/inc-1", {
+        ...current,
+        fixCase: {
+          ...current.fixCase,
+          phase: "blocked",
+          blockReason: "CURSOR_HOTFIX_MISCONFIGURED",
+        },
+      });
+      return { enqueued: false, phase: "blocked", code: "CURSOR_HOTFIX_MISCONFIGURED" };
+    },
+  });
+  assert.equal(db.documents.get("incidents/inc-1").fixCase.phase, "blocked");
+  assert.equal(
+    messages.filter((message) => message.text === "The durable code fix is blocked.").length,
+    0,
+  );
+});
+
+test("does not write live_done or enqueue when a newer LIVE run owns the slot", async () => {
+  const db = createInMemoryFirestore(liveFinishSeed());
+  let transactions = 0;
+  let enqueued = 0;
+  let id = 0;
+  await finalizeSessionOpsRunIfReady(db, "inc-1", db.documents.get("incidents/inc-1"), {
+    apiKey: "k",
+    now: () => new Date("2026-07-26T01:00:00.000Z"),
+    generateId: () => `msg-${(id += 1)}`,
+    getRun: async () => ({ status: "FINISHED", text: "Old reply." }),
+    maybeEnqueueFixCaseCode: async () => {
+      enqueued += 1;
+      return { enqueued: true, phase: "code_running" };
+    },
+    runTransaction: async (fn) => {
+      transactions += 1;
+      if (transactions === 1) {
+        return db.runTransaction(fn);
+      }
+      return fn({
+        get: async () => ({
+          exists: true,
+          data: () => ({
+            supportAgentRun: { runId: "run-newer", status: "working" },
+            fixCase: { phase: "live_running", pendingDurable: true, liveAgentId: "bc-new" },
+          }),
+        }),
+        set: () => {
+          throw new Error("should not write the older LIVE completion");
+        },
+      });
+    },
+  });
+  assert.equal(enqueued, 0);
+  assert.notEqual(db.documents.get("incidents/inc-1").fixCase.phase, "live_done");
+});
+
+test("sets pendingEnqueue with LIVE finished and clears it after enqueue", async () => {
+  const db = createInMemoryFirestore(liveFinishSeed());
+  let pendingDuringEnqueue = null;
+  let id = 0;
+  await finalizeSessionOpsRunIfReady(db, "inc-1", db.documents.get("incidents/inc-1"), {
+    apiKey: "k",
+    now: () => new Date("2026-07-26T01:00:00.000Z"),
+    generateId: () => `msg-${(id += 1)}`,
+    getRun: async () => ({ status: "FINISHED", text: "Done." }),
+    maybeEnqueueFixCaseCode: async () => {
+      pendingDuringEnqueue = db.documents.get("incidents/inc-1").fixCase.pendingEnqueue;
+      return { enqueued: true, phase: "code_running" };
+    },
+  });
+  assert.equal(db.documents.get("incidents/inc-1").supportAgentRun.status, "finished");
+  assert.equal(pendingDuringEnqueue, true);
+  assert.equal(db.documents.get("incidents/inc-1").fixCase.pendingEnqueue, false);
+});
+
+test("retries a finished LIVE handoff that still has pendingEnqueue", async () => {
+  const db = createInMemoryFirestore({
+    "incidents/inc-1": {
+      cursorAgentId: "bc-1",
+      triage: { outcome: "agent", reason: "clear_bug" },
+      fixCase: {
+        phase: "live_done",
+        pendingDurable: true,
+        pendingEnqueue: true,
+        liveAgentId: "bc-1",
+      },
+      supportAgentRun: {
+        runId: "run-1",
+        agentId: "bc-1",
+        status: "finished",
+      },
+    },
+  });
+  let calls = 0;
+  await pollSessionOpsRuns(db, {
+    apiKey: "k",
+    now: () => new Date("2026-07-26T01:00:00.000Z"),
+    generateId: () => "retry-1",
+    listActiveIncidents: async () => [],
+    listPendingEnqueueIncidents: async () => [
+      { id: "inc-1", data: db.documents.get("incidents/inc-1") },
+    ],
+    maybeEnqueueFixCaseCode: async () => {
+      calls += 1;
+      return { enqueued: true, phase: "code_running" };
+    },
+  });
+  assert.equal(calls, 1);
+  assert.equal(db.documents.get("incidents/inc-1").fixCase.pendingEnqueue, false);
+});

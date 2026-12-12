@@ -245,26 +245,30 @@ export async function finalizeSessionOpsRunIfReady(db, incidentId, incident, dep
     };
   }
 
-  await db
-    .collection("incidents")
-    .doc(incidentId)
-    .set(
-      {
-        supportAgentRun: {
-          ...claimedRun,
-          status: succeeded ? "finished" : "failed",
-          finishedAt: now().toISOString(),
-          terminalStatus: agedOut ? "EXPIRED" : snapshot.status,
-          assistantMessageId: appended?.messageId ?? null,
-        },
-        updatedAt: now().toISOString(),
-      },
-      { merge: true },
-    );
+  const finishedAt = now().toISOString();
+  const finishedPatch = {
+    supportAgentRun: {
+      ...claimedRun,
+      status: succeeded ? "finished" : "failed",
+      finishedAt,
+      terminalStatus: agedOut ? "EXPIRED" : snapshot.status,
+      assistantMessageId: appended?.messageId ?? null,
+    },
+    updatedAt: finishedAt,
+  };
+  if (succeeded && wantsDurableHandoff(fresh)) {
+    finishedPatch.fixCase = {
+      ...readFixCase(fresh),
+      pendingEnqueue: true,
+      updatedAt: finishedAt,
+    };
+  }
+  await db.collection("incidents").doc(incidentId).set(finishedPatch, { merge: true });
 
   if (succeeded) {
     await recordLiveFinishedFixCase(db, incidentId, incident, fresh, {
       ...deps,
+      runId,
       agentId,
       assistantText,
       appendMessage,
@@ -272,7 +276,7 @@ export async function finalizeSessionOpsRunIfReady(db, incidentId, incident, dep
       generateId,
     });
   } else {
-    await recordLiveUnfinishedFixCase(db, incidentId, incident, fresh, now);
+    await recordLiveUnfinishedFixCase(db, incidentId, incident, fresh, now, runId, deps);
   }
 
   return {
@@ -282,30 +286,110 @@ export async function finalizeSessionOpsRunIfReady(db, incidentId, incident, dep
   };
 }
 
-async function recordLiveUnfinishedFixCase(db, incidentId, incident, fresh, now) {
-  const storedFix =
-    fresh?.fixCase && typeof fresh.fixCase === "object" ? fresh.fixCase : incident?.fixCase;
-  const current = readFixCase({ fixCase: storedFix });
-  if (current.phase !== "live_running" || nonEmpty(current.codeAgentId)) {
-    return;
-  }
-  const blocked = transitionFixCase(current, { type: "blocked" });
-  const updatedAt = now().toISOString();
-  const fixCase = {
-    ...(blocked.ok ? blocked.next : { ...current, phase: "blocked" }),
-    blockReason: "live_run_failed",
-    updatedAt,
-  };
-  await db.collection("incidents").doc(incidentId).set({ fixCase, updatedAt }, { merge: true });
+function wantsDurableHandoff(incident) {
+  const fixCase = readFixCase(incident);
+  return fixCase.pendingDurable === true || incident?.triage?.outcome === "agent";
 }
 
-async function recordLiveFinishedFixCase(db, incidentId, incident, fresh, deps) {
-  const now = deps.now ?? (() => new Date());
-  const agentId = typeof deps.agentId === "string" ? deps.agentId : "";
-  const assistantText = typeof deps.assistantText === "string" ? deps.assistantText : "";
-  const appendMessage = deps.appendMessage;
+function resolveRunTransaction(db, deps) {
+  if (typeof deps?.runTransaction === "function") {
+    return deps.runTransaction;
+  }
+  if (typeof db?.runTransaction === "function") {
+    return (fn) => db.runTransaction(fn);
+  }
+  return null;
+}
+
+function runStillOwnsSlot(data, runId) {
+  if (!runId) {
+    return true;
+  }
+  const run =
+    data?.supportAgentRun && typeof data.supportAgentRun === "object" ? data.supportAgentRun : null;
+  if (!run || typeof run.runId !== "string") {
+    return false;
+  }
+  return run.runId === runId;
+}
+
+function hotfixEnqueueFailed(result) {
+  if (!result || result.enqueued === true) {
+    return false;
+  }
+  const code = typeof result.code === "string" ? result.code : "";
+  if (code.startsWith("CURSOR_HOTFIX_")) {
+    return true;
+  }
+  return result.phase === "blocked";
+}
+
+function handoffSettled(result) {
+  if (!result || typeof result !== "object") {
+    return false;
+  }
+  if (result.enqueued === true || result.skipped === "not_durable") {
+    return true;
+  }
+  if (result.reason === "already_launched") {
+    return true;
+  }
+  return (
+    result.phase === "blocked" ||
+    result.phase === "already_fixed" ||
+    result.phase === "code_pr_open" ||
+    result.phase === "code_running" ||
+    result.phase === "closed"
+  );
+}
+
+async function recordLiveUnfinishedFixCase(db, incidentId, incident, fresh, now, runId, deps = {}) {
+  const ref = db.collection("incidents").doc(incidentId);
+  const blockedFrom = (data) => {
+    if (!runStillOwnsSlot(data, runId)) {
+      return null;
+    }
+    const storedFix =
+      data?.fixCase && typeof data.fixCase === "object"
+        ? data.fixCase
+        : fresh?.fixCase && typeof fresh.fixCase === "object"
+          ? fresh.fixCase
+          : incident?.fixCase;
+    const current = readFixCase({ fixCase: storedFix });
+    if (current.phase !== "live_running" || nonEmpty(current.codeAgentId)) {
+      return null;
+    }
+    const blocked = transitionFixCase(current, { type: "blocked" });
+    const updatedAt = now().toISOString();
+    return {
+      ...(blocked.ok ? blocked.next : { ...current, phase: "blocked" }),
+      blockReason: "live_run_failed",
+      updatedAt,
+    };
+  };
+  const runTransaction = resolveRunTransaction(db, deps);
+  if (typeof runTransaction !== "function") {
+    const fixCase = blockedFrom(fresh);
+    if (!fixCase) {
+      return;
+    }
+    await ref.set({ fixCase, updatedAt: fixCase.updatedAt }, { merge: true });
+    return;
+  }
+  await runTransaction(async (tx) => {
+    const snap = await tx.get(ref);
+    const data = snap?.exists ? (snap.data() ?? {}) : {};
+    const fixCase = blockedFrom(data);
+    if (!fixCase) {
+      return;
+    }
+    await tx.set(ref, { fixCase, updatedAt: fixCase.updatedAt }, { merge: true });
+  });
+}
+
+function liveDoneFrom(data, incident, agentId, now) {
   const storedFix =
-    fresh?.fixCase && typeof fresh.fixCase === "object" ? fresh.fixCase : incident?.fixCase;
+    data?.fixCase && typeof data.fixCase === "object" ? data.fixCase : incident?.fixCase;
   const current = readFixCase({ fixCase: storedFix });
   let nextFix = current;
   if (current.phase === "live_running") {
@@ -321,81 +405,170 @@ async function recordLiveFinishedFixCase(db, incidentId, incident, fresh, deps) 
     agentId ||
     (typeof incident?.cursorAgentId === "string" ? incident.cursorAgentId : "") ||
     null;
-  const fixCase = {
+  return {
     ...nextFix,
     liveAgentId: liveAgentId || null,
     updatedAt: now().toISOString(),
   };
-  await db
-    .collection("incidents")
-    .doc(incidentId)
-    .set({ fixCase, updatedAt: fixCase.updatedAt }, { merge: true });
+}
+
+async function clearPendingEnqueue(db, incidentId, runId, now, deps) {
+  const ref = db.collection("incidents").doc(incidentId);
+  const nextFix = (data) => {
+    if (!runStillOwnsSlot(data, runId)) {
+      return null;
+    }
+    const fixCase = readFixCase(data);
+    if (fixCase.pendingEnqueue !== true) {
+      return null;
+    }
+    const updatedAt = now().toISOString();
+    return { ...fixCase, pendingEnqueue: false, updatedAt };
+  };
+  const runTransaction = resolveRunTransaction(db, deps);
+  if (typeof runTransaction !== "function") {
+    const snap = await ref.get();
+    const fixCase = nextFix(snap.exists ? (snap.data() ?? {}) : {});
+    if (!fixCase) {
+      return;
+    }
+    await ref.set({ fixCase, updatedAt: fixCase.updatedAt }, { merge: true });
+    return;
+  }
+  await runTransaction(async (tx) => {
+    const snap = await tx.get(ref);
+    const fixCase = nextFix(snap?.exists ? (snap.data() ?? {}) : {});
+    if (!fixCase) {
+      return;
+    }
+    await tx.set(ref, { fixCase, updatedAt: fixCase.updatedAt }, { merge: true });
+  });
+}
+
+async function ensureBlockedFixCase(db, incidentId, runId, fallback, now, appendMessage) {
+  const ref = db.collection("incidents").doc(incidentId);
+  const snap = await ref.get();
+  const data = snap.exists ? (snap.data() ?? {}) : {};
+  if (!runStillOwnsSlot(data, runId)) {
+    return false;
+  }
+  const current = readFixCase(
+    data.fixCase && typeof data.fixCase === "object" ? data : { fixCase: fallback },
+  );
+  if (
+    current.phase === "blocked" ||
+    current.phase === "code_running" ||
+    current.phase === "code_pr_open" ||
+    current.phase === "already_fixed" ||
+    nonEmpty(current.codeAgentId)
+  ) {
+    return true;
+  }
+  const blocked = transitionFixCase(current, { type: "blocked" });
+  const updatedAt = now().toISOString();
+  const blockedFix = {
+    ...(blocked.ok ? blocked.next : { ...current, phase: "blocked" }),
+    pendingEnqueue: false,
+    updatedAt,
+  };
+  await ref.set({ fixCase: blockedFix, updatedAt }, { merge: true });
+  if (typeof appendMessage === "function") {
+    await appendMessage({
+      sender: "system",
+      kind: "status",
+      visibility: "support",
+      text: "The durable code fix is blocked.",
+      createdAt: updatedAt,
+    });
+  }
+  return true;
+}
+
+async function recordLiveFinishedFixCase(db, incidentId, incident, fresh, deps) {
+  const now = deps.now ?? (() => new Date());
+  const agentId = typeof deps.agentId === "string" ? deps.agentId : "";
+  const runId = typeof deps.runId === "string" ? deps.runId : "";
+  const appendMessage = deps.appendMessage;
+  const ref = db.collection("incidents").doc(incidentId);
+  const runTransaction = resolveRunTransaction(db, deps);
+  let fixCase = null;
+  if (typeof runTransaction !== "function") {
+    if (!runStillOwnsSlot(fresh, runId)) {
+      return;
+    }
+    fixCase = liveDoneFrom(fresh, incident, agentId, now);
+    await ref.set({ fixCase, updatedAt: fixCase.updatedAt }, { merge: true });
+  } else {
+    fixCase = await runTransaction(async (tx) => {
+      const snap = await tx.get(ref);
+      const data = snap?.exists ? (snap.data() ?? {}) : {};
+      if (!runStillOwnsSlot(data, runId)) {
+        return null;
+      }
+      const next = liveDoneFrom(data, incident, agentId, now);
+      await tx.set(ref, { fixCase: next, updatedAt: next.updatedAt }, { merge: true });
+      return next;
+    });
+  }
+  if (!fixCase) {
+    return;
+  }
 
   const enqueue = deps.maybeEnqueueFixCaseCode ?? maybeEnqueueFixCaseCode;
+  const enqueueIncident = {
+    ...incident,
+    ...fresh,
+    fixCase,
+    cursorAgentId: agentId || incident?.cursorAgentId,
+  };
+  const enqueueDeps = {
+    now,
+    generateId: deps.generateId,
+    liveSummary: cannedFixCaseLiveSummary(
+      Array.isArray(incident?.toolOutcomes) ? incident.toolOutcomes.length : 0,
+    ),
+    apiKey: deps.apiKey,
+    repositoryUrl: deps.repositoryUrl,
+    startingRef: deps.startingRef,
+    fetch: deps.fetch,
+    githubToken: deps.githubToken,
+    appendSupportMessage: appendMessage,
+  };
   try {
-    await enqueue(
-      db,
-      incidentId,
-      {
-        ...incident,
-        ...fresh,
+    const result = await enqueue(db, incidentId, enqueueIncident, enqueueDeps);
+    if (hotfixEnqueueFailed(result)) {
+      const code = typeof result.code === "string" ? result.code : result.phase;
+      console.warn("[sessionOpsRunPoller] fixCase enqueue returned", code);
+      const persisted = await ensureBlockedFixCase(
+        db,
+        incidentId,
+        runId,
         fixCase,
-        cursorAgentId: agentId || incident?.cursorAgentId,
-      },
-      {
         now,
-        generateId: deps.generateId,
-        liveSummary: cannedFixCaseLiveSummary(
-          Array.isArray(incident?.toolOutcomes) ? incident.toolOutcomes.length : 0,
-        ),
-        apiKey: deps.apiKey,
-        repositoryUrl: deps.repositoryUrl,
-        startingRef: deps.startingRef,
-        fetch: deps.fetch,
-        githubToken: deps.githubToken,
-        appendSupportMessage: appendMessage,
-      },
-    );
+        appendMessage,
+      );
+      if (persisted) {
+        await clearPendingEnqueue(db, incidentId, runId, now, deps);
+      }
+      return;
+    }
+    if (handoffSettled(result)) {
+      await clearPendingEnqueue(db, incidentId, runId, now, deps);
+    }
   } catch (error) {
     const detail = error instanceof Error ? error.message : String(error);
     console.warn("[sessionOpsRunPoller] fixCase enqueue failed:", detail);
     try {
-      let blockSource = fixCase;
-      try {
-        const freshSnap = await db.collection("incidents").doc(incidentId).get();
-        const freshData = freshSnap.exists ? (freshSnap.data() ?? {}) : {};
-        const freshFix = readFixCase(freshData);
-        if (
-          nonEmpty(freshFix.codeAgentId) ||
-          freshFix.phase === "code_running" ||
-          freshFix.phase === "code_pr_open"
-        ) {
-          return;
-        }
-        if (freshData.fixCase && typeof freshData.fixCase === "object") {
-          blockSource = freshFix;
-        }
-      } catch (readError) {
-        const readDetail = readError instanceof Error ? readError.message : String(readError);
-        console.warn("[sessionOpsRunPoller] fixCase fresh read failed:", readDetail);
-      }
-      const blocked = transitionFixCase(blockSource, { type: "blocked" });
-      const blockedFix = {
-        ...(blocked.ok ? blocked.next : { ...blockSource, phase: "blocked" }),
-        updatedAt: now().toISOString(),
-      };
-      await db
-        .collection("incidents")
-        .doc(incidentId)
-        .set({ fixCase: blockedFix, updatedAt: blockedFix.updatedAt }, { merge: true });
-      if (typeof appendMessage === "function") {
-        await appendMessage({
-          sender: "system",
-          kind: "status",
-          visibility: "support",
-          text: "The durable code fix is blocked.",
-          createdAt: blockedFix.updatedAt,
-        });
+      const persisted = await ensureBlockedFixCase(
+        db,
+        incidentId,
+        runId,
+        fixCase,
+        now,
+        appendMessage,
+      );
+      if (persisted) {
+        await clearPendingEnqueue(db, incidentId, runId, now, deps);
       }
     } catch (inner) {
       const innerDetail = inner instanceof Error ? inner.message : String(inner);
@@ -419,6 +592,47 @@ async function recordLiveFinishedFixCase(db, incidentId, incident, fresh, deps) 
  *   maxAgeMs?: number,
  * }}
  */
+async function listDefaultPendingEnqueueIncidents(db) {
+  if (typeof db?.collection !== "function") {
+    return [];
+  }
+  const collection = db.collection("incidents");
+  if (typeof collection.where !== "function") {
+    return [];
+  }
+  const snap = await collection.where("fixCase.pendingEnqueue", "==", true).limit(50).get();
+  return snap.docs.map((doc) => ({ id: doc.id, data: doc.data() ?? {} }));
+}
+
+async function retryPendingFixCaseEnqueue(db, incidentId, incident, deps) {
+  const fixCase = readFixCase(incident);
+  if (fixCase.pendingEnqueue !== true) {
+    return { handled: false, reason: "not_pending" };
+  }
+  const run =
+    incident?.supportAgentRun && typeof incident.supportAgentRun === "object"
+      ? incident.supportAgentRun
+      : null;
+  const status = typeof run?.status === "string" ? run.status : "";
+  if (status !== "finished") {
+    return { handled: false, reason: "not_finished" };
+  }
+  const now = deps.now ?? (() => new Date());
+  const generateId = deps.generateId ?? (() => randomUUID());
+  const appendMessage =
+    deps.appendSupportMessage ??
+    ((message) => appendSupportThreadMessage(db, incidentId, message, generateId));
+  await recordLiveFinishedFixCase(db, incidentId, incident, incident, {
+    ...deps,
+    runId: typeof run?.runId === "string" ? run.runId : "",
+    agentId: typeof run?.agentId === "string" ? run.agentId : "",
+    appendMessage,
+    now,
+    generateId,
+  });
+  return { handled: true };
+}
+
 export async function pollSessionOpsRuns(db, deps) {
   const listActiveIncidents =
     deps.listActiveIncidents ??
@@ -434,9 +648,32 @@ export async function pollSessionOpsRuns(db, deps) {
   const incidents = await listActiveIncidents();
   /** @type {Array<object>} */
   const results = [];
+  const seen = new Set();
   for (const entry of incidents) {
+    seen.add(entry.id);
     try {
       const result = await finalizeSessionOpsRunIfReady(db, entry.id, entry.data, deps);
+      results.push({ incidentId: entry.id, ...result });
+    } catch (error) {
+      results.push({
+        incidentId: entry.id,
+        handled: false,
+        reason: "error",
+        error: error instanceof Error ? error.message : String(error),
+      });
+    }
+  }
+
+  const listPending =
+    deps.listPendingEnqueueIncidents ?? (() => listDefaultPendingEnqueueIncidents(db));
+  const pending = await listPending();
+  for (const entry of pending) {
+    if (seen.has(entry.id)) {
+      continue;
+    }
+    seen.add(entry.id);
+    try {
+      const result = await retryPendingFixCaseEnqueue(db, entry.id, entry.data, deps);
       results.push({ incidentId: entry.id, ...result });
     } catch (error) {
       results.push({

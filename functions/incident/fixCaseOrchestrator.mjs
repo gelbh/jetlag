@@ -58,13 +58,8 @@ function dedupingClaimIsCurrent(current, now) {
   if (current.phase !== "deduping" || !nonEmpty(current.codeClaimToken)) {
     return false;
   }
-  const raw =
-    typeof current.codeClaimAt === "string" && current.codeClaimAt.trim()
-      ? current.codeClaimAt
-      : typeof current.updatedAt === "string"
-        ? current.updatedAt
-        : "";
-  const claimAt = Date.parse(raw);
+  const claimAt =
+    typeof current.codeClaimAt === "string" ? Date.parse(current.codeClaimAt) : Number.NaN;
   if (Number.isNaN(claimAt)) {
     return false;
   }
@@ -96,6 +91,13 @@ async function claimFixCaseCodeLaunch(db, incidentId, incident, now, deps) {
     }
     if (dedupingClaimIsCurrent(current, now)) {
       return { ok: false, phase: "deduping", reason: "already_launched" };
+    }
+    if (current.phase !== "deduping") {
+      const eventType = deps.forceCode === true ? "force_code" : "dedupe_started";
+      const allowed = transitionFixCase(current, { type: eventType });
+      if (!allowed.ok) {
+        return { ok: false, phase: current.phase, reason: allowed.reason };
+      }
     }
     const updatedAt = now().toISOString();
     const claimed = {

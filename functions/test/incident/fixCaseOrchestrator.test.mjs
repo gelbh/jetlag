@@ -486,3 +486,129 @@ test("keeps a fresh deduping claim from launching again", async () => {
   assert.equal(result.reason, "already_launched");
   assert.equal(result.phase, "deduping");
 });
+
+test("reclaims a deduping claim that has a token but no claim age", async () => {
+  let launches = 0;
+  const result = await maybeEnqueueFixCaseCode(
+    {},
+    "inc-1",
+    {
+      triage: { outcome: "agent", reason: "clear_bug" },
+      fixCase: {
+        phase: "deduping",
+        pendingDurable: true,
+        codeClaimToken: "untimed-token",
+        updatedAt: "2026-12-12T20:59:30.000Z",
+      },
+    },
+    {
+      now: () => new Date("2026-12-12T21:00:00.000Z"),
+      dedupe: async () => ({ action: "launch", reason: "none" }),
+      runTransaction: async (fn) =>
+        fn({
+          get: async () => ({
+            exists: true,
+            data: () => ({
+              fixCase: {
+                phase: "deduping",
+                pendingDurable: true,
+                codeClaimToken: "untimed-token",
+                updatedAt: "2026-12-12T20:59:30.000Z",
+              },
+            }),
+          }),
+          set: () => {},
+        }),
+      launchCode: async () => {
+        launches += 1;
+        return { agentId: "bc-untimed", runId: "run-untimed" };
+      },
+      writeIncident: async () => {},
+      appendSupportMessage: async () => ({ messageId: "m-untimed" }),
+    },
+  );
+  assert.equal(launches, 1);
+  assert.equal(result.enqueued, true);
+  assert.equal(result.runId, "run-untimed");
+});
+
+test("does not claim or launch when the transaction reads closed", async () => {
+  let launches = 0;
+  const sets = [];
+  const result = await maybeEnqueueFixCaseCode(
+    {},
+    "inc-1",
+    {
+      triage: { outcome: "agent", reason: "clear_bug" },
+      fixCase: { phase: "live_done", pendingDurable: true, liveAgentId: "stale-agent" },
+    },
+    {
+      now: () => new Date("2026-12-12T21:00:00.000Z"),
+      dedupe: async () => ({ action: "launch", reason: "none" }),
+      runTransaction: async (fn) =>
+        fn({
+          get: async () => ({
+            exists: true,
+            data: () => ({
+              fixCase: { phase: "closed", pendingDurable: true, liveAgentId: "fresh-agent" },
+            }),
+          }),
+          set: (_ref, data) => {
+            sets.push(data);
+          },
+        }),
+      launchCode: async () => {
+        launches += 1;
+        return { agentId: "bc-closed", runId: "run-closed" };
+      },
+      writeIncident: async () => {
+        throw new Error("should not write code_running over closed");
+      },
+      appendSupportMessage: async () => ({ messageId: "m-closed" }),
+    },
+  );
+  assert.equal(launches, 0);
+  assert.equal(sets.length, 0);
+  assert.equal(result.enqueued, false);
+  assert.equal(result.phase, "closed");
+});
+
+test("code_started stores fixCase fields read in the claim transaction", async () => {
+  const writes = [];
+  await maybeEnqueueFixCaseCode(
+    {},
+    "inc-1",
+    {
+      triage: { outcome: "agent", reason: "clear_bug" },
+      fixCase: { phase: "live_done", pendingDurable: true, liveAgentId: "stale-agent" },
+    },
+    {
+      now: () => new Date("2026-12-12T21:00:00.000Z"),
+      dedupe: async () => ({ action: "launch", reason: "none" }),
+      runTransaction: async (fn) =>
+        fn({
+          get: async () => ({
+            exists: true,
+            data: () => ({
+              fixCase: {
+                phase: "live_done",
+                pendingDurable: true,
+                liveAgentId: "fresh-agent",
+                handoffId: "from-tx",
+              },
+            }),
+          }),
+          set: () => {},
+        }),
+      launchCode: async () => ({ agentId: "bc-fresh", runId: "run-fresh" }),
+      writeIncident: async (patch) => {
+        writes.push(patch);
+      },
+      appendSupportMessage: async () => ({ messageId: "m-fresh-fields" }),
+    },
+  );
+  assert.equal(writes[0].fixCase.phase, "code_running");
+  assert.equal(writes[0].fixCase.liveAgentId, "fresh-agent");
+  assert.equal(writes[0].fixCase.handoffId, "from-tx");
+  assert.equal(writes[0].fixCase.codeRunId, "run-fresh");
+});

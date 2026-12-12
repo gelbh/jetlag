@@ -139,9 +139,12 @@ export async function finalizeFixCaseCodeRunIfReady(db, incidentId, incident, de
   }
 
   const now = deps.now ?? (() => new Date());
+  const maxAgeMs =
+    typeof deps.maxAgeMs === "number" && deps.maxAgeMs > 0
+      ? deps.maxAgeMs
+      : FIX_CASE_CODE_RUN_MAX_AGE_MS;
+  const agedOut = isCodeRunStale(incident, fixCase, now, maxAgeMs);
   const getRun = deps.getRun ?? getSessionOpsRun;
-  const snapshot = await getRun({ apiKey, agentId, runId }, { fetch: deps.fetch });
-  const status = typeof snapshot?.status === "string" ? snapshot.status : "";
   const writeIncident =
     deps.writeIncident ??
     (async (patch) => {
@@ -151,12 +154,27 @@ export async function finalizeFixCaseCodeRunIfReady(db, incidentId, incident, de
     deps.appendSupportMessage ??
     ((message) => appendSupportThreadMessage(db, incidentId, message, deps.generateId));
 
+  let snapshot;
+  try {
+    snapshot = await getRun({ apiKey, agentId, runId }, { fetch: deps.fetch });
+  } catch (error) {
+    if (!agedOut) {
+      throw error;
+    }
+    return writeBlockedCodeRun({
+      fixCase,
+      reason: "code_run_lookup_failed",
+      runId,
+      text: "The durable code fix could not be checked before its deadline.",
+      writeIncident,
+      appendSupportMessage,
+      now,
+    });
+  }
+  const status = typeof snapshot?.status === "string" ? snapshot.status : "";
+
   if (!isSessionOpsRunTerminal(status)) {
-    const maxAgeMs =
-      typeof deps.maxAgeMs === "number" && deps.maxAgeMs > 0
-        ? deps.maxAgeMs
-        : FIX_CASE_CODE_RUN_MAX_AGE_MS;
-    if (isCodeRunStale(incident, fixCase, now, maxAgeMs)) {
+    if (agedOut) {
       return writeBlockedCodeRun({
         fixCase,
         reason: "code_run_stale",
