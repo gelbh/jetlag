@@ -34,6 +34,9 @@ const TRANSITIONS = Object.freeze({
   code_pr_recorded: Object.freeze({
     deduping: "code_pr_open",
     code_running: "code_pr_open",
+    live_running: "code_pr_open",
+    live_done: "code_pr_open",
+    blocked: "code_pr_open",
   }),
   blocked: Object.freeze({
     idle: "blocked",

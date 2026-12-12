@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { finalizeFixCaseCodeRunIfReady } from "../../incident/fixCaseCodePoller.mjs";
 import { getSessionOpsCaps } from "../../incident/sessionOpsCaps.mjs";
 import { SESSION_OPS_AGENT_BUSY } from "../../incident/sessionOpsCursorAgent.mjs";
 import {
@@ -279,8 +280,68 @@ test("live turn write keeps codeAgentId stored after the turn snapshot", async (
   assert.equal(fixCase.handoffId, "handoff-1");
   assert.equal(fixCase.pendingDurable, true);
   assert.equal(fixCase.codeRunId, "code-run-1");
-  assert.equal(fixCase.phase, "live_running");
+  assert.equal(fixCase.phase, "code_pr_open");
   assert.equal(fixCase.liveAgentId, "bc-existing");
+});
+
+test("LIVE follow-up keeps code_running so CODE finalize still runs", async () => {
+  const db = createInMemoryFirestore();
+  seedIncidentDb(db, {
+    incident: {
+      cursorAgentId: "bc-live",
+      activeSessionOpsSummonId: "summon-1",
+      fixCase: {
+        phase: "code_running",
+        pendingDurable: true,
+        codeAgentId: "bc-code",
+        codeRunId: "run-9",
+        liveAgentId: "bc-old",
+      },
+    },
+  });
+  let id = 0;
+
+  await supportAgentTurnHandler(
+    db,
+    {
+      incidentId: "inc-1",
+      uid: "reporter-1",
+      text: "Still blank.",
+      summonId: "summon-1",
+    },
+    {
+      ...cursorDepsBase,
+      now: () => new Date("2026-07-26T00:00:00.000Z"),
+      generateId: () => `id-${(id += 1)}`,
+      consumeSummon: async () => ({ ok: true }),
+      consumeTurn: async () => ({ ok: true }),
+      createAgent: async () => {
+        throw new Error("createAgent should not run");
+      },
+      createRun: async () => ({ runId: "run-live" }),
+    },
+  );
+
+  const incident = db.documents.get("incidents/inc-1");
+  assert.equal(incident.fixCase.phase, "code_running");
+  assert.equal(incident.fixCase.codeAgentId, "bc-code");
+  assert.equal(incident.fixCase.codeRunId, "run-9");
+  assert.equal(incident.fixCase.liveAgentId, "bc-live");
+
+  const writes = [];
+  const result = await finalizeFixCaseCodeRunIfReady(db, "inc-1", incident, {
+    now: () => new Date("2026-07-26T00:10:00.000Z"),
+    getRun: async () => ({
+      status: "FINISHED",
+      prUrl: "https://github.com/gelbh/jetlag/pull/42",
+    }),
+    writeIncident: async (patch) => {
+      writes.push(patch);
+    },
+    appendSupportMessage: async () => ({ messageId: "m-pr" }),
+  });
+  assert.equal(result.handled, true);
+  assert.equal(writes[0].fixCase.phase, "code_pr_open");
 });
 
 test("overlapping working run throws SESSION_OPS_AGENT_BUSY", async () => {

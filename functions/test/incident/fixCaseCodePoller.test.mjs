@@ -4,6 +4,7 @@ import test from "node:test";
 import {
   finalizeFixCaseCodeRunIfReady,
   pollFixCaseCodeRuns,
+  pollSessionOpsAndFixCaseCode,
 } from "../../incident/fixCaseCodePoller.mjs";
 
 test("records prUrl and code_pr_open when CODE run finished with PR", async () => {
@@ -257,5 +258,169 @@ test("scheduled session-ops poll also polls code_running FixCase", () => {
     new URL("../../triggers/pollSessionOpsAgentRuns.mjs", import.meta.url),
     "utf8",
   );
-  assert.match(source, /pollFixCaseCodeRuns/);
+  assert.match(source, /pollSessionOpsAndFixCaseCode/);
+});
+
+test("finalizes CODE when a LIVE follow-up left phase live_running", async () => {
+  const writes = [];
+  const result = await finalizeFixCaseCodeRunIfReady(
+    {},
+    "inc-1",
+    {
+      fixCase: {
+        phase: "live_running",
+        codeAgentId: "bc-code",
+        codeRunId: "run-9",
+        liveAgentId: "bc-live",
+      },
+    },
+    {
+      now: () => new Date("2026-12-12T21:10:00Z"),
+      getRun: async () => ({
+        status: "FINISHED",
+        prUrl: "https://github.com/gelbh/jetlag/pull/1183",
+      }),
+      writeIncident: async (patch) => writes.push(patch),
+      appendSupportMessage: async () => ({ messageId: "m-live" }),
+    },
+  );
+  assert.equal(result.handled, true);
+  assert.equal(result.phase, "code_pr_open");
+  assert.equal(writes[0].fixCase.phase, "code_pr_open");
+  assert.equal(writes[0].fixCase.codeAgentId, "bc-code");
+});
+
+test("pollFixCaseCodeRuns finds live_running incidents that still have a CODE agent", async () => {
+  const db = {
+    collection() {
+      return {
+        where(_field, _op, phase) {
+          const rows = [
+            {
+              id: "live-only",
+              data: { fixCase: { phase: "live_running", liveAgentId: "bc-live" } },
+            },
+            {
+              id: "with-code",
+              data: {
+                fixCase: {
+                  phase: "live_running",
+                  codeAgentId: "bc-code",
+                  codeRunId: "run-9",
+                },
+              },
+            },
+          ].filter((row) => row.data.fixCase.phase === phase);
+          return {
+            limit() {
+              return {
+                async get() {
+                  return {
+                    docs: rows.map((row) => ({
+                      id: row.id,
+                      data: () => row.data,
+                    })),
+                  };
+                },
+              };
+            },
+          };
+        },
+      };
+    },
+  };
+  const results = await pollFixCaseCodeRuns(db, {
+    now: () => new Date("2026-12-12T21:10:00Z"),
+    getRun: async () => ({
+      status: "FINISHED",
+      prUrl: "https://github.com/gelbh/jetlag/pull/1184",
+    }),
+    writeIncident: async () => {},
+    appendSupportMessage: async () => ({ messageId: "m-list" }),
+  });
+  const hit = results.find((row) => row.incidentId === "with-code");
+  assert.equal(hit?.handled, true);
+  assert.equal(
+    results.some((row) => row.incidentId === "live-only"),
+    false,
+  );
+});
+
+test("blocks a non-terminal CODE run past the stale deadline", async () => {
+  const writes = [];
+  const messages = [];
+  const result = await finalizeFixCaseCodeRunIfReady(
+    {},
+    "inc-1",
+    {
+      fixCase: {
+        phase: "code_running",
+        codeAgentId: "bc-code",
+        codeRunId: "run-9",
+        updatedAt: "2026-12-12T20:50:00.000Z",
+      },
+      agent: { launchedAt: "2026-12-12T20:00:00.000Z" },
+    },
+    {
+      now: () => new Date("2026-12-12T21:00:00.000Z"),
+      getRun: async () => ({ status: "RUNNING", text: null }),
+      writeIncident: async (patch) => writes.push(patch),
+      appendSupportMessage: async (msg) => {
+        messages.push(msg);
+        return { messageId: "m-stale" };
+      },
+    },
+  );
+  assert.equal(result.handled, true);
+  assert.equal(result.phase, "blocked");
+  assert.equal(result.reason, "code_run_stale");
+  assert.equal(writes[0].fixCase.phase, "blocked");
+  assert.equal(writes[0].fixCase.blockReason, "code_run_stale");
+  assert.equal(messages.length, 1);
+  assert.match(messages[0].text, /stalled/);
+});
+
+test("leaves a young RUNNING code run alone", async () => {
+  const writes = [];
+  const result = await finalizeFixCaseCodeRunIfReady(
+    {},
+    "inc-1",
+    {
+      fixCase: {
+        phase: "code_running",
+        codeAgentId: "bc-code",
+        codeRunId: "run-9",
+      },
+      agent: { launchedAt: "2026-12-12T20:40:00.000Z" },
+    },
+    {
+      now: () => new Date("2026-12-12T21:00:00.000Z"),
+      getRun: async () => ({ status: "RUNNING", text: null }),
+      writeIncident: async (patch) => writes.push(patch),
+      appendSupportMessage: async () => ({ messageId: "m-young" }),
+    },
+  );
+  assert.equal(result.handled, false);
+  assert.equal(result.reason, "still_running");
+  assert.equal(writes.length, 0);
+});
+
+test("live poll failure still polls CODE runs", async () => {
+  assert.equal(typeof pollSessionOpsAndFixCaseCode, "function");
+  let codePolled = false;
+  const results = await pollSessionOpsAndFixCaseCode(
+    {},
+    {
+      apiKey: "k",
+      listActiveIncidents: async () => {
+        throw new Error("live poll down");
+      },
+      listCodeRunningIncidents: async () => {
+        codePolled = true;
+        return [];
+      },
+    },
+  );
+  assert.equal(codePolled, true);
+  assert.deepEqual(results, []);
 });

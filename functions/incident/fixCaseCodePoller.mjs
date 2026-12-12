@@ -1,8 +1,12 @@
 import { readFixCase, transitionFixCase } from "./fixCase.mjs";
 import { extractCursorBranchPrUrl } from "./fixCaseDedupe.mjs";
 import { getSessionOpsRun } from "./sessionOpsCursorAgent.mjs";
-import { isSessionOpsRunTerminal } from "./sessionOpsRunPoller.mjs";
+import { isSessionOpsRunTerminal, pollSessionOpsRuns } from "./sessionOpsRunPoller.mjs";
 import { appendSupportThreadMessage } from "./sessionOpsThread.mjs";
+
+export const FIX_CASE_CODE_RUN_MAX_AGE_MS = 45 * 60 * 1000;
+
+const CODE_FOLLOWUP_PHASES = new Set(["live_running", "live_done", "blocked"]);
 
 function nonEmpty(value) {
   return typeof value === "string" && value.trim() ? value.trim() : "";
@@ -37,6 +41,32 @@ function statusMessage(text, now) {
     text,
     createdAt: now().toISOString(),
   };
+}
+
+function includeInCodePoll(incident) {
+  const fixCase = readFixCase(incident);
+  if (fixCase.phase === "code_running") {
+    return true;
+  }
+  return CODE_FOLLOWUP_PHASES.has(fixCase.phase) && Boolean(nonEmpty(fixCase.codeAgentId));
+}
+
+function codeRunAnchorMs(incident, fixCase) {
+  const agent = incident?.agent && typeof incident.agent === "object" ? incident.agent : null;
+  const launchedAt = typeof agent?.launchedAt === "string" ? Date.parse(agent.launchedAt) : NaN;
+  if (!Number.isNaN(launchedAt)) {
+    return launchedAt;
+  }
+  const updatedAt = typeof fixCase?.updatedAt === "string" ? Date.parse(fixCase.updatedAt) : NaN;
+  return updatedAt;
+}
+
+function isCodeRunStale(incident, fixCase, now, maxAgeMs) {
+  const anchor = codeRunAnchorMs(incident, fixCase);
+  if (Number.isNaN(anchor)) {
+    return false;
+  }
+  return now().getTime() - anchor >= maxAgeMs;
 }
 
 function codeRunIds(incident, fixCase) {
@@ -82,7 +112,7 @@ async function writeBlockedCodeRun({
  */
 export async function finalizeFixCaseCodeRunIfReady(db, incidentId, incident, deps = {}) {
   const fixCase = readFixCase(incident);
-  if (fixCase.phase !== "code_running") {
+  if (!includeInCodePoll(incident)) {
     return { handled: false, reason: "not_code_running" };
   }
 
@@ -96,10 +126,6 @@ export async function finalizeFixCaseCodeRunIfReady(db, incidentId, incident, de
   const getRun = deps.getRun ?? getSessionOpsRun;
   const snapshot = await getRun({ apiKey, agentId, runId }, { fetch: deps.fetch });
   const status = typeof snapshot?.status === "string" ? snapshot.status : "";
-  if (!isSessionOpsRunTerminal(status)) {
-    return { handled: false, reason: "still_running", status };
-  }
-
   const writeIncident =
     deps.writeIncident ??
     (async (patch) => {
@@ -108,6 +134,24 @@ export async function finalizeFixCaseCodeRunIfReady(db, incidentId, incident, de
   const appendSupportMessage =
     deps.appendSupportMessage ??
     ((message) => appendSupportThreadMessage(db, incidentId, message, deps.generateId));
+
+  if (!isSessionOpsRunTerminal(status)) {
+    const maxAgeMs =
+      typeof deps.maxAgeMs === "number" && deps.maxAgeMs > 0
+        ? deps.maxAgeMs
+        : FIX_CASE_CODE_RUN_MAX_AGE_MS;
+    if (isCodeRunStale(incident, fixCase, now, maxAgeMs)) {
+      return writeBlockedCodeRun({
+        fixCase,
+        reason: "code_run_stale",
+        text: "The durable code fix stalled before opening a pull request.",
+        writeIncident,
+        appendSupportMessage,
+        now,
+      });
+    }
+    return { handled: false, reason: "still_running", status };
+  }
 
   const prUrl = readCodePrUrl(snapshot);
   if (status === "FINISHED" && prUrl) {
@@ -149,6 +193,41 @@ export async function finalizeFixCaseCodeRunIfReady(db, incidentId, incident, de
   });
 }
 
+async function listDefaultCodePollIncidents(db) {
+  const phases = ["code_running", ...CODE_FOLLOWUP_PHASES];
+  const seen = new Set();
+  const rows = [];
+  for (const phase of phases) {
+    const snap = await db
+      .collection("incidents")
+      .where("fixCase.phase", "==", phase)
+      .limit(50)
+      .get();
+    for (const doc of snap.docs) {
+      if (seen.has(doc.id)) {
+        continue;
+      }
+      const data = doc.data() ?? {};
+      if (!includeInCodePoll(data)) {
+        continue;
+      }
+      seen.add(doc.id);
+      rows.push({ id: doc.id, data });
+    }
+  }
+  return rows;
+}
+
+export async function pollSessionOpsAndFixCaseCode(db, deps = {}) {
+  try {
+    await pollSessionOpsRuns(db, deps);
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : String(error);
+    console.warn("[pollSessionOpsAgentRuns] live poll failed:", detail);
+  }
+  return pollFixCaseCodeRuns(db, deps);
+}
+
 /**
  * @param {object} db
  * @param {{
@@ -164,15 +243,7 @@ export async function finalizeFixCaseCodeRunIfReady(db, incidentId, incident, de
  */
 export async function pollFixCaseCodeRuns(db, deps = {}) {
   const listCodeRunningIncidents =
-    deps.listCodeRunningIncidents ??
-    (async () => {
-      const snap = await db
-        .collection("incidents")
-        .where("fixCase.phase", "==", "code_running")
-        .limit(50)
-        .get();
-      return snap.docs.map((doc) => ({ id: doc.id, data: doc.data() ?? {} }));
-    });
+    deps.listCodeRunningIncidents ?? (() => listDefaultCodePollIncidents(db));
 
   const incidents = await listCodeRunningIncidents();
   /** @type {Array<object>} */

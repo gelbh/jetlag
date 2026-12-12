@@ -67,6 +67,19 @@ export {
   SESSION_OPS_TURN_CAP,
 };
 
+function phaseAfterLiveTurn(fixCase) {
+  const phase = typeof fixCase?.phase === "string" ? fixCase.phase : "";
+  const codeAgentId = typeof fixCase?.codeAgentId === "string" && fixCase.codeAgentId.trim();
+  const prUrl = typeof fixCase?.prUrl === "string" && fixCase.prUrl.trim();
+  if (phase === "code_pr_open" || ((phase === "code_running" || codeAgentId) && prUrl)) {
+    return "code_pr_open";
+  }
+  if (phase === "code_running" || codeAgentId) {
+    return "code_running";
+  }
+  return "live_running";
+}
+
 /**
  * @param db
  * @param input {{
@@ -345,7 +358,7 @@ export async function supportAgentTurnHandler(db, input, deps = {}) {
         cursorAgentId: agentId,
         fixCase: {
           ...freshFixCase,
-          phase: "live_running",
+          phase: phaseAfterLiveTurn(freshFixCase),
           liveAgentId: agentId,
           updatedAt: nowIso,
         },

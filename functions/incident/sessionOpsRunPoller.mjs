@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { readFixCase, transitionFixCase } from "./fixCase.mjs";
+import { cannedFixCaseLiveSummary } from "./fixCaseHandoff.mjs";
 import { maybeEnqueueFixCaseCode } from "./fixCaseOrchestrator.mjs";
 import { getSessionOpsRun } from "./sessionOpsCursorAgent.mjs";
 import { appendSupportThreadMessage, SUPPORT_AGENT_WORKING_TEXT } from "./sessionOpsThread.mjs";
@@ -11,6 +12,10 @@ export const SESSION_OPS_RUN_FAILURE_TEXT =
 
 /** Release stuck working runs after this age (default 15 minutes). */
 export const SESSION_OPS_RUN_MAX_AGE_MS = 15 * 60 * 1000;
+
+function nonEmpty(value) {
+  return typeof value === "string" && value.trim() ? value.trim() : "";
+}
 
 /**
  * @param {unknown} status
@@ -321,7 +326,9 @@ async function recordLiveFinishedFixCase(db, incidentId, incident, fresh, deps) 
       {
         now,
         generateId: deps.generateId,
-        liveSummary: assistantText,
+        liveSummary: cannedFixCaseLiveSummary(
+          Array.isArray(incident?.toolOutcomes) ? incident.toolOutcomes.length : 0,
+        ),
         apiKey: deps.apiKey,
         repositoryUrl: deps.repositoryUrl,
         startingRef: deps.startingRef,
@@ -334,9 +341,28 @@ async function recordLiveFinishedFixCase(db, incidentId, incident, fresh, deps) 
     const detail = error instanceof Error ? error.message : String(error);
     console.warn("[sessionOpsRunPoller] fixCase enqueue failed:", detail);
     try {
-      const blocked = transitionFixCase(fixCase, { type: "blocked" });
+      let blockSource = fixCase;
+      try {
+        const freshSnap = await db.collection("incidents").doc(incidentId).get();
+        const freshData = freshSnap.exists ? (freshSnap.data() ?? {}) : {};
+        const freshFix = readFixCase(freshData);
+        if (
+          nonEmpty(freshFix.codeAgentId) ||
+          freshFix.phase === "code_running" ||
+          freshFix.phase === "code_pr_open"
+        ) {
+          return;
+        }
+        if (freshData.fixCase && typeof freshData.fixCase === "object") {
+          blockSource = freshFix;
+        }
+      } catch (readError) {
+        const readDetail = readError instanceof Error ? readError.message : String(readError);
+        console.warn("[sessionOpsRunPoller] fixCase fresh read failed:", readDetail);
+      }
+      const blocked = transitionFixCase(blockSource, { type: "blocked" });
       const blockedFix = {
-        ...(blocked.ok ? blocked.next : { ...fixCase, phase: "blocked" }),
+        ...(blocked.ok ? blocked.next : { ...blockSource, phase: "blocked" }),
         updatedAt: now().toISOString(),
       };
       await db

@@ -6,8 +6,7 @@ import {
   cursorHotfixStartingRef,
   posthogProjectApiKey,
 } from "../handlers/incident/shared.mjs";
-import { pollFixCaseCodeRuns } from "../incident/fixCaseCodePoller.mjs";
-import { pollSessionOpsRuns } from "../incident/sessionOpsRunPoller.mjs";
+import { pollSessionOpsAndFixCaseCode } from "../incident/fixCaseCodePoller.mjs";
 import { withFunctionsExceptionHandler } from "../lib/functionsException.mjs";
 
 export const pollSessionOpsAgentRuns = onSchedule(
@@ -23,7 +22,6 @@ export const pollSessionOpsAgentRuns = onSchedule(
       repositoryUrl: cursorHotfixRepoUrl.value(),
       startingRef: cursorHotfixStartingRef.value(),
     };
-    await pollSessionOpsRuns(db, deps);
-    await pollFixCaseCodeRuns(db, deps);
+    await pollSessionOpsAndFixCaseCode(db, deps);
   }),
 );

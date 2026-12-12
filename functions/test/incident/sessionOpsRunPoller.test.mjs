@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { launchFixCaseCode } from "../../incident/fixCaseCodeLaunch.mjs";
+import { maybeEnqueueFixCaseCode } from "../../incident/fixCaseOrchestrator.mjs";
 import {
   finalizeSessionOpsRunIfReady,
   pollSessionOpsRuns,
@@ -406,7 +408,8 @@ test("finalizeSessionOpsRunIfReady enqueues FixCase after a successful live run"
   assert.equal(enqueues.length, 1);
   assert.equal(enqueues[0].incidentId, "inc-1");
   assert.equal(enqueues[0].phase, "live_done");
-  assert.equal(enqueues[0].liveSummary, "Cancelled the stuck question.");
+  assert.equal(enqueues[0].liveSummary, "LIVE support run finished.");
+  assert.equal(enqueues[0].liveSummary.includes("Cancelled"), false);
   assert.equal(db.documents.get("incidents/inc-1").fixCase.liveAgentId, "bc-1");
 });
 
@@ -457,4 +460,126 @@ test("finalizeSessionOpsRunIfReady blocks FixCase when enqueue throws", async ()
   assert.equal(result.handled, true);
   assert.equal(db.documents.get("incidents/inc-1").supportAgentRun.status, "finished");
   assert.equal(db.documents.get("incidents/inc-1").fixCase.phase, "blocked");
+});
+
+test("enqueue failure does not block a FixCase that already has a CODE run", async () => {
+  const db = createInMemoryFirestore({
+    "incidents/inc-1": {
+      cursorAgentId: "bc-1",
+      fixCase: { phase: "live_running", pendingDurable: true },
+      supportAgentRun: {
+        runId: "run-1",
+        agentId: "bc-1",
+        status: "working",
+        workingMessageId: "work-1",
+        summonId: "sum-1",
+        startedAt: "2026-07-26T00:50:00.000Z",
+      },
+    },
+    "incidents/inc-1/threads/support/messages/work-1": {
+      id: "work-1",
+      text: SUPPORT_AGENT_WORKING_TEXT,
+      working: true,
+      sender: "ops_agent",
+    },
+    "incidents/inc-1/messages/work-1": {
+      id: "work-1",
+      text: SUPPORT_AGENT_WORKING_TEXT,
+      working: true,
+      sender: "ops_agent",
+    },
+  });
+
+  let id = 0;
+  await finalizeSessionOpsRunIfReady(db, "inc-1", db.documents.get("incidents/inc-1"), {
+    apiKey: "k",
+    now: () => new Date("2026-07-26T01:00:00.000Z"),
+    generateId: () => `msg-${(id += 1)}`,
+    getRun: async () => ({ status: "FINISHED", text: "Done." }),
+    maybeEnqueueFixCaseCode: async () => {
+      const current = db.documents.get("incidents/inc-1");
+      db.documents.set("incidents/inc-1", {
+        ...current,
+        fixCase: {
+          ...current.fixCase,
+          phase: "code_running",
+          codeAgentId: "bc-code",
+          codeRunId: "run-code",
+        },
+      });
+      throw new Error("append failed");
+    },
+  });
+
+  const fixCase = db.documents.get("incidents/inc-1").fixCase;
+  assert.equal(fixCase.phase, "code_running");
+  assert.equal(fixCase.codeAgentId, "bc-code");
+  assert.equal(fixCase.codeRunId, "run-code");
+});
+
+test("quoted player text in the LIVE reply does not reach the CODE prompt", async () => {
+  const db = createInMemoryFirestore({
+    "incidents/inc-1": {
+      cursorAgentId: "bc-1",
+      triage: { outcome: "agent", reason: "clear_bug" },
+      adminPrompt: "summary",
+      diagnostics: { route: "/map" },
+      fixCase: { phase: "live_running", pendingDurable: true, liveAgentId: "bc-1" },
+      supportAgentRun: {
+        runId: "run-1",
+        agentId: "bc-1",
+        status: "working",
+        workingMessageId: "work-1",
+        summonId: "sum-1",
+        startedAt: "2026-07-26T00:50:00.000Z",
+      },
+    },
+    "incidents/inc-1/threads/support/messages/work-1": {
+      id: "work-1",
+      text: SUPPORT_AGENT_WORKING_TEXT,
+      working: true,
+      sender: "ops_agent",
+    },
+    "incidents/inc-1/messages/work-1": {
+      id: "work-1",
+      text: SUPPORT_AGENT_WORKING_TEXT,
+      working: true,
+      sender: "ops_agent",
+    },
+  });
+
+  let promptText = "";
+  let passedSummary = "";
+  let id = 0;
+  await finalizeSessionOpsRunIfReady(db, "inc-1", db.documents.get("incidents/inc-1"), {
+    apiKey: "k",
+    now: () => new Date("2026-07-26T01:00:00.000Z"),
+    generateId: () => `msg-${(id += 1)}`,
+    getRun: async () => ({
+      status: "FINISHED",
+      text: 'I fixed it. You said "the map is haunted".',
+    }),
+    maybeEnqueueFixCaseCode: async (dbArg, incidentId, incident, deps) => {
+      passedSummary = deps.liveSummary;
+      return maybeEnqueueFixCaseCode(dbArg, incidentId, incident, {
+        ...deps,
+        dedupe: async () => ({ action: "launch", reason: "none" }),
+        writeIncident: async () => {},
+        appendSupportMessage: async () => ({ messageId: "m-code" }),
+        launchCode: async (input) =>
+          launchFixCaseCode(input, {
+            apiKey: "k",
+            repositoryUrl: "https://github.com/gelbh/jetlag",
+            createCursorCloudAgent: async (payload) => {
+              promptText = payload.promptText;
+              return { agentId: "bc-code", agentUrl: null, runId: "run-code" };
+            },
+          }),
+      });
+    },
+  });
+
+  assert.equal(passedSummary.includes("haunted"), false);
+  assert.equal(promptText.includes("haunted"), false);
+  assert.match(promptText, /LIVE support run finished\./);
 });
