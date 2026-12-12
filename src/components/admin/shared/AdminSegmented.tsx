@@ -61,9 +61,13 @@ export function AdminSegmented({
           borderRadius: 12,
           padding: 3,
         },
-        indicator: { background: "var(--color-flag-soft)", borderRadius: 9, boxShadow: "none" },
+        indicator: {
+          background: "var(--color-flag-soft)",
+          borderRadius: 9,
+          boxShadow: "inset 0 0 0 1px color-mix(in oklch, var(--color-flag) 40%, transparent)",
+        },
         label: {
-          minHeight: 30,
+          minHeight: 36,
           display: "flex",
           alignItems: "center",
           justifyContent: "center",

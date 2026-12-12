@@ -5,6 +5,13 @@ import {
   type LaunchIncidentCursorAgentResult,
   launchIncidentCursorAgent,
 } from "../../../services/incident/incidentApi";
+import { DESK_RAISED_BUTTON } from "../shared/adminSurface";
+
+const launchButton = {
+  h: 40,
+  radius: 12,
+  variant: "default",
+} as const;
 
 function codingAgentHint(agent: IncidentCodingAgentState | null | undefined): string {
   if (!agent) {
@@ -90,13 +97,13 @@ export function AdminIncidentCursorLaunch({
 
   const hint = codingAgentHint(effectiveAgent);
 
+  const raised = { ...launchButton, style: actionsDisabled ? undefined : DESK_RAISED_BUTTON };
+
   if (hasOpenableAgent) {
     return (
       <Button
         type="button"
-        variant="default"
-        h={36}
-        radius={12}
+        {...raised}
         title={hint}
         disabled={actionsDisabled}
         onClick={() => {
@@ -113,7 +120,7 @@ export function AdminIncidentCursorLaunch({
   if (waitingForLink) {
     return (
       <Group gap={4} wrap="nowrap">
-        <Button type="button" variant="default" h={36} radius={12} title={hint} disabled>
+        <Button type="button" {...launchButton} style={undefined} title={hint} disabled>
           Agent launched, waiting for link
         </Button>
         <Button
@@ -132,9 +139,8 @@ export function AdminIncidentCursorLaunch({
   return (
     <Button
       type="button"
-      variant="default"
-      h={36}
-      radius={12}
+      {...raised}
+      style={actionsDisabled || busy ? undefined : DESK_RAISED_BUTTON}
       title={hint}
       disabled={actionsDisabled || busy}
       onClick={() => void onLaunch()}

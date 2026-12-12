@@ -8,11 +8,16 @@ import type {
   IncidentMessageRecord,
   IncidentRecord,
 } from "../../../domain/incident/incidentTypes";
+import { copyToClipboard } from "../../../platform/copyToClipboard";
 import { renderWithRouter } from "../../../test/renderWithRouter";
 import { jetlagTheme } from "../../../theme/theme";
 import { AdminOpsDesk } from "../ops/AdminOpsDesk";
 import { AdminIncidentActions } from "./AdminIncidentActions";
 import { AdminIncidentDetail } from "./AdminIncidentDetail";
+
+vi.mock("../../../platform/copyToClipboard", () => ({
+  copyToClipboard: vi.fn(),
+}));
 
 function renderAdmin(ui: ReactElement, route?: string) {
   return renderWithRouter(
@@ -230,7 +235,8 @@ describe("AdminIncidentDetail", () => {
       />,
     );
 
-    expect(screen.getByText(/Pinned prompt for admins/i)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Expand case brief/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Copy prompt" })).toBeInTheDocument();
     expect(screen.getByText("Still stuck on the map")).toBeInTheDocument();
     expect(screen.getByRole("radio", { name: "Chat" })).toBeChecked();
     expect(screen.getByLabelText("Incident message")).toHaveAttribute(
@@ -238,6 +244,65 @@ describe("AdminIncidentDetail", () => {
       "Message the reporter…",
     );
     expect(screen.getByRole("button", { name: "Send" })).toBeInTheDocument();
+  });
+
+  it("copies the admin prompt from the collapsed case brief", async () => {
+    vi.mocked(copyToClipboard).mockReset();
+    vi.mocked(copyToClipboard).mockResolvedValue(true);
+
+    renderAdmin(
+      <AdminIncidentDetail
+        incidentId="inc-abc12345"
+        incidentOverride={makeIncident()}
+        messagesOverride={[]}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Copy prompt" }));
+    await waitFor(() =>
+      expect(copyToClipboard).toHaveBeenCalledWith(
+        expect.stringContaining("Pinned prompt for admins."),
+      ),
+    );
+    expect(await screen.findByRole("button", { name: "Copied" })).toHaveTextContent("Copied");
+  });
+
+  it("expands the case brief to show diagnostics without the player-note duplicate", async () => {
+    renderAdmin(
+      <AdminIncidentDetail
+        incidentId="inc-abc12345"
+        incidentOverride={makeIncident({
+          playerNote: "map froze",
+          adminPrompt: [
+            "## Incident report",
+            "",
+            "- Status: `open`",
+            "- Reported at: 2026-07-25T12:00:00.000Z",
+            "",
+            "### Player note",
+            "",
+            "map froze",
+            "",
+            "then recovered",
+            "",
+            "### Session",
+            "",
+            "- Session code: ABCD",
+            "",
+          ].join("\n"),
+        })}
+        messagesOverride={[]}
+      />,
+    );
+
+    expect(screen.queryByText("map froze")).not.toBeInTheDocument();
+    expect(screen.queryByText("then recovered")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Expand case brief/i }));
+    expect(await screen.findByRole("button", { name: "Collapse case brief" })).toBeInTheDocument();
+    expect(screen.getByText("Session")).toBeInTheDocument();
+    expect(screen.getByText(/Session code: ABCD/i)).toBeInTheDocument();
+    expect(screen.queryByText("map froze")).not.toBeInTheDocument();
+    expect(screen.queryByText("then recovered")).not.toBeInTheDocument();
   });
 
   it("switches to hotfix and details, which holds support, diagnostics and timeline", () => {

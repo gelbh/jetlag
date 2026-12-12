@@ -10,7 +10,7 @@ import { incidentProgressTone } from "@/theme/adminTone";
 import { AdminIncidentActions } from "../incident/AdminIncidentActions";
 import { AdminIncidentDetail } from "../incident/AdminIncidentDetail";
 import { AdminRegion } from "../shared/AdminRegion";
-import { DESK_HAIRLINE, RAISED_BG } from "../shared/adminSurface";
+import { DESK_HAIRLINE, DESK_RAISED_BUTTON, RAISED_BG } from "../shared/adminSurface";
 import { SessionCode } from "../shared/SessionCode";
 import { StatusMark } from "../shared/StatusMark";
 import { incidentSummary } from "../table/needsYouRows";
@@ -65,8 +65,8 @@ function SessionCard({
         display: "grid",
         gridTemplateColumns: "auto 1fr auto",
         alignItems: "center",
-        gap: "4px 18px",
-        padding: "10px 12px",
+        gap: "4px 14px",
+        padding: "10px 14px",
         borderRadius: 12,
         background: "var(--color-surface-deep)",
         border: DESK_HAIRLINE,
@@ -86,16 +86,43 @@ function SessionCard({
             variant="default"
             h={36}
             radius={12}
-            style={{ background: RAISED_BG, color: "var(--color-ink)" }}
+            style={DESK_RAISED_BUTTON}
             onClick={() => onWatch(session)}
           >
             Watch game
           </Button>
         </>
       ) : (
-        <Text size="sm" c="var(--color-ink-muted)" style={{ gridColumn: "2 / 4" }}>
-          {sessionsLoading ? "Checking the session…" : `${code} is no longer live`}
-        </Text>
+        <Box
+          style={{
+            gridColumn: "2 / 4",
+            display: "flex",
+            alignItems: "center",
+            gap: 10,
+            minWidth: 0,
+          }}
+        >
+          <Box
+            component="span"
+            style={{
+              flex: "none",
+              fontSize: 11,
+              fontWeight: 700,
+              letterSpacing: "0.04em",
+              textTransform: "uppercase",
+              color: "var(--color-ink-muted)",
+              padding: "3px 8px",
+              borderRadius: 999,
+              background: RAISED_BG,
+              border: DESK_HAIRLINE,
+            }}
+          >
+            {sessionsLoading ? "Checking" : "Offline"}
+          </Box>
+          <Text size="sm" c="var(--color-ink-muted)" style={{ minWidth: 0 }}>
+            {sessionsLoading ? "Looking up the live session…" : "Not in the live session list"}
+          </Text>
+        </Box>
       )}
     </Box>
   );
@@ -154,22 +181,21 @@ export function AdminCaseFile({
       <Stack
         gap={12}
         px={20}
-        pt={18}
-        pb={16}
-        style={{ flex: "none", maxHeight: "60%", overflowY: "auto" }}
+        pt={16}
+        pb={14}
+        style={{
+          flex: "none",
+          maxHeight: "60%",
+          overflowY: "auto",
+          borderBottom: DESK_HAIRLINE,
+        }}
       >
-        <Box style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "6px 14px" }}>
-          <Box
-            component="span"
-            style={{ color: "var(--color-flag)", fontSize: 13, fontWeight: 600 }}
-          >
-            Incident
-          </Box>
+        <Box style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "6px 12px" }}>
           <StatusMark
             tone={incidentProgressTone[progress]}
             label={titleCase(incidentStatusChipLabel(incident.status))}
           />
-          <Box component="span" style={{ color: "var(--color-ink-muted)" }}>
+          <Box component="span" style={{ fontSize: 13, color: "var(--color-ink-muted)" }}>
             {reporterLine(incident)} · {formatFreshnessAge(incident.createdAt)}
           </Box>
         </Box>
@@ -177,12 +203,13 @@ export function AdminCaseFile({
           component="h2"
           m={0}
           style={{
-            fontSize: 22,
-            fontWeight: 700,
-            letterSpacing: "-0.01em",
-            lineHeight: 1.25,
+            fontSize: 18,
+            fontWeight: 600,
+            letterSpacing: "-0.015em",
+            lineHeight: 1.3,
+            maxWidth: "42rem",
             color: "var(--color-ink)",
-            textWrap: "balance",
+            textWrap: "pretty",
             userSelect: "text",
           }}
         >

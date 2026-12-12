@@ -138,7 +138,9 @@ export function AdminDataTable<Row>({
             ? "var(--color-flag-soft)"
             : undefined,
         boxShadow:
-          !opts.header && opts.openSelected ? "inset 3px 0 0 var(--color-flag)" : undefined,
+          !opts.header && opts.openSelected
+            ? "inset 0 0 0 1px color-mix(in oklch, var(--color-flag) 50%, transparent)"
+            : undefined,
         height: opts.header ? 34 : rowHeight,
         width: 36,
         padding: "0 8px",
@@ -290,7 +292,7 @@ export function AdminDataTable<Row>({
                       background: selected ? "var(--color-flag-soft)" : undefined,
                       boxShadow:
                         selected && accentOnFirstDataCell && index === 0
-                          ? "inset 3px 0 0 var(--color-flag)"
+                          ? "inset 0 0 0 1px color-mix(in oklch, var(--color-flag) 50%, transparent)"
                           : undefined,
                     }}
                   >
