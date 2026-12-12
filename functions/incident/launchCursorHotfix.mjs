@@ -8,6 +8,7 @@
  */
 
 import { randomUUID } from "node:crypto";
+import { CURSOR_CLOUD_AGENT_MODEL } from "./cursorCloudAgentModel.mjs";
 import { TRIAGE_OUTCOME_AGENT, triageIncidentDiagnostics } from "./incidentTriage.mjs";
 
 export const CURSOR_API_DEFAULT_BASE_URL = "https://api.cursor.com";
@@ -155,6 +156,7 @@ export async function createCursorCloudAgent(input, deps = {}) {
 
   const body = {
     prompt: { text: promptText },
+    model: CURSOR_CLOUD_AGENT_MODEL,
     repos: [
       {
         url: repositoryUrl,

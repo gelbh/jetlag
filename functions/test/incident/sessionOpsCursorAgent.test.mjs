@@ -45,6 +45,10 @@ test("createSessionOpsAgent posts no-repo agent with HTTP mcpServers", async () 
   assert.equal(calls[0].url, "https://api.cursor.com/v1/agents");
   assert.match(calls[0].init.headers.Authorization, /^Basic /);
   const body = JSON.parse(calls[0].init.body);
+  assert.deepEqual(body.model, {
+    id: "composer-2.5",
+    params: [{ id: "fast", value: "true" }],
+  });
   assert.equal(body.prompt.text, "Help the player soft-reload");
   assert.equal(body.repos, undefined);
   assert.equal(body.env, undefined);
