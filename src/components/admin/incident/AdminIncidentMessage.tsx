@@ -1,5 +1,5 @@
 import { Box } from "@mantine/core";
-import { RAISED_BG } from "../shared/adminSurface";
+import { DESK_HAIRLINE, RAISED_BG } from "../shared/adminSurface";
 
 export function formatIncidentClock(iso: string): string {
   const date = new Date(iso);
@@ -18,21 +18,22 @@ export function AdminIncidentMessage({
   tone,
   meta,
   text,
-  mono = false,
 }: {
   tone: "player" | "admin" | "system";
   meta: string;
   text: string;
-  mono?: boolean;
 }) {
+  const fromAdmin = tone === "admin";
+
   return (
     <Box
       data-sender={tone}
       style={{
         display: "grid",
-        gap: 3,
-        maxWidth: 520,
-        justifySelf: tone === "admin" ? "end" : undefined,
+        gap: 4,
+        maxWidth: "min(32rem, 88%)",
+        alignSelf: fromAdmin ? "flex-end" : "flex-start",
+        textAlign: fromAdmin ? "right" : "left",
         userSelect: "text",
       }}
     >
@@ -41,14 +42,13 @@ export function AdminIncidentMessage({
       </Box>
       <Box
         style={{
-          borderRadius: 12,
-          padding: "9px 12px",
+          borderRadius: fromAdmin ? "14px 14px 4px 14px" : "14px 14px 14px 4px",
+          padding: "10px 13px",
           whiteSpace: "pre-wrap",
           overflowWrap: "anywhere",
-          fontSize: mono ? 12 : 14,
-          fontFamily: mono ? "ui-monospace, SFMono-Regular, Menlo, monospace" : undefined,
-          maxHeight: mono ? "12rem" : undefined,
-          overflow: mono ? "auto" : undefined,
+          textAlign: "left",
+          fontSize: 14,
+          lineHeight: 1.45,
           color: tone === "system" ? "var(--color-ink-muted)" : "var(--color-ink)",
           background:
             tone === "admin"
@@ -59,7 +59,12 @@ export function AdminIncidentMessage({
           border:
             tone === "system"
               ? "0.5px dashed color-mix(in oklch, var(--color-rule) 65%, transparent)"
-              : undefined,
+              : tone === "player"
+                ? DESK_HAIRLINE
+                : undefined,
+          boxShadow: fromAdmin
+            ? "inset 0 0 0 1px color-mix(in oklch, var(--color-flag) 28%, transparent)"
+            : undefined,
         }}
       >
         {text}

@@ -7,7 +7,8 @@ import { SupportAgentChat } from "../../incident/SupportAgentChat";
 import { AdminDiagRow } from "../shared/AdminDiagRow";
 import { AdminEmptyState } from "../shared/AdminEmptyState";
 import { AdminSegmented } from "../shared/AdminSegmented";
-import { DESK_HAIRLINE } from "../shared/adminSurface";
+import { DESK_HAIRLINE, RAISED_BG } from "../shared/adminSurface";
+import { AdminCaseBrief } from "./AdminCaseBrief";
 import { AdminHotfixThread } from "./AdminHotfixThread";
 import { AdminIncidentMessage, formatIncidentClock } from "./AdminIncidentMessage";
 
@@ -245,8 +246,8 @@ function AdminIncidentDetailBody({
   ] as const;
 
   return (
-    <Stack {...detailFrame} gap={12} data-testid="admin-incident-detail">
-      <Box px={20} style={{ flex: "none", maxWidth: 400 }}>
+    <Stack {...detailFrame} gap={0} data-testid="admin-incident-detail">
+      <Box px={20} pt={12} pb={10} style={{ flex: "none" }}>
         <AdminSegmented
           aria-label="Incident views"
           value={tab}
@@ -260,20 +261,17 @@ function AdminIncidentDetailBody({
         />
       </Box>
 
-      <Stack gap="xs" flex={1} mih={0} style={{ overflow: "hidden" }}>
+      <Stack gap={0} flex={1} mih={0} style={{ overflow: "hidden" }}>
         {tab === "chat" ? (
           <>
-            <ScrollArea flex={1} mih={0} type="auto" offsetScrollbars>
-              <Stack gap={10} px={20} pb={14} pt={4}>
-                {incident.adminPrompt.trim() ? (
-                  <AdminIncidentMessage
-                    tone="system"
-                    meta="Admin prompt"
-                    text={incident.adminPrompt}
-                    mono
-                  />
-                ) : null}
+            {incident.adminPrompt.trim() ? (
+              <Box px={20} pb={10} style={{ flex: "none" }}>
+                <AdminCaseBrief text={incident.adminPrompt} />
+              </Box>
+            ) : null}
 
+            <ScrollArea flex={1} mih={0} type="auto" offsetScrollbars>
+              <Stack gap={14} px={20} pb={16} pt={4}>
                 {error ? (
                   <Alert color="halt" role="alert">
                     {error.message}
@@ -281,10 +279,14 @@ function AdminIncidentDetailBody({
                 ) : null}
 
                 {chatMessages.length === 0 ? (
-                  <Box py={28} style={{ display: "grid", placeItems: "center" }}>
+                  <Box py={48} style={{ display: "grid", placeItems: "center" }}>
                     <AdminEmptyState
-                      title="Waiting on the reporter"
-                      body="Reply below when you need a clarifying detail. The pinned prompt above stays for your notes."
+                      title="Start the thread"
+                      body={
+                        incident.adminPrompt.trim()
+                          ? "Ask one clarifying question, or expand the case brief if you need diagnostics."
+                          : "Ask one clarifying question to start the thread."
+                      }
                     />
                   </Box>
                 ) : (
@@ -302,7 +304,7 @@ function AdminIncidentDetailBody({
             </ScrollArea>
 
             {sendError ? (
-              <Alert color="halt" role="alert" mx={20}>
+              <Alert color="halt" role="alert" mx={20} mb={8}>
                 {sendError}
               </Alert>
             ) : null}
@@ -312,10 +314,11 @@ function AdminIncidentDetailBody({
               wrap="nowrap"
               px={20}
               pt={12}
-              pb={16}
+              pb={14}
               style={{
                 flex: "none",
                 borderTop: DESK_HAIRLINE,
+                background: RAISED_BG,
               }}
             >
               <TextInput
@@ -332,14 +335,26 @@ function AdminIncidentDetailBody({
                 placeholder="Message the reporter…"
                 aria-label="Incident message"
                 disabled={sending}
-                styles={{ input: { height: 40, minHeight: 40 } }}
+                styles={{
+                  input: {
+                    height: 42,
+                    minHeight: 42,
+                    background: "var(--color-surface-deep)",
+                    border: DESK_HAIRLINE,
+                  },
+                }}
               />
               <Button
                 type="button"
-                variant="default"
-                h={40}
+                variant={draft.trim().length > 0 ? "filled" : "default"}
+                h={42}
                 radius={12}
                 disabled={sending || draft.trim().length === 0}
+                style={
+                  draft.trim().length > 0
+                    ? undefined
+                    : { background: "var(--color-surface-deep)", border: DESK_HAIRLINE }
+                }
                 onClick={() => void send()}
               >
                 Send

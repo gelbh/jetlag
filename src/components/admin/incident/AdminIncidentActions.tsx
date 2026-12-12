@@ -17,7 +17,7 @@ import {
   updateIncidentStatus,
 } from "../../../services/incident/incidentApi";
 import { AdminConfirm } from "../shared/AdminConfirm";
-import { DESK_HAIRLINE } from "../shared/adminSurface";
+import { DESK_HAIRLINE, DESK_RAISED_BUTTON } from "../shared/adminSurface";
 import { AdminIncidentCursorLaunch } from "./AdminIncidentCursorLaunch";
 
 const CLOSEABLE = new Set<IncidentStatus>(["open", "chatting", "mitigating", "hotfix_pending"]);
@@ -148,7 +148,13 @@ export function AdminIncidentActions({
       borderRadius: 12,
     },
   };
-  const rowButton = { h: 40, radius: 12, variant: "default" } as const;
+  const raisedStyle = actionsDisabled ? undefined : DESK_RAISED_BUTTON;
+  const rowButton = {
+    h: 40,
+    radius: 12,
+    variant: "default",
+    style: raisedStyle,
+  } as const;
   const messages = [
     statusError ? { tone: "error", text: statusError } : null,
     statusOk ? { tone: "ok", text: statusOk } : null,
@@ -299,7 +305,11 @@ export function AdminIncidentActions({
           <Button
             type="button"
             {...rowButton}
-            c="var(--color-status-error)"
+            style={
+              actionsDisabled || statusBusy
+                ? undefined
+                : { ...DESK_RAISED_BUTTON, color: "var(--color-status-error)" }
+            }
             disabled={actionsDisabled || statusBusy}
             onClick={() => setPending("dismiss")}
           >

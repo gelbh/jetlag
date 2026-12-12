@@ -727,7 +727,7 @@ describe("AdminOpsDesk", () => {
 
       renderDesk("/admin/incidents/inc-listed01");
 
-      expect(screen.getByText("7G2LJH is no longer live")).toBeInTheDocument();
+      expect(screen.getByText("Not in the live session list")).toBeInTheDocument();
       expect(screen.queryByRole("button", { name: "Watch game" })).not.toBeInTheDocument();
     });
 
