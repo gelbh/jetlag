@@ -271,6 +271,8 @@ export async function finalizeSessionOpsRunIfReady(db, incidentId, incident, dep
       now,
       generateId,
     });
+  } else {
+    await recordLiveUnfinishedFixCase(db, incidentId, incident, fresh, now);
   }
 
   return {
@@ -278,6 +280,23 @@ export async function finalizeSessionOpsRunIfReady(db, incidentId, incident, dep
     status: agedOut ? "EXPIRED" : snapshot.status,
     assistantMessageId: appended?.messageId ?? null,
   };
+}
+
+async function recordLiveUnfinishedFixCase(db, incidentId, incident, fresh, now) {
+  const storedFix =
+    fresh?.fixCase && typeof fresh.fixCase === "object" ? fresh.fixCase : incident?.fixCase;
+  const current = readFixCase({ fixCase: storedFix });
+  if (current.phase !== "live_running" || nonEmpty(current.codeAgentId)) {
+    return;
+  }
+  const blocked = transitionFixCase(current, { type: "blocked" });
+  const updatedAt = now().toISOString();
+  const fixCase = {
+    ...(blocked.ok ? blocked.next : { ...current, phase: "blocked" }),
+    blockReason: "live_run_failed",
+    updatedAt,
+  };
+  await db.collection("incidents").doc(incidentId).set({ fixCase, updatedAt }, { merge: true });
 }
 
 async function recordLiveFinishedFixCase(db, incidentId, incident, fresh, deps) {

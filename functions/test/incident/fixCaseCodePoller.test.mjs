@@ -405,6 +405,83 @@ test("leaves a young RUNNING code run alone", async () => {
   assert.equal(writes.length, 0);
 });
 
+test("second poll of a blocked CODE failure does not append another support message", async () => {
+  const writes = [];
+  const messages = [];
+  const deps = {
+    now: () => new Date("2026-12-12T21:10:00Z"),
+    getRun: async () => ({ status: "ERROR", text: null }),
+    writeIncident: async (patch) => {
+      writes.push(patch);
+    },
+    appendSupportMessage: async (msg) => {
+      messages.push(msg);
+      return { messageId: "m-once" };
+    },
+  };
+  const first = await finalizeFixCaseCodeRunIfReady(
+    {},
+    "inc-1",
+    {
+      fixCase: {
+        phase: "code_running",
+        codeAgentId: "bc-code",
+        codeRunId: "run-9",
+      },
+    },
+    deps,
+  );
+  const blocked = writes[0]?.fixCase;
+  const second = await finalizeFixCaseCodeRunIfReady({}, "inc-1", { fixCase: blocked }, deps);
+  assert.equal(first.handled, true);
+  assert.equal(blocked.phase, "blocked");
+  assert.equal(blocked.blockReason, "code_run_error");
+  assert.equal(blocked.codeAgentId, "bc-code");
+  assert.equal(blocked.codeRunId, "run-9");
+  assert.equal(messages.length, 1);
+  assert.equal(second.handled, false);
+  assert.equal(messages.length, 1);
+  assert.equal(writes.length, 1);
+});
+
+test("second poll of a stale blocked CODE run does not append another support message", async () => {
+  const writes = [];
+  const messages = [];
+  const deps = {
+    now: () => new Date("2026-12-12T21:00:00.000Z"),
+    getRun: async () => ({ status: "RUNNING", text: null }),
+    writeIncident: async (patch) => {
+      writes.push(patch);
+    },
+    appendSupportMessage: async (msg) => {
+      messages.push(msg);
+      return { messageId: "m-stale-once" };
+    },
+  };
+  const running = {
+    fixCase: {
+      phase: "code_running",
+      codeAgentId: "bc-code",
+      codeRunId: "run-9",
+      updatedAt: "2026-12-12T20:50:00.000Z",
+    },
+    agent: { launchedAt: "2026-12-12T20:00:00.000Z" },
+  };
+  await finalizeFixCaseCodeRunIfReady({}, "inc-1", running, deps);
+  await finalizeFixCaseCodeRunIfReady(
+    {},
+    "inc-1",
+    { ...running, fixCase: writes[0].fixCase, agent: running.agent },
+    deps,
+  );
+  assert.equal(writes[0].fixCase.phase, "blocked");
+  assert.equal(writes[0].fixCase.blockReason, "code_run_stale");
+  assert.equal(writes[0].fixCase.codeAgentId, "bc-code");
+  assert.equal(writes[0].fixCase.codeRunId, "run-9");
+  assert.equal(messages.length, 1);
+  assert.equal(writes.length, 1);
+});
+
 test("live poll failure still polls CODE runs", async () => {
   assert.equal(typeof pollSessionOpsAndFixCaseCode, "function");
   let codePolled = false;

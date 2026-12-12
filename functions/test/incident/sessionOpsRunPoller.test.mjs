@@ -112,6 +112,54 @@ test("finalizeSessionOpsRunIfReady persists FINISHED text and clears working", a
   );
 });
 
+test("failed or aged-out live run leaves live_running", async () => {
+  const cases = [
+    {
+      name: "error",
+      startedAt: "2026-07-26T00:50:00.000Z",
+      maxAgeMs: undefined,
+      status: "ERROR",
+    },
+    {
+      name: "aged-out",
+      startedAt: "2026-07-26T00:00:00.000Z",
+      maxAgeMs: 15 * 60 * 1000,
+      status: "RUNNING",
+    },
+  ];
+  for (const sample of cases) {
+    const db = createInMemoryFirestore({
+      "incidents/inc-1": {
+        cursorAgentId: "bc-1",
+        triage: { outcome: "agent", reason: "clear_bug" },
+        fixCase: { phase: "live_running", pendingDurable: true, liveAgentId: "bc-1" },
+        supportAgentRun: {
+          runId: "run-1",
+          agentId: "bc-1",
+          status: "working",
+          startedAt: sample.startedAt,
+        },
+      },
+    });
+    let enqueued = 0;
+    await finalizeSessionOpsRunIfReady(db, "inc-1", db.documents.get("incidents/inc-1"), {
+      apiKey: "k",
+      now: () => new Date("2026-07-26T01:00:00.000Z"),
+      generateId: () => `msg-${sample.name}`,
+      maxAgeMs: sample.maxAgeMs,
+      getRun: async () => ({ status: sample.status, text: null }),
+      maybeEnqueueFixCaseCode: async () => {
+        enqueued += 1;
+        return { enqueued: false };
+      },
+    });
+    const fixCase = db.documents.get("incidents/inc-1").fixCase;
+    assert.notEqual(fixCase.phase, "live_running", sample.name);
+    assert.ok(fixCase.phase === "blocked" || fixCase.phase === "live_done", sample.name);
+    assert.equal(enqueued, 0, sample.name);
+  }
+});
+
 test("finalizeSessionOpsRunIfReady writes canned failure on ERROR", async () => {
   const db = createInMemoryFirestore({
     "incidents/inc-1": {

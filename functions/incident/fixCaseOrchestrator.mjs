@@ -7,6 +7,7 @@ import { appendSupportThreadMessage } from "./sessionOpsThread.mjs";
 
 const QUIET_TERMINAL = new Set(["code_running", "code_pr_open", "already_fixed", "closed"]);
 const CLAIMED_CODE_PHASES = new Set(["code_running", "code_pr_open", "already_fixed"]);
+const CODE_CLAIM_TTL_MS = 2 * 60 * 1000;
 
 function nonEmpty(value) {
   return typeof value === "string" && value.trim() ? value.trim() : "";
@@ -53,6 +54,23 @@ function statusMessage(text, now) {
   };
 }
 
+function dedupingClaimIsCurrent(current, now) {
+  if (current.phase !== "deduping" || !nonEmpty(current.codeClaimToken)) {
+    return false;
+  }
+  const raw =
+    typeof current.codeClaimAt === "string" && current.codeClaimAt.trim()
+      ? current.codeClaimAt
+      : typeof current.updatedAt === "string"
+        ? current.updatedAt
+        : "";
+  const claimAt = Date.parse(raw);
+  if (Number.isNaN(claimAt)) {
+    return false;
+  }
+  return now().getTime() - claimAt < CODE_CLAIM_TTL_MS;
+}
+
 async function claimFixCaseCodeLaunch(db, incidentId, incident, now, deps) {
   const runTransaction =
     deps.runTransaction ??
@@ -76,7 +94,7 @@ async function claimFixCaseCodeLaunch(db, incidentId, incident, now, deps) {
           : "code_running";
       return { ok: false, phase, reason: "already_launched" };
     }
-    if (nonEmpty(current.codeClaimToken) && current.phase === "deduping") {
+    if (dedupingClaimIsCurrent(current, now)) {
       return { ok: false, phase: "deduping", reason: "already_launched" };
     }
     const updatedAt = now().toISOString();
@@ -84,6 +102,7 @@ async function claimFixCaseCodeLaunch(db, incidentId, incident, now, deps) {
       ...current,
       phase: "deduping",
       codeClaimToken: randomUUID(),
+      codeClaimAt: updatedAt,
       updatedAt,
     };
     await transaction.set(ref, { fixCase: claimed, updatedAt }, { merge: true });

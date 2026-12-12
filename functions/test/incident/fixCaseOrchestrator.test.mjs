@@ -347,4 +347,142 @@ test("claims deduping before launchCode", async () => {
     },
   );
   assert.equal(launchedAfterClaim, true);
+  assert.equal(sets[0].fixCase.codeClaimAt, "2026-12-12T21:00:00.000Z");
+});
+
+test("reclaims an expired deduping claim and launches", async () => {
+  let launches = 0;
+  const result = await maybeEnqueueFixCaseCode(
+    {},
+    "inc-1",
+    {
+      triage: { outcome: "agent", reason: "clear_bug" },
+      fixCase: {
+        phase: "deduping",
+        pendingDurable: true,
+        codeClaimToken: "old-token",
+        codeClaimAt: "2026-12-12T20:57:00.000Z",
+      },
+    },
+    {
+      now: () => new Date("2026-12-12T21:00:00.000Z"),
+      dedupe: async () => ({ action: "launch", reason: "none" }),
+      runTransaction: async (fn) =>
+        fn({
+          get: async () => ({
+            exists: true,
+            data: () => ({
+              fixCase: {
+                phase: "deduping",
+                pendingDurable: true,
+                codeClaimToken: "old-token",
+                codeClaimAt: "2026-12-12T20:57:00.000Z",
+              },
+            }),
+          }),
+          set: () => {},
+        }),
+      launchCode: async () => {
+        launches += 1;
+        return { agentId: "bc-reclaim", runId: "run-reclaim" };
+      },
+      writeIncident: async () => {},
+      appendSupportMessage: async () => ({ messageId: "m-reclaim" }),
+    },
+  );
+  assert.equal(launches, 1);
+  assert.equal(result.enqueued, true);
+  assert.equal(result.runId, "run-reclaim");
+});
+
+test("force_code from an expired deduping claim launches instead of skipping", async () => {
+  let launches = 0;
+  const result = await maybeEnqueueFixCaseCode(
+    {},
+    "inc-1",
+    {
+      triage: { outcome: "agent", reason: "clear_bug" },
+      fixCase: {
+        phase: "deduping",
+        codeClaimToken: "old-token",
+        codeClaimAt: "2026-12-12T20:57:00.000Z",
+      },
+    },
+    {
+      forceCode: true,
+      now: () => new Date("2026-12-12T21:00:00.000Z"),
+      dedupe: async () => ({ action: "launch", reason: "none" }),
+      runTransaction: async (fn) =>
+        fn({
+          get: async () => ({
+            exists: true,
+            data: () => ({
+              fixCase: {
+                phase: "deduping",
+                codeClaimToken: "old-token",
+                codeClaimAt: "2026-12-12T20:57:00.000Z",
+              },
+            }),
+          }),
+          set: () => {},
+        }),
+      launchCode: async () => {
+        launches += 1;
+        return { agentId: "bc-force", runId: "run-force" };
+      },
+      writeIncident: async () => {},
+      appendSupportMessage: async () => ({ messageId: "m-force" }),
+    },
+  );
+  assert.equal(launches, 1);
+  assert.equal(result.enqueued, true);
+  assert.notEqual(result.reason, "illegal_transition");
+});
+
+test("keeps a fresh deduping claim from launching again", async () => {
+  let launches = 0;
+  const result = await maybeEnqueueFixCaseCode(
+    {},
+    "inc-1",
+    {
+      triage: { outcome: "agent", reason: "clear_bug" },
+      fixCase: {
+        phase: "deduping",
+        pendingDurable: true,
+        codeClaimToken: "fresh-token",
+        codeClaimAt: "2026-12-12T20:59:30.000Z",
+      },
+    },
+    {
+      now: () => new Date("2026-12-12T21:00:00.000Z"),
+      dedupe: async () => ({ action: "launch", reason: "none" }),
+      runTransaction: async (fn) =>
+        fn({
+          get: async () => ({
+            exists: true,
+            data: () => ({
+              fixCase: {
+                phase: "deduping",
+                pendingDurable: true,
+                codeClaimToken: "fresh-token",
+                codeClaimAt: "2026-12-12T20:59:30.000Z",
+              },
+            }),
+          }),
+          set: () => {
+            throw new Error("should not reclaim a fresh claim");
+          },
+        }),
+      launchCode: async () => {
+        launches += 1;
+        return { agentId: "bc-new", runId: "run-new" };
+      },
+      writeIncident: async () => {},
+      appendSupportMessage: async () => ({ messageId: "m-fresh" }),
+    },
+  );
+  assert.equal(launches, 0);
+  assert.equal(result.enqueued, false);
+  assert.equal(result.reason, "already_launched");
+  assert.equal(result.phase, "deduping");
 });

@@ -68,6 +68,7 @@ const TRANSITIONS = Object.freeze({
     live_done: "deduping",
     blocked: "deduping",
     already_fixed: "deduping",
+    deduping: "deduping",
   }),
 });
 

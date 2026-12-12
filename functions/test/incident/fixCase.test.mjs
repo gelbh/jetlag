@@ -20,3 +20,13 @@ test("rejects live_finished from idle", () => {
 test("FIX_CASE_PHASES includes already_fixed", () => {
   assert.ok(FIX_CASE_PHASES.includes("already_fixed"));
 });
+
+test("force_code from deduping stays deduping", () => {
+  const result = transitionFixCase(
+    { phase: "deduping", codeClaimToken: "claim-1" },
+    { type: "force_code" },
+  );
+  assert.equal(result.ok, true);
+  assert.equal(result.next.phase, "deduping");
+  assert.equal(result.next.codeClaimToken, "claim-1");
+});

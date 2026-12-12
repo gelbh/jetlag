@@ -6,7 +6,7 @@ import { appendSupportThreadMessage } from "./sessionOpsThread.mjs";
 
 export const FIX_CASE_CODE_RUN_MAX_AGE_MS = 45 * 60 * 1000;
 
-const CODE_FOLLOWUP_PHASES = new Set(["live_running", "live_done", "blocked"]);
+const CODE_FOLLOWUP_PHASES = new Set(["live_running", "live_done"]);
 
 function nonEmpty(value) {
   return typeof value === "string" && value.trim() ? value.trim() : "";
@@ -43,8 +43,20 @@ function statusMessage(text, now) {
   };
 }
 
+function sameBlockedCodeOutcome(fixCase, reason, runId) {
+  if (fixCase.phase !== "blocked" || fixCase.blockReason !== reason) {
+    return false;
+  }
+  const storedRun = nonEmpty(fixCase.codeRunId);
+  const incoming = nonEmpty(runId);
+  return !storedRun || !incoming || storedRun === incoming;
+}
+
 function includeInCodePoll(incident) {
   const fixCase = readFixCase(incident);
+  if (fixCase.phase === "blocked") {
+    return false;
+  }
   if (fixCase.phase === "code_running") {
     return true;
   }
@@ -79,11 +91,15 @@ function codeRunIds(incident, fixCase) {
 async function writeBlockedCodeRun({
   fixCase,
   reason,
+  runId,
   text,
   writeIncident,
   appendSupportMessage,
   now,
 }) {
+  if (sameBlockedCodeOutcome(fixCase, reason, runId)) {
+    return { handled: false, phase: "blocked", reason: "already_blocked" };
+  }
   const blocked = transitionFixCase(fixCase, { type: "blocked" });
   const updatedAt = now().toISOString();
   const stored = {
@@ -144,6 +160,7 @@ export async function finalizeFixCaseCodeRunIfReady(db, incidentId, incident, de
       return writeBlockedCodeRun({
         fixCase,
         reason: "code_run_stale",
+        runId,
         text: "The durable code fix stalled before opening a pull request.",
         writeIncident,
         appendSupportMessage,
@@ -171,6 +188,7 @@ export async function finalizeFixCaseCodeRunIfReady(db, incidentId, incident, de
     return writeBlockedCodeRun({
       fixCase,
       reason: "code_finished_without_pr",
+      runId,
       text: "The durable code fix finished without opening a pull request.",
       writeIncident,
       appendSupportMessage,
@@ -186,6 +204,7 @@ export async function finalizeFixCaseCodeRunIfReady(db, incidentId, incident, de
   return writeBlockedCodeRun({
     fixCase,
     reason: `code_run_${status.toLowerCase()}`,
+    runId,
     text: failureText[status] ?? "The durable code fix is blocked.",
     writeIncident,
     appendSupportMessage,
