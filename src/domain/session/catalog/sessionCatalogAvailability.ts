@@ -8,12 +8,12 @@ import {
   customCategoryToMatchingDefinition,
   MATCHING_CATEGORIES,
 } from "../../questions/matchingQuestions";
-import type { MeasuringCatalogOption } from "../../questions/measuringQuestions";
 import {
   BASE_MEASURING_CATALOG,
   CUSTOM_PACK_GATED_MEASURING,
   isCustomPackGatedMeasuringId,
-} from "../../questions/measuringQuestions";
+  type MeasuringCatalogOption,
+} from "../../questions/measuring/measuringCatalog";
 import {
   applyRegionPackMatchingLabels,
   applyRegionPackMeasuringLabels,

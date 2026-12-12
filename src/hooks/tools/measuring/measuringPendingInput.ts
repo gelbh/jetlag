@@ -7,6 +7,7 @@ import {
   type MeasuringSubject,
   measuringQuestionFor,
 } from "@/domain/questions";
+import type { SessionRulesInput } from "@/domain/session/rules";
 import type { ToolPendingInput } from "../matching/matchingPendingInput";
 import { buildStoredMeasuringRegionInput } from "./helpers";
 
@@ -24,12 +25,14 @@ export function buildMeasuringPendingInput(input: {
   usesAllPlacesInArea: boolean;
   cardDraw: number | undefined;
   cardKeep: number | undefined;
+  session?: SessionRulesInput;
 }): ToolPendingInput {
   const { seekerPoint, subject, locationCategory, targetPoint, places, usesAllPlacesInArea } =
     input;
   const question = measuringQuestionFor(
     subject,
     subject === "location" ? locationCategory : undefined,
+    input.session,
   );
   const regionInputWithoutAnswer = buildStoredMeasuringRegionInput({
     measuringSubject: subject,

@@ -164,12 +164,6 @@ export async function fetchMeasuringLinearContext(
   task?: LoadTask,
 ) {
   const kind = measuringFromKind(subject, locationCategory);
-  if (!isMeasuringLinearLocation(subject, locationCategory)) {
-    return {
-      ok: false as const,
-      message: measuringLinearNotFoundMessage(kind),
-    };
-  }
 
   if (isCustomMeasureGeometryId(kind)) {
     const geometry = customMeasureGeometries.find((item) => item.id === kind);
@@ -193,6 +187,13 @@ export async function fetchMeasuringLinearContext(
       point: result.point,
       distanceMeters: result.distanceMeters,
       segments: result.segments,
+    };
+  }
+
+  if (!isMeasuringLinearLocation(subject, locationCategory)) {
+    return {
+      ok: false as const,
+      message: measuringLinearNotFoundMessage(kind),
     };
   }
 

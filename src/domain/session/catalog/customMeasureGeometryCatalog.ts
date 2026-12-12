@@ -1,4 +1,7 @@
-import type { MeasuringCatalogOption, MeasuringFromKind } from "../../questions/measuringQuestions";
+import type {
+  MeasuringCatalogOption,
+  MeasuringFromKind,
+} from "../../questions/measuring/measuringCatalog";
 import type { SessionCustomMeasureGeometry } from "./customMeasureGeometry";
 
 export function customMeasureGeometryToMeasuringOption(

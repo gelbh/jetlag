@@ -12,8 +12,11 @@ import {
   matchingUsesExpandedFeatureSearch,
   resolveMatchingCategory,
 } from "../../questions/matchingQuestions";
-import type { MeasuringCatalogOption, MeasuringFromKind } from "../../questions/measuringQuestions";
-import { MEASURING_CATALOG } from "../../questions/measuringQuestions";
+import {
+  MEASURING_CATALOG,
+  type MeasuringCatalogOption,
+  type MeasuringFromKind,
+} from "../../questions/measuring/measuringCatalog";
 import type { TentacleExtendedCategoryId } from "../../questions/tentacleQuestions";
 import type { SessionRulesInput } from "../rules";
 import type { SessionCustomCategory, SessionCustomLocationPin } from "./sessionCustomContent";

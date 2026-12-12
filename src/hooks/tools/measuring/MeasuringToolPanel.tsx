@@ -47,6 +47,7 @@ export function MeasuringToolPanel({
   onCatalogProbeRetry,
 }: MeasuringToolPanelProps) {
   const {
+    sessionRules,
     wizardStepRef,
     usedMeasuringFromKindsSet,
     unavailableMeasuringFromKinds,
@@ -102,6 +103,7 @@ export function MeasuringToolPanel({
           anchorLat: measuringSeekerPoint?.[0] ?? null,
           anchorLng: measuringSeekerPoint?.[1] ?? null,
           measureFrom: measuringFromKind(measuringSubject, measuringLocationCategory),
+          session: sessionRules ?? { gameSize: "medium" },
           subject: measuringSubject,
           targetMode: measuringTargetMode,
           usesAllPlacesInArea,
@@ -160,12 +162,14 @@ export function MeasuringToolPanel({
           measuringQuestionFor(
             measuringSubject,
             measuringSubject === "location" ? measuringLocationCategory : undefined,
+            sessionRules ?? { gameSize: "medium" },
           ).prompt
         }
         ruleSummary={
           measuringQuestionFor(
             measuringSubject,
             measuringSubject === "location" ? measuringLocationCategory : undefined,
+            sessionRules ?? { gameSize: "medium" },
           ).ruleSummary
         }
         anchorLat={measuringSeekerPoint?.[0] ?? null}

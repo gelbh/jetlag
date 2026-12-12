@@ -125,7 +125,7 @@ describe("useMeasuringTool map-first", () => {
             model: { onMeasureFromChange: (kind: string) => void };
           };
         }
-      ).props.model.onMeasureFromChange("train_station");
+      ).props.model.onMeasureFromChange("rail_station");
     });
 
     await waitFor(() => {

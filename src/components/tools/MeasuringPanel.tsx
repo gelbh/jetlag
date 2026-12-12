@@ -14,6 +14,7 @@ import {
   measuringTargetKind,
   measuringTargetLabel,
 } from "../../domain/questions";
+import type { SessionRulesInput } from "../../domain/session/rules";
 import { useToolWizard } from "../../hooks/wizard/useToolWizard";
 import { type GeocodedPlace, GeocodedPlaceLeading } from "../../services/geo/geocoding";
 import { SearchResultsList } from "./shared/controls/SearchResultsList";
@@ -42,6 +43,7 @@ export type MeasuringPanelModel = {
   distanceUnit: DistanceUnit;
   optionChosen: boolean;
   measureFrom: MeasuringFromKind;
+  session?: SessionRulesInput;
   usesAllPlacesInArea: boolean;
   usedMeasuringFromKinds: ReadonlySet<MeasuringFromKind>;
   unavailableMeasuringFromKinds?: ReadonlySet<MeasuringFromKind>;
@@ -97,6 +99,7 @@ export function MeasuringPanel({ model }: MeasuringPanelProps) {
     distanceUnit,
     optionChosen,
     measureFrom,
+    session,
     usesAllPlacesInArea,
     usedMeasuringFromKinds,
     unavailableMeasuringFromKinds = new Set<MeasuringFromKind>(),
@@ -151,19 +154,24 @@ export function MeasuringPanel({ model }: MeasuringPanelProps) {
 
   const locationCategory: MeasuringLocationCategory | undefined =
     subject === "location" ? (measureFrom as MeasuringLocationCategory) : undefined;
-  const targetLabel = measuringTargetLabel(subject, locationCategory);
-  const targetKind = measuringTargetKind(measureFrom);
+  const targetLabel = measuringTargetLabel(subject, locationCategory, session);
+  const targetKind = measuringTargetKind(measureFrom, session);
   const isCoastline = targetKind === "coastline";
   const isSeaLevel = targetKind === "sea_level";
-  const allowsSearch = measuringSupportsSearch(measureFrom);
+  const allowsSearch = measuringSupportsSearch(measureFrom, session);
   const measureCatalog = catalogOptions ?? BASE_MEASURING_CATALOG;
   const hasAvailableMeasureOptions = measureCatalog.some(
     (option) =>
       !usedMeasuringFromKinds.has(option.id) && !unavailableMeasuringFromKinds.has(option.id),
   );
 
-  const needsAutoResolve = measuringUsesDebouncedSeekerResolve(subject, measureFrom);
-  const anchorLoadingMessage = anchorResolveLoadingMessage(subject, measureFrom, locationCategory);
+  const needsAutoResolve = measuringUsesDebouncedSeekerResolve(subject, measureFrom, session);
+  const anchorLoadingMessage = anchorResolveLoadingMessage(
+    subject,
+    measureFrom,
+    locationCategory,
+    session,
+  );
   const canAdvanceFromAnchor =
     hasSeekerPoint && (!optionChosen || !needsAutoResolve || (hasTargetPoint && !loading));
   const canAdvanceFromTarget = hasTargetPoint;
@@ -247,6 +255,7 @@ export function MeasuringPanel({ model }: MeasuringPanelProps) {
             searchLoading={searchLoading}
             distanceUnit={distanceUnit}
             error={error}
+            session={session}
             anchorLoadingMessage={anchorLoadingMessage}
             onTargetModeChange={onTargetModeChange}
             onSearchQueryChange={onSearchQueryChange}
