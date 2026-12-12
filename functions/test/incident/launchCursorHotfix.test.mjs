@@ -162,6 +162,10 @@ test("createCursorCloudAgent posts to /v1/agents with Basic auth", async () => {
   assert.equal(calls[0].url, "https://api.cursor.com/v1/agents");
   assert.match(calls[0].init.headers.Authorization, /^Basic /);
   const body = JSON.parse(calls[0].init.body);
+  assert.deepEqual(body.model, {
+    id: "composer-2.5",
+    params: [{ id: "fast", value: "true" }],
+  });
   assert.equal(body.prompt.text, "Fix the bug");
   assert.equal(body.repos[0].url, "https://github.com/gelbh/jetlag");
   assert.equal(body.autoCreatePR, true);

@@ -5,6 +5,8 @@
  * Auth: CURSOR_API_KEY (Basic), same key family as launchCursorHotfix.
  */
 
+import { CURSOR_CLOUD_AGENT_MODEL } from "./cursorCloudAgentModel.mjs";
+
 export const CURSOR_API_DEFAULT_BASE_URL = "https://api.cursor.com";
 export const SESSION_OPS_MCP_SERVER_NAME = "jetlag-session-ops";
 export const SESSION_OPS_AGENT_MISCONFIGURED = "SESSION_OPS_AGENT_MISCONFIGURED";
@@ -124,6 +126,7 @@ export async function createSessionOpsAgent(input, deps = {}) {
   /** @type {Record<string, unknown>} */
   const body = {
     prompt: { text: promptText },
+    model: CURSOR_CLOUD_AGENT_MODEL,
     mcpServers: buildMcpServers(mcpUrl, mcpAuthHeader, mcpExtraHeaders),
     mode: "agent",
   };
