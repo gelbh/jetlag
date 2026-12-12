@@ -2,6 +2,7 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import { FirebaseError } from "firebase/app";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { GeolocationReading } from "@/services/core/location/geolocation";
+import type { SessionWriteAccessInput } from "@/services/firestore/sessionMembershipHeal";
 import {
   allowPlayerLocationPublishes,
   blockPlayerLocationPublishes,
@@ -18,7 +19,7 @@ const { writePlayerLocation, appendPlayerTrailPoint, captureException, withSessi
     writePlayerLocation: vi.fn<(...args: unknown[]) => Promise<void>>(),
     appendPlayerTrailPoint: vi.fn(async () => undefined),
     captureException: vi.fn(),
-    withSessionWriteAccess: vi.fn(async () => undefined),
+    withSessionWriteAccess: vi.fn<(input: SessionWriteAccessInput) => Promise<void>>(),
   }));
 
 vi.mock("@/services/core/firebase/firebase", () => ({
