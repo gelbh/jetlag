@@ -19,11 +19,15 @@ const LEAN_MAP_RUNTIME: MapLibreRuntimeOptions = {
   maxTileCacheSize: 50,
 };
 
+type LeanMapNavigator = {
+  deviceMemory?: number;
+  connection?: { saveData?: boolean } | null;
+};
+
 export function readLeanMapHints(
-  navigatorLike: {
-    deviceMemory?: number;
-    connection?: { saveData?: boolean } | null;
-  } | null = typeof navigator === "undefined" ? null : navigator,
+  navigatorLike: LeanMapNavigator | null = typeof navigator === "undefined"
+    ? null
+    : (navigator as LeanMapNavigator),
 ): LeanMapHints {
   if (!navigatorLike) {
     return {};
