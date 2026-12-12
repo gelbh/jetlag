@@ -5,7 +5,12 @@ import type { AdminTableTab } from "@/domain/admin/adminTablePrefs";
 import { formatFreshnessAge } from "@/domain/admin/formatAdminFreshness";
 import type { AdminSessionSummary } from "@/services/admin/adminSessions";
 import { AdminRegion } from "../shared/AdminRegion";
-import { DESK_HAIRLINE, RAISED_BG } from "../shared/adminSurface";
+import {
+  DESK_HAIRLINE,
+  DESK_SELECTED_BG,
+  DESK_SELECTED_RING,
+  RAISED_BG,
+} from "../shared/adminSurface";
 import { SessionCode } from "../shared/SessionCode";
 import { StatusMark } from "../shared/StatusMark";
 import { sortAdminRows } from "../table/AdminDataTable";
@@ -53,8 +58,8 @@ function ItemShell({
         padding: "10px 14px",
         borderTop: DESK_HAIRLINE,
         cursor: "pointer",
-        background: selected ? "var(--color-flag-soft)" : undefined,
-        boxShadow: selected ? "inset 3px 0 0 var(--color-flag)" : undefined,
+        background: selected ? DESK_SELECTED_BG : undefined,
+        boxShadow: selected ? DESK_SELECTED_RING : undefined,
         fontSize: 14,
         color: "var(--color-ink-secondary)",
       }}

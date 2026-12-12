@@ -84,11 +84,13 @@ function Card<Row>({
       component="li"
       style={{
         listStyle: "none",
-        background: "var(--color-canvas)",
+        background: selected ? "var(--color-flag-soft)" : "var(--color-canvas)",
         border: DESK_HAIRLINE,
         borderRadius: 16,
         overflow: "hidden",
-        boxShadow: selected ? "inset 3px 0 0 var(--color-flag)" : undefined,
+        boxShadow: selected
+          ? "inset 0 0 0 1px color-mix(in oklch, var(--color-flag) 50%, transparent)"
+          : undefined,
       }}
     >
       <UnstyledButton

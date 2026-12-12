@@ -84,7 +84,7 @@ function SessionCard({
           <Button
             type="button"
             variant="default"
-            h={36}
+            h={40}
             radius={12}
             style={{ background: RAISED_BG, color: "var(--color-ink)" }}
             onClick={() => onWatch(session)}
@@ -151,13 +151,7 @@ export function AdminCaseFile({
 
   return (
     <AdminRegion title="Incident" headerless scroll={false} data-testid="admin-case-file">
-      <Stack
-        gap={12}
-        px={20}
-        pt={18}
-        pb={16}
-        style={{ flex: "none", maxHeight: "60%", overflowY: "auto" }}
-      >
+      <Stack gap={12} px={20} pt={18} pb={16} style={{ flex: "none", overflowY: "auto" }}>
         <Box style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "6px 14px" }}>
           <Box
             component="span"
@@ -177,12 +171,13 @@ export function AdminCaseFile({
           component="h2"
           m={0}
           style={{
-            fontSize: 22,
-            fontWeight: 700,
+            fontSize: 18,
+            fontWeight: 600,
             letterSpacing: "-0.01em",
-            lineHeight: 1.25,
+            lineHeight: 1.35,
+            maxWidth: "42rem",
             color: "var(--color-ink)",
-            textWrap: "balance",
+            textWrap: "pretty",
             userSelect: "text",
           }}
         >

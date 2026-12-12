@@ -281,9 +281,12 @@ function AdminIncidentDetailBody({
                 ) : null}
 
                 {chatMessages.length === 0 ? (
-                  <Text size="sm" c="var(--color-ink-muted)">
-                    No messages yet.
-                  </Text>
+                  <Box py={28} style={{ display: "grid", placeItems: "center" }}>
+                    <AdminEmptyState
+                      title="Waiting on the reporter"
+                      body="Reply below when you need a clarifying detail. The pinned prompt above stays for your notes."
+                    />
+                  </Box>
                 ) : (
                   chatMessages.map((message) => (
                     <AdminIncidentMessage
@@ -329,12 +332,12 @@ function AdminIncidentDetailBody({
                 placeholder="Message the reporter…"
                 aria-label="Incident message"
                 disabled={sending}
-                styles={{ input: { height: 36, minHeight: 36 } }}
+                styles={{ input: { height: 40, minHeight: 40 } }}
               />
               <Button
                 type="button"
                 variant="default"
-                h={36}
+                h={40}
                 radius={12}
                 disabled={sending || draft.trim().length === 0}
                 onClick={() => void send()}

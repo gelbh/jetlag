@@ -148,7 +148,7 @@ export function AdminIncidentActions({
       borderRadius: 12,
     },
   };
-  const rowButton = { h: 36, radius: 12, variant: "default" } as const;
+  const rowButton = { h: 40, radius: 12, variant: "default" } as const;
   const messages = [
     statusError ? { tone: "error", text: statusError } : null,
     statusOk ? { tone: "ok", text: statusOk } : null,
@@ -163,7 +163,7 @@ export function AdminIncidentActions({
         {canClose ? (
           <Button
             type="button"
-            h={36}
+            h={40}
             radius={12}
             disabled={actionsDisabled || statusBusy}
             onClick={() => void onUpdateStatus("resolved")}
