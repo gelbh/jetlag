@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { stopCursorCloudAgent } from "./cursorCloudAgentStop.mjs";
 import {
   fixCaseCodeClaimIsFresh,
   fixCaseCodeHistoryIsTerminal,
@@ -448,26 +449,48 @@ export async function maybeEnqueueFixCaseCode(db, incidentId, incident, deps = {
   }
 
   const started = transitionFixCase(phaseState, { type: "code_started" });
+  const agentId = nonEmpty(launched?.agentId) || null;
   const stored = {
     ...(started.ok ? started.next : { ...phaseState, phase: "code_running" }),
-    codeAgentId: launched?.agentId ?? null,
+    codeAgentId: agentId,
     codeRunId: runId,
     codeClaimToken: null,
     dedupeResult: decision ?? { action: "launch" },
     updatedAt,
   };
-  await writeIncident({
+  const codeRunningPatch = {
     fixCase: stored,
     agent: {
       status: "launched",
-      cursorAgentId: launched?.agentId ?? null,
+      cursorAgentId: agentId,
       cursorAgentUrl: launched?.agentUrl ?? null,
       cursorRunId: runId,
       launchedAt: updatedAt,
       source: "fix_case",
     },
     updatedAt,
-  });
+  };
+  let wroteCodeRunning = false;
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    try {
+      await writeIncident(codeRunningPatch);
+      wroteCodeRunning = true;
+      break;
+    } catch {
+      wroteCodeRunning = false;
+    }
+  }
+  if (!wroteCodeRunning) {
+    return compensateOrphanCodeLaunch({
+      incidentId,
+      phaseState,
+      agentId,
+      runId,
+      updatedAt,
+      deps,
+      writeIncident,
+    });
+  }
   try {
     await appendSupportMessage(statusMessage("A durable code fix is running.", now));
   } catch (error) {
@@ -477,8 +500,51 @@ export async function maybeEnqueueFixCaseCode(db, incidentId, incident, deps = {
   return {
     enqueued: true,
     phase: "code_running",
-    agentId: launched?.agentId ?? null,
+    agentId,
     agentUrl: launched?.agentUrl ?? null,
     runId,
   };
+}
+
+async function compensateOrphanCodeLaunch({
+  incidentId,
+  phaseState,
+  agentId,
+  runId,
+  updatedAt,
+  deps,
+  writeIncident,
+}) {
+  await stopCursorCloudAgent(
+    { apiKey: deps.apiKey, agentId: agentId ?? "", baseUrl: deps.baseUrl },
+    { fetch: deps.fetch },
+  );
+  const blocked = transitionFixCase(phaseState, { type: "blocked" });
+  const orphanFixCase = {
+    ...(blocked.ok ? blocked.next : { ...phaseState, phase: "blocked" }),
+    phase: "blocked",
+    blockReason: "orphan_code_launch",
+    orphanCodeAgentId: agentId,
+    orphanCodeRunId: runId,
+    needsOrphanReconcile: true,
+    codeClaimToken: null,
+    updatedAt,
+  };
+  try {
+    await writeIncident({ fixCase: orphanFixCase, updatedAt });
+  } catch {
+    console.error(
+      "[fixCaseOrchestrator] orphan code launch unpersisted",
+      incidentId,
+      agentId,
+      runId,
+    );
+    return {
+      enqueued: false,
+      reason: "orphan_code_launch_unpersisted",
+      orphanCodeAgentId: agentId,
+      orphanCodeRunId: runId,
+    };
+  }
+  return { enqueued: false, phase: "blocked", reason: "orphan_code_launch" };
 }

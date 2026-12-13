@@ -109,13 +109,27 @@ export function fixCaseCodeHistoryIsTerminal(fixCase) {
   return Boolean(dedupe && typeof dedupe === "object" && dedupe.action === "blocked");
 }
 
+function normalizedOrphanId(value) {
+  return typeof value === "string" && value.trim() ? value.trim() : null;
+}
+
 export function readFixCase(incident) {
   const raw = incident?.fixCase;
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
     return { phase: "idle" };
   }
   const phase = PHASE_SET.has(raw.phase) ? raw.phase : "idle";
-  return { ...raw, phase };
+  const fixCase = { ...raw, phase };
+  if ("needsOrphanReconcile" in raw) {
+    fixCase.needsOrphanReconcile = raw.needsOrphanReconcile === true;
+  }
+  if ("orphanCodeAgentId" in raw) {
+    fixCase.orphanCodeAgentId = normalizedOrphanId(raw.orphanCodeAgentId);
+  }
+  if ("orphanCodeRunId" in raw) {
+    fixCase.orphanCodeRunId = normalizedOrphanId(raw.orphanCodeRunId);
+  }
+  return fixCase;
 }
 
 export function transitionFixCase(current, event) {

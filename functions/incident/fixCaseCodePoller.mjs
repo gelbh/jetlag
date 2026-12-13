@@ -346,6 +346,89 @@ async function listDefaultCodePollIncidents(db) {
   return rows;
 }
 
+export async function listOrphanReconcileIncidents(db) {
+  if (typeof db?.collection !== "function") {
+    return [];
+  }
+  const collection = db.collection("incidents");
+  if (!collection || typeof collection.where !== "function") {
+    return [];
+  }
+  let query = collection.where("fixCase.needsOrphanReconcile", "==", true);
+  if (query && typeof query.limit === "function") {
+    query = query.limit(50);
+  }
+  if (!query || typeof query.get !== "function") {
+    return [];
+  }
+  const snap = await query.get();
+  const docs = Array.isArray(snap?.docs) ? snap.docs : [];
+  return docs.map((doc) => ({
+    id: doc.id,
+    data: typeof doc.data === "function" ? (doc.data() ?? {}) : {},
+  }));
+}
+
+async function confirmedOrphanStop(agentId, runId, deps) {
+  if (!agentId || !runId) {
+    return false;
+  }
+  const getRun = typeof deps.getRun === "function" ? deps.getRun : null;
+  const apiKey = typeof deps.apiKey === "string" ? deps.apiKey.trim() : "";
+  if (!getRun && !apiKey) {
+    return false;
+  }
+  const readRun = getRun ?? getSessionOpsRun;
+  try {
+    const snapshot = await readRun(
+      { apiKey, agentId, runId, baseUrl: deps.baseUrl },
+      { fetch: deps.fetch },
+    );
+    return snapshot?.status === "CANCELLED";
+  } catch {
+    return false;
+  }
+}
+
+export async function reconcileOrphanFixCaseCode(db, incidentId, incident, deps = {}) {
+  const fixCase = readFixCase(incident);
+  if (fixCase.needsOrphanReconcile !== true) {
+    return { action: "noop", phase: fixCase.phase };
+  }
+  const now = deps.now ?? (() => new Date());
+  const updatedAt = now().toISOString();
+  const writeIncident =
+    deps.writeIncident ??
+    (async (patch) => {
+      await db.collection("incidents").doc(incidentId).set(patch, { merge: true });
+    });
+  const agentId = nonEmpty(fixCase.orphanCodeAgentId);
+  const runId = nonEmpty(fixCase.orphanCodeRunId);
+  const stopped = await confirmedOrphanStop(agentId, runId, deps);
+  if (stopped) {
+    const stored = {
+      ...fixCase,
+      phase: "blocked",
+      blockReason: nonEmpty(fixCase.blockReason) || "orphan_code_launch",
+      needsOrphanReconcile: false,
+      updatedAt,
+    };
+    await writeIncident({ fixCase: stored, updatedAt });
+    return { action: "cleared", phase: "blocked" };
+  }
+  const stored = {
+    ...fixCase,
+    phase: "code_running",
+    codeAgentId: agentId || null,
+    codeRunId: runId || null,
+    needsOrphanReconcile: false,
+    blockReason: null,
+    updatedAt,
+  };
+  await writeIncident({ fixCase: stored, updatedAt });
+  return { action: "reattach", phase: "code_running" };
+}
+
 export async function pollSessionOpsAndFixCaseCode(db, deps = {}) {
   try {
     await pollSessionOpsRuns(db, deps);
@@ -384,6 +467,32 @@ export async function pollFixCaseCodeRuns(db, deps = {}) {
       results.push({
         incidentId: entry.id,
         handled: false,
+        reason: "error",
+        error: error instanceof Error ? error.message : String(error),
+      });
+    }
+  }
+
+  const listOrphans = deps.listOrphanReconcileIncidents ?? (() => listOrphanReconcileIncidents(db));
+  let orphans = [];
+  try {
+    orphans = await listOrphans();
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : String(error);
+    console.warn("[fixCaseCodePoller] orphan reconcile list failed:", detail);
+  }
+  const seen = new Set(incidents.map((entry) => entry.id));
+  for (const entry of orphans) {
+    if (seen.has(entry.id)) {
+      continue;
+    }
+    try {
+      const result = await reconcileOrphanFixCaseCode(db, entry.id, entry.data, deps);
+      results.push({ incidentId: entry.id, ...result });
+    } catch (error) {
+      results.push({
+        incidentId: entry.id,
+        action: "noop",
         reason: "error",
         error: error instanceof Error ? error.message : String(error),
       });

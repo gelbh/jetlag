@@ -1062,3 +1062,94 @@ test("forceCode relaunches when live_running still has a terminal code agent id"
   assert.equal(result.enqueued, true);
   assert.equal(result.runId, "run-live-run");
 });
+
+function durableLaunchIncident() {
+  return {
+    triage: { outcome: "agent", reason: "clear_bug" },
+    fixCase: { phase: "live_done", pendingDurable: true },
+  };
+}
+
+test("launch success then writeIncident fail records orphan blocked and enqueued false", async () => {
+  const writes = [];
+  const stops = [];
+  let codeRunningAttempts = 0;
+  let result;
+  try {
+    result = await maybeEnqueueFixCaseCode({}, "inc-orphan", durableLaunchIncident(), {
+      now: () => new Date("2026-12-13T12:00:00Z"),
+      apiKey: "cursor-test-key",
+      dedupe: async () => ({ action: "launch", reason: "none" }),
+      launchCode: async () => ({
+        agentId: "bc-orphan",
+        agentUrl: "https://cursor.com/agents/bc-orphan",
+        runId: "run-orphan",
+      }),
+      fetch: async (url, init) => {
+        stops.push({ url: String(url), method: init?.method });
+        return { ok: true, status: 200 };
+      },
+      writeIncident: async (patch) => {
+        if (patch.fixCase?.phase === "code_running") {
+          codeRunningAttempts += 1;
+          throw new Error("firestore down");
+        }
+        writes.push(patch);
+      },
+      appendSupportMessage: async () => {
+        throw new Error("should not append after a failed code_running write");
+      },
+    });
+  } catch {
+    result = null;
+  }
+  assert.equal(result?.enqueued, false);
+  assert.equal(codeRunningAttempts, 3);
+  assert.equal(writes.length, 1);
+  assert.equal(writes[0].fixCase.phase, "blocked");
+  assert.equal(writes[0].fixCase.blockReason, "orphan_code_launch");
+  assert.equal(writes[0].fixCase.needsOrphanReconcile, true);
+  assert.equal(writes[0].fixCase.orphanCodeAgentId, "bc-orphan");
+  assert.equal(writes[0].fixCase.orphanCodeRunId, "run-orphan");
+  assert.equal(stops.length, 1);
+  assert.equal(stops[0].method, "DELETE");
+  assert.equal(stops[0].url, "https://api.cursor.com/v1/agents/bc-orphan");
+});
+
+test("launch success and all writes fail still returns enqueued false", async () => {
+  const errors = [];
+  const original = console.error;
+  console.error = (...args) => {
+    errors.push(args);
+  };
+  let writeAttempts = 0;
+  let result;
+  try {
+    result = await maybeEnqueueFixCaseCode({}, "inc-unpersisted", durableLaunchIncident(), {
+      now: () => new Date("2026-12-13T12:00:00Z"),
+      dedupe: async () => ({ action: "launch", reason: "none" }),
+      launchCode: async () => ({
+        agentId: "bc-unpersisted",
+        runId: "run-unpersisted",
+      }),
+      writeIncident: async () => {
+        writeAttempts += 1;
+        throw new Error("firestore down");
+      },
+      appendSupportMessage: async () => ({ messageId: "m-skip" }),
+    });
+  } catch {
+    result = { enqueued: true };
+  } finally {
+    console.error = original;
+  }
+  assert.equal(result.enqueued, false);
+  assert.equal(result.reason, "orphan_code_launch_unpersisted");
+  assert.equal(result.orphanCodeAgentId, "bc-unpersisted");
+  assert.equal(result.orphanCodeRunId, "run-unpersisted");
+  assert.equal(writeAttempts, 4);
+  const logged = errors.map((args) => args.map((part) => String(part)).join(" ")).join("\n");
+  assert.match(logged, /inc-unpersisted/);
+  assert.match(logged, /bc-unpersisted/);
+  assert.match(logged, /run-unpersisted/);
+});

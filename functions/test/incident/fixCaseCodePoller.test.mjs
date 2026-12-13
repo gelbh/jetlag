@@ -685,3 +685,103 @@ test("commits a CODE pull request onto the fresh fixCase for the same run", asyn
   assert.equal(sets[0].fixCase.codeRunId, "run-a");
   assert.equal(messages.length, 1);
 });
+
+function orphanReconcileDb(orphan) {
+  const rows = [orphan];
+  return {
+    collection() {
+      return {
+        where(field, _op, value) {
+          const matched = rows.filter((row) => {
+            const fixCase = row.data.fixCase ?? {};
+            if (field === "fixCase.phase") {
+              return fixCase.phase === value;
+            }
+            if (field === "fixCase.needsOrphanReconcile") {
+              return fixCase.needsOrphanReconcile === value;
+            }
+            return false;
+          });
+          return {
+            limit() {
+              return {
+                async get() {
+                  return {
+                    docs: matched.map((row) => ({
+                      id: row.id,
+                      data: () => row.data,
+                    })),
+                  };
+                },
+              };
+            },
+          };
+        },
+      };
+    },
+  };
+}
+
+test("poll lists needsOrphanReconcile incidents and reconcile reattaches to code_running", async () => {
+  const writes = [];
+  const orphan = {
+    id: "inc-orphan",
+    data: {
+      fixCase: {
+        phase: "blocked",
+        blockReason: "orphan_code_launch",
+        needsOrphanReconcile: true,
+        orphanCodeAgentId: "bc-orphan",
+        orphanCodeRunId: "run-orphan",
+      },
+    },
+  };
+  const results = await pollFixCaseCodeRuns(orphanReconcileDb(orphan), {
+    now: () => new Date("2026-12-13T12:05:00Z"),
+    getRun: async () => ({ status: "RUNNING" }),
+    writeIncident: async (patch) => writes.push(patch),
+    appendSupportMessage: async () => ({ messageId: "m-orphan" }),
+  });
+  const reconciled = results.find((row) => row.incidentId === "inc-orphan");
+  assert.equal(reconciled?.action, "reattach");
+  assert.equal(reconciled?.phase, "code_running");
+  assert.equal(writes.length, 1);
+  assert.equal(writes[0].fixCase.phase, "code_running");
+  assert.equal(writes[0].fixCase.needsOrphanReconcile, false);
+  assert.equal(writes[0].fixCase.codeAgentId, "bc-orphan");
+  assert.equal(writes[0].fixCase.codeRunId, "run-orphan");
+  assert.equal(writes[0].fixCase.blockReason, null);
+});
+
+test("poll reconcile clears needsOrphanReconcile after a confirmed stop", async () => {
+  const writes = [];
+  const orphan = {
+    id: "inc-stopped",
+    data: {
+      fixCase: {
+        phase: "blocked",
+        blockReason: "orphan_code_launch",
+        needsOrphanReconcile: true,
+        orphanCodeAgentId: "bc-stopped",
+        orphanCodeRunId: "run-stopped",
+      },
+    },
+  };
+  const results = await pollFixCaseCodeRuns(orphanReconcileDb(orphan), {
+    now: () => new Date("2026-12-13T12:06:00Z"),
+    getRun: async () => ({ status: "CANCELLED" }),
+    writeIncident: async (patch) => writes.push(patch),
+    appendSupportMessage: async () => {
+      throw new Error("should not append when clearing a stopped orphan");
+    },
+  });
+  const reconciled = results.find((row) => row.incidentId === "inc-stopped");
+  assert.equal(reconciled?.action, "cleared");
+  assert.equal(reconciled?.phase, "blocked");
+  assert.equal(writes.length, 1);
+  assert.equal(writes[0].fixCase.phase, "blocked");
+  assert.equal(writes[0].fixCase.needsOrphanReconcile, false);
+  assert.equal(writes[0].fixCase.blockReason, "orphan_code_launch");
+  assert.equal(writes[0].fixCase.orphanCodeAgentId, "bc-stopped");
+  assert.equal(writes[0].fixCase.orphanCodeRunId, "run-stopped");
+});
