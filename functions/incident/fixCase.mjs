@@ -1,3 +1,5 @@
+export const FIX_CASE_CODE_CLAIM_TTL_MS = 2 * 60 * 1000;
+
 export const FIX_CASE_PHASES = Object.freeze([
   "idle",
   "live_running",
@@ -71,6 +73,24 @@ const TRANSITIONS = Object.freeze({
     deduping: "deduping",
   }),
 });
+
+export function fixCaseCodeClaimIsFresh(fixCase, now = new Date()) {
+  const token = typeof fixCase?.codeClaimToken === "string" ? fixCase.codeClaimToken.trim() : "";
+  if (!token) {
+    return false;
+  }
+  const claimAt =
+    typeof fixCase?.codeClaimAt === "string" ? Date.parse(fixCase.codeClaimAt) : Number.NaN;
+  if (Number.isNaN(claimAt)) {
+    return false;
+  }
+  const clock = typeof now === "function" ? now() : now;
+  const nowMs = clock instanceof Date ? clock.getTime() : Number(clock);
+  if (!Number.isFinite(nowMs)) {
+    return false;
+  }
+  return nowMs - claimAt < FIX_CASE_CODE_CLAIM_TTL_MS;
+}
 
 export function fixCaseCodeHistoryIsTerminal(fixCase) {
   const phase = PHASE_SET.has(fixCase?.phase) ? fixCase.phase : "idle";

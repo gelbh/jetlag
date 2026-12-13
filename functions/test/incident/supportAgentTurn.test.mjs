@@ -512,6 +512,137 @@ test("second concurrent claim loses the busy race", async () => {
   assert.equal(createCalls, 1);
 });
 
+test("LIVE follow-up keeps a deduping claim when no code agent exists yet", async () => {
+  const db = createInMemoryFirestore();
+  seedIncidentDb(db, {
+    incident: {
+      cursorAgentId: "bc-live",
+      activeSessionOpsSummonId: "summon-1",
+      fixCase: {
+        phase: "deduping",
+        pendingDurable: true,
+        codeClaimToken: "claim-1",
+        codeClaimAt: "2026-07-25T23:00:00.000Z",
+        liveAgentId: "bc-live",
+      },
+    },
+  });
+  let id = 0;
+
+  await supportAgentTurnHandler(
+    db,
+    {
+      incidentId: "inc-1",
+      uid: "reporter-1",
+      text: "Still blank.",
+      summonId: "summon-1",
+    },
+    {
+      ...cursorDepsBase,
+      now: () => new Date("2026-07-26T00:00:00.000Z"),
+      generateId: () => `id-${(id += 1)}`,
+      consumeSummon: async () => ({ ok: true }),
+      consumeTurn: async () => ({ ok: true }),
+      createAgent: async () => {
+        throw new Error("createAgent should not run");
+      },
+      createRun: async () => ({ runId: "run-live" }),
+    },
+  );
+
+  const fixCase = db.documents.get("incidents/inc-1").fixCase;
+  assert.equal(fixCase.phase, "deduping");
+  assert.equal(fixCase.codeClaimToken, "claim-1");
+  assert.equal(fixCase.codeClaimAt, "2026-07-25T23:00:00.000Z");
+  assert.equal(fixCase.pendingDurable, true);
+});
+
+test("LIVE follow-up keeps deduping when a fresh code claim token is present", async () => {
+  const db = createInMemoryFirestore();
+  seedIncidentDb(db, {
+    incident: {
+      cursorAgentId: "bc-live",
+      activeSessionOpsSummonId: "summon-1",
+      fixCase: {
+        phase: "live_running",
+        pendingDurable: true,
+        codeClaimToken: "claim-fresh",
+        codeClaimAt: "2026-07-25T23:59:00.000Z",
+        liveAgentId: "bc-live",
+      },
+    },
+  });
+  let id = 0;
+
+  await supportAgentTurnHandler(
+    db,
+    {
+      incidentId: "inc-1",
+      uid: "reporter-1",
+      text: "Still blank.",
+      summonId: "summon-1",
+    },
+    {
+      ...cursorDepsBase,
+      now: () => new Date("2026-07-26T00:00:00.000Z"),
+      generateId: () => `id-${(id += 1)}`,
+      consumeSummon: async () => ({ ok: true }),
+      consumeTurn: async () => ({ ok: true }),
+      createAgent: async () => {
+        throw new Error("createAgent should not run");
+      },
+      createRun: async () => ({ runId: "run-live" }),
+    },
+  );
+
+  const fixCase = db.documents.get("incidents/inc-1").fixCase;
+  assert.equal(fixCase.phase, "deduping");
+  assert.equal(fixCase.codeClaimToken, "claim-fresh");
+});
+
+test("LIVE follow-up does not restore an expired code claim token", async () => {
+  const db = createInMemoryFirestore();
+  seedIncidentDb(db, {
+    incident: {
+      cursorAgentId: "bc-live",
+      activeSessionOpsSummonId: "summon-1",
+      fixCase: {
+        phase: "live_running",
+        pendingDurable: true,
+        codeClaimToken: "claim-stale",
+        codeClaimAt: "2026-07-25T23:00:00.000Z",
+        liveAgentId: "bc-live",
+      },
+    },
+  });
+  let id = 0;
+
+  await supportAgentTurnHandler(
+    db,
+    {
+      incidentId: "inc-1",
+      uid: "reporter-1",
+      text: "Still blank.",
+      summonId: "summon-1",
+    },
+    {
+      ...cursorDepsBase,
+      now: () => new Date("2026-07-26T00:00:00.000Z"),
+      generateId: () => `id-${(id += 1)}`,
+      consumeSummon: async () => ({ ok: true }),
+      consumeTurn: async () => ({ ok: true }),
+      createAgent: async () => {
+        throw new Error("createAgent should not run");
+      },
+      createRun: async () => ({ runId: "run-live" }),
+    },
+  );
+
+  const fixCase = db.documents.get("incidents/inc-1").fixCase;
+  assert.equal(fixCase.phase, "live_running");
+  assert.equal(fixCase.codeClaimToken, "claim-stale");
+});
+
 test("missing mcp config throws SESSION_OPS_AGENT_MISCONFIGURED", async () => {
   const db = createInMemoryFirestore();
   seedIncidentDb(db);

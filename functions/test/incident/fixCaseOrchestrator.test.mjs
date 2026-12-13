@@ -802,3 +802,181 @@ test("code_started stores fixCase fields read in the claim transaction", async (
   assert.equal(writes[0].fixCase.handoffId, "from-tx");
   assert.equal(writes[0].fixCase.codeRunId, "run-fresh");
 });
+
+test("failed dedupe does not overwrite a concurrent code_running launch", async () => {
+  const writes = [];
+  const sets = [];
+  const result = await maybeEnqueueFixCaseCode(
+    {},
+    "inc-1",
+    {
+      triage: { outcome: "agent", reason: "clear_bug" },
+      fixCase: { phase: "live_done", pendingDurable: true },
+    },
+    {
+      now: () => new Date("2026-12-12T21:00:00.000Z"),
+      dedupe: async () => {
+        throw new Error("fix_case_dedupe_failed");
+      },
+      runTransaction: async (fn) =>
+        fn({
+          get: async () => ({
+            exists: true,
+            data: () => ({
+              fixCase: {
+                phase: "code_running",
+                pendingDurable: true,
+                codeAgentId: "bc-other",
+                codeRunId: "run-other",
+              },
+            }),
+          }),
+          set: (_ref, data) => {
+            sets.push(data);
+          },
+        }),
+      writeIncident: async (patch) => {
+        writes.push(patch);
+      },
+      appendSupportMessage: async () => {
+        throw new Error("should not announce a block");
+      },
+    },
+  );
+  assert.equal(writes.length, 0);
+  assert.equal(sets.length, 0);
+  assert.equal(result.enqueued, false);
+  assert.equal(result.phase, "code_running");
+  assert.equal(result.reason, "already_launched");
+});
+
+test("failed dedupe does not overwrite when code ids belong to another launch", async () => {
+  const writes = [];
+  const result = await maybeEnqueueFixCaseCode(
+    {},
+    "inc-1",
+    {
+      triage: { outcome: "agent", reason: "clear_bug" },
+      fixCase: { phase: "deduping", pendingDurable: true, codeClaimToken: "ours" },
+    },
+    {
+      now: () => new Date("2026-12-12T21:00:00.000Z"),
+      dedupe: async () => {
+        throw new Error("fix_case_dedupe_failed");
+      },
+      runTransaction: async (fn) =>
+        fn({
+          get: async () => ({
+            exists: true,
+            data: () => ({
+              fixCase: {
+                phase: "deduping",
+                pendingDurable: true,
+                codeClaimToken: "ours",
+                codeAgentId: "bc-other",
+                codeRunId: "run-other",
+              },
+            }),
+          }),
+          set: () => {
+            throw new Error("should not persist blocked");
+          },
+        }),
+      writeIncident: async (patch) => {
+        writes.push(patch);
+      },
+      appendSupportMessage: async () => {
+        throw new Error("should not announce a block");
+      },
+    },
+  );
+  assert.equal(writes.length, 0);
+  assert.equal(result.enqueued, false);
+  assert.equal(result.phase, "deduping");
+  assert.equal(result.reason, "already_launched");
+});
+
+test("enqueue loads allowlisted toolAudit outcomes without freeform text", async () => {
+  let handoff;
+  const db = {
+    collection(name) {
+      assert.equal(name, "incidents");
+      return {
+        doc(id) {
+          assert.equal(id, "inc-1");
+          return {
+            collection(sub) {
+              assert.equal(sub, "toolAudit");
+              return {
+                orderBy() {
+                  return this;
+                },
+                limit() {
+                  return this;
+                },
+                get: async () => ({
+                  docs: [
+                    {
+                      data: () => ({
+                        tool: "soft_reload",
+                        status: "accepted",
+                        args: { note: "player said the map is haunted" },
+                        result: { text: "reloaded" },
+                      }),
+                    },
+                    {
+                      data: () => ({
+                        tool: "not_allowlisted",
+                        status: "accepted",
+                      }),
+                    },
+                    {
+                      data: () => ({
+                        tool: "reset_board",
+                        status: "rejected",
+                        message: "freeform failure note",
+                      }),
+                    },
+                    {
+                      data: () => ({
+                        tool: "end_session",
+                        status: "gated",
+                      }),
+                    },
+                  ],
+                }),
+              };
+            },
+          };
+        },
+      };
+    },
+  };
+  await maybeEnqueueFixCaseCode(
+    db,
+    "inc-1",
+    {
+      triage: { outcome: "agent", reason: "clear_bug" },
+      adminPrompt: "summary",
+      fixCase: { phase: "live_done", pendingDurable: true },
+    },
+    {
+      now: () => new Date("2026-12-12T21:00:00.000Z"),
+      dedupe: async () => ({ action: "launch", reason: "none" }),
+      launchCode: async (input) => {
+        handoff = input.handoff;
+        return { agentId: "bc-code", runId: "run-tools" };
+      },
+      writeIncident: async () => {},
+      appendSupportMessage: async () => ({ messageId: "m-tools" }),
+    },
+  );
+  assert.deepEqual(handoff.toolOutcomes, [
+    { toolId: "soft_reload", ok: true },
+    { toolId: "reset_board", ok: false },
+  ]);
+  const json = JSON.stringify(handoff);
+  assert.equal(json.includes("haunted"), false);
+  assert.equal(json.includes("freeform"), false);
+  assert.equal(json.includes("reloaded"), false);
+});

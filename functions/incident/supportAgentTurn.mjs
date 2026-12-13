@@ -7,7 +7,7 @@
 
 import { randomUUID } from "node:crypto";
 import { INCIDENT_RATE_LIMITED } from "./createIncident.mjs";
-import { fixCaseCodeHistoryIsTerminal } from "./fixCase.mjs";
+import { fixCaseCodeClaimIsFresh, fixCaseCodeHistoryIsTerminal } from "./fixCase.mjs";
 import {
   INCIDENT_FORBIDDEN,
   INCIDENT_INVALID_MESSAGE,
@@ -68,16 +68,25 @@ export {
   SESSION_OPS_TURN_CAP,
 };
 
-function phaseAfterLiveTurn(fixCase) {
+function phaseAfterLiveTurn(fixCase, now = new Date()) {
   const phase = typeof fixCase?.phase === "string" ? fixCase.phase : "";
   const historyTerminal = fixCaseCodeHistoryIsTerminal(fixCase);
   const codeAgentId =
     !historyTerminal && typeof fixCase?.codeAgentId === "string" && fixCase.codeAgentId.trim();
   const prUrl = typeof fixCase?.prUrl === "string" && fixCase.prUrl.trim();
-  if (phase === "code_pr_open" || ((phase === "code_running" || codeAgentId) && prUrl)) {
+  if (phase === "code_pr_open" || (phase === "code_running" && prUrl)) {
     return "code_pr_open";
   }
-  if (phase === "code_running" || codeAgentId) {
+  if (phase === "code_running") {
+    return "code_running";
+  }
+  if (phase === "deduping" || fixCaseCodeClaimIsFresh(fixCase, now)) {
+    return "deduping";
+  }
+  if (codeAgentId && prUrl) {
+    return "code_pr_open";
+  }
+  if (codeAgentId) {
     return "code_running";
   }
   return "live_running";
@@ -361,7 +370,7 @@ export async function supportAgentTurnHandler(db, input, deps = {}) {
         cursorAgentId: agentId,
         fixCase: {
           ...freshFixCase,
-          phase: phaseAfterLiveTurn(freshFixCase),
+          phase: phaseAfterLiveTurn(freshFixCase, now()),
           liveAgentId: agentId,
           updatedAt: nowIso,
         },

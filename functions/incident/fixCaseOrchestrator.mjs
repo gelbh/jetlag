@@ -1,13 +1,18 @@
 import { randomUUID } from "node:crypto";
-import { fixCaseCodeHistoryIsTerminal, readFixCase, transitionFixCase } from "./fixCase.mjs";
+import {
+  fixCaseCodeClaimIsFresh,
+  fixCaseCodeHistoryIsTerminal,
+  readFixCase,
+  transitionFixCase,
+} from "./fixCase.mjs";
 import { launchFixCaseCode } from "./fixCaseCodeLaunch.mjs";
 import { dedupeFixCaseCode, findGithubMergedOrOpenFix } from "./fixCaseDedupe.mjs";
-import { buildFixCaseHandoff } from "./fixCaseHandoff.mjs";
+import { buildFixCaseHandoff, toolOutcomesFromAuditRows } from "./fixCaseHandoff.mjs";
 import { appendSupportThreadMessage } from "./sessionOpsThread.mjs";
 
 const QUIET_TERMINAL = new Set(["code_running", "code_pr_open", "already_fixed", "closed"]);
 const CLAIMED_CODE_PHASES = new Set(["code_running", "code_pr_open", "already_fixed"]);
-const CODE_CLAIM_TTL_MS = 2 * 60 * 1000;
+const TOOL_AUDIT_READ_LIMIT = 20;
 
 function nonEmpty(value) {
   return typeof value === "string" && value.trim() ? value.trim() : "";
@@ -58,28 +63,112 @@ function statusMessage(text, now) {
 }
 
 function dedupingClaimIsCurrent(current, now) {
-  if (current.phase !== "deduping" || !nonEmpty(current.codeClaimToken)) {
+  if (current.phase !== "deduping") {
     return false;
   }
-  const claimAt =
-    typeof current.codeClaimAt === "string" ? Date.parse(current.codeClaimAt) : Number.NaN;
-  if (Number.isNaN(claimAt)) {
-    return false;
+  return fixCaseCodeClaimIsFresh(current, now);
+}
+
+function incidentDocRef(db, incidentId) {
+  if (typeof db?.collection === "function") {
+    return db.collection("incidents").doc(incidentId);
   }
-  return now().getTime() - claimAt < CODE_CLAIM_TTL_MS;
+  return { id: incidentId, path: `incidents/${incidentId}` };
+}
+
+function launchOwnsFixCase(snapshot, fresh) {
+  if (CLAIMED_CODE_PHASES.has(fresh?.phase)) {
+    return true;
+  }
+  const freshAgent = nonEmpty(fresh?.codeAgentId);
+  const freshRun = nonEmpty(fresh?.codeRunId);
+  if (freshAgent && freshAgent !== nonEmpty(snapshot?.codeAgentId)) {
+    return true;
+  }
+  if (freshRun && freshRun !== nonEmpty(snapshot?.codeRunId)) {
+    return true;
+  }
+  return false;
+}
+
+function resolveRunTransaction(db, deps) {
+  return (
+    deps.runTransaction ??
+    (typeof db?.runTransaction === "function" ? (fn) => db.runTransaction(fn) : null)
+  );
+}
+
+async function loadAllowlistedToolOutcomes(db, incidentId) {
+  if (!incidentId || typeof db?.collection !== "function") {
+    return [];
+  }
+  try {
+    let query = db.collection("incidents").doc(incidentId).collection("toolAudit");
+    if (!query || typeof query !== "object") {
+      return [];
+    }
+    if (typeof query.orderBy === "function") {
+      query = query.orderBy("createdAt", "desc");
+    }
+    if (query && typeof query.limit === "function") {
+      query = query.limit(TOOL_AUDIT_READ_LIMIT);
+    }
+    if (!query || typeof query.get !== "function") {
+      return [];
+    }
+    const snap = await query.get();
+    const docs = Array.isArray(snap?.docs) ? snap.docs : [];
+    const rows = docs.map((doc) => (typeof doc?.data === "function" ? doc.data() : null));
+    return toolOutcomesFromAuditRows(rows);
+  } catch {
+    return [];
+  }
+}
+
+async function resolveToolOutcomes(db, incidentId, incident, deps) {
+  if (Array.isArray(deps.toolOutcomes)) {
+    return deps.toolOutcomes;
+  }
+  if (Array.isArray(incident?.toolOutcomes) && incident.toolOutcomes.length > 0) {
+    return incident.toolOutcomes;
+  }
+  return loadAllowlistedToolOutcomes(db, incidentId);
+}
+
+async function persistUnlessLaunchOwns({
+  db,
+  incidentId,
+  phaseState,
+  deps,
+  writeIncident,
+  buildNext,
+}) {
+  const runTransaction = resolveRunTransaction(db, deps);
+  if (typeof runTransaction !== "function") {
+    const stored = buildNext(phaseState);
+    await writeIncident({ fixCase: stored, updatedAt: stored.updatedAt });
+    return { ok: true, stored };
+  }
+  const ref = incidentDocRef(db, incidentId);
+  return runTransaction(async (transaction) => {
+    const snap = await transaction.get(ref);
+    const fresh = snap?.exists ? (snap.data() ?? {}) : {};
+    const current = readFixCase(snap?.exists ? fresh : { fixCase: phaseState });
+    if (launchOwnsFixCase(phaseState, current)) {
+      return { ok: false, phase: current.phase, reason: "already_launched" };
+    }
+    const stored = buildNext(current);
+    await transaction.set(ref, { fixCase: stored, updatedAt: stored.updatedAt }, { merge: true });
+    return { ok: true, stored };
+  });
 }
 
 async function claimFixCaseCodeLaunch(db, incidentId, incident, now, deps) {
-  const runTransaction =
-    deps.runTransaction ??
-    (typeof db?.runTransaction === "function" ? (fn) => db.runTransaction(fn) : null);
+  const runTransaction = resolveRunTransaction(db, deps);
   if (typeof runTransaction !== "function") {
     return { ok: true, fixCase: null };
   }
-  const ref =
-    typeof db?.collection === "function"
-      ? db.collection("incidents").doc(incidentId)
-      : { id: incidentId, path: `incidents/${incidentId}` };
+  const ref = incidentDocRef(db, incidentId);
   return runTransaction(async (transaction) => {
     const snap = await transaction.get(ref);
     const fresh = snap?.exists ? (snap.data() ?? {}) : {};
@@ -117,15 +206,35 @@ async function claimFixCaseCodeLaunch(db, incidentId, incident, now, deps) {
   });
 }
 
-async function blockFixCase({ writeIncident, appendSupportMessage, now, phaseState, code }) {
-  const blocked = transitionFixCase(phaseState, { type: "blocked" });
+async function blockFixCase({
+  db,
+  incidentId,
+  deps,
+  writeIncident,
+  appendSupportMessage,
+  now,
+  phaseState,
+  code,
+}) {
   const updatedAt = now().toISOString();
-  const stored = {
-    ...(blocked.ok ? blocked.next : { ...phaseState, phase: "blocked" }),
-    updatedAt,
-    dedupeResult: { action: "blocked", reason: code },
-  };
-  await writeIncident({ fixCase: stored, updatedAt });
+  const persisted = await persistUnlessLaunchOwns({
+    db,
+    incidentId,
+    phaseState,
+    deps,
+    writeIncident,
+    buildNext: (current) => {
+      const blocked = transitionFixCase(current, { type: "blocked" });
+      return {
+        ...(blocked.ok ? blocked.next : { ...current, phase: "blocked" }),
+        updatedAt,
+        dedupeResult: { action: "blocked", reason: code },
+      };
+    },
+  });
+  if (!persisted.ok) {
+    return { enqueued: false, phase: persisted.phase, reason: persisted.reason };
+  }
   await appendSupportMessage(statusMessage("The durable code fix is blocked.", now));
   return { enqueued: false, phase: "blocked", code };
 }
@@ -182,11 +291,7 @@ export async function maybeEnqueueFixCaseCode(db, incidentId, incident, deps = {
     phaseState = started.next;
   }
 
-  const toolOutcomes = Array.isArray(deps.toolOutcomes)
-    ? deps.toolOutcomes
-    : Array.isArray(incident?.toolOutcomes)
-      ? incident.toolOutcomes
-      : [];
+  const toolOutcomes = await resolveToolOutcomes(db, incidentId, incident, deps);
   const handoff = buildFixCaseHandoff({
     incidentId,
     diagnostics: incident?.diagnostics,
@@ -222,6 +327,9 @@ export async function maybeEnqueueFixCaseCode(db, incidentId, incident, deps = {
   } catch (error) {
     const code = error instanceof Error ? error.message : "fix_case_dedupe_failed";
     return blockFixCase({
+      db,
+      incidentId,
+      deps,
       writeIncident,
       appendSupportMessage,
       now,
@@ -233,15 +341,27 @@ export async function maybeEnqueueFixCaseCode(db, incidentId, incident, deps = {
   const updatedAt = now().toISOString();
 
   if (decision?.action === "skip_already_fixed") {
-    const next = transitionFixCase(phaseState, { type: "already_fixed" });
-    const stored = {
-      ...(next.ok ? next.next : { ...phaseState, phase: "already_fixed" }),
-      phase: "already_fixed",
-      prUrl: decision.prUrl ?? phaseState.prUrl ?? null,
-      dedupeResult: decision,
-      updatedAt,
-    };
-    await writeIncident({ fixCase: stored, updatedAt });
+    const persisted = await persistUnlessLaunchOwns({
+      db,
+      incidentId,
+      phaseState,
+      deps,
+      writeIncident,
+      buildNext: (current) => {
+        const next = transitionFixCase(current, { type: "already_fixed" });
+        return {
+          ...(next.ok ? next.next : { ...current, phase: "already_fixed" }),
+          phase: "already_fixed",
+          prUrl: decision.prUrl ?? current.prUrl ?? null,
+          dedupeResult: decision,
+          updatedAt,
+        };
+      },
+    });
+    if (!persisted.ok) {
+      return { enqueued: false, phase: persisted.phase, reason: persisted.reason };
+    }
+    const stored = persisted.stored;
     const pr = stored.prUrl ? ` ${stored.prUrl}` : "";
     await appendSupportMessage(
       statusMessage(`A fix for this incident is already merged.${pr}`, now),
@@ -250,14 +370,26 @@ export async function maybeEnqueueFixCaseCode(db, incidentId, incident, deps = {
   }
 
   if (decision?.action === "skip_in_flight") {
-    const next = transitionFixCase(phaseState, { type: "code_pr_recorded" });
-    const stored = {
-      ...(next.ok ? next.next : { ...phaseState, phase: "code_pr_open" }),
-      prUrl: decision.prUrl ?? phaseState.prUrl ?? null,
-      dedupeResult: decision,
-      updatedAt,
-    };
-    await writeIncident({ fixCase: stored, updatedAt });
+    const persisted = await persistUnlessLaunchOwns({
+      db,
+      incidentId,
+      phaseState,
+      deps,
+      writeIncident,
+      buildNext: (current) => {
+        const next = transitionFixCase(current, { type: "code_pr_recorded" });
+        return {
+          ...(next.ok ? next.next : { ...current, phase: "code_pr_open" }),
+          prUrl: decision.prUrl ?? current.prUrl ?? null,
+          dedupeResult: decision,
+          updatedAt,
+        };
+      },
+    });
+    if (!persisted.ok) {
+      return { enqueued: false, phase: persisted.phase, reason: persisted.reason };
+    }
+    const stored = persisted.stored;
     const pr = stored.prUrl ? ` ${stored.prUrl}` : "";
     await appendSupportMessage(
       statusMessage(`A fix for this incident is already in progress.${pr}`, now),
@@ -286,6 +418,9 @@ export async function maybeEnqueueFixCaseCode(db, incidentId, incident, deps = {
   } catch (error) {
     const code = error instanceof Error ? error.message : "CURSOR_HOTFIX_FAILED";
     return blockFixCase({
+      db,
+      incidentId,
+      deps,
       writeIncident,
       appendSupportMessage,
       now,
@@ -297,6 +432,9 @@ export async function maybeEnqueueFixCaseCode(db, incidentId, incident, deps = {
   const runId = nonEmpty(launched?.runId);
   if (!runId) {
     return blockFixCase({
+      db,
+      incidentId,
+      deps,
       writeIncident,
       appendSupportMessage,
       now,
