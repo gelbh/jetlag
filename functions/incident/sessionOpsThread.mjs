@@ -17,10 +17,11 @@ export async function appendSupportThreadMessage(
   message,
   generateId = () => randomUUID(),
 ) {
-  const messageId = generateId();
+  const providedId = typeof message?.id === "string" ? message.id.trim() : "";
+  const messageId = providedId || generateId();
   const payload = {
-    id: messageId,
     ...message,
+    id: messageId,
   };
 
   const threadRef = db
