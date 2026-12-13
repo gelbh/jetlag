@@ -96,6 +96,32 @@ const CENTRAL_PARIS = {
   ],
 };
 
+const MARNE_LA_VALLEE_PLAY = {
+  type: "Polygon" as const,
+  coordinates: [
+    [
+      [2.76, 48.85],
+      [2.8, 48.85],
+      [2.8, 48.88],
+      [2.76, 48.88],
+      [2.76, 48.85],
+    ],
+  ],
+};
+
+const SAINT_GERMAIN_PLAY = {
+  type: "Polygon" as const,
+  coordinates: [
+    [
+      [2.05, 48.88],
+      [2.1, 48.88],
+      [2.1, 48.91],
+      [2.05, 48.91],
+      [2.05, 48.88],
+    ],
+  ],
+};
+
 describe("production GTFS bundles", () => {
   it("manifest lists every shipped metro with a resolvable bundlePath", () => {
     const manifest = loadManifest();
@@ -208,6 +234,14 @@ describe("production GTFS bundles", () => {
 
     const stops = filterGtfsStopsForGameArea(bundle!, CENTRAL_PARIS);
     expect(stops.length).toBeGreaterThan(20);
+  });
+
+  it("Paris IDF suburb play areas retain metro or rail stops after clip", () => {
+    const bundle = loadProductionBundle("paris");
+    expect(bundle).not.toBeNull();
+    expect(bundle!.routes.every((r) => r.mode === "metro" || r.mode === "rail")).toBe(true);
+    expect(filterGtfsStopsForGameArea(bundle!, MARNE_LA_VALLEE_PLAY).length).toBeGreaterThan(0);
+    expect(filterGtfsStopsForGameArea(bundle!, SAINT_GERMAIN_PLAY).length).toBeGreaterThan(0);
   });
 
   it("lists southampton in the production GTFS manifest and bundle loads", async () => {
