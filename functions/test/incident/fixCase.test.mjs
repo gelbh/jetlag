@@ -30,3 +30,12 @@ test("force_code from deduping stays deduping", () => {
   assert.equal(result.next.phase, "deduping");
   assert.equal(result.next.codeClaimToken, "claim-1");
 });
+
+test("force_code from live_running goes to deduping", () => {
+  const result = transitionFixCase(
+    { phase: "live_running", codeAgentId: "bc-dead", blockReason: "code_run_error" },
+    { type: "force_code" },
+  );
+  assert.equal(result.ok, true);
+  assert.equal(result.next.phase, "deduping");
+});

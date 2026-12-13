@@ -1021,3 +1021,44 @@ test("forceCode relaunches when live_done still has a terminal code agent id", a
   assert.equal(result.enqueued, true);
   assert.equal(result.runId, "run-relaunch");
 });
+
+test("forceCode relaunches when live_running still has a terminal code agent id", async () => {
+  let launches = 0;
+  const fixCase = {
+    phase: "live_running",
+    pendingDurable: true,
+    codeAgentId: "bc-dead",
+    codeRunId: "run-dead",
+    blockReason: "code_run_error",
+  };
+  const result = await maybeEnqueueFixCaseCode(
+    {},
+    "inc-1",
+    {
+      triage: { outcome: "agent", reason: "clear_bug" },
+      fixCase,
+    },
+    {
+      forceCode: true,
+      now: () => new Date("2026-12-12T21:00:00.000Z"),
+      dedupe: async () => ({ action: "launch", reason: "none" }),
+      runTransaction: async (fn) =>
+        fn({
+          get: async () => ({
+            exists: true,
+            data: () => ({ fixCase }),
+          }),
+          set: () => {},
+        }),
+      launchCode: async () => {
+        launches += 1;
+        return { agentId: "bc-live-run", runId: "run-live-run" };
+      },
+      writeIncident: async () => {},
+      appendSupportMessage: async () => ({ messageId: "m-force-live-run" }),
+    },
+  );
+  assert.equal(launches, 1);
+  assert.equal(result.enqueued, true);
+  assert.equal(result.runId, "run-live-run");
+});

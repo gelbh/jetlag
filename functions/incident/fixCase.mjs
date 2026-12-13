@@ -67,6 +67,7 @@ const TRANSITIONS = Object.freeze({
   }),
   force_code: Object.freeze({
     idle: "deduping",
+    live_running: "deduping",
     live_done: "deduping",
     blocked: "deduping",
     already_fixed: "deduping",
