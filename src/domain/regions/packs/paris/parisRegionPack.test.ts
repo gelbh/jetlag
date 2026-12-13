@@ -33,9 +33,11 @@ describe("paris region pack wiring", () => {
     const config = getRegionPackConfig("paris");
     expect(config?.geoAssets.primary).toBe("/geo/paris/arrondissements.geojson");
     const raw = readFileSync("public/geo/paris/arrondissements.geojson", "utf8");
-    const gj = JSON.parse(raw);
+    const gj = JSON.parse(raw) as {
+      features: Array<{ properties: { arrondissementId: string } }>;
+    };
     expect(gj.features).toHaveLength(20);
-    const ids = new Set(gj.features.map((f) => f.properties.arrondissementId));
+    const ids = new Set(gj.features.map((feature) => feature.properties.arrondissementId));
     expect(ids.size).toBe(20);
     expect(ids).toEqual(new Set(Array.from({ length: 20 }, (_, index) => String(index + 1))));
   });
