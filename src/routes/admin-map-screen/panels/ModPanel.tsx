@@ -40,7 +40,8 @@ export function ModPanel({
   onModerationAction,
   moderationReceipt = null,
 }: ModPanelProps) {
-  const [receipt, setReceipt] = useState<string | null>(null);
+  const [receipt, setReceipt] = useState<ModerationReceiptPulse | null>(null);
+  const bumpReceipt = (text: string) => setReceipt({ text, key: Date.now() });
 
   const confirmedHide = useMemo(() => {
     const zone = hidingZones.find((entry) => entry.status === "confirmed");
@@ -55,7 +56,7 @@ export function ModPanel({
 
   useEffect(() => {
     if (!moderationReceipt) return;
-    setReceipt(moderationReceipt.text);
+    setReceipt(moderationReceipt);
   }, [moderationReceipt]);
 
   useEffect(() => {
@@ -80,7 +81,7 @@ export function ModPanel({
             paddingBlock: 4,
           }}
         >
-          Done: {receipt}
+          Done: {receipt.text}
         </Text>
       ) : null}
       <Paper withBorder p="sm" radius="sm" style={{ borderColor: "var(--color-rule)" }}>
@@ -91,7 +92,7 @@ export function ModPanel({
           pendingOp={pendingBoardOp}
           onPreview={onBoardPreview}
           onClearPreview={onClearBoardPreview}
-          onExecuted={setReceipt}
+          onExecuted={bumpReceipt}
         />
       </Paper>
       <Divider />
@@ -100,7 +101,7 @@ export function ModPanel({
           sessionId={sessionId}
           draft={noticeDraft}
           onDraftChange={onNoticeDraftChange}
-          onSent={setReceipt}
+          onSent={bumpReceipt}
         />
       </Paper>
       <Divider />

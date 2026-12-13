@@ -201,4 +201,51 @@ describe("ModPanel", () => {
     });
     await waitFor(() => expect(screen.queryByTestId("mod-receipt")).not.toBeInTheDocument());
   });
+
+  it("restarts the receipt timer when the same summary pulses again", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const { rerender } = renderWithAppUi(
+      <ModPanel
+        sessionId="session-1"
+        liveAnnotations={[]}
+        hidingZones={[]}
+        pendingBoardOp={null}
+        onBoardPreview={vi.fn()}
+        onClearBoardPreview={vi.fn()}
+        noticeDraft={null}
+        onNoticeDraftChange={vi.fn()}
+        moderationBusy={false}
+        onModerationAction={vi.fn()}
+        moderationReceipt={{ text: "moderate · resetBoard", key: 1 }}
+      />,
+    );
+    expect(await screen.findByTestId("mod-receipt")).toBeInTheDocument();
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(5000);
+    });
+    rerender(
+      <ModPanel
+        sessionId="session-1"
+        liveAnnotations={[]}
+        hidingZones={[]}
+        pendingBoardOp={null}
+        onBoardPreview={vi.fn()}
+        onClearBoardPreview={vi.fn()}
+        noticeDraft={null}
+        onNoticeDraftChange={vi.fn()}
+        moderationBusy={false}
+        onModerationAction={vi.fn()}
+        moderationReceipt={{ text: "moderate · resetBoard", key: 2 }}
+      />,
+    );
+    expect(screen.getByTestId("mod-receipt")).toBeInTheDocument();
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(5000);
+    });
+    expect(screen.getByTestId("mod-receipt")).toBeInTheDocument();
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(3000);
+    });
+    await waitFor(() => expect(screen.queryByTestId("mod-receipt")).not.toBeInTheDocument());
+  });
 });
