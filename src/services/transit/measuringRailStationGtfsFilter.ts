@@ -6,8 +6,8 @@ import {
 
 const RAILISH_MODE_SET = new Set<TransitRouteMode>(["rail", "metro", "tram", "funicular"]);
 
-const MEASURING_RAIL_STATION_MODES: readonly TransitRouteMode[] = TRANSIT_ROUTE_MODES.filter((mode) =>
-  RAILISH_MODE_SET.has(mode),
+const MEASURING_RAIL_STATION_MODES: readonly TransitRouteMode[] = TRANSIT_ROUTE_MODES.filter(
+  (mode) => RAILISH_MODE_SET.has(mode),
 );
 
 export function measuringRailStationGtfsFilter(
