@@ -442,7 +442,10 @@ test("second poll of a blocked CODE failure does not append another support mess
   assert.equal(messages.length, 1);
   assert.equal(second.handled, false);
   assert.equal(messages.length, 1);
-  assert.equal(writes.length, 1);
+  assert.equal(writes.length, 2);
+  assert.equal(writes[0].fixCase.hasPendingEffects, true);
+  assert.equal(writes[1].fixCase.hasPendingEffects, false);
+  assert.equal(writes[1].fixCase.phase, "blocked");
 });
 
 test("second poll of a stale blocked CODE run does not append another support message", async () => {
@@ -480,7 +483,10 @@ test("second poll of a stale blocked CODE run does not append another support me
   assert.equal(writes[0].fixCase.codeAgentId, "bc-code");
   assert.equal(writes[0].fixCase.codeRunId, "run-9");
   assert.equal(messages.length, 1);
-  assert.equal(writes.length, 1);
+  assert.equal(writes.length, 2);
+  assert.equal(writes[0].fixCase.hasPendingEffects, true);
+  assert.equal(writes[1].fixCase.hasPendingEffects, false);
+  assert.equal(writes[1].fixCase.blockReason, "code_run_stale");
 });
 
 test("live poll failure still polls CODE runs", async () => {

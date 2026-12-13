@@ -1,6 +1,12 @@
 import { stopCursorCloudAgent } from "./cursorCloudAgentStop.mjs";
 import { fixCaseCodeHistoryIsTerminal, readFixCase, transitionFixCase } from "./fixCase.mjs";
 import { extractCursorBranchPrUrl } from "./fixCaseDedupe.mjs";
+import {
+  attachSupportNotice,
+  deliverAttachedSupportNotice,
+  relayPendingSupportEffects,
+  supportNoticeId,
+} from "./fixCasePendingEffects.mjs";
 import { getSessionOpsRun } from "./sessionOpsCursorAgent.mjs";
 import { isSessionOpsRunTerminal, pollSessionOpsRuns } from "./sessionOpsRunPoller.mjs";
 import { appendSupportThreadMessage } from "./sessionOpsThread.mjs";
@@ -32,16 +38,6 @@ function readCodePrUrl(snapshot) {
     }
   }
   return null;
-}
-
-function statusMessage(text, now) {
-  return {
-    sender: "system",
-    kind: "status",
-    visibility: "support",
-    text,
-    createdAt: now().toISOString(),
-  };
 }
 
 function sameBlockedCodeOutcome(fixCase, reason, runId) {
@@ -260,6 +256,7 @@ async function writeBlockedCodeRun({
     return { handled: false, phase: "blocked", reason: "already_blocked" };
   }
   const updatedAt = now().toISOString();
+  const noticeId = supportNoticeId(deps.generateId);
   const committed = await commitFixCaseCodeOutcome({
     db,
     incidentId,
@@ -274,18 +271,33 @@ async function writeBlockedCodeRun({
         return null;
       }
       const blocked = transitionFixCase(current, { type: "blocked" });
-      return {
+      const next = {
         ...(blocked.ok ? blocked.next : { ...current, phase: "blocked" }),
         blockReason: reason,
         updatedAt,
       };
+      return attachSupportNotice(next, { id: noticeId, text, runId, kind: "status" }).fixCase;
     },
   });
   if (!committed.ok) {
     return { handled: false, reason: committed.reason ?? "stale_run" };
   }
-  await appendSupportMessage(statusMessage(text, now));
+  await deliverAttachedSupportNotice({
+    db,
+    incidentId,
+    deps,
+    effect: noticeOn(committed.stored, noticeId),
+    fixCase: committed.stored,
+    appendSupportMessage,
+    writeIncident,
+    now,
+  });
   return { handled: true, phase: "blocked", reason };
+}
+
+function noticeOn(fixCase, noticeId) {
+  const effects = Array.isArray(fixCase?.pendingEffects) ? fixCase.pendingEffects : [];
+  return effects.find((item) => item?.id === noticeId);
 }
 
 /**
@@ -371,21 +383,33 @@ export async function finalizeFixCaseCodeRunIfReady(db, incidentId, incident, de
   const prUrl = readCodePrUrl(snapshot);
   if (status === "FINISHED" && prUrl) {
     const updatedAt = now().toISOString();
+    const noticeId = supportNoticeId(deps.generateId);
+    const text = `A pull request is open for this fix: ${prUrl}`;
     const committed = await commitFixCaseCodeOutcome({
       ...outcomeBase,
       buildNext: (current) => {
         const next = transitionFixCase(current, { type: "code_pr_recorded" });
-        return {
+        const stored = {
           ...(next.ok ? next.next : { ...current, phase: "code_pr_open" }),
           prUrl,
           updatedAt,
         };
+        return attachSupportNotice(stored, { id: noticeId, text, kind: "status" }).fixCase;
       },
     });
     if (!committed.ok) {
       return { handled: false, reason: committed.reason ?? "stale_run" };
     }
-    await appendSupportMessage(statusMessage(`A pull request is open for this fix: ${prUrl}`, now));
+    await deliverAttachedSupportNotice({
+      db,
+      incidentId,
+      deps,
+      effect: noticeOn(committed.stored, noticeId),
+      fixCase: committed.stored,
+      appendSupportMessage,
+      writeIncident,
+      now,
+    });
     return { handled: true, phase: "code_pr_open", prUrl };
   }
 
@@ -432,6 +456,29 @@ async function listDefaultCodePollIncidents(db) {
     }
   }
   return rows;
+}
+
+export async function listPendingEffectIncidents(db) {
+  if (typeof db?.collection !== "function") {
+    return [];
+  }
+  const collection = db.collection("incidents");
+  if (!collection || typeof collection.where !== "function") {
+    return [];
+  }
+  let query = collection.where("fixCase.hasPendingEffects", "==", true);
+  if (query && typeof query.limit === "function") {
+    query = query.limit(50);
+  }
+  if (!query || typeof query.get !== "function") {
+    return [];
+  }
+  const snap = await query.get();
+  const docs = Array.isArray(snap?.docs) ? snap.docs : [];
+  return docs.map((doc) => ({
+    id: doc.id,
+    data: typeof doc.data === "function" ? (doc.data() ?? {}) : {},
+  }));
 }
 
 export async function listOrphanReconcileIncidents(db) {
@@ -573,6 +620,33 @@ export async function reconcileOrphanFixCaseCode(db, incidentId, incident, deps 
   return { action: "reattach", phase: "code_running" };
 }
 
+async function relayListedPendingEffects(db, deps) {
+  const list = deps.listPendingEffectIncidents ?? (() => listPendingEffectIncidents(db));
+  let rows = [];
+  try {
+    rows = await list();
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : String(error);
+    console.warn("[fixCaseCodePoller] pending effect list failed:", detail);
+    return [];
+  }
+  const results = [];
+  for (const entry of rows) {
+    try {
+      const result = await relayPendingSupportEffects(db, entry.id, entry.data, deps);
+      results.push({ incidentId: entry.id, ...result });
+    } catch (error) {
+      results.push({
+        incidentId: entry.id,
+        relayed: 0,
+        reason: "error",
+        error: error instanceof Error ? error.message : String(error),
+      });
+    }
+  }
+  return results;
+}
+
 export async function pollSessionOpsAndFixCaseCode(db, deps = {}) {
   try {
     await pollSessionOpsRuns(db, deps);
@@ -580,7 +654,16 @@ export async function pollSessionOpsAndFixCaseCode(db, deps = {}) {
     const detail = error instanceof Error ? error.message : String(error);
     console.warn("[pollSessionOpsAgentRuns] live poll failed:", detail);
   }
-  return pollFixCaseCodeRuns(db, deps);
+  /** @type {Array<object>} */
+  let codeResults = [];
+  try {
+    codeResults = await pollFixCaseCodeRuns(db, deps);
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : String(error);
+    console.warn("[fixCaseCodePoller] code poll failed:", detail);
+  }
+  const noticeResults = await relayListedPendingEffects(db, deps);
+  return [...codeResults, ...noticeResults];
 }
 
 /**

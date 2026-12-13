@@ -62,6 +62,44 @@ test("readFixCase normalizes orphan reconcile fields", () => {
   assert.equal("orphanCodeRunId" in untouched, false);
 });
 
+test("readFixCase normalizes pending support effects", () => {
+  const fixCase = readFixCase({
+    fixCase: {
+      phase: "code_pr_open",
+      hasPendingEffects: true,
+      pendingEffects: [
+        {
+          id: " fx-1 ",
+          type: "support_notice",
+          kind: "status",
+          text: "A pull request is open",
+          runId: " run-1 ",
+        },
+      ],
+    },
+  });
+  assert.equal(fixCase.hasPendingEffects, true);
+  assert.equal(fixCase.pendingEffects.length, 1);
+  assert.equal(fixCase.pendingEffects[0].id, "fx-1");
+  assert.equal(fixCase.pendingEffects[0].runId, "run-1");
+  assert.equal(fixCase.pendingEffects[0].text, "A pull request is open");
+  assert.equal(fixCase.pendingEffects[0].type, "support_notice");
+
+  const junk = readFixCase({
+    fixCase: {
+      phase: "blocked",
+      hasPendingEffects: "yes",
+      pendingEffects: [{ id: " ", text: "drop" }, "nope"],
+    },
+  });
+  assert.equal(junk.hasPendingEffects, false);
+  assert.deepEqual(junk.pendingEffects, []);
+
+  const untouched = readFixCase({ fixCase: { phase: "live_done" } });
+  assert.equal("hasPendingEffects" in untouched, false);
+  assert.equal("pendingEffects" in untouched, false);
+});
+
 test("force_code from live_running goes to deduping", () => {
   const result = transitionFixCase(
     { phase: "live_running", codeAgentId: "bc-dead", blockReason: "code_run_error" },

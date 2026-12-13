@@ -9,6 +9,11 @@ import {
 import { launchFixCaseCode } from "./fixCaseCodeLaunch.mjs";
 import { dedupeFixCaseCode, findGithubMergedOrOpenFix } from "./fixCaseDedupe.mjs";
 import { buildFixCaseHandoff, toolOutcomesFromAuditRows } from "./fixCaseHandoff.mjs";
+import {
+  attachSupportNotice,
+  deliverAttachedSupportNotice,
+  supportNoticeId,
+} from "./fixCasePendingEffects.mjs";
 import { appendSupportThreadMessage } from "./sessionOpsThread.mjs";
 
 const QUIET_TERMINAL = new Set(["code_running", "code_pr_open", "already_fixed", "closed"]);
@@ -51,16 +56,6 @@ function restoredCodePhase(fixCase) {
     return "code_running";
   }
   return "";
-}
-
-function statusMessage(text, now) {
-  return {
-    sender: "system",
-    kind: "status",
-    visibility: "support",
-    text,
-    createdAt: now().toISOString(),
-  };
 }
 
 function dedupingClaimIsCurrent(current, now) {
@@ -225,6 +220,8 @@ async function blockFixCase({
   code,
 }) {
   const updatedAt = now().toISOString();
+  const noticeId = supportNoticeId(deps.generateId);
+  const text = "The durable code fix is blocked.";
   const persisted = await persistUnlessLaunchOwns({
     db,
     incidentId,
@@ -233,18 +230,33 @@ async function blockFixCase({
     writeIncident,
     buildNext: (current) => {
       const blocked = transitionFixCase(current, { type: "blocked" });
-      return {
+      const next = {
         ...(blocked.ok ? blocked.next : { ...current, phase: "blocked" }),
         updatedAt,
         dedupeResult: { action: "blocked", reason: code },
       };
+      return attachSupportNotice(next, { id: noticeId, text, kind: "status" }).fixCase;
     },
   });
   if (!persisted.ok) {
     return { enqueued: false, phase: persisted.phase, reason: persisted.reason };
   }
-  await appendSupportMessage(statusMessage("The durable code fix is blocked.", now));
+  await deliverAttachedSupportNotice({
+    db,
+    incidentId,
+    deps,
+    effect: noticeOn(persisted.stored, noticeId),
+    fixCase: persisted.stored,
+    appendSupportMessage,
+    writeIncident,
+    now,
+  });
   return { enqueued: false, phase: "blocked", code };
+}
+
+function noticeOn(fixCase, noticeId) {
+  const effects = Array.isArray(fixCase?.pendingEffects) ? fixCase.pendingEffects : [];
+  return effects.find((item) => item?.id === noticeId);
 }
 
 export async function maybeEnqueueFixCaseCode(db, incidentId, incident, deps = {}) {
@@ -352,6 +364,7 @@ export async function maybeEnqueueFixCaseCode(db, incidentId, incident, deps = {
   const updatedAt = now().toISOString();
 
   if (decision?.action === "skip_already_fixed") {
+    const noticeId = supportNoticeId(deps.generateId);
     const persisted = await persistUnlessLaunchOwns({
       db,
       incidentId,
@@ -360,27 +373,41 @@ export async function maybeEnqueueFixCaseCode(db, incidentId, incident, deps = {
       writeIncident,
       buildNext: (current) => {
         const next = transitionFixCase(current, { type: "already_fixed" });
-        return {
+        const prUrl = decision.prUrl ?? current.prUrl ?? null;
+        const pr = prUrl ? ` ${prUrl}` : "";
+        const stored = {
           ...(next.ok ? next.next : { ...current, phase: "already_fixed" }),
           phase: "already_fixed",
-          prUrl: decision.prUrl ?? current.prUrl ?? null,
+          prUrl,
           dedupeResult: decision,
           updatedAt,
         };
+        return attachSupportNotice(stored, {
+          id: noticeId,
+          text: `A fix for this incident is already merged.${pr}`,
+          kind: "status",
+        }).fixCase;
       },
     });
     if (!persisted.ok) {
       return { enqueued: false, phase: persisted.phase, reason: persisted.reason };
     }
     const stored = persisted.stored;
-    const pr = stored.prUrl ? ` ${stored.prUrl}` : "";
-    await appendSupportMessage(
-      statusMessage(`A fix for this incident is already merged.${pr}`, now),
-    );
+    await deliverAttachedSupportNotice({
+      db,
+      incidentId,
+      deps,
+      effect: noticeOn(stored, noticeId),
+      fixCase: stored,
+      appendSupportMessage,
+      writeIncident,
+      now,
+    });
     return { enqueued: false, phase: "already_fixed", prUrl: stored.prUrl ?? null };
   }
 
   if (decision?.action === "skip_in_flight") {
+    const noticeId = supportNoticeId(deps.generateId);
     const persisted = await persistUnlessLaunchOwns({
       db,
       incidentId,
@@ -389,22 +416,35 @@ export async function maybeEnqueueFixCaseCode(db, incidentId, incident, deps = {
       writeIncident,
       buildNext: (current) => {
         const next = transitionFixCase(current, { type: "code_pr_recorded" });
-        return {
+        const prUrl = decision.prUrl ?? current.prUrl ?? null;
+        const pr = prUrl ? ` ${prUrl}` : "";
+        const stored = {
           ...(next.ok ? next.next : { ...current, phase: "code_pr_open" }),
-          prUrl: decision.prUrl ?? current.prUrl ?? null,
+          prUrl,
           dedupeResult: decision,
           updatedAt,
         };
+        return attachSupportNotice(stored, {
+          id: noticeId,
+          text: `A fix for this incident is already in progress.${pr}`,
+          kind: "status",
+        }).fixCase;
       },
     });
     if (!persisted.ok) {
       return { enqueued: false, phase: persisted.phase, reason: persisted.reason };
     }
     const stored = persisted.stored;
-    const pr = stored.prUrl ? ` ${stored.prUrl}` : "";
-    await appendSupportMessage(
-      statusMessage(`A fix for this incident is already in progress.${pr}`, now),
-    );
+    await deliverAttachedSupportNotice({
+      db,
+      incidentId,
+      deps,
+      effect: noticeOn(stored, noticeId),
+      fixCase: stored,
+      appendSupportMessage,
+      writeIncident,
+      now,
+    });
     return { enqueued: false, phase: stored.phase, prUrl: stored.prUrl ?? null };
   }
 
@@ -454,42 +494,75 @@ export async function maybeEnqueueFixCaseCode(db, incidentId, incident, deps = {
     });
   }
 
-  const started = transitionFixCase(phaseState, { type: "code_started" });
   const agentId = nonEmpty(launched?.agentId) || null;
-  const stored = {
-    ...(started.ok ? started.next : { ...phaseState, phase: "code_running" }),
-    codeAgentId: agentId,
-    codeRunId: runId,
-    codeClaimToken: null,
-    needsOrphanReconcile: false,
-    orphanCodeAgentId: null,
-    orphanCodeRunId: null,
-    dedupeResult: decision ?? { action: "launch" },
-    updatedAt,
+  const noticeId = supportNoticeId(deps.generateId);
+  const runningText = "A durable code fix is running.";
+  const buildRunning = (base) => {
+    const started = transitionFixCase(base, { type: "code_started" });
+    return attachSupportNotice(
+      {
+        ...(started.ok ? started.next : { ...base, phase: "code_running" }),
+        codeAgentId: agentId,
+        codeRunId: runId,
+        codeClaimToken: null,
+        needsOrphanReconcile: false,
+        orphanCodeAgentId: null,
+        orphanCodeRunId: null,
+        dedupeResult: decision ?? { action: "launch" },
+        updatedAt,
+      },
+      { id: noticeId, text: runningText, runId, kind: "status" },
+      deps.generateId,
+      now,
+    );
   };
-  const codeRunningPatch = {
-    fixCase: stored,
-    agent: {
-      status: "launched",
-      cursorAgentId: agentId,
-      cursorAgentUrl: launched?.agentUrl ?? null,
-      cursorRunId: runId,
-      launchedAt: updatedAt,
-      source: "fix_case",
-    },
-    updatedAt,
+  const agentPatch = {
+    status: "launched",
+    cursorAgentId: agentId,
+    cursorAgentUrl: launched?.agentUrl ?? null,
+    cursorRunId: runId,
+    launchedAt: updatedAt,
+    source: "fix_case",
   };
+  let stored = null;
+  let runningNotice = null;
   let wroteCodeRunning = false;
+  const runTransaction = resolveRunTransaction(db, deps);
   for (let attempt = 0; attempt < 3; attempt += 1) {
     try {
-      await writeIncident(codeRunningPatch);
+      if (typeof runTransaction === "function") {
+        const ref = incidentDocRef(db, incidentId);
+        const committed = await runTransaction(async (transaction) => {
+          const snap = await transaction.get(ref);
+          const fresh = snap?.exists ? (snap.data() ?? {}) : {};
+          const current = readFixCase(snap?.exists ? fresh : { fixCase: phaseState });
+          const attached = buildRunning(current);
+          await transaction.set(
+            ref,
+            { fixCase: attached.fixCase, agent: agentPatch, updatedAt },
+            { merge: true },
+          );
+          return attached;
+        });
+        stored = committed.fixCase;
+        runningNotice = committed.effect;
+      } else {
+        const attached = buildRunning(phaseState);
+        stored = attached.fixCase;
+        runningNotice = attached.effect;
+        await writeIncident({
+          fixCase: stored,
+          agent: agentPatch,
+          updatedAt,
+        });
+      }
       wroteCodeRunning = true;
       break;
     } catch {
       wroteCodeRunning = false;
     }
   }
-  if (!wroteCodeRunning) {
+  if (!wroteCodeRunning || !stored || !runningNotice) {
     return compensateOrphanCodeLaunch({
       incidentId,
       phaseState,
@@ -500,12 +573,16 @@ export async function maybeEnqueueFixCaseCode(db, incidentId, incident, deps = {
       writeIncident,
     });
   }
-  try {
-    await appendSupportMessage(statusMessage("A durable code fix is running.", now));
-  } catch (error) {
-    const detail = error instanceof Error ? error.message : String(error);
-    console.warn("[fixCaseOrchestrator] code_running status append failed:", detail);
-  }
+  await deliverAttachedSupportNotice({
+    db,
+    incidentId,
+    deps,
+    effect: runningNotice,
+    fixCase: stored,
+    appendSupportMessage,
+    writeIncident,
+    now,
+  });
   return {
     enqueued: true,
     phase: "code_running",

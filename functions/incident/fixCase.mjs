@@ -113,6 +113,38 @@ function normalizedOrphanId(value) {
   return typeof value === "string" && value.trim() ? value.trim() : null;
 }
 
+function normalizePendingEffects(value) {
+  if (!Array.isArray(value)) {
+    return [];
+  }
+  const effects = [];
+  for (const item of value) {
+    if (!item || typeof item !== "object" || Array.isArray(item)) {
+      continue;
+    }
+    const id = typeof item.id === "string" ? item.id.trim() : "";
+    const text = typeof item.text === "string" ? item.text : "";
+    if (!id || !text) {
+      continue;
+    }
+    const effect = { id, text };
+    if (typeof item.type === "string" && item.type.trim()) {
+      effect.type = item.type.trim();
+    }
+    if (typeof item.kind === "string" && item.kind.trim()) {
+      effect.kind = item.kind.trim();
+    }
+    if (typeof item.runId === "string" && item.runId.trim()) {
+      effect.runId = item.runId.trim();
+    }
+    if (typeof item.createdAt === "string" && item.createdAt.trim()) {
+      effect.createdAt = item.createdAt.trim();
+    }
+    effects.push(effect);
+  }
+  return effects;
+}
+
 export function readFixCase(incident) {
   const raw = incident?.fixCase;
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
@@ -128,6 +160,10 @@ export function readFixCase(incident) {
   }
   if ("orphanCodeRunId" in raw) {
     fixCase.orphanCodeRunId = normalizedOrphanId(raw.orphanCodeRunId);
+  }
+  if ("pendingEffects" in raw || "hasPendingEffects" in raw) {
+    fixCase.pendingEffects = normalizePendingEffects(raw.pendingEffects);
+    fixCase.hasPendingEffects = fixCase.pendingEffects.length > 0;
   }
   return fixCase;
 }
