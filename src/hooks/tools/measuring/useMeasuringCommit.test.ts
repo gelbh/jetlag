@@ -1,8 +1,10 @@
 import { act, renderHook } from "@testing-library/react";
 import type { Feature, Polygon } from "geojson";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { MeasuringPlace } from "@/domain/geo/types";
 import * as measuringGeometryBudgets from "@/domain/geometry/measuring/measuringGeometryBudgets";
 import { MEASURING_PERSIST_OVER_BUDGET_MESSAGE } from "@/domain/geometry/measuring/measuringGeometryBudgets";
+import { MEASURING_ALL_PLACES_SOFT_CAP } from "@/domain/geometry/measuring/measuringPlaceBudget";
 import { describeCastleSiegeOracleCommit } from "../castleSiegeOracleCommit.testHarness";
 import { useMeasuringCommit } from "./useMeasuringCommit";
 import type { MeasuringDraftState } from "./useMeasuringDraftState";
@@ -143,7 +145,77 @@ describe("useMeasuringCommit solo persist-or-defer", () => {
 
     slimSpy.mockRestore();
   });
+
+  it("builds regions and places JSON with at most the soft-cap places", async () => {
+    const places = gridPlaces(2000);
+    const createAnnotation = vi.fn(async (annotation) => ({
+      ...annotation,
+      id: "ann-1",
+      sessionId: "s1",
+      status: "active" as const,
+    }));
+    const draft = draftStub({
+      usesAllPlacesInArea: true,
+      measuringPlaces: places,
+      measuringLocationCategory: "rail_station",
+      measuringTargetPlaceName: "rail stations",
+      measureFromKind: "rail_station",
+    });
+    const regionInput = {
+      ...measuringPreviews().measuringRegionInput,
+      usesAllPlacesInArea: true,
+      measuringPlaces: places,
+      measuringLocationCategory: "rail_station",
+    };
+    const previews = {
+      resolvedCoastSegments: [],
+      measuringRegionInput: regionInput,
+    } as unknown as MeasuringPreviews;
+
+    const { result } = renderHook(() =>
+      useMeasuringCommit({
+        annotations: [],
+        pendingQuestions: [],
+        createAnnotation,
+        awaitHiderAnswer: false,
+        finishPlacement: vi.fn(),
+        canSubmitQuestion: true,
+        draft,
+        previews,
+      }),
+    );
+
+    await act(async () => {
+      await result.current.performCommit();
+    });
+
+    expect(buildMeasuringRegions).toHaveBeenCalled();
+    const geometryInput = buildMeasuringRegions.mock.calls.at(-1)?.[0] as {
+      measuringPlaces: MeasuringPlace[];
+    };
+    expect(geometryInput.measuringPlaces.length).toBeLessThanOrEqual(MEASURING_ALL_PLACES_SOFT_CAP);
+    expect(geometryInput.measuringPlaces.length).toBeGreaterThan(1);
+
+    expect(createAnnotation).toHaveBeenCalledTimes(1);
+    const created = createAnnotation.mock.calls[0]![0];
+    const stored = JSON.parse(created.metadata.measuringPlacesJson as string) as unknown[];
+    expect(stored.length).toBeLessThanOrEqual(MEASURING_ALL_PLACES_SOFT_CAP);
+    expect(stored.length).toBeGreaterThan(1);
+  });
 });
+
+function gridPlaces(count: number): MeasuringPlace[] {
+  const side = Math.ceil(Math.sqrt(count));
+  return Array.from({ length: count }, (_, index) => {
+    const row = Math.floor(index / side);
+    const col = index % side;
+    return {
+      id: `p${index}`,
+      name: `Place ${index}`,
+      point: [53 + row * 0.001, -6.3 + col * 0.001],
+    };
+  });
+}
 
 function measuringPreviews(): MeasuringPreviews {
   return {
