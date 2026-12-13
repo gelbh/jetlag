@@ -1,6 +1,8 @@
-import { Divider, Paper, Stack, Text } from "@mantine/core";
+import { Box, Stack } from "@mantine/core";
 import { useEffect, useMemo, useState } from "react";
 import { ModDangerZone } from "@/components/admin/ops/ModDangerZone";
+import { AdminRegion } from "@/components/admin/shared/AdminRegion";
+import { DESK_HAIRLINE } from "@/components/admin/shared/adminSurface";
 import type { BoardOpPreview } from "@/domain/admin/applyBoardOpPreview";
 import type { AnnotationRecord } from "@/domain/map/annotations";
 import type { HidingZoneRecord } from "@/domain/session/hiding/hidingZone";
@@ -66,45 +68,55 @@ export function ModPanel({
   }, [receipt]);
 
   return (
-    <Stack gap="md" data-testid="mod-panel">
+    <Stack gap={12} data-testid="mod-panel">
       {receipt ? (
-        <Text
-          size="sm"
-          c="var(--color-trail)"
+        <Box
           role="status"
           data-testid="mod-receipt"
           style={{
             position: "sticky",
             top: 0,
             zIndex: 3,
-            background: "var(--mantine-color-body)",
-            paddingBlock: 4,
+            padding: "10px 14px",
+            borderRadius: 12,
+            border: DESK_HAIRLINE,
+            background: "color-mix(in oklch, var(--color-trail) 18%, var(--color-canvas))",
+            color: "var(--color-trail)",
+            fontSize: 13,
+            fontWeight: 600,
           }}
         >
           Done: {receipt.text}
-        </Text>
+        </Box>
       ) : null}
-      <Paper withBorder p="sm" radius="sm" style={{ borderColor: "var(--color-rule)" }}>
-        <AdminBoardPanel
-          sessionId={sessionId}
-          liveAnnotations={liveAnnotations}
-          confirmedHide={confirmedHide}
-          pendingOp={pendingBoardOp}
-          onPreview={onBoardPreview}
-          onClearPreview={onClearBoardPreview}
-          onExecuted={bumpReceipt}
-        />
-      </Paper>
-      <Divider />
-      <Paper withBorder p="sm" radius="sm" style={{ borderColor: "var(--color-rule)" }}>
-        <AdminNoticeComposer
-          sessionId={sessionId}
-          draft={noticeDraft}
-          onDraftChange={onNoticeDraftChange}
-          onSent={bumpReceipt}
-        />
-      </Paper>
-      <Divider />
+
+      <AdminRegion title="Board interventions" scroll={false}>
+        <Box px={16} pb={16} pt={4}>
+          <AdminBoardPanel
+            sessionId={sessionId}
+            liveAnnotations={liveAnnotations}
+            confirmedHide={confirmedHide}
+            pendingOp={pendingBoardOp}
+            onPreview={onBoardPreview}
+            onClearPreview={onClearBoardPreview}
+            onExecuted={bumpReceipt}
+            embedded
+          />
+        </Box>
+      </AdminRegion>
+
+      <AdminRegion title="Notice dispatch" scroll={false}>
+        <Box px={16} pb={16} pt={4}>
+          <AdminNoticeComposer
+            sessionId={sessionId}
+            draft={noticeDraft}
+            onDraftChange={onNoticeDraftChange}
+            onSent={bumpReceipt}
+            embedded
+          />
+        </Box>
+      </AdminRegion>
+
       <ModDangerZone busy={moderationBusy} onAction={onModerationAction} />
     </Stack>
   );

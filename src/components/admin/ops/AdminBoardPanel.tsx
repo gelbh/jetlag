@@ -1,4 +1,4 @@
-import { Button, Chip, Group, Paper, Stack, Text } from "@mantine/core";
+import { Box, Button, Group, Stack, Text, UnstyledButton } from "@mantine/core";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { BoardOpPreview } from "@/domain/admin/applyBoardOpPreview";
 import type { AnnotationRecord } from "@/domain/map/annotations";
@@ -9,6 +9,13 @@ import {
 } from "@/services/admin/adminBoardOps";
 import { AdminConfirm } from "../shared/AdminConfirm";
 import { AdminEmptyState } from "../shared/AdminEmptyState";
+import { AdminSegmented } from "../shared/AdminSegmented";
+import {
+  DESK_HAIRLINE,
+  DESK_RAISED_BUTTON,
+  DESK_SELECTED_BG,
+  DESK_SELECTED_RING,
+} from "../shared/adminSurface";
 import { StatusMark } from "../shared/StatusMark";
 import { ModCommitShelf } from "./ModCommitShelf";
 
@@ -20,6 +27,7 @@ interface AdminBoardPanelProps {
   onPreview: (op: BoardOpPreview) => void;
   onClearPreview: () => void;
   onExecuted?: (summary: string) => void;
+  embedded?: boolean;
 }
 
 type StatusFilter = "all" | "active" | "deleted";
@@ -44,6 +52,10 @@ function confirmCopy(action: BoardOpPreview["action"], annotationId: string) {
         consequence: `Rewrite hotter/colder for ${annotationId} from the confirmed hide center.`,
         confirmLabel: "Recompute",
       };
+    default: {
+      const _exhaustive: never = action;
+      return _exhaustive;
+    }
   }
 }
 
@@ -51,6 +63,37 @@ function statusTone(status: string): "ok" | "mispunch" | "neutral" {
   if (status === "active") return "ok";
   if (status === "deleted") return "mispunch";
   return "neutral";
+}
+
+function TypeChip({
+  label,
+  checked,
+  onChange,
+}: {
+  label: string;
+  checked: boolean;
+  onChange: () => void;
+}) {
+  return (
+    <UnstyledButton
+      type="button"
+      aria-pressed={checked}
+      onClick={onChange}
+      style={{
+        ...DESK_RAISED_BUTTON,
+        height: 28,
+        padding: "0 10px",
+        borderRadius: 999,
+        fontSize: 12,
+        fontWeight: 600,
+        background: checked ? DESK_SELECTED_BG : DESK_RAISED_BUTTON.background,
+        boxShadow: checked ? DESK_SELECTED_RING : undefined,
+        color: "var(--color-ink)",
+      }}
+    >
+      {label}
+    </UnstyledButton>
+  );
 }
 
 export function AdminBoardPanel({
@@ -61,6 +104,7 @@ export function AdminBoardPanel({
   onPreview,
   onClearPreview,
   onExecuted,
+  embedded = false,
 }: AdminBoardPanelProps) {
   const [rows, setRows] = useState<AdminBoardAnnotationSummary[]>([]);
   const [loading, setLoading] = useState(false);
@@ -119,11 +163,23 @@ export function AdminBoardPanel({
 
   return (
     <Stack gap="sm" data-testid="admin-board-panel">
-      <Group justify="space-between" align="center">
-        <Text size="sm" fw={600}>
-          Board interventions
-        </Text>
-        <Button size="xs" variant="default" loading={loading} onClick={() => void refresh()}>
+      <Group justify="space-between" align="center" wrap="nowrap">
+        {embedded ? (
+          <Text size="xs" c="dimmed" style={{ flex: 1 }}>
+            Preview on the map, then Execute to save.
+          </Text>
+        ) : (
+          <Text size="sm" fw={600}>
+            Board interventions
+          </Text>
+        )}
+        <Button
+          size="compact-sm"
+          variant="default"
+          loading={loading}
+          onClick={() => void refresh()}
+          styles={{ root: DESK_RAISED_BUTTON }}
+        >
           Refresh
         </Button>
       </Group>
@@ -134,44 +190,31 @@ export function AdminBoardPanel({
         </Text>
       ) : null}
 
-      <Chip.Group
-        multiple={false}
+      <AdminSegmented
+        aria-label="Annotation status"
         value={statusFilter}
         onChange={(value) => setStatusFilter((value as StatusFilter) || "all")}
-      >
-        <Group gap={6}>
-          <Chip value="all" size="xs">
-            All
-          </Chip>
-          <Chip value="active" size="xs">
-            Active
-          </Chip>
-          <Chip value="deleted" size="xs">
-            Deleted
-          </Chip>
-        </Group>
-      </Chip.Group>
+        data={[
+          { value: "all", label: "All" },
+          { value: "active", label: "Active" },
+          { value: "deleted", label: "Deleted" },
+        ]}
+      />
 
       {types.length > 0 ? (
         <Group gap={6}>
-          <Chip
-            size="xs"
+          <TypeChip
+            label="Any type"
             checked={typeFilter == null}
             onChange={() => setTypeFilter(null)}
-            variant="outline"
-          >
-            Any type
-          </Chip>
+          />
           {types.map((type) => (
-            <Chip
+            <TypeChip
               key={type}
-              size="xs"
+              label={type}
               checked={typeFilter === type}
               onChange={() => setTypeFilter(typeFilter === type ? null : type)}
-              variant="outline"
-            >
-              {type}
-            </Chip>
+            />
           ))}
         </Group>
       ) : null}
@@ -190,24 +233,36 @@ export function AdminBoardPanel({
           }
         />
       ) : (
-        <Stack gap="xs">
-          {filteredRows.map((row) => {
+        <Box
+          style={{
+            border: DESK_HAIRLINE,
+            borderRadius: 12,
+            overflow: "hidden",
+            background: "var(--color-canvas)",
+          }}
+        >
+          {filteredRows.map((row, index) => {
             const inStore = liveAnnotations.some((annotation) => annotation.id === row.id);
             const canRecompute = row.type === "thermometer" && confirmedHide != null && inStore;
+            const pendingHere = pendingOp?.annotationId === row.id;
             return (
-              <Paper
+              <Box
                 key={row.id}
-                withBorder
-                p="xs"
-                radius="sm"
-                style={{ borderColor: "var(--color-rule)" }}
+                style={{
+                  padding: "12px 14px",
+                  borderTop: index === 0 ? undefined : DESK_HAIRLINE,
+                  background: pendingHere ? DESK_SELECTED_BG : undefined,
+                  boxShadow: pendingHere ? DESK_SELECTED_RING : undefined,
+                }}
               >
                 <Group justify="space-between" align="flex-start" gap="sm" wrap="wrap">
                   <Stack gap={4} style={{ minWidth: 0, flex: 1 }}>
-                    <Text size="sm" fw={600}>
-                      {row.type}
-                    </Text>
-                    <StatusMark tone={statusTone(row.status)} label={row.status} />
+                    <Group gap={8} wrap="nowrap">
+                      <Text size="sm" fw={600} style={{ color: "var(--color-ink)" }}>
+                        {row.type}
+                      </Text>
+                      <StatusMark tone={statusTone(row.status)} label={row.status} />
+                    </Group>
                     <Text size="xs" c="dimmed">
                       {row.answerSummary ?? "-"}
                     </Text>
@@ -218,6 +273,7 @@ export function AdminBoardPanel({
                         size="compact-xs"
                         variant="default"
                         onClick={() => previewSoftDelete(row.id)}
+                        styles={{ root: DESK_RAISED_BUTTON }}
                       >
                         Preview delete
                       </Button>
@@ -226,6 +282,7 @@ export function AdminBoardPanel({
                         size="compact-xs"
                         variant="default"
                         onClick={() => previewRestore(row.id)}
+                        styles={{ root: DESK_RAISED_BUTTON }}
                       >
                         Preview restore
                       </Button>
@@ -236,16 +293,17 @@ export function AdminBoardPanel({
                         variant="default"
                         disabled={!canRecompute}
                         onClick={() => previewRecompute(row.id)}
+                        styles={{ root: DESK_RAISED_BUTTON }}
                       >
                         Preview recompute
                       </Button>
                     ) : null}
                   </Group>
                 </Group>
-              </Paper>
+              </Box>
             );
           })}
-        </Stack>
+        </Box>
       )}
 
       {pendingOp ? (
@@ -254,7 +312,7 @@ export function AdminBoardPanel({
           onExecute={() => setExecuteOpen(true)}
           onCancel={onClearPreview}
         />
-      ) : (
+      ) : embedded ? null : (
         <Text size="sm" c="dimmed">
           Preview a row action, check the map, then Execute to save.
         </Text>
