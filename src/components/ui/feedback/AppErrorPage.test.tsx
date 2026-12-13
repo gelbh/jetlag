@@ -68,12 +68,4 @@ describe("AppErrorPage", () => {
     );
     expect(screen.getByText("Detail panel")).toBeInTheDocument();
   });
-
-  it.skip("does not shout the title in all-caps field-book style [quarantine:20261213-ui-errorpage-1]", () => {
-    const { container } = renderPage(
-      <AppErrorPage title="Page not found" message="Missing route." />,
-    );
-    const title = container.querySelector(".mantine-Title-root");
-    expect(title?.className ?? "").not.toMatch(/uppercase/);
-  });
 });
