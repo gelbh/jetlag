@@ -527,6 +527,39 @@ describe("useMeasuringAnchorLoaders enrich send gate", () => {
     fetchCoastlineMock.mockReset();
   });
 
+  it("keeps the chosen target when enrich refreshes places after an answer", async () => {
+    const preview = [
+      { id: "preview-target", name: "Preview Park", point: [53.36, -6.3] as [number, number] },
+    ];
+    const calls: Array<{ options: FetchOptions; enrich: LoadTask | undefined }> = [];
+    fetchMock.mockImplementation(async (_area, _category, _custom, _pack, options) => {
+      calls.push({ options, enrich: options?.createEnrichTask?.() });
+      return preview;
+    });
+    const { result } = renderLoaders();
+
+    await act(async () => {
+      await result.current.loaders.loadAllPlacesAt([53.34, -6.3], "park");
+    });
+    const distance = result.current.draft.measuringDistanceMeters;
+    const targetPoint = result.current.draft.measuringTargetPoint;
+
+    act(() => {
+      result.current.draft.setMeasuringAnswer("closer");
+    });
+    act(() => {
+      calls[0]?.options?.onEnrich?.([
+        { id: "closer-park", name: "Closer Park", point: [53.341, -6.3] },
+      ]);
+    });
+
+    expect(result.current.draft.measuringPlaces.map((place) => place.id)).toContain(
+      "preview-target",
+    );
+    expect(result.current.draft.measuringTargetPoint).toEqual(targetPoint);
+    expect(result.current.draft.measuringDistanceMeters).toBe(distance);
+  });
+
   it("holds send while the background enrich runs, then releases with the merged list", async () => {
     const calls = mockBundledWithEnrich();
     const { result } = renderLoaders();

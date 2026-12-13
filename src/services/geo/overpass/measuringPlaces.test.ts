@@ -281,7 +281,7 @@ describe("measuring places", () => {
     expect(places.map((place) => place.name)).toEqual(["Central Rail"]);
   });
 
-  it("soft-caps a dense all-places fetch and reports the full total", async () => {
+  it("reports the full total for a dense all-places fetch without subsampling", async () => {
     const count = 500;
     vi.spyOn(overpassClient, "queryOverpass").mockResolvedValue({
       elements: Array.from({ length: count }, (_, index) => ({
@@ -297,9 +297,8 @@ describe("measuring places", () => {
       onBudget,
     });
 
-    expect(places.length).toBeLessThanOrEqual(400);
-    expect(places.length).toBeGreaterThan(0);
-    expect(onBudget).toHaveBeenCalledWith({ total: count, subsampled: true });
+    expect(places).toHaveLength(count);
+    expect(onBudget).toHaveBeenCalledWith({ total: count, subsampled: false });
   });
 
   it("reports the unsampled total when the fetch is under the soft cap", async () => {

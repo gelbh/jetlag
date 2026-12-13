@@ -2,6 +2,10 @@ import { describe, expect, it } from "vitest";
 import type { MeasuringPlace } from "@/domain/geo/types";
 import { distanceBetweenPoints } from "@/domain/geometry/gameArea/geometry";
 import {
+  applyMeasuringPlaceBudget,
+  MEASURING_ALL_PLACES_SOFT_CAP,
+} from "@/domain/geometry/measuring/measuringPlaceBudget";
+import {
   measuringBudgetedMultiPlaceTargetLabel,
   measuringMultiPlaceTargetLabel,
 } from "@/domain/questions";
@@ -10,6 +14,28 @@ import { createTestPinAnnotation } from "@/test/fixtures/sessions";
 import { resolveAllPlacesTarget } from "./allPlacesTarget";
 
 const seekerPoint: [number, number] = [53.34, -6.3];
+
+function gridPlaces(count: number): MeasuringPlace[] {
+  const side = Math.ceil(Math.sqrt(count));
+  return Array.from({ length: count }, (_, index) => {
+    const row = Math.floor(index / side);
+    const col = index % side;
+    return {
+      id: `p${index}`,
+      name: `Place ${index}`,
+      point: [53 + row * 0.001, -6.3 + col * 0.001],
+    };
+  });
+}
+
+function droppedByGrid(places: MeasuringPlace[]): MeasuringPlace {
+  const kept = new Set(applyMeasuringPlaceBudget(places).places.map((place) => place.id));
+  const dropped = places.find((place) => !kept.has(place.id));
+  if (!dropped) {
+    throw new Error("expected the grid subsample to drop a place");
+  }
+  return dropped;
+}
 const farZoo: MeasuringPlace = { id: "far", name: "Far zoo", point: [53.6, -6.3] };
 const zooPin = createTestPinAnnotation({
   id: "pin-zoo",
@@ -124,7 +150,7 @@ describe("resolveAllPlacesTarget", () => {
     expect(result?.targetName).toBe("1 brewery");
   });
 
-  it("budgets merged pins before nearest distance and uses the post-merge total", () => {
+  it("keeps every pin and the nearest place, and adds pins absent from the fetch to M", () => {
     const fetched: MeasuringPlace[] = [
       ...Array.from({ length: 399 }, (_, index) => ({
         id: `c${index}`,
@@ -153,14 +179,16 @@ describe("resolveAllPlacesTarget", () => {
       placesTotal: 400,
     });
 
-    expect(result?.places.map((place) => place.id)).not.toContain("pin-near");
-    expect(result?.places.length).toBeLessThanOrEqual(400);
-    expect(result?.targetPoint).toEqual([53.35, -6.3]);
-    expect(result?.distanceMeters).toBe(distanceBetweenPoints(seekerPoint, [53.35, -6.3]));
-    expect(result?.targetName).toBe(measuringBudgetedMultiPlaceTargetLabel(2, 401, "zoo"));
+    expect(result?.places.map((place) => place.id)).toContain("pin-near");
+    expect(result?.places.length).toBeLessThanOrEqual(MEASURING_ALL_PLACES_SOFT_CAP);
+    expect(result?.targetPoint).toEqual([53.349, -6.3]);
+    expect(result?.distanceMeters).toBe(distanceBetweenPoints(seekerPoint, [53.349, -6.3]));
+    expect(result?.targetName).toBe(
+      measuringBudgetedMultiPlaceTargetLabel(result?.places.length ?? 0, 401, "zoo"),
+    );
   });
 
-  it("keeps a larger fetch total when pins do not raise it", () => {
+  it("adds pins missing from the fetch on top of a larger reported total", () => {
     const fetched: MeasuringPlace[] = [
       ...Array.from({ length: 399 }, (_, index) => ({
         id: `c${index}`,
@@ -189,9 +217,83 @@ describe("resolveAllPlacesTarget", () => {
       placesTotal: 5293,
     });
 
+    expect(result?.targetPoint).toEqual([53.349, -6.3]);
     expect(result?.targetName).toBe(
-      measuringBudgetedMultiPlaceTargetLabel(result?.places.length ?? 0, 5293, "zoo"),
+      measuringBudgetedMultiPlaceTargetLabel(result?.places.length ?? 0, 5294, "zoo"),
     );
-    expect(result?.distanceMeters).toBe(distanceBetweenPoints(seekerPoint, [53.35, -6.3]));
+  });
+
+  it("picks the nearest place on the full merged set and keeps it through the soft cap", () => {
+    const fetched = gridPlaces(2000);
+    const dropped = droppedByGrid(fetched);
+    const result = resolveAllPlacesTarget({
+      seekerPoint: dropped.point,
+      fetched,
+      customLocationPins: [],
+      annotations: [],
+      category: "zoo",
+      kind: "zoo",
+    });
+
+    expect(result?.targetPoint).toEqual(dropped.point);
+    expect(result?.places.some((place) => place.id === dropped.id)).toBe(true);
+    expect(result?.places.length).toBeLessThanOrEqual(MEASURING_ALL_PLACES_SOFT_CAP);
+    expect(result?.targetName).toBe(
+      measuringBudgetedMultiPlaceTargetLabel(result?.places.length ?? 0, fetched.length, "zoo"),
+    );
+  });
+
+  it("keeps a must-keep place that is not the nearest", () => {
+    const fetched = gridPlaces(2000);
+    const dropped = droppedByGrid(fetched);
+    const nearest = fetched.find((place) => place.id !== dropped.id);
+    if (!nearest) {
+      throw new Error("expected a second place");
+    }
+    const result = resolveAllPlacesTarget({
+      seekerPoint: nearest.point,
+      fetched,
+      customLocationPins: [],
+      annotations: [],
+      category: "zoo",
+      kind: "zoo",
+      mustKeep: { id: dropped.id, point: dropped.point },
+    });
+
+    expect(result?.targetPoint).toEqual(nearest.point);
+    expect(result?.places.some((place) => place.id === nearest.id)).toBe(true);
+    expect(result?.places.some((place) => place.id === dropped.id)).toBe(true);
+    expect(result?.places.length).toBeLessThanOrEqual(MEASURING_ALL_PLACES_SOFT_CAP);
+  });
+
+  it("keeps every pin when pins exceed the soft cap", () => {
+    const annotations = Array.from({ length: MEASURING_ALL_PLACES_SOFT_CAP + 1 }, (_, index) =>
+      createTestPinAnnotation({
+        id: `pin-${index}`,
+        geometry: {
+          type: "Feature",
+          properties: {},
+          geometry: { type: "Point", coordinates: [-6.3, 53.35 + index * 0.0001] },
+        },
+        metadata: {
+          createdAt: "2026-01-01T00:00:00.000Z",
+          label: `Zoo ${index}`,
+          poiCategory: "zoo",
+        },
+      }),
+    );
+
+    const result = resolveAllPlacesTarget({
+      seekerPoint,
+      fetched: [],
+      customLocationPins: [],
+      annotations,
+      category: "zoo",
+      kind: "zoo",
+    });
+
+    expect(result?.places).toHaveLength(MEASURING_ALL_PLACES_SOFT_CAP + 1);
+    expect(result?.places.map((place) => place.id)).toEqual(annotations.map((pin) => pin.id));
+    expect(result?.targetPoint).toEqual([53.35, -6.3]);
   });
 });

@@ -100,6 +100,9 @@ export function useMeasuringAnchorLoaders({
   } = draft;
 
   const measuringAnswerRef = useRef(measuringAnswer);
+  const measuringTargetPlaceRef = useRef<{ id: string; name: string; point: LatLngTuple } | null>(
+    null,
+  );
   useEffect(() => {
     measuringAnswerRef.current = measuringAnswer;
   }, [measuringAnswer]);
@@ -169,6 +172,7 @@ export function useMeasuringAnchorLoaders({
       const placesTotal = total ?? fetchedPlaces.length;
       setMeasuringPlacesTotal(placesTotal);
 
+      const answerLocked = measuringAnswerRef.current !== null;
       const target = resolveAllPlacesTarget({
         seekerPoint,
         fetched: fetchedPlaces,
@@ -178,10 +182,11 @@ export function useMeasuringAnchorLoaders({
         kind: measureFromKind,
         session: sessionRules ?? { gameSize: "medium" },
         placesTotal,
+        mustKeep: answerLocked ? (measuringTargetPlaceRef.current ?? undefined) : undefined,
       });
 
       // Keep seeker answer + nearest target stable once chosen; enrich only refreshes the list.
-      if (measuringAnswerRef.current !== null) {
+      if (answerLocked) {
         if (target) {
           setMeasuringError(null);
           setMeasuringPlaces(target.places);
@@ -205,6 +210,15 @@ export function useMeasuringAnchorLoaders({
         setMeasuringLoading(false);
         reopenCatalog();
         return;
+      }
+
+      const chosen = target.places.find((place) => place.id === target.targetPlaceId);
+      if (chosen) {
+        measuringTargetPlaceRef.current = {
+          id: chosen.id,
+          name: chosen.name,
+          point: chosen.point,
+        };
       }
 
       setMeasuringError(null);

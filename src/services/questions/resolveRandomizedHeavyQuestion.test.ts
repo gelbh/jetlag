@@ -338,7 +338,7 @@ describe("resolveRandomizedMeasuring", () => {
 
     const built = await resolveRandomizedMeasuring(anchor, "museum", cards, ctx());
 
-    expect(built?.placement.metadata.measuringTargetName).toBe("using 2 of 900 museums");
+    expect(built?.placement.metadata.measuringTargetName).toBe("using 2 of 901 museums");
   });
 
   it("builds an all-places payload with the annotated pins merged in", async () => {

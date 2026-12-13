@@ -4,7 +4,6 @@ import {
   isPointInGameArea,
   type LatLngTuple,
 } from "@/domain/geometry/gameArea/geometry";
-import { applyMeasuringPlaceBudget } from "@/domain/geometry/measuring/measuringPlaceBudget";
 import type { GameArea } from "@/domain/map/annotations";
 import type { LoadPriority } from "@/domain/progress/progressTree";
 import { type MeasuringLocationCategory, measuringLocationLabel } from "@/domain/questions";
@@ -216,9 +215,8 @@ function budgetMeasuringPlaces(
   places: MeasuringPlace[],
   options?: FetchMeasuringPlacesOptions,
 ): MeasuringPlace[] {
-  const budget = applyMeasuringPlaceBudget(places);
-  options?.onBudget?.({ total: budget.total, subsampled: budget.subsampled });
-  return budget.places;
+  options?.onBudget?.({ total: places.length, subsampled: false });
+  return places;
 }
 
 export async function fetchMeasuringPlacesInArea(
