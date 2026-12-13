@@ -115,7 +115,10 @@ function sameOrphanReconcile(incident, agentId, runId) {
   if (fixCase.needsOrphanReconcile !== true) {
     return false;
   }
-  if (nonEmpty(fixCase.orphanCodeAgentId) !== agentId || nonEmpty(fixCase.orphanCodeRunId) !== runId) {
+  if (
+    nonEmpty(fixCase.orphanCodeAgentId) !== agentId ||
+    nonEmpty(fixCase.orphanCodeRunId) !== runId
+  ) {
     return false;
   }
   return orphanReconcilePhaseIsSafe(fixCase, agentId);

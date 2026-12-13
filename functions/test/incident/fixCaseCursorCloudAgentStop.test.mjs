@@ -7,7 +7,10 @@ describe("stopCursorCloudAgent fetch resolution", { concurrency: 1 }, () => {
     const originalFetch = globalThis.fetch;
     globalThis.fetch = undefined;
     try {
-      const result = await stopCursorCloudAgent({ apiKey: "cursor-test-key", agentId: "bc-orphan" });
+      const result = await stopCursorCloudAgent({
+        apiKey: "cursor-test-key",
+        agentId: "bc-orphan",
+      });
       assert.deepEqual(result, { ok: false, reason: "unsupported" });
     } finally {
       globalThis.fetch = originalFetch;
