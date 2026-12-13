@@ -97,7 +97,7 @@ export function ileDeFrancePresets(): BundledGamePresetDefinition[] {
             name: parisDept.name,
           },
           {
-            id: arrondissement.id,
+            id: `arrondissement-${arrondissement.id}`,
             category: "Arrondissement",
             name: arrondissement.name,
           },

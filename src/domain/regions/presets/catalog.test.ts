@@ -78,7 +78,7 @@ describe("presets catalog", () => {
       const preset = presets.find((p) => p.id === `bundled:ile-de-france-75-${arr.id}`);
       expect(preset, arr.id).toBeDefined();
       expect(preset?.subregionId).toBe("75");
-      expect(preset?.hierarchy.at(-1)?.id).toBe(arr.id);
+      expect(preset?.hierarchy.at(-1)?.id).toBe(`arrondissement-${arr.id}`);
     }
 
     expect(presets).toHaveLength(1 + IDF_DEPARTEMENTS.length + PARIS_ARRONDISSEMENTS.length);
