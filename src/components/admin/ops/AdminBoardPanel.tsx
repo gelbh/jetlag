@@ -1,5 +1,5 @@
-import { Button, Group, Stack, Table, Text } from "@mantine/core";
-import { useCallback, useEffect, useState } from "react";
+import { Button, Chip, Group, Paper, Stack, Text } from "@mantine/core";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import type { BoardOpPreview } from "@/domain/admin/applyBoardOpPreview";
 import type { AnnotationRecord } from "@/domain/map/annotations";
 import {
@@ -8,6 +8,9 @@ import {
   adminSessionBoardOps,
 } from "@/services/admin/adminBoardOps";
 import { AdminConfirm } from "../shared/AdminConfirm";
+import { AdminEmptyState } from "../shared/AdminEmptyState";
+import { StatusMark } from "../shared/StatusMark";
+import { ModCommitShelf } from "./ModCommitShelf";
 
 interface AdminBoardPanelProps {
   sessionId: string;
@@ -16,7 +19,10 @@ interface AdminBoardPanelProps {
   pendingOp: BoardOpPreview | null;
   onPreview: (op: BoardOpPreview) => void;
   onClearPreview: () => void;
+  onExecuted?: (summary: string) => void;
 }
+
+type StatusFilter = "all" | "active" | "deleted";
 
 function confirmCopy(action: BoardOpPreview["action"], annotationId: string) {
   switch (action) {
@@ -41,6 +47,12 @@ function confirmCopy(action: BoardOpPreview["action"], annotationId: string) {
   }
 }
 
+function statusTone(status: string): "ok" | "mispunch" | "neutral" {
+  if (status === "active") return "ok";
+  if (status === "deleted") return "mispunch";
+  return "neutral";
+}
+
 export function AdminBoardPanel({
   sessionId,
   liveAnnotations,
@@ -48,11 +60,14 @@ export function AdminBoardPanel({
   pendingOp,
   onPreview,
   onClearPreview,
+  onExecuted,
 }: AdminBoardPanelProps) {
   const [rows, setRows] = useState<AdminBoardAnnotationSummary[]>([]);
   const [loading, setLoading] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [executeOpen, setExecuteOpen] = useState(false);
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
+  const [typeFilter, setTypeFilter] = useState<string | null>(null);
 
   const refresh = useCallback(async () => {
     setLoading(true);
@@ -69,6 +84,19 @@ export function AdminBoardPanel({
   useEffect(() => {
     void refresh();
   }, [refresh]);
+
+  const types = useMemo(() => {
+    const set = new Set(rows.map((row) => row.type));
+    return [...set].sort();
+  }, [rows]);
+
+  const filteredRows = useMemo(() => {
+    return rows.filter((row) => {
+      if (statusFilter !== "all" && row.status !== statusFilter) return false;
+      if (typeFilter != null && row.type !== typeFilter) return false;
+      return true;
+    });
+  }, [rows, statusFilter, typeFilter]);
 
   const previewSoftDelete = (annotationId: string) => {
     onPreview({ action: "softDeleteAnnotation", annotationId });
@@ -93,7 +121,7 @@ export function AdminBoardPanel({
     <Stack gap="sm" data-testid="admin-board-panel">
       <Group justify="space-between" align="center">
         <Text size="sm" fw={600}>
-          Board annotations
+          Board interventions
         </Text>
         <Button size="xs" variant="default" loading={loading} onClick={() => void refresh()}>
           Refresh
@@ -106,97 +134,124 @@ export function AdminBoardPanel({
         </Text>
       ) : null}
 
-      <Table.ScrollContainer minWidth={280}>
-        <Table horizontalSpacing="xs" verticalSpacing={4} withTableBorder>
-          <Table.Thead>
-            <Table.Tr>
-              <Table.Th>Type</Table.Th>
-              <Table.Th>Status</Table.Th>
-              <Table.Th>Answer</Table.Th>
-              <Table.Th>Actions</Table.Th>
-            </Table.Tr>
-          </Table.Thead>
-          <Table.Tbody>
-            {rows.length === 0 ? (
-              <Table.Tr>
-                <Table.Td colSpan={4}>
-                  <Text size="sm" c="dimmed">
-                    {loading ? "Loading…" : "No annotations."}
-                  </Text>
-                </Table.Td>
-              </Table.Tr>
-            ) : (
-              rows.map((row) => {
-                const inStore = liveAnnotations.some((annotation) => annotation.id === row.id);
-                const canRecompute = row.type === "thermometer" && confirmedHide != null && inStore;
-                return (
-                  <Table.Tr key={row.id}>
-                    <Table.Td>
-                      <Text size="xs">{row.type}</Text>
-                    </Table.Td>
-                    <Table.Td>
-                      <Text size="xs">{row.status}</Text>
-                    </Table.Td>
-                    <Table.Td>
-                      <Text size="xs">{row.answerSummary ?? "-"}</Text>
-                    </Table.Td>
-                    <Table.Td>
-                      <Group gap={4} wrap="wrap">
-                        {row.status !== "deleted" ? (
-                          <Button
-                            size="compact-xs"
-                            variant="default"
-                            onClick={() => previewSoftDelete(row.id)}
-                          >
-                            Preview delete
-                          </Button>
-                        ) : (
-                          <Button
-                            size="compact-xs"
-                            variant="default"
-                            onClick={() => previewRestore(row.id)}
-                          >
-                            Preview restore
-                          </Button>
-                        )}
-                        {row.type === "thermometer" ? (
-                          <Button
-                            size="compact-xs"
-                            variant="default"
-                            disabled={!canRecompute}
-                            onClick={() => previewRecompute(row.id)}
-                          >
-                            Preview recompute
-                          </Button>
-                        ) : null}
-                      </Group>
-                    </Table.Td>
-                  </Table.Tr>
-                );
-              })
-            )}
-          </Table.Tbody>
-        </Table>
-      </Table.ScrollContainer>
+      <Chip.Group
+        multiple={false}
+        value={statusFilter}
+        onChange={(value) => setStatusFilter((value as StatusFilter) || "all")}
+      >
+        <Group gap={6}>
+          <Chip value="all" size="xs">
+            All
+          </Chip>
+          <Chip value="active" size="xs">
+            Active
+          </Chip>
+          <Chip value="deleted" size="xs">
+            Deleted
+          </Chip>
+        </Group>
+      </Chip.Group>
+
+      {types.length > 0 ? (
+        <Group gap={6}>
+          <Chip
+            size="xs"
+            checked={typeFilter == null}
+            onChange={() => setTypeFilter(null)}
+            variant="outline"
+          >
+            Any type
+          </Chip>
+          {types.map((type) => (
+            <Chip
+              key={type}
+              size="xs"
+              checked={typeFilter === type}
+              onChange={() => setTypeFilter(typeFilter === type ? null : type)}
+              variant="outline"
+            >
+              {type}
+            </Chip>
+          ))}
+        </Group>
+      ) : null}
+
+      {filteredRows.length === 0 ? (
+        <AdminEmptyState
+          title={loading ? "Loading…" : "No annotations"}
+          body={
+            loading
+              ? "Fetching board annotations."
+              : rows.length === 0
+                ? "Nothing on the board yet."
+                : "No rows match these filters."
+          }
+        />
+      ) : (
+        <Stack gap="xs">
+          {filteredRows.map((row) => {
+            const inStore = liveAnnotations.some((annotation) => annotation.id === row.id);
+            const canRecompute = row.type === "thermometer" && confirmedHide != null && inStore;
+            return (
+              <Paper
+                key={row.id}
+                withBorder
+                p="xs"
+                radius="sm"
+                style={{ borderColor: "var(--color-rule)" }}
+              >
+                <Group justify="space-between" align="flex-start" gap="sm" wrap="wrap">
+                  <Stack gap={4} style={{ minWidth: 0, flex: 1 }}>
+                    <Text size="sm" fw={600}>
+                      {row.type}
+                    </Text>
+                    <StatusMark tone={statusTone(row.status)} label={row.status} />
+                    <Text size="xs" c="dimmed">
+                      {row.answerSummary ?? "-"}
+                    </Text>
+                  </Stack>
+                  <Group gap={4} wrap="wrap">
+                    {row.status !== "deleted" ? (
+                      <Button
+                        size="compact-xs"
+                        variant="default"
+                        onClick={() => previewSoftDelete(row.id)}
+                      >
+                        Preview delete
+                      </Button>
+                    ) : (
+                      <Button
+                        size="compact-xs"
+                        variant="default"
+                        onClick={() => previewRestore(row.id)}
+                      >
+                        Preview restore
+                      </Button>
+                    )}
+                    {row.type === "thermometer" ? (
+                      <Button
+                        size="compact-xs"
+                        variant="default"
+                        disabled={!canRecompute}
+                        onClick={() => previewRecompute(row.id)}
+                      >
+                        Preview recompute
+                      </Button>
+                    ) : null}
+                  </Group>
+                </Group>
+              </Paper>
+            );
+          })}
+        </Stack>
+      )}
 
       {pendingOp ? (
-        <Stack gap="xs">
-          <Text size="sm" c="flag" role="status">
-            Preview - not saved
-          </Text>
-          <Group gap="xs">
-            <Button
-              size="sm"
-              onClick={() => setExecuteOpen(true)}
-              data-testid="admin-board-execute"
-            >
-              Execute
-            </Button>
-            <Button size="sm" variant="default" onClick={onClearPreview}>
-              Cancel
-            </Button>
-          </Group>
-        </Stack>
+        <ModCommitShelf
+          statusText="Preview - not saved"
+          onExecute={() => setExecuteOpen(true)}
+          onCancel={onClearPreview}
+        />
       ) : (
         <Text size="sm" c="dimmed">
           Preview an action on the map, then Execute to save.
@@ -213,6 +268,7 @@ export function AdminBoardPanel({
         onConfirm={async () => {
           if (!pendingOp) return;
           await adminSessionBoardOps(sessionId, pendingOp.action, pendingOp.annotationId);
+          onExecuted?.(`${pendingOp.action} · ${pendingOp.annotationId}`);
           onClearPreview();
           await refresh();
         }}

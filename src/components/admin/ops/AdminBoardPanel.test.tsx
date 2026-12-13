@@ -45,7 +45,7 @@ describe("AdminBoardPanel", () => {
 
     expect(screen.queryByTestId("admin-board-execute")).not.toBeInTheDocument();
 
-    await screen.findByText("radar");
+    await screen.findByText("inside");
     fireEvent.click(screen.getByRole("button", { name: "Preview delete" }));
     expect(onPreview).toHaveBeenCalledWith({
       action: "softDeleteAnnotation",
@@ -66,6 +66,44 @@ describe("AdminBoardPanel", () => {
     expect(screen.getByTestId("admin-board-execute")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
     expect(onClearPreview).toHaveBeenCalled();
+  });
+
+  it("filters Active rows and hides deleted", async () => {
+    listMock.mockResolvedValue([
+      {
+        id: "a1",
+        type: "radar",
+        status: "active",
+        createdAt: null,
+        answerSummary: "inside",
+        hotterTowards: null,
+        radiusMeters: 500,
+      },
+      {
+        id: "a2",
+        type: "radar",
+        status: "deleted",
+        createdAt: null,
+        answerSummary: "outside",
+        hotterTowards: null,
+        radiusMeters: 500,
+      },
+    ]);
+    renderWithAppUi(
+      <AdminBoardPanel
+        sessionId="session-1"
+        liveAnnotations={[]}
+        confirmedHide={null}
+        pendingOp={null}
+        onPreview={vi.fn()}
+        onClearPreview={vi.fn()}
+      />,
+    );
+    await screen.findByText("inside");
+    expect(screen.getByText("outside")).toBeInTheDocument();
+    fireEvent.click(screen.getByText("Active"));
+    expect(screen.getByText("inside")).toBeInTheDocument();
+    expect(screen.queryByText("outside")).not.toBeInTheDocument();
   });
 
   it("disables recompute preview without confirmed hide", async () => {

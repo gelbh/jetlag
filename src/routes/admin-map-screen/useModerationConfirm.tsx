@@ -38,6 +38,7 @@ export function useModerationConfirm({
 }): { request: (action: ModerationAction) => void; confirm: ReactNode } {
   const [pending, setPending] = useState<ModerationAction | null>(null);
   const copy = pending ? confirmCopy(pending, sessionCode ?? "this session") : null;
+  const cleanupPhrase = sessionCode?.trim() || "CLEANUP";
 
   const confirm = (
     <AdminConfirm
@@ -47,6 +48,8 @@ export function useModerationConfirm({
       confirmLabel={copy?.confirmLabel ?? ""}
       busyLabel={copy?.busyLabel}
       destructive
+      confirmPhrase={pending === "cleanupCode" ? cleanupPhrase : undefined}
+      confirmInputLabel={pending === "cleanupCode" ? "Type session code" : undefined}
       onConfirm={async () => {
         if (pending) await run(pending);
       }}
