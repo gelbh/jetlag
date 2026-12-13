@@ -459,7 +459,7 @@ async function launchWithUpstreamBody(body, { status, ok }) {
   };
 }
 
-test("launchCursorHotfixForIncident persists HTTP 400 invalid_model upstream detail", async () => {
+test("launchCursorHotfixForIncident keeps HTTP 400 invalid_model detail in hotfix thread only", async () => {
   const body = JSON.stringify({
     error: { code: "invalid_model", message: "model not in catalog" },
   });
@@ -472,13 +472,12 @@ test("launchCursorHotfixForIncident persists HTTP 400 invalid_model upstream det
   assert.equal(result.code, CURSOR_HOTFIX_FAILED);
   assert.equal(incident.agent.status, "failed");
   assert.equal(incident.agent.error, CURSOR_HOTFIX_FAILED);
-  assert.match(incident.agent.upstreamDetail, /^400:/);
-  assert.match(incident.agent.upstreamDetail, /invalid_model/);
+  assert.equal(incident.agent.upstreamDetail, null);
   assert.match(meta.text, /Coding agent launch failed \(CURSOR_HOTFIX_FAILED\):/);
   assert.match(meta.text, /invalid_model/);
 });
 
-test("launchCursorHotfixForIncident records HTTP 200 non-JSON as upstream detail", async () => {
+test("launchCursorHotfixForIncident keeps HTTP 200 non-JSON detail in hotfix thread only", async () => {
   const raw = "<html>upstream said not json</html>";
   const { result, incident, meta } = await launchWithUpstreamBody(raw, {
     status: 200,
@@ -487,12 +486,11 @@ test("launchCursorHotfixForIncident records HTTP 200 non-JSON as upstream detail
 
   assert.equal(result.launched, false);
   assert.equal(result.code, CURSOR_HOTFIX_FAILED);
-  assert.match(incident.agent.upstreamDetail, /^200:/);
-  assert.match(incident.agent.upstreamDetail, /upstream said not json/);
+  assert.equal(incident.agent.upstreamDetail, null);
   assert.match(meta.text, /upstream said not json/);
 });
 
-test("launchCursorHotfixForIncident records missing Cursor agent id as upstream detail", async () => {
+test("launchCursorHotfixForIncident keeps missing Cursor agent id detail in hotfix thread only", async () => {
   const raw = JSON.stringify({ agent: { url: "https://cursor.com/agents/none" } });
   const { result, incident, meta } = await launchWithUpstreamBody(raw, {
     status: 200,
@@ -501,49 +499,47 @@ test("launchCursorHotfixForIncident records missing Cursor agent id as upstream 
 
   assert.equal(result.launched, false);
   assert.equal(result.code, CURSOR_HOTFIX_FAILED);
-  assert.match(incident.agent.upstreamDetail, /cursor\.com\/agents\/none/);
+  assert.equal(incident.agent.upstreamDetail, null);
   assert.match(meta.text, /cursor\.com\/agents\/none/);
 });
 
-test("launchCursorHotfixForIncident redacts Authorization Bearer secrets from upstream detail", async () => {
+test("launchCursorHotfixForIncident redacts Authorization Bearer secrets in hotfix thread", async () => {
   const raw = "fail Authorization: Bearer secret-token trailing";
   const { incident, meta } = await launchWithUpstreamBody(raw, { status: 500, ok: false });
 
-  assert.match(incident.agent.upstreamDetail, /fail Authorization: Bearer \[redacted\] trailing/);
-  assert.doesNotMatch(incident.agent.upstreamDetail, /secret-token/);
-  assert.match(meta.text, /\[redacted\]/);
+  assert.equal(incident.agent.upstreamDetail, null);
+  assert.match(meta.text, /fail Authorization: Bearer \[redacted\] trailing/);
   assert.doesNotMatch(meta.text, /secret-token/);
 });
 
-test("launchCursorHotfixForIncident redacts Authorization Basic secrets from upstream detail", async () => {
+test("launchCursorHotfixForIncident redacts Authorization Basic secrets in hotfix thread", async () => {
   const raw = "fail Authorization: Basic YWJjOmRlZg== trailing";
   const { incident, meta } = await launchWithUpstreamBody(raw, { status: 401, ok: false });
 
-  assert.match(incident.agent.upstreamDetail, /fail Authorization: Basic \[redacted\] trailing/);
-  assert.doesNotMatch(incident.agent.upstreamDetail, /YWJjOmRlZg/);
-  assert.match(meta.text, /\[redacted\]/);
+  assert.equal(incident.agent.upstreamDetail, null);
+  assert.match(meta.text, /fail Authorization: Basic \[redacted\] trailing/);
   assert.doesNotMatch(meta.text, /YWJjOmRlZg/);
 });
 
-test("launchCursorHotfixForIncident redacts JSON Authorization values from upstream detail", async () => {
+test("launchCursorHotfixForIncident redacts JSON Authorization values in hotfix thread", async () => {
   const raw = JSON.stringify({
     error: { code: "invalid_model", message: "nope" },
     Authorization: "Basic YWJjOmRlZg==",
   });
   const { incident, meta } = await launchWithUpstreamBody(raw, { status: 401, ok: false });
 
-  assert.match(incident.agent.upstreamDetail, /"Authorization":"\[redacted\]"/);
-  assert.match(incident.agent.upstreamDetail, /invalid_model/);
-  assert.doesNotMatch(incident.agent.upstreamDetail, /YWJjOmRlZg/);
+  assert.equal(incident.agent.upstreamDetail, null);
+  assert.match(meta.text, /"Authorization":"\[redacted\]"/);
+  assert.match(meta.text, /invalid_model/);
   assert.doesNotMatch(meta.text, /YWJjOmRlZg/);
 });
 
-test("launchCursorHotfixForIncident caps Cursor upstream detail at 500 characters", async () => {
+test("launchCursorHotfixForIncident caps Cursor upstream detail at 500 characters in hotfix thread", async () => {
   const raw = `start ${"y".repeat(800)} end`;
   const { incident, meta } = await launchWithUpstreamBody(raw, { status: 502, ok: false });
 
-  assert.ok(incident.agent.upstreamDetail.length <= 500);
-  assert.match(incident.agent.upstreamDetail, /^502: start /);
-  assert.doesNotMatch(incident.agent.upstreamDetail, / end$/);
-  assert.ok(meta.text.includes(incident.agent.upstreamDetail));
+  assert.equal(incident.agent.upstreamDetail, null);
+  assert.match(meta.text, /^Coding agent launch failed \(CURSOR_HOTFIX_FAILED\): 502: start /);
+  assert.doesNotMatch(meta.text, / end$/);
+  assert.ok(meta.text.length <= "Coding agent launch failed (CURSOR_HOTFIX_FAILED): ".length + 500);
 });

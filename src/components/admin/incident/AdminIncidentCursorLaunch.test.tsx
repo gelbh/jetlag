@@ -14,7 +14,7 @@ function renderLaunch(agent: IncidentCodingAgentState) {
 }
 
 describe("AdminIncidentCursorLaunch", () => {
-  it("shows upstream detail in the hint when a failed agent has it", () => {
+  it("points failed launches at the hotfix thread instead of agent.upstreamDetail", () => {
     renderLaunch({
       status: "failed",
       error: "CURSOR_HOTFIX_FAILED",
@@ -23,11 +23,15 @@ describe("AdminIncidentCursorLaunch", () => {
 
     expect(screen.getByRole("button", { name: "Retry launch" })).toHaveAttribute(
       "title",
+      expect.stringContaining("hotfix thread"),
+    );
+    expect(screen.getByRole("button", { name: "Retry launch" })).not.toHaveAttribute(
+      "title",
       expect.stringContaining("invalid_model"),
     );
   });
 
-  it("shows upstream detail in the hint when a misconfigured agent has it", () => {
+  it("keeps misconfigured hints free of upstream payloads", () => {
     renderLaunch({
       status: "misconfigured",
       error: "CURSOR_HOTFIX_MISCONFIGURED",
@@ -35,6 +39,10 @@ describe("AdminIncidentCursorLaunch", () => {
     });
 
     expect(screen.getByRole("button", { name: "Retry launch" })).toHaveAttribute(
+      "title",
+      expect.stringContaining("not configured"),
+    );
+    expect(screen.getByRole("button", { name: "Retry launch" })).not.toHaveAttribute(
       "title",
       expect.stringContaining("bad_key"),
     );

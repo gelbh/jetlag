@@ -416,7 +416,7 @@ async function executeCursorHotfixLaunch(db, ctx, deps = {}) {
           error: code,
           updatedAt: nowIso,
           ...extras,
-          upstreamDetail: upstreamDetail || null,
+          upstreamDetail: null,
         },
         updatedAt: nowIso,
       },

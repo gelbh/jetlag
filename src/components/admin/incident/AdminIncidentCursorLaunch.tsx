@@ -13,11 +13,6 @@ const launchButton = {
   variant: "default",
 } as const;
 
-function withUpstreamDetail(base: string, detail: string | null | undefined): string {
-  const trimmed = detail?.trim();
-  return trimmed ? `${base} ${trimmed}` : base;
-}
-
 function codingAgentHint(agent: IncidentCodingAgentState | null | undefined): string {
   if (!agent) {
     return "Force-launch a Cursor coding agent into the private hotfix thread.";
@@ -26,12 +21,9 @@ function codingAgentHint(agent: IncidentCodingAgentState | null | undefined): st
     case "launched":
       return agent.forced ? "Cursor agent launched (admin force)." : "Cursor agent launched.";
     case "failed":
-      return withUpstreamDetail("Last launch failed - retry when ready.", agent.upstreamDetail);
+      return "Last launch failed - see the hotfix thread for upstream detail, then retry.";
     case "misconfigured":
-      return withUpstreamDetail(
-        "Cursor API is not configured - fix the secret, then retry.",
-        agent.upstreamDetail,
-      );
+      return "Cursor API is not configured - fix the secret, then retry.";
     default: {
       const _exhaustive: never = agent.status;
       return _exhaustive;
