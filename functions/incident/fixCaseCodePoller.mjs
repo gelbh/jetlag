@@ -1,3 +1,4 @@
+import { stopCursorCloudAgent } from "./cursorCloudAgentStop.mjs";
 import { fixCaseCodeHistoryIsTerminal, readFixCase, transitionFixCase } from "./fixCase.mjs";
 import { extractCursorBranchPrUrl } from "./fixCaseDedupe.mjs";
 import { getSessionOpsRun } from "./sessionOpsCursorAgent.mjs";
@@ -97,6 +98,48 @@ function samePolledCodeRun(incident, agentId, runId) {
   return ids.agentId === agentId && ids.runId === runId;
 }
 
+function orphanReconcilePhaseIsSafe(fixCase, agentId) {
+  if (fixCase.phase === "code_pr_open" || fixCase.phase === "already_fixed") {
+    return false;
+  }
+  if (fixCase.phase === "code_running") {
+    const currentAgent = nonEmpty(fixCase.codeAgentId);
+    if (currentAgent && currentAgent !== agentId) {
+      return false;
+    }
+  }
+  return true;
+}
+
+function sameOrphanReconcile(incident, agentId, runId) {
+  const fixCase = readFixCase(incident);
+  if (fixCase.needsOrphanReconcile !== true) {
+    return false;
+  }
+  if (
+    nonEmpty(fixCase.orphanCodeAgentId) !== agentId ||
+    nonEmpty(fixCase.orphanCodeRunId) !== runId
+  ) {
+    return false;
+  }
+  return orphanReconcilePhaseIsSafe(fixCase, agentId);
+}
+
+function reattachedAgent(incident, agentId, runId, launchedAt) {
+  const prior =
+    incident?.agent && typeof incident.agent === "object" && !Array.isArray(incident.agent)
+      ? incident.agent
+      : {};
+  return {
+    ...prior,
+    status: "launched",
+    cursorAgentId: agentId || null,
+    cursorRunId: runId || null,
+    launchedAt,
+    source: nonEmpty(prior.source) || "fix_case",
+  };
+}
+
 function resolveRunTransaction(db, deps) {
   if (typeof deps?.runTransaction === "function") {
     return deps.runTransaction;
@@ -147,6 +190,51 @@ async function commitFixCaseCodeOutcome({
       await transaction.set(ref, patch, { merge: true });
     }
     return { ok: true, stored, patch };
+  });
+  if (committed?.ok && explicitWrite) {
+    await writeIncident(committed.patch);
+  }
+  return committed;
+}
+
+async function commitOrphanReconcile({
+  db,
+  incidentId,
+  deps,
+  writeIncident,
+  incident,
+  agentId,
+  runId,
+  buildPatch,
+}) {
+  const apply = (currentIncident) => {
+    if (!sameOrphanReconcile(currentIncident, agentId, runId)) {
+      return null;
+    }
+    return buildPatch(currentIncident);
+  };
+  const runTransaction = resolveRunTransaction(db, deps);
+  const explicitWrite = typeof deps.writeIncident === "function";
+  if (typeof runTransaction !== "function") {
+    const patch = apply(incident);
+    if (!patch) {
+      return { ok: false, reason: "stale_reconcile" };
+    }
+    await writeIncident(patch);
+    return { ok: true, patch };
+  }
+  const ref = db.collection("incidents").doc(incidentId);
+  const committed = await runTransaction(async (transaction) => {
+    const snap = await transaction.get(ref);
+    const fresh = snap?.exists ? (snap.data() ?? {}) : incident;
+    const patch = apply(fresh);
+    if (!patch) {
+      return { ok: false, reason: "stale_reconcile" };
+    }
+    if (!explicitWrite) {
+      await transaction.set(ref, patch, { merge: true });
+    }
+    return { ok: true, patch };
   });
   if (committed?.ok && explicitWrite) {
     await writeIncident(committed.patch);
@@ -346,6 +434,145 @@ async function listDefaultCodePollIncidents(db) {
   return rows;
 }
 
+export async function listOrphanReconcileIncidents(db) {
+  if (typeof db?.collection !== "function") {
+    return [];
+  }
+  const collection = db.collection("incidents");
+  if (!collection || typeof collection.where !== "function") {
+    return [];
+  }
+  let query = collection.where("fixCase.needsOrphanReconcile", "==", true);
+  if (query && typeof query.limit === "function") {
+    query = query.limit(50);
+  }
+  if (!query || typeof query.get !== "function") {
+    return [];
+  }
+  const snap = await query.get();
+  const docs = Array.isArray(snap?.docs) ? snap.docs : [];
+  return docs.map((doc) => ({
+    id: doc.id,
+    data: typeof doc.data === "function" ? (doc.data() ?? {}) : {},
+  }));
+}
+
+function runLookupIsMissing(snapshot) {
+  return snapshot?.status === "NOT_FOUND" || snapshot?.reason === "not_found";
+}
+
+async function orphanAgentIsGone(agentId, deps) {
+  const stop = await stopCursorCloudAgent(
+    { apiKey: deps.apiKey, agentId, baseUrl: deps.baseUrl },
+    { fetch: deps.fetch },
+  );
+  return stop?.reason === "not_found";
+}
+
+async function confirmedOrphanStop(agentId, runId, deps) {
+  if (!agentId || !runId) {
+    return false;
+  }
+  const getRun = typeof deps.getRun === "function" ? deps.getRun : null;
+  const apiKey = typeof deps.apiKey === "string" ? deps.apiKey.trim() : "";
+  if (!getRun && !apiKey) {
+    return false;
+  }
+  const readRun = getRun ?? getSessionOpsRun;
+  let missing = false;
+  const fetchImpl = typeof deps.fetch === "function" ? deps.fetch : globalThis.fetch;
+  const fetchForRun =
+    getRun || typeof fetchImpl !== "function"
+      ? deps.fetch
+      : async (url, init) => {
+          const response = await fetchImpl(url, init);
+          if (response?.status === 404) {
+            missing = true;
+          }
+          return response;
+        };
+  let snapshot;
+  try {
+    snapshot = await readRun(
+      { apiKey, agentId, runId, baseUrl: deps.baseUrl },
+      { fetch: fetchForRun },
+    );
+  } catch (error) {
+    if (!(missing || error?.status === 404)) {
+      return false;
+    }
+    return orphanAgentIsGone(agentId, deps);
+  }
+  if (snapshot?.status === "CANCELLED") {
+    return true;
+  }
+  if (!runLookupIsMissing(snapshot)) {
+    return false;
+  }
+  return orphanAgentIsGone(agentId, deps);
+}
+
+export async function reconcileOrphanFixCaseCode(db, incidentId, incident, deps = {}) {
+  const fixCase = readFixCase(incident);
+  if (fixCase.needsOrphanReconcile !== true) {
+    return { action: "noop", phase: fixCase.phase };
+  }
+  const now = deps.now ?? (() => new Date());
+  const updatedAt = now().toISOString();
+  const writeIncident =
+    deps.writeIncident ??
+    (async (patch) => {
+      await db.collection("incidents").doc(incidentId).set(patch, { merge: true });
+    });
+  const agentId = nonEmpty(fixCase.orphanCodeAgentId);
+  const runId = nonEmpty(fixCase.orphanCodeRunId);
+  const stopped = await confirmedOrphanStop(agentId, runId, deps);
+  const committed = await commitOrphanReconcile({
+    db,
+    incidentId,
+    deps,
+    writeIncident,
+    incident,
+    agentId,
+    runId,
+    buildPatch: (currentIncident) => {
+      const current = readFixCase(currentIncident);
+      if (stopped) {
+        return {
+          fixCase: {
+            ...current,
+            phase: "blocked",
+            blockReason: nonEmpty(current.blockReason) || "orphan_code_launch",
+            needsOrphanReconcile: false,
+            updatedAt,
+          },
+          updatedAt,
+        };
+      }
+      return {
+        fixCase: {
+          ...current,
+          phase: "code_running",
+          codeAgentId: agentId || null,
+          codeRunId: runId || null,
+          needsOrphanReconcile: false,
+          blockReason: null,
+          updatedAt,
+        },
+        agent: reattachedAgent(currentIncident, agentId, runId, updatedAt),
+        updatedAt,
+      };
+    },
+  });
+  if (!committed?.ok) {
+    return { action: "noop", phase: fixCase.phase };
+  }
+  if (stopped) {
+    return { action: "cleared", phase: "blocked" };
+  }
+  return { action: "reattach", phase: "code_running" };
+}
+
 export async function pollSessionOpsAndFixCaseCode(db, deps = {}) {
   try {
     await pollSessionOpsRuns(db, deps);
@@ -384,6 +611,32 @@ export async function pollFixCaseCodeRuns(db, deps = {}) {
       results.push({
         incidentId: entry.id,
         handled: false,
+        reason: "error",
+        error: error instanceof Error ? error.message : String(error),
+      });
+    }
+  }
+
+  const listOrphans = deps.listOrphanReconcileIncidents ?? (() => listOrphanReconcileIncidents(db));
+  let orphans = [];
+  try {
+    orphans = await listOrphans();
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : String(error);
+    console.warn("[fixCaseCodePoller] orphan reconcile list failed:", detail);
+  }
+  const seen = new Set(incidents.map((entry) => entry.id));
+  for (const entry of orphans) {
+    if (seen.has(entry.id)) {
+      continue;
+    }
+    try {
+      const result = await reconcileOrphanFixCaseCode(db, entry.id, entry.data, deps);
+      results.push({ incidentId: entry.id, ...result });
+    } catch (error) {
+      results.push({
+        incidentId: entry.id,
+        action: "noop",
         reason: "error",
         error: error instanceof Error ? error.message : String(error),
       });
