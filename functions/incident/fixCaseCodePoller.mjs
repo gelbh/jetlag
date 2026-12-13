@@ -1,3 +1,4 @@
+import { stopCursorCloudAgent } from "./cursorCloudAgentStop.mjs";
 import { fixCaseCodeHistoryIsTerminal, readFixCase, transitionFixCase } from "./fixCase.mjs";
 import { extractCursorBranchPrUrl } from "./fixCaseDedupe.mjs";
 import { getSessionOpsRun } from "./sessionOpsCursorAgent.mjs";
@@ -456,12 +457,16 @@ export async function listOrphanReconcileIncidents(db) {
   }));
 }
 
-function confirmedStopSnapshot(snapshot) {
-  return (
-    snapshot?.status === "CANCELLED" ||
-    snapshot?.status === "NOT_FOUND" ||
-    snapshot?.reason === "not_found"
+function runLookupIsMissing(snapshot) {
+  return snapshot?.status === "NOT_FOUND" || snapshot?.reason === "not_found";
+}
+
+async function orphanAgentIsGone(agentId, deps) {
+  const stop = await stopCursorCloudAgent(
+    { apiKey: deps.apiKey, agentId, baseUrl: deps.baseUrl },
+    { fetch: deps.fetch },
   );
+  return stop?.reason === "not_found";
 }
 
 async function confirmedOrphanStop(agentId, runId, deps) {
@@ -486,15 +491,25 @@ async function confirmedOrphanStop(agentId, runId, deps) {
           }
           return response;
         };
+  let snapshot;
   try {
-    const snapshot = await readRun(
+    snapshot = await readRun(
       { apiKey, agentId, runId, baseUrl: deps.baseUrl },
       { fetch: fetchForRun },
     );
-    return confirmedStopSnapshot(snapshot);
   } catch (error) {
-    return missing || error?.status === 404;
+    if (!(missing || error?.status === 404)) {
+      return false;
+    }
+    return orphanAgentIsGone(agentId, deps);
   }
+  if (snapshot?.status === "CANCELLED") {
+    return true;
+  }
+  if (!runLookupIsMissing(snapshot)) {
+    return false;
+  }
+  return orphanAgentIsGone(agentId, deps);
 }
 
 export async function reconcileOrphanFixCaseCode(db, incidentId, incident, deps = {}) {
