@@ -102,6 +102,7 @@ const METROS = [
     feedOnestopIds: ["f-u09-paris~metro~bus~tram"],
     bbox: { south: 48.8, west: 2.22, north: 48.92, east: 2.46 },
     keepModes: ["metro", "rail"],
+    dropRouteShortNames: ["TER"],
   },
 ];
 
@@ -468,11 +469,21 @@ function unzipEntryTextSync(zipPath, entryName, { maxBuffer = 200 * 1024 * 1024 
 
 function applyKeepModes(bundle, metro) {
   const keep = metro.keepModes;
-  if (!Array.isArray(keep) || keep.length === 0) {
+  const dropShort = metro.dropRouteShortNames;
+  const hasKeep = Array.isArray(keep) && keep.length > 0;
+  const hasDrop = Array.isArray(dropShort) && dropShort.length > 0;
+  if (!hasKeep && !hasDrop) {
     return bundle;
   }
-  const keepSet = new Set(keep);
-  const routes = bundle.routes.filter((route) => keepSet.has(route.mode));
+  let routes = bundle.routes;
+  if (hasKeep) {
+    const keepSet = new Set(keep);
+    routes = routes.filter((route) => keepSet.has(route.mode));
+  }
+  if (hasDrop) {
+    const dropSet = new Set(dropShort);
+    routes = routes.filter((route) => !dropSet.has(route.shortName));
+  }
   const routeIds = new Set(routes.map((route) => route.id));
   const stopRouteIds = {};
   for (const [stopId, ids] of Object.entries(bundle.stopRouteIds)) {

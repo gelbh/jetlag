@@ -1632,50 +1632,19 @@
     { "id": "IDFM:C01380", "shortName": "10", "longName": "10", "mode": "metro" },
     { "id": "IDFM:C01382", "shortName": "12", "longName": "12", "mode": "metro" },
     { "id": "IDFM:C01381", "shortName": "11", "longName": "11", "mode": "metro" },
-    {
-      "id": "IDFM:C01745",
-      "shortName": "TER",
-      "longName": "TER Bourgogne - Franche-Comté",
-      "mode": "rail"
-    },
-    {
-      "id": "IDFM:C01744",
-      "shortName": "TER",
-      "longName": "TER Centre - Val de Loire",
-      "mode": "rail"
-    },
-    { "id": "IDFM:C01746", "shortName": "TER", "longName": "TER Hauts-de-France", "mode": "rail" },
     { "id": "IDFM:C01731", "shortName": "R", "longName": "R", "mode": "rail" },
     { "id": "IDFM:C01742", "shortName": "A", "longName": "A", "mode": "rail" },
     { "id": "IDFM:C01741", "shortName": "U", "longName": "U", "mode": "rail" },
     { "id": "IDFM:C01743", "shortName": "B", "longName": "B", "mode": "rail" },
     { "id": "IDFM:C01730", "shortName": "P", "longName": "P", "mode": "rail" },
     { "id": "IDFM:C01736", "shortName": "N", "longName": "N", "mode": "rail" },
-    { "id": "IDFM:C01748", "shortName": "TER", "longName": "TER Normandie", "mode": "rail" },
-    { "id": "IDFM:C01863", "shortName": "TER", "longName": "TER Hauts-de-France", "mode": "rail" },
     { "id": "IDFM:C01737", "shortName": "H", "longName": "H", "mode": "rail" },
     { "id": "IDFM:C01738", "shortName": "K", "longName": "K", "mode": "rail" },
     { "id": "IDFM:C01739", "shortName": "J", "longName": "J", "mode": "rail" },
     { "id": "IDFM:C01727", "shortName": "C", "longName": "C", "mode": "rail" },
     { "id": "IDFM:C01740", "shortName": "L", "longName": "L", "mode": "rail" },
     { "id": "IDFM:C01728", "shortName": "D", "longName": "D", "mode": "rail" },
-    { "id": "IDFM:C01729", "shortName": "E", "longName": "E", "mode": "rail" },
-    { "id": "IDFM:C01747", "shortName": "TER", "longName": "TER Grand-Est", "mode": "rail" },
-    {
-      "id": "IDFM:C01857",
-      "shortName": "TER",
-      "longName": "TER Centre - Val-de-Loire",
-      "mode": "rail"
-    },
-    {
-      "id": "IDFM:C02368",
-      "shortName": "TER",
-      "longName": "TER Centre - Val de Loire",
-      "mode": "rail"
-    },
-    { "id": "IDFM:C02370", "shortName": "TER", "longName": "TER Normandie", "mode": "rail" },
-    { "id": "IDFM:C02372", "shortName": "TER", "longName": "TER Hauts-de-France", "mode": "rail" },
-    { "id": "IDFM:C02375", "shortName": "TER", "longName": "TER Normandie", "mode": "rail" }
+    { "id": "IDFM:C01729", "shortName": "E", "longName": "E", "mode": "rail" }
   ],
   "stopRouteIds": {
     "IDFM:72217": ["IDFM:C01383"],
@@ -1693,15 +1662,7 @@
     "IDFM:71113": ["IDFM:C01382"],
     "IDFM:71125": ["IDFM:C01382", "IDFM:C01376"],
     "IDFM:73641": ["IDFM:C01382"],
-    "IDFM:71139": [
-      "IDFM:C01382",
-      "IDFM:C01374",
-      "IDFM:C01376",
-      "IDFM:C01383",
-      "IDFM:C01736",
-      "IDFM:C01744",
-      "IDFM:C02370"
-    ],
+    "IDFM:71139": ["IDFM:C01382", "IDFM:C01374", "IDFM:C01376", "IDFM:C01383", "IDFM:C01736"],
     "IDFM:71138": ["IDFM:C01382"],
     "IDFM:73640": ["IDFM:C01382"],
     "IDFM:71203": ["IDFM:C01382", "IDFM:C01380"],
@@ -1716,9 +1677,7 @@
       "IDFM:C01373",
       "IDFM:C01383",
       "IDFM:C01739",
-      "IDFM:C01740",
-      "IDFM:C02375",
-      "IDFM:C01748"
+      "IDFM:C01740"
     ],
     "IDFM:71355": ["IDFM:C01382"],
     "IDFM:71350": ["IDFM:C01382"],
@@ -1741,18 +1700,15 @@
       "IDFM:C01374",
       "IDFM:C01375",
       "IDFM:C01743",
-      "IDFM:C01746",
       "IDFM:C01737",
       "IDFM:C01728",
-      "IDFM:C02372",
-      "IDFM:C01738",
-      "IDFM:C01863"
+      "IDFM:C01738"
     ],
     "IDFM:478883": ["IDFM:C01374"],
     "IDFM:71556": ["IDFM:C01374"],
     "IDFM:71469": ["IDFM:C01374"],
     "IDFM:71426": ["IDFM:C01374", "IDFM:C01372"],
-    "IDFM:71359": ["IDFM:C01374", "IDFM:C01377", "IDFM:C01375", "IDFM:C01730", "IDFM:C01747"],
+    "IDFM:71359": ["IDFM:C01374", "IDFM:C01377", "IDFM:C01375", "IDFM:C01730"],
     "IDFM:71333": ["IDFM:C01374"],
     "IDFM:73633": ["IDFM:C01374", "IDFM:C01379", "IDFM:C01378"],
     "IDFM:73636": ["IDFM:C01374", "IDFM:C01373"],
@@ -1810,15 +1766,8 @@
     "IDFM:71545": ["IDFM:C01384", "IDFM:C01383", "IDFM:C01727"],
     "IDFM:71475": ["IDFM:C01384", "IDFM:C01740"],
     "IDFM:73788": ["IDFM:C01384", "IDFM:C01377"],
-    "IDFM:73626": [
-      "IDFM:C01384",
-      "IDFM:C01371",
-      "IDFM:C01742",
-      "IDFM:C01728",
-      "IDFM:C01731",
-      "IDFM:C01745"
-    ],
-    "IDFM:71607": ["IDFM:C01384", "IDFM:C01376", "IDFM:C01745", "IDFM:C02368"],
+    "IDFM:73626": ["IDFM:C01384", "IDFM:C01371", "IDFM:C01742", "IDFM:C01728", "IDFM:C01731"],
+    "IDFM:71607": ["IDFM:C01384", "IDFM:C01376"],
     "IDFM:71576": ["IDFM:C01384"],
     "IDFM:71572": ["IDFM:C01384", "IDFM:C01727"],
     "IDFM:71557": ["IDFM:C01384"],
@@ -1897,7 +1846,7 @@
     "IDFM:70427": ["IDFM:C01743"],
     "IDFM:415852": ["IDFM:C01371", "IDFM:C01381"],
     "IDFM:71637": ["IDFM:C01375"],
-    "IDFM:71135": ["IDFM:C01375", "IDFM:C01380", "IDFM:C01857", "IDFM:C01727"],
+    "IDFM:71135": ["IDFM:C01375", "IDFM:C01380", "IDFM:C01727"],
     "IDFM:71092": ["IDFM:C01375"],
     "IDFM:71043": ["IDFM:C01376"],
     "IDFM:463564": ["IDFM:C01375", "IDFM:C01378", "IDFM:C01371"],

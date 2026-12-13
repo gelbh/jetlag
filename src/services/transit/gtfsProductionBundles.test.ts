@@ -203,6 +203,8 @@ describe("production GTFS bundles", () => {
     expect(bundle!.routes.some((r) => r.mode === "metro")).toBe(true);
     expect(bundle!.routes.some((r) => r.mode === "rail")).toBe(true);
     expect(bundle!.routes.some((r) => r.mode === "bus")).toBe(false);
+    expect(bundle!.routes.some((r) => r.shortName === "TER")).toBe(false);
+    expect(bundle!.routes.some((r) => r.shortName === "B")).toBe(true);
 
     const stops = filterGtfsStopsForGameArea(bundle!, CENTRAL_PARIS);
     expect(stops.length).toBeGreaterThan(20);
