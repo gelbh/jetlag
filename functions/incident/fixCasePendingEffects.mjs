@@ -176,7 +176,6 @@ async function clearRelayedEffect({
     };
   };
   const runTransaction = resolveRunTransaction(db, deps);
-  const explicitWrite = typeof deps.writeIncident === "function";
   if (typeof runTransaction !== "function" || typeof db?.collection !== "function") {
     const patch = apply(incident);
     if (!patch) {
@@ -193,24 +192,90 @@ async function clearRelayedEffect({
     if (!patch) {
       return { ok: false };
     }
-    if (!explicitWrite) {
-      await transaction.set(ref, patch, { merge: true });
-    }
+    await transaction.set(ref, patch, { merge: true });
     return { ok: true, patch };
   });
   if (!committed?.ok) {
     return "absent";
   }
-  if (explicitWrite) {
-    await writeIncident(committed.patch);
-  }
   return "cleared";
+}
+
+async function healEmptyPendingEffectsFlag({ db, incidentId, incident, deps, writeIncident, now }) {
+  const updatedAt = now().toISOString();
+  const apply = (currentIncident) => {
+    const current = readFixCase(currentIncident);
+    if (supportNotices(current).length > 0) {
+      return null;
+    }
+    const pendingEffects = pendingEffectList(current).filter(
+      (effect) =>
+        effect &&
+        typeof effect.type === "string" &&
+        effect.type !== "support_notice" &&
+        effectId(effect.id) &&
+        typeof effect.text === "string" &&
+        effect.text.length > 0,
+    );
+    if (
+      pendingEffects.length === pendingEffectList(current).length &&
+      current.hasPendingEffects === pendingEffects.length > 0
+    ) {
+      return null;
+    }
+    return {
+      fixCase: {
+        ...current,
+        pendingEffects,
+        hasPendingEffects: pendingEffects.length > 0,
+        updatedAt,
+      },
+      updatedAt,
+    };
+  };
+  const runTransaction = resolveRunTransaction(db, deps);
+  if (typeof runTransaction !== "function" || typeof db?.collection !== "function") {
+    const patch = apply(incident);
+    if (!patch) {
+      return "noop";
+    }
+    await writeIncident(patch);
+    return "healed";
+  }
+  const ref = db.collection("incidents").doc(incidentId);
+  const committed = await runTransaction(async (transaction) => {
+    const snap = await transaction.get(ref);
+    const fresh = snap?.exists ? (snap.data() ?? {}) : incident;
+    const patch = apply(fresh);
+    if (!patch) {
+      return { ok: false };
+    }
+    await transaction.set(ref, patch, { merge: true });
+    return { ok: true };
+  });
+  return committed?.ok ? "healed" : "noop";
 }
 
 export async function relayPendingSupportEffects(db, incidentId, incident, deps = {}) {
   const fixCase = readFixCase(incident);
   const effects = supportNotices(fixCase);
   if (effects.length === 0) {
+    const now = deps.now ?? (() => new Date());
+    const writeIncident =
+      deps.writeIncident ??
+      (async (patch) => {
+        await db.collection("incidents").doc(incidentId).set(patch, { merge: true });
+      });
+    if (fixCase.hasPendingEffects === true || pendingEffectList(fixCase).length > 0) {
+      await healEmptyPendingEffectsFlag({
+        db,
+        incidentId,
+        incident,
+        deps,
+        writeIncident,
+        now,
+      });
+    }
     return { relayed: 0 };
   }
   const now = deps.now ?? (() => new Date());

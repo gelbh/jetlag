@@ -133,6 +133,135 @@ test("relay clear keeps a newer phase read in the transaction", async () => {
   assert.equal(writes[0].fixCase.codeRunId, "run-1");
 });
 
+test("clearRelayedEffect uses transaction.set even when writeIncident is injected", async () => {
+  const txnWrites = [];
+  const outsideWrites = [];
+  const effect = buildSupportNoticeEffect({
+    id: "fx-1",
+    text: "A durable code fix is running.",
+    kind: "status",
+  });
+  const incident = {
+    fixCase: withPendingEffect({ phase: "code_running", codeRunId: "run-1" }, effect),
+  };
+  const db = {
+    collection() {
+      return {
+        doc() {
+          return { id: "inc-1" };
+        },
+      };
+    },
+    async runTransaction(fn) {
+      return fn({
+        get: async () => ({
+          exists: true,
+          data: () => incident,
+        }),
+        set: async (_ref, patch) => {
+          txnWrites.push(patch);
+        },
+      });
+    },
+  };
+
+  const result = await relayPendingSupportEffects(db, "inc-1", incident, {
+    now: () => new Date("2026-12-13T12:06:00.000Z"),
+    appendSupportMessage: async () => ({ messageId: "fx-1" }),
+    writeIncident: async (patch) => {
+      outsideWrites.push(patch);
+    },
+  });
+
+  assert.equal(result.relayed, 1);
+  assert.equal(txnWrites.length, 1);
+  assert.equal(txnWrites[0].fixCase.hasPendingEffects, false);
+  assert.equal(outsideWrites.length, 0);
+});
+
+test("relay heals hasPendingEffects when nothing is relayable", async () => {
+  const writes = [];
+  const incident = {
+    fixCase: {
+      phase: "blocked",
+      pendingEffects: [{ id: "junk", text: "x" }],
+      hasPendingEffects: true,
+    },
+  };
+  const db = {
+    collection() {
+      return {
+        doc() {
+          return {
+            async set(patch) {
+              writes.push(patch);
+            },
+          };
+        },
+      };
+    },
+  };
+
+  const result = await relayPendingSupportEffects(db, "inc-1", incident, {
+    now: () => new Date("2026-12-13T12:00:00.000Z"),
+    appendSupportMessage: async () => {
+      throw new Error("should not append");
+    },
+    writeIncident: async (patch) => {
+      writes.push(patch);
+    },
+  });
+
+  assert.equal(result.relayed, 0);
+  assert.equal(writes.length, 1);
+  assert.equal(writes[0].fixCase.hasPendingEffects, false);
+  assert.deepEqual(writes[0].fixCase.pendingEffects, []);
+});
+
+test("notice relay still runs when code poll throws", async () => {
+  const messages = [];
+  const effect = buildSupportNoticeEffect({
+    id: "fx-pr",
+    text: "A pull request is open for this fix: https://github.com/gelbh/jetlag/pull/9",
+    kind: "status",
+  });
+  const row = {
+    id: "inc-pr",
+    data: {
+      fixCase: withPendingEffect(
+        {
+          phase: "code_pr_open",
+          prUrl: "https://github.com/gelbh/jetlag/pull/9",
+        },
+        effect,
+      ),
+    },
+  };
+  const writes = [];
+  const results = await pollSessionOpsAndFixCaseCode(pendingEffectsDb([row]), {
+    now: () => new Date("2026-12-13T12:00:00.000Z"),
+    listActiveIncidents: async () => [],
+    listCodeRunningIncidents: async () => {
+      throw new Error("code list down");
+    },
+    listOrphanReconcileIncidents: async () => [],
+    listPendingEffectIncidents: async () => [row],
+    appendSupportMessage: async (message) => {
+      messages.push(message);
+      return { messageId: message.id };
+    },
+    writeIncident: async (patch) => {
+      writes.push(patch);
+    },
+  });
+
+  assert.equal(messages.length, 1);
+  assert.equal(messages[0].id, "fx-pr");
+  assert.equal(writes.at(-1)?.fixCase.hasPendingEffects, false);
+  const relayed = results.find((entry) => entry.incidentId === "inc-pr");
+  assert.equal(relayed?.relayed, 1);
+});
+
 test("poller lists hasPendingEffects even when phase is code_pr_open", async () => {
   const messages = [];
   const writes = [];

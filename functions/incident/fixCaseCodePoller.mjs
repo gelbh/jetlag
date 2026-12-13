@@ -654,7 +654,14 @@ export async function pollSessionOpsAndFixCaseCode(db, deps = {}) {
     const detail = error instanceof Error ? error.message : String(error);
     console.warn("[pollSessionOpsAgentRuns] live poll failed:", detail);
   }
-  const codeResults = await pollFixCaseCodeRuns(db, deps);
+  /** @type {Array<object>} */
+  let codeResults = [];
+  try {
+    codeResults = await pollFixCaseCodeRuns(db, deps);
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : String(error);
+    console.warn("[fixCaseCodePoller] code poll failed:", detail);
+  }
   const noticeResults = await relayListedPendingEffects(db, deps);
   return [...codeResults, ...noticeResults];
 }
