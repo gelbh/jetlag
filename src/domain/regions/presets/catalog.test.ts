@@ -7,6 +7,7 @@ import { AUSTRALIA_STATE_PRESETS } from "../packs/australia/presets";
 import { BERLIN_BEZIRKE } from "../packs/berlin/presets";
 import { BRISBANE_WARDS } from "../packs/brisbane/presets";
 import { BRUSSELS_COMMUNES } from "../packs/brussels/presets";
+import { PARIS_ARRONDISSEMENTS } from "../packs/paris/presets";
 import { SINGAPORE_PLANNING_AREAS } from "../packs/singapore/presets";
 import { SOUTHAMPTON_WARDS } from "../packs/southampton/presets";
 import { SYDNEY_LGAS } from "../packs/sydney/presets";
@@ -53,6 +54,17 @@ describe("presets catalog", () => {
       expect(preset?.hierarchy.at(-1)?.id).toBe(bezirk.id);
     }
     expect(presets).toHaveLength(1 + BERLIN_BEZIRKE.length);
+  });
+
+  it("includes paris metro and arrondissement presets with transit stamp", () => {
+    const presets = BUNDLED_GAME_PRESET_DEFINITIONS.filter((p) => p.regionPackId === "paris");
+    expect(presets.some((p) => p.id === "bundled:paris")).toBe(true);
+    for (const arr of PARIS_ARRONDISSEMENTS) {
+      const preset = presets.find((p) => p.id === `bundled:paris-${arr.id}`);
+      expect(preset?.transitMetroId).toBe("paris");
+      expect(preset?.subregionId).toBe(arr.id);
+    }
+    expect(presets.find((p) => p.id === "bundled:paris")?.transitMetroId).toBe("paris");
   });
 
   it("includes singapore metro and planning-area presets on the singapore pack", () => {

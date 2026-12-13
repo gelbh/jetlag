@@ -96,6 +96,14 @@ const METROS = [
     // Greater Sydney specialty pack AABB (+margin).
     bbox: { south: -34.38, west: 149.97, north: -32.95, east: 151.39 },
   },
+  {
+    id: "paris",
+    feedOnestopId: "f-u09-paris~metro~bus~tram",
+    feedOnestopIds: ["f-u09-paris~metro~bus~tram"],
+    bbox: { south: 48.8, west: 2.22, north: 48.92, east: 2.46 },
+    keepModes: ["metro", "rail"],
+    dropRouteShortNames: ["TER"],
+  },
 ];
 
 const FIXTURES = {
@@ -173,6 +181,23 @@ const FIXTURES = {
     ],
     routes: [{ id: "pru-1", shortName: "1", longName: "Downtown", mode: "bus" }],
     stopRouteIds: { "pru:city-hall": ["pru-1"], "pru:cow-bay": ["pru-1"] },
+  },
+  paris: {
+    stops: [
+      { id: "par:chatelet", name: "Châtelet", lat: 48.8585, lng: 2.347 },
+      { id: "par:nord", name: "Gare du Nord", lat: 48.8809, lng: 2.3553 },
+      { id: "par:opera", name: "Opéra", lat: 48.8706, lng: 2.3322 },
+    ],
+    routes: [
+      { id: "par-m1", shortName: "1", longName: "Métro 1", mode: "metro" },
+      { id: "par-rer-b", shortName: "B", longName: "RER B", mode: "rail" },
+      { id: "par-bus-20", shortName: "20", longName: "Bus 20", mode: "bus" },
+    ],
+    stopRouteIds: {
+      "par:chatelet": ["par-m1"],
+      "par:nord": ["par-rer-b"],
+      "par:opera": ["par-bus-20"],
+    },
   },
 };
 
@@ -442,6 +467,35 @@ function unzipEntryTextSync(zipPath, entryName, { maxBuffer = 200 * 1024 * 1024 
   );
 }
 
+function applyKeepModes(bundle, metro) {
+  const keep = metro.keepModes;
+  const dropShort = metro.dropRouteShortNames;
+  const hasKeep = Array.isArray(keep) && keep.length > 0;
+  const hasDrop = Array.isArray(dropShort) && dropShort.length > 0;
+  if (!hasKeep && !hasDrop) {
+    return bundle;
+  }
+  let routes = bundle.routes;
+  if (hasKeep) {
+    const keepSet = new Set(keep);
+    routes = routes.filter((route) => keepSet.has(route.mode));
+  }
+  if (hasDrop) {
+    const dropSet = new Set(dropShort);
+    routes = routes.filter((route) => !dropSet.has(route.shortName));
+  }
+  const routeIds = new Set(routes.map((route) => route.id));
+  const stopRouteIds = {};
+  for (const [stopId, ids] of Object.entries(bundle.stopRouteIds)) {
+    const next = ids.filter((id) => routeIds.has(id));
+    if (next.length > 0) {
+      stopRouteIds[stopId] = next;
+    }
+  }
+  const stops = bundle.stops.filter((stop) => stopRouteIds[stop.id]);
+  return { ...bundle, routes, stops, stopRouteIds };
+}
+
 function materializeZipPath(zipBuffer, zipPath) {
   if (zipPath) {
     return { path: zipPath, cleanup: null };
@@ -513,14 +567,17 @@ async function buildBundleFromGtfsZip(zipBuffer, metro, { zipPath = null } = {})
           : {}),
       }));
 
-      return {
-        metroId: metro.id,
-        feedOnestopId: metro.feedOnestopId,
-        builtAt: new Date().toISOString(),
-        stops,
-        routes,
-        stopRouteIds,
-      };
+      return applyKeepModes(
+        {
+          metroId: metro.id,
+          feedOnestopId: metro.feedOnestopId,
+          builtAt: new Date().toISOString(),
+          stops,
+          routes,
+          stopRouteIds,
+        },
+        metro,
+      );
     }
 
     const zip = new JSZip();
@@ -571,14 +628,17 @@ async function buildBundleFromGtfsZip(zipBuffer, metro, { zipPath = null } = {})
         : {}),
     }));
 
-    return {
-      metroId: metro.id,
-      feedOnestopId: metro.feedOnestopId,
-      builtAt: new Date().toISOString(),
-      stops,
-      routes,
-      stopRouteIds,
-    };
+    return applyKeepModes(
+      {
+        metroId: metro.id,
+        feedOnestopId: metro.feedOnestopId,
+        builtAt: new Date().toISOString(),
+        stops,
+        routes,
+        stopRouteIds,
+      },
+      metro,
+    );
   } finally {
     materialized?.cleanup?.();
   }
@@ -672,14 +732,17 @@ function buildFixtureBundle(metro) {
     return null;
   }
 
-  return {
-    metroId: metro.id,
-    feedOnestopId: metro.feedOnestopId,
-    builtAt: new Date().toISOString(),
-    stops: fixture.stops,
-    routes: fixture.routes,
-    stopRouteIds: fixture.stopRouteIds,
-  };
+  return applyKeepModes(
+    {
+      metroId: metro.id,
+      feedOnestopId: metro.feedOnestopId,
+      builtAt: new Date().toISOString(),
+      stops: fixture.stops,
+      routes: fixture.routes,
+      stopRouteIds: fixture.stopRouteIds,
+    },
+    metro,
+  );
 }
 
 function collectLocalZipPaths(args) {

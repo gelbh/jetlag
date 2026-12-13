@@ -34,6 +34,7 @@ const SOURCES = [
   { packId: "amsterdam", file: "stadsdelen.geojson", idProperty: "stadsdeelId" },
   { packId: "utrecht", file: "wijken.geojson", idProperty: "wijkId" },
   { packId: "wroclaw", file: "dzielnice.geojson", idProperty: "dzielnicaId" },
+  { packId: "paris", file: "arrondissements.geojson", idProperty: "arrondissementId" },
 ];
 
 const ROUND_DECIMALS = 4;
