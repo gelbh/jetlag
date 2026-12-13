@@ -80,7 +80,6 @@ export function useMatchingTool({
   gpsError,
   mapError,
   refreshGps,
-  ensurePointInGameArea,
   canSubmitQuestion = true,
   sessionMode = null,
   defenderTeamId = null,
@@ -484,24 +483,13 @@ export function useMatchingTool({
           return;
         }
         const point: LatLngTuple = [reading.lat, reading.lng];
-        if (!ensurePointInGameArea(point)) {
-          setMatchingError("That point is outside the play area.");
-          return;
-        }
-
         setMatchingAnswerSynced(null);
         setMatchingSeekerAnchor(point);
       } catch (error) {
         setMatchingError(error instanceof Error ? error.message : "GPS location unavailable.");
       }
     },
-    [
-      ensurePointInGameArea,
-      refreshGps,
-      setMatchingAnswerSynced,
-      setMatchingError,
-      setMatchingSeekerAnchor,
-    ],
+    [refreshGps, setMatchingAnswerSynced, setMatchingError, setMatchingSeekerAnchor],
   );
 
   const buildCommitInput = useCallback((): CommitMatchingInput => {

@@ -76,4 +76,33 @@ describe("useMeasuringTool", () => {
 
     expect(result.current.draft.measuringSeekerPoint).toEqual([53.35, -6.26]);
   });
+
+  it("accepts a GPS anchor outside the play area", async () => {
+    const mocks = createToolHookMocks();
+    mocks.ensurePointInGameArea.mockReturnValue(false);
+    const { result } = renderHook(() =>
+      useMeasuringTool({
+        active: true,
+        annotations: mocks.annotations,
+        gameArea: mocks.gameArea,
+        createAnnotation: mocks.createAnnotation,
+        distanceUnit: mocks.distanceUnit,
+        finishPlacement: mocks.finishPlacement,
+        gpsLoading: mocks.gpsLoading,
+        mapError: mocks.mapError,
+        setMapError: mocks.setMapError,
+        refreshGps: mocks.refreshGps,
+        ensurePointInGameArea: mocks.ensurePointInGameArea,
+      }),
+    );
+
+    await act(async () => {
+      await result.current.panel.props.handleGps();
+    });
+
+    expect(mocks.refreshGps).toHaveBeenCalled();
+    expect(mocks.ensurePointInGameArea).not.toHaveBeenCalled();
+    expect(result.current.draft.measuringSeekerPoint).toEqual([53.35, -6.26]);
+    expect(result.current.panel.props.draft.measuringError).toBeNull();
+  });
 });

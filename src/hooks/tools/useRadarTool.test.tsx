@@ -115,4 +115,36 @@ describe("useRadarTool", () => {
       }),
     );
   });
+
+  it("refuses a GPS anchor outside the play area", async () => {
+    const mocks = createToolHookMocks();
+    mocks.ensurePointInGameArea.mockReturnValue(false);
+    const { result } = renderHook(() =>
+      useRadarTool({
+        active: true,
+        annotations: mocks.annotations,
+        gameSize: "medium",
+        createAnnotation: mocks.createAnnotation,
+        distanceUnit: mocks.distanceUnit,
+        finishPlacement: mocks.finishPlacement,
+        setMapError: mocks.setMapError,
+        mapError: mocks.mapError,
+        gpsLoading: mocks.gpsLoading,
+        awaitingPlacement: mocks.awaitingPlacement,
+        setAwaitingPlacement: mocks.setAwaitingPlacement,
+        refreshGps: mocks.refreshGps,
+        ensurePointInGameArea: mocks.ensurePointInGameArea,
+        armPlacement: mocks.armPlacement,
+      }),
+    );
+
+    await act(async () => {
+      result.current.panel.props.onUseGps();
+      await mocks.refreshGps.mock.results.at(-1)?.value;
+    });
+
+    expect(mocks.refreshGps).toHaveBeenCalled();
+    expect(mocks.ensurePointInGameArea).toHaveBeenCalledWith([53.35, -6.26]);
+    expect(result.current.draft.radarCenter).toBeNull();
+  });
 });
