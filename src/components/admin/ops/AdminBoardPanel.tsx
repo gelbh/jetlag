@@ -178,7 +178,9 @@ export function AdminBoardPanel({
 
       {filteredRows.length === 0 ? (
         <AdminEmptyState
-          title={loading ? "Loading…" : "No annotations"}
+          title={
+            loading ? "Loading…" : rows.length === 0 ? "No annotations" : "No matching annotations"
+          }
           body={
             loading
               ? "Fetching board annotations."
@@ -254,7 +256,7 @@ export function AdminBoardPanel({
         />
       ) : (
         <Text size="sm" c="dimmed">
-          Preview an action on the map, then Execute to save.
+          Preview a row action, check the map, then Execute to save.
         </Text>
       )}
 

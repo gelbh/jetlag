@@ -93,7 +93,7 @@ describe("ModPanel", () => {
   });
 
   it("shows receipt after board Execute and clears on next preview", async () => {
-    const { rerender } = renderMod({
+    const { rerender, onClearBoardPreview } = renderMod({
       action: "softDeleteAnnotation",
       annotationId: "a1",
     });
@@ -101,6 +101,23 @@ describe("ModPanel", () => {
     fireEvent.click(screen.getByTestId("admin-board-execute"));
     fireEvent.click(await screen.findByRole("button", { name: "Soft-delete" }));
     expect(await screen.findByTestId("mod-receipt")).toHaveTextContent("softDeleteAnnotation · a1");
+    expect(onClearBoardPreview).toHaveBeenCalled();
+
+    rerender(
+      <ModPanel
+        sessionId="session-1"
+        liveAnnotations={[]}
+        hidingZones={[]}
+        pendingBoardOp={null}
+        onBoardPreview={vi.fn()}
+        onClearBoardPreview={vi.fn()}
+        noticeDraft={null}
+        onNoticeDraftChange={vi.fn()}
+        moderationBusy={false}
+        onModerationAction={vi.fn()}
+      />,
+    );
+    expect(screen.getByTestId("mod-receipt")).toBeInTheDocument();
 
     rerender(
       <ModPanel
@@ -117,6 +134,25 @@ describe("ModPanel", () => {
       />,
     );
     expect(screen.queryByTestId("mod-receipt")).not.toBeInTheDocument();
+  });
+
+  it("shows receipt from moderationReceipt prop", async () => {
+    renderWithAppUi(
+      <ModPanel
+        sessionId="session-1"
+        liveAnnotations={[]}
+        hidingZones={[]}
+        pendingBoardOp={null}
+        onBoardPreview={vi.fn()}
+        onClearBoardPreview={vi.fn()}
+        noticeDraft={null}
+        onNoticeDraftChange={vi.fn()}
+        moderationBusy={false}
+        onModerationAction={vi.fn()}
+        moderationReceipt="moderate · end"
+      />,
+    );
+    expect(await screen.findByTestId("mod-receipt")).toHaveTextContent("moderate · end");
   });
 
   it("clears receipt after eight seconds", async () => {

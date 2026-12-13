@@ -53,7 +53,8 @@ describe("useModerationConfirm", () => {
     fireEvent.click(screen.getByRole("button", { name: "Cleanup code" }));
     const confirm = await screen.findByRole("button", { name: "End and retire this session" });
     expect(confirm).toBeDisabled();
-    fireEvent.change(screen.getByLabelText("Type session code"), { target: { value: "CLEANUP" } });
+    expect(screen.getByLabelText("Type CLEANUP")).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Type CLEANUP"), { target: { value: "CLEANUP" } });
     fireEvent.click(confirm);
     await waitFor(() => expect(run).toHaveBeenCalledWith("cleanupCode"));
   });

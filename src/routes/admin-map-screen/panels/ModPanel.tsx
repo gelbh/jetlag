@@ -22,6 +22,7 @@ interface ModPanelProps {
   onNoticeDraftChange: (draft: SessionNoticeDraft | null) => void;
   moderationBusy: boolean;
   onModerationAction: (action: ModerationAction) => void;
+  moderationReceipt?: string | null;
 }
 
 export function ModPanel({
@@ -35,6 +36,7 @@ export function ModPanel({
   onNoticeDraftChange,
   moderationBusy,
   onModerationAction,
+  moderationReceipt = null,
 }: ModPanelProps) {
   const [receipt, setReceipt] = useState<string | null>(null);
 
@@ -50,6 +52,12 @@ export function ModPanel({
   }, [pendingBoardOp]);
 
   useEffect(() => {
+    if (moderationReceipt) {
+      setReceipt(moderationReceipt);
+    }
+  }, [moderationReceipt]);
+
+  useEffect(() => {
     if (receipt == null) return;
     const timer = window.setTimeout(() => setReceipt(null), RECEIPT_MS);
     return () => window.clearTimeout(timer);
@@ -57,6 +65,23 @@ export function ModPanel({
 
   return (
     <Stack gap="md" data-testid="mod-panel">
+      {receipt ? (
+        <Text
+          size="sm"
+          c="trail"
+          role="status"
+          data-testid="mod-receipt"
+          style={{
+            position: "sticky",
+            top: 0,
+            zIndex: 3,
+            background: "var(--mantine-color-body)",
+            paddingBlock: 4,
+          }}
+        >
+          Done: {receipt}
+        </Text>
+      ) : null}
       <Paper withBorder p="sm" radius="sm" style={{ borderColor: "var(--color-rule)" }}>
         <AdminBoardPanel
           sessionId={sessionId}
@@ -74,13 +99,9 @@ export function ModPanel({
           sessionId={sessionId}
           draft={noticeDraft}
           onDraftChange={onNoticeDraftChange}
+          onSent={setReceipt}
         />
       </Paper>
-      {receipt ? (
-        <Text size="sm" c="trail" role="status" data-testid="mod-receipt">
-          Done: {receipt}
-        </Text>
-      ) : null}
       <Divider />
       <ModDangerZone busy={moderationBusy} onAction={onModerationAction} />
     </Stack>

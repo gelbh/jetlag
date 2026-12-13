@@ -62,6 +62,7 @@ export function AdminMapScreen({ embeddedMonitor = false }: { embeddedMonitor?: 
   const [railCollapsed, setRailCollapsed] = useState(embeddedMonitor);
   const [railTab, setRailTab] = useState<AdminMonitorRailTab>("overview");
   const [noticeDraft, setNoticeDraft] = useState<SessionNoticeDraft | null>(null);
+  const [moderationReceipt, setModerationReceipt] = useState<string | null>(null);
   const boardPreview = useAdminBoardPreview(controller.annotations);
   const mapAnnotations = boardPreview.previewAnnotations ?? controller.annotations;
   const liveOpsNotice = useSessionNotices(controller.session?.id, controller.uid ?? undefined);
@@ -108,6 +109,7 @@ export function AdminMapScreen({ embeddedMonitor = false }: { embeddedMonitor?: 
   const moderation = useModerationConfirm({
     sessionCode: controller.session?.code ?? null,
     run: runModeration,
+    onSucceeded: (action) => setModerationReceipt(`moderate · ${action}`),
   });
 
   useEffect(() => {
@@ -285,6 +287,7 @@ export function AdminMapScreen({ embeddedMonitor = false }: { embeddedMonitor?: 
               onNoticeDraftChange={setNoticeDraftExclusive}
               moderationBusy={moderationBusy}
               onModerationAction={moderation.request}
+              moderationReceipt={moderationReceipt}
             />
           }
           mapViewport={controller.mapViewport}

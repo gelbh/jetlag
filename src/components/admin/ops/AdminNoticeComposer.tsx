@@ -15,9 +15,15 @@ interface AdminNoticeComposerProps {
   sessionId: string;
   draft: SessionNoticeDraft | null;
   onDraftChange: (draft: SessionNoticeDraft | null) => void;
+  onSent?: (summary: string) => void;
 }
 
-export function AdminNoticeComposer({ sessionId, draft, onDraftChange }: AdminNoticeComposerProps) {
+export function AdminNoticeComposer({
+  sessionId,
+  draft,
+  onDraftChange,
+  onSent,
+}: AdminNoticeComposerProps) {
   const [text, setText] = useState("");
   const [tone, setTone] = useState<SessionNoticeTone>("info");
   const [ttlSeconds, setTtlSeconds] = useState(SESSION_NOTICE_TTL_DEFAULT);
@@ -116,6 +122,7 @@ export function AdminNoticeComposer({ sessionId, draft, onDraftChange }: AdminNo
         onConfirm={async () => {
           if (!draft) return;
           await adminPublishSessionNotice(sessionId, draft);
+          onSent?.(`notice · ${draft.tone} · ${draft.ttlSeconds}s`);
           onDraftChange(null);
           setText("");
         }}

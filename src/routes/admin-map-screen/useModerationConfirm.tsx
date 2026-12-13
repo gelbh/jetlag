@@ -32,12 +32,15 @@ function confirmCopy(action: ModerationAction, target: string) {
 export function useModerationConfirm({
   sessionCode,
   run,
+  onSucceeded,
 }: {
   sessionCode: string | null;
   run: (action: ModerationAction) => Promise<void>;
+  onSucceeded?: (action: ModerationAction) => void;
 }): { request: (action: ModerationAction) => void; confirm: ReactNode } {
   const [pending, setPending] = useState<ModerationAction | null>(null);
   const copy = pending ? confirmCopy(pending, sessionCode ?? "this session") : null;
+  const hasCode = Boolean(sessionCode?.trim());
   const cleanupPhrase = sessionCode?.trim() || "CLEANUP";
 
   const confirm = (
@@ -49,9 +52,13 @@ export function useModerationConfirm({
       busyLabel={copy?.busyLabel}
       destructive
       confirmPhrase={pending === "cleanupCode" ? cleanupPhrase : undefined}
-      confirmInputLabel={pending === "cleanupCode" ? "Type session code" : undefined}
+      confirmInputLabel={
+        pending === "cleanupCode" ? (hasCode ? "Type session code" : "Type CLEANUP") : undefined
+      }
       onConfirm={async () => {
-        if (pending) await run(pending);
+        if (!pending) return;
+        await run(pending);
+        onSucceeded?.(pending);
       }}
       onClose={() => setPending(null)}
     />
