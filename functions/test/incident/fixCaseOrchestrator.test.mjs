@@ -1155,6 +1155,7 @@ test("launch success and all writes fail still returns enqueued false", async ()
 });
 
 test("successful launch after orphan clears needsOrphanReconcile", async () => {
+  let launches = 0;
   const writes = [];
   const result = await maybeEnqueueFixCaseCode(
     {},
@@ -1174,23 +1175,108 @@ test("successful launch after orphan clears needsOrphanReconcile", async () => {
       forceCode: true,
       now: () => new Date("2026-12-13T12:10:00Z"),
       dedupe: async () => ({ action: "launch", reason: "none" }),
-      launchCode: async () => ({
-        agentId: "bc-fresh",
-        agentUrl: "https://cursor.com/agents/bc-fresh",
-        runId: "run-fresh",
-      }),
+      launchCode: async () => {
+        launches += 1;
+        return {
+          agentId: "bc-fresh",
+          agentUrl: "https://cursor.com/agents/bc-fresh",
+          runId: "run-fresh",
+        };
+      },
       writeIncident: async (patch) => {
         writes.push(patch);
       },
       appendSupportMessage: async () => ({ messageId: "m-clear-orphan" }),
     },
   );
-  assert.equal(result.enqueued, true);
-  assert.equal(result.phase, "code_running");
-  const running = writes.find((patch) => patch.fixCase?.phase === "code_running");
-  assert.equal(running?.fixCase.needsOrphanReconcile, false);
-  assert.equal(running?.fixCase.orphanCodeAgentId, null);
-  assert.equal(running?.fixCase.orphanCodeRunId, null);
-  assert.equal(running?.fixCase.codeAgentId, "bc-fresh");
-  assert.equal(running?.fixCase.codeRunId, "run-fresh");
+  assert.equal(result.enqueued, false);
+  assert.equal(result.phase, "blocked");
+  assert.equal(result.reason, "orphan_reconcile_pending");
+  assert.equal(launches, 0);
+  assert.equal(writes.length, 0);
+});
+
+test("claim refuses relaunch when the stored fix case still needs orphan reconcile", async () => {
+  let launches = 0;
+  let sets = 0;
+  const result = await maybeEnqueueFixCaseCode(
+    {},
+    "inc-claim-orphan",
+    {
+      triage: { outcome: "agent", reason: "clear_bug" },
+      fixCase: {
+        phase: "blocked",
+        blockReason: "orphan_code_launch",
+        pendingDurable: true,
+      },
+    },
+    {
+      forceCode: true,
+      now: () => new Date("2026-12-13T12:11:00Z"),
+      dedupe: async () => ({ action: "launch", reason: "none" }),
+      runTransaction: async (fn) =>
+        fn({
+          get: async () => ({
+            exists: true,
+            data: () => ({
+              fixCase: {
+                phase: "blocked",
+                blockReason: "orphan_code_launch",
+                needsOrphanReconcile: true,
+                orphanCodeAgentId: "bc-orphan",
+                orphanCodeRunId: "run-orphan",
+              },
+            }),
+          }),
+          set: () => {
+            sets += 1;
+          },
+        }),
+      launchCode: async () => {
+        launches += 1;
+        return { agentId: "bc-fresh", runId: "run-fresh" };
+      },
+      writeIncident: async () => {
+        throw new Error("should not write while orphan reconcile is pending");
+      },
+      appendSupportMessage: async () => ({ messageId: "m-claim-orphan" }),
+    },
+  );
+  assert.equal(result.enqueued, false);
+  assert.equal(result.phase, "blocked");
+  assert.equal(result.reason, "orphan_reconcile_pending");
+  assert.equal(launches, 0);
+  assert.equal(sets, 0);
+});
+
+test("missing agent after a failed code_running write does not keep orphan reconcile", async () => {
+  const writes = [];
+  const result = await maybeEnqueueFixCaseCode({}, "inc-orphan-gone", durableLaunchIncident(), {
+    now: () => new Date("2026-12-13T12:12:00Z"),
+    apiKey: "cursor-test-key",
+    dedupe: async () => ({ action: "launch", reason: "none" }),
+    launchCode: async () => ({
+      agentId: "bc-gone",
+      runId: "run-gone",
+    }),
+    fetch: async () => ({ ok: false, status: 404 }),
+    writeIncident: async (patch) => {
+      if (patch.fixCase?.phase === "code_running") {
+        throw new Error("firestore down");
+      }
+      writes.push(patch);
+    },
+    appendSupportMessage: async () => {
+      throw new Error("should not append after a failed code_running write");
+    },
+  });
+  assert.equal(result.enqueued, false);
+  assert.equal(result.phase, "blocked");
+  assert.equal(result.reason, "orphan_code_launch");
+  assert.equal(writes.length, 1);
+  assert.equal(writes[0].fixCase.phase, "blocked");
+  assert.equal(writes[0].fixCase.blockReason, "orphan_code_launch");
+  assert.equal(writes[0].fixCase.needsOrphanReconcile, false);
+  assert.equal(writes[0].fixCase.orphanCodeAgentId, null);
+  assert.equal(writes[0].fixCase.orphanCodeRunId, null);
 });

@@ -787,6 +787,77 @@ test("poll reconcile clears needsOrphanReconcile after a confirmed stop", async 
   assert.equal(writes[0].fixCase.orphanCodeRunId, "run-stopped");
 });
 
+test("poll reconcile clears needsOrphanReconcile when the orphan run is missing", async () => {
+  const writes = [];
+  const calls = [];
+  const orphan = {
+    id: "inc-missing",
+    data: {
+      fixCase: {
+        phase: "blocked",
+        blockReason: "orphan_code_launch",
+        needsOrphanReconcile: true,
+        orphanCodeAgentId: "bc-missing",
+        orphanCodeRunId: "run-missing",
+      },
+    },
+  };
+  const results = await pollFixCaseCodeRuns(orphanReconcileDb(orphan), {
+    now: () => new Date("2026-12-13T12:06:30Z"),
+    apiKey: "cursor-test-key",
+    fetch: async (url, init) => {
+      calls.push({ url: String(url), method: init?.method });
+      return { ok: false, status: 404, json: async () => ({}) };
+    },
+    writeIncident: async (patch) => writes.push(patch),
+    appendSupportMessage: async () => {
+      throw new Error("should not append when clearing a missing orphan");
+    },
+  });
+  const reconciled = results.find((row) => row.incidentId === "inc-missing");
+  assert.equal(reconciled?.action, "cleared");
+  assert.equal(reconciled?.phase, "blocked");
+  assert.equal(writes.length, 1);
+  assert.equal(writes[0].fixCase.phase, "blocked");
+  assert.equal(writes[0].fixCase.needsOrphanReconcile, false);
+  assert.equal(writes[0].fixCase.blockReason, "orphan_code_launch");
+  assert.equal(writes[0].fixCase.orphanCodeAgentId, "bc-missing");
+  assert.equal(writes[0].fixCase.orphanCodeRunId, "run-missing");
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].method, "GET");
+  assert.equal(calls[0].url, "https://api.cursor.com/v1/agents/bc-missing/runs/run-missing");
+});
+
+test("poll reconcile clears needsOrphanReconcile when getRun reports the run missing", async () => {
+  const writes = [];
+  const orphan = {
+    id: "inc-not-found",
+    data: {
+      fixCase: {
+        phase: "blocked",
+        blockReason: "orphan_code_launch",
+        needsOrphanReconcile: true,
+        orphanCodeAgentId: "bc-not-found",
+        orphanCodeRunId: "run-not-found",
+      },
+    },
+  };
+  const results = await pollFixCaseCodeRuns(orphanReconcileDb(orphan), {
+    now: () => new Date("2026-12-13T12:06:40Z"),
+    getRun: async () => ({ status: "NOT_FOUND" }),
+    writeIncident: async (patch) => writes.push(patch),
+    appendSupportMessage: async () => {
+      throw new Error("should not append when clearing a missing orphan");
+    },
+  });
+  const reconciled = results.find((row) => row.incidentId === "inc-not-found");
+  assert.equal(reconciled?.action, "cleared");
+  assert.equal(reconciled?.phase, "blocked");
+  assert.equal(writes.length, 1);
+  assert.equal(writes[0].fixCase.needsOrphanReconcile, false);
+  assert.equal(writes[0].fixCase.phase, "blocked");
+});
+
 test("reconcile reattach refreshes agent.launchedAt to the reattach time", async () => {
   const writes = [];
   const reattachAt = "2026-12-13T12:05:00.000Z";

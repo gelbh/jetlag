@@ -456,6 +456,14 @@ export async function listOrphanReconcileIncidents(db) {
   }));
 }
 
+function confirmedStopSnapshot(snapshot) {
+  return (
+    snapshot?.status === "CANCELLED" ||
+    snapshot?.status === "NOT_FOUND" ||
+    snapshot?.reason === "not_found"
+  );
+}
+
 async function confirmedOrphanStop(agentId, runId, deps) {
   if (!agentId || !runId) {
     return false;
@@ -466,14 +474,26 @@ async function confirmedOrphanStop(agentId, runId, deps) {
     return false;
   }
   const readRun = getRun ?? getSessionOpsRun;
+  let missing = false;
+  const fetchImpl = typeof deps.fetch === "function" ? deps.fetch : globalThis.fetch;
+  const fetchForRun =
+    getRun || typeof fetchImpl !== "function"
+      ? deps.fetch
+      : async (url, init) => {
+          const response = await fetchImpl(url, init);
+          if (response?.status === 404) {
+            missing = true;
+          }
+          return response;
+        };
   try {
     const snapshot = await readRun(
       { apiKey, agentId, runId, baseUrl: deps.baseUrl },
-      { fetch: deps.fetch },
+      { fetch: fetchForRun },
     );
-    return snapshot?.status === "CANCELLED";
-  } catch {
-    return false;
+    return confirmedStopSnapshot(snapshot);
+  } catch (error) {
+    return missing || error?.status === 404;
   }
 }
 

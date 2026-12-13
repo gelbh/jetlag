@@ -174,6 +174,9 @@ async function claimFixCaseCodeLaunch(db, incidentId, incident, now, deps) {
     const snap = await transaction.get(ref);
     const fresh = snap?.exists ? (snap.data() ?? {}) : {};
     const current = readFixCase(snap?.exists ? fresh : incident);
+    if (current.needsOrphanReconcile === true) {
+      return { ok: false, phase: current.phase, reason: "orphan_reconcile_pending" };
+    }
     const terminalForce = deps.forceCode === true && fixCaseCodeHistoryIsTerminal(current);
     const codeAgentIsLive =
       nonEmpty(current.codeAgentId) &&
@@ -247,6 +250,9 @@ async function blockFixCase({
 export async function maybeEnqueueFixCaseCode(db, incidentId, incident, deps = {}) {
   const now = deps.now ?? (() => new Date());
   const fixCase = readFixCase(incident);
+  if (fixCase.needsOrphanReconcile === true) {
+    return { enqueued: false, phase: fixCase.phase, reason: "orphan_reconcile_pending" };
+  }
   const wantsCode =
     fixCase.pendingDurable === true ||
     incident?.triage?.outcome === "agent" ||
@@ -518,18 +524,19 @@ async function compensateOrphanCodeLaunch({
   deps,
   writeIncident,
 }) {
-  await stopCursorCloudAgent(
+  const stop = await stopCursorCloudAgent(
     { apiKey: deps.apiKey, agentId: agentId ?? "", baseUrl: deps.baseUrl },
     { fetch: deps.fetch },
   );
+  const agentGone = stop?.reason === "not_found";
   const blocked = transitionFixCase(phaseState, { type: "blocked" });
   const orphanFixCase = {
     ...(blocked.ok ? blocked.next : { ...phaseState, phase: "blocked" }),
     phase: "blocked",
     blockReason: "orphan_code_launch",
-    orphanCodeAgentId: agentId,
-    orphanCodeRunId: runId,
-    needsOrphanReconcile: true,
+    orphanCodeAgentId: agentGone ? null : agentId,
+    orphanCodeRunId: agentGone ? null : runId,
+    needsOrphanReconcile: !agentGone,
     codeClaimToken: null,
     updatedAt,
   };

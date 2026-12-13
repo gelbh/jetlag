@@ -39,7 +39,10 @@ export async function stopCursorCloudAgent(input = {}, deps = {}) {
         Authorization: basicAuthHeader(apiKey),
       },
     });
-    if (response?.ok || response?.status === 404) {
+    if (response?.status === 404) {
+      return { ok: true, reason: "not_found" };
+    }
+    if (response?.ok) {
       return { ok: true };
     }
     return { ok: false, reason: "stop_failed" };

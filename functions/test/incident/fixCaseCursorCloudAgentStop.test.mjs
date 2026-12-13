@@ -46,7 +46,7 @@ test("stopCursorCloudAgent treats HTTP 404 as a confirmed stop", async () => {
       fetch: async () => ({ ok: false, status: 404 }),
     },
   );
-  assert.deepEqual(result, { ok: true });
+  assert.deepEqual(result, { ok: true, reason: "not_found" });
 });
 
 test("stopCursorCloudAgent does not throw when fetch rejects", async () => {
