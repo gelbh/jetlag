@@ -83,6 +83,19 @@ const CENTRAL_PRINCE_RUPERT = {
   ],
 };
 
+const CENTRAL_PARIS = {
+  type: "Polygon" as const,
+  coordinates: [
+    [
+      [2.33, 48.84],
+      [2.38, 48.84],
+      [2.38, 48.87],
+      [2.33, 48.87],
+      [2.33, 48.84],
+    ],
+  ],
+};
+
 describe("production GTFS bundles", () => {
   it("manifest lists every shipped metro with a resolvable bundlePath", () => {
     const manifest = loadManifest();
@@ -181,6 +194,18 @@ describe("production GTFS bundles", () => {
     expect(oconnell).toBeDefined();
     const luasStop = bundle!.stops.find((stop) => /luas/i.test(stop.name));
     expect(luasStop).toBeDefined();
+  });
+
+  it("Paris central play area ships metro and rail stops only", () => {
+    const bundle = loadProductionBundle("paris");
+    expect(bundle).not.toBeNull();
+    expect(bundle!.routes.every((r) => r.mode === "metro" || r.mode === "rail")).toBe(true);
+    expect(bundle!.routes.some((r) => r.mode === "metro")).toBe(true);
+    expect(bundle!.routes.some((r) => r.mode === "rail")).toBe(true);
+    expect(bundle!.routes.some((r) => r.mode === "bus")).toBe(false);
+
+    const stops = filterGtfsStopsForGameArea(bundle!, CENTRAL_PARIS);
+    expect(stops.length).toBeGreaterThan(20);
   });
 
   it("lists southampton in the production GTFS manifest and bundle loads", async () => {
