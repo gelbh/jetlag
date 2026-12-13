@@ -4,6 +4,7 @@ import {
   isPointInGameArea,
   type LatLngTuple,
 } from "@/domain/geometry/gameArea/geometry";
+import { applyMeasuringPlaceBudget } from "@/domain/geometry/measuring/measuringPlaceBudget";
 import type { GameArea } from "@/domain/map/annotations";
 import type { LoadPriority } from "@/domain/progress/progressTree";
 import { type MeasuringLocationCategory, measuringLocationLabel } from "@/domain/questions";
@@ -15,6 +16,7 @@ import {
   fetchGtfsMeasuringStationsForPlayArea,
   type GtfsStationQuery,
 } from "../../transit/gtfsPlayAreaStations";
+import { measuringRailStationGtfsFilter } from "../../transit/measuringRailStationGtfsFilter";
 import { getOrFetchCached, measuringPlacesCacheKey } from "../cache";
 import { parseWikidataId } from "../parseWikidataId";
 import { isEligibleBundledPoi } from "./bundledPoiHygiene";
@@ -86,6 +88,7 @@ type OverpassElement = {
 
 export type FetchMeasuringPlacesOptions = {
   onEnrich?: (places: MeasuringPlace[]) => void;
+  onBudget?: (meta: { total: number; subsampled: boolean }) => void;
   /** Pool lane when no task drives the load, e.g. "background" for preload. */
   priority?: LoadPriority;
   signal?: AbortSignal;
@@ -209,6 +212,15 @@ async function fetchOverpassMeasuringPlaces(
   );
 }
 
+function budgetMeasuringPlaces(
+  places: MeasuringPlace[],
+  options?: FetchMeasuringPlacesOptions,
+): MeasuringPlace[] {
+  const budget = applyMeasuringPlaceBudget(places);
+  options?.onBudget?.({ total: budget.total, subsampled: budget.subsampled });
+  return budget.places;
+}
+
 export async function fetchMeasuringPlacesInArea(
   gameArea: GameArea,
   category: MeasuringLocationCategory,
@@ -224,14 +236,17 @@ export async function fetchMeasuringPlacesInArea(
   if (category === "rail_station") {
     const gtfsStations = await fetchGtfsMeasuringStationsForPlayArea(gameArea, {
       transitMetroId: options?.transitMetroId,
-      transitStationFilter: options?.transitStationFilter,
+      transitStationFilter: measuringRailStationGtfsFilter(options?.transitStationFilter ?? "all"),
     });
     if (gtfsStations !== null) {
-      return gtfsStations.map((station) => ({
-        id: station.id,
-        name: station.name,
-        point: station.point,
-      }));
+      return budgetMeasuringPlaces(
+        gtfsStations.map((station) => ({
+          id: station.id,
+          name: station.name,
+          point: station.point,
+        })),
+        options,
+      );
     }
   }
 
@@ -257,7 +272,7 @@ export async function fetchMeasuringPlacesInArea(
       cacheScope,
       load,
     );
-    return mergeMeasuringPlaces(overpassPlaces, bundledPlaces);
+    return budgetMeasuringPlaces(mergeMeasuringPlaces(overpassPlaces, bundledPlaces), options);
   };
 
   if (bundledPlaces.length > 0 && options?.onEnrich) {
@@ -270,7 +285,7 @@ export async function fetchMeasuringPlacesInArea(
       },
       { priority: options.priority, signal: options.signal },
     );
-    return bundledPlaces;
+    return budgetMeasuringPlaces(bundledPlaces, options);
   }
 
   return mergeWithOverpass(

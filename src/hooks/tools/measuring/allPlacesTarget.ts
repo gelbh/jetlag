@@ -5,7 +5,7 @@ import { poiPinsForCategory } from "@/domain/map/annotations/poiPinCategories";
 import {
   type MeasuringFromKind,
   type MeasuringLocationCategory,
-  measuringMultiPlaceTargetLabel,
+  measuringBudgetedMultiPlaceTargetLabel,
 } from "@/domain/questions";
 import {
   manualPinAsMeasuringPlace,
@@ -22,6 +22,7 @@ export function resolveAllPlacesTarget(input: {
   category: MeasuringLocationCategory;
   kind: MeasuringFromKind;
   session?: SessionRulesInput;
+  placesTotal?: number;
 }): {
   places: MeasuringPlace[];
   targetPoint: LatLngTuple;
@@ -54,7 +55,12 @@ export function resolveAllPlacesTarget(input: {
   return {
     places,
     targetPoint: nearestPlace.point,
-    targetName: measuringMultiPlaceTargetLabel(places.length, input.kind, input.session),
+    targetName: measuringBudgetedMultiPlaceTargetLabel(
+      places.length,
+      input.placesTotal ?? places.length,
+      input.kind,
+      input.session,
+    ),
     distanceMeters: nearestDistance,
   };
 }

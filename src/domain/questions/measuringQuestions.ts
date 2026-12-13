@@ -238,6 +238,20 @@ export function measuringMultiPlaceTargetLabel(
   return `${count} ${label}s`;
 }
 
+export function measuringBudgetedMultiPlaceTargetLabel(
+  n: number,
+  m: number,
+  kind: MeasuringFromKind,
+  session: SessionRulesInput = DEFAULT_MEASURING_SESSION,
+): string {
+  if (m <= n) {
+    return measuringMultiPlaceTargetLabel(n, kind, session);
+  }
+
+  const label = measuringLocationLabel(kind, session).toLowerCase();
+  return `using ${n} of ${m} ${label}s`;
+}
+
 export function measuringTargetKind(
   kind: MeasuringFromKind,
   session: SessionRulesInput = DEFAULT_MEASURING_SESSION,

@@ -55,6 +55,21 @@ describe("resolveAllPlacesTarget", () => {
     expect(result?.targetName).toBe(measuringMultiPlaceTargetLabel(1, "zoo"));
   });
 
+  it("names a subsampled fetch as N of M", () => {
+    const result = resolveAllPlacesTarget({
+      seekerPoint,
+      fetched: [farZoo, { id: "near", name: "Near zoo", point: [53.35, -6.3] }],
+      customLocationPins: [],
+      annotations: [],
+      category: "zoo",
+      kind: "zoo",
+      placesTotal: 10,
+    });
+
+    expect(result?.places).toHaveLength(2);
+    expect(result?.targetName).toBe("using 2 of 10 zoos");
+  });
+
   it("returns null when nothing is in the area", () => {
     expect(
       resolveAllPlacesTarget({

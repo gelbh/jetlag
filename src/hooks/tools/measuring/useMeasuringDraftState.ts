@@ -85,6 +85,7 @@ export function useMeasuringDraftState(
   const [measuringSearchLoading, setMeasuringSearchLoading] = useState(false);
   const [measuringSearchRole, setMeasuringSearchRole] = useState<"seeker" | "target">("seeker");
   const [measuringPlaces, setMeasuringPlaces] = useState<MeasuringPlace[]>([]);
+  const [measuringPlacesTotal, setMeasuringPlacesTotal] = useState(0);
   const [measuringOptionChosen, setMeasuringOptionChosen] = useState(false);
   const [previewOpen, setPreviewOpen] = useState(false);
   const [unavailableMeasuringFromKinds, setUnavailableMeasuringFromKinds] = useState<
@@ -214,6 +215,7 @@ export function useMeasuringDraftState(
     setMeasuringSearchResults([]);
     setMeasuringSearchLoading(false);
     setMeasuringPlaces([]);
+    setMeasuringPlacesTotal(0);
   }, []);
 
   const resetDraft = useCallback(
@@ -256,6 +258,7 @@ export function useMeasuringDraftState(
       setMeasuringAnswer(null);
       setMeasuringError(null);
       setMeasuringPlaces([]);
+      setMeasuringPlacesTotal(0);
       setMeasuringOptionChosen(false);
       const seeded = seedUnavailableFromPresence();
       setUnavailableMeasuringFromKinds(seeded);
@@ -344,6 +347,8 @@ export function useMeasuringDraftState(
     setMeasuringSearchRole,
     measuringPlaces,
     setMeasuringPlaces,
+    measuringPlacesTotal,
+    setMeasuringPlacesTotal,
     measuringOptionChosen,
     setMeasuringOptionChosen,
     previewOpen,
