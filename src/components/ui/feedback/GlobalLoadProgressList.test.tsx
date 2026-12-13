@@ -5,7 +5,7 @@ import { createLoadTask } from "@/services/core/progress/loadTask";
 import { GlobalLoadProgressList } from "./GlobalLoadProgressList";
 
 describe("GlobalLoadProgressList", () => {
-  it("renders when a global task is running", () => {
+  it("renders a centered list when a global task is running", () => {
     const task = createLoadTask({ label: "Loading map", global: true });
 
     try {
@@ -15,25 +15,9 @@ describe("GlobalLoadProgressList", () => {
         </MantineProvider>,
       );
 
-      expect(screen.getByTestId("global-load-progress-list")).toBeInTheDocument();
-    } finally {
-      act(() => {
-        task.cancel();
-      });
-    }
-  });
-
-  it("centers the list horizontally", () => {
-    const task = createLoadTask({ label: "Loading map", global: true });
-
-    try {
-      render(
-        <MantineProvider>
-          <GlobalLoadProgressList />
-        </MantineProvider>,
-      );
-
-      expect(screen.getByTestId("global-load-progress-list").className).toMatch(/\bmx-auto\b/);
+      const list = screen.getByTestId("global-load-progress-list");
+      expect(list).toBeInTheDocument();
+      expect(list.className).toMatch(/\bmx-auto\b/);
     } finally {
       act(() => {
         task.cancel();

@@ -95,34 +95,27 @@ describe("ClientMinVersionGate", () => {
     expect(screen.queryByText("app-content")).toBeNull();
   });
 
-  it("renders children when at or above min", async () => {
-    subscribeMock.mockImplementation((onChange: (min: string | null) => void) => {
-      onChange("0.10.0");
-    });
-
-    renderGate(<div>app-content</div>);
-
-    await waitFor(() => expect(subscribeMock).toHaveBeenCalled());
-    expect(screen.getByText("app-content")).toBeInTheDocument();
-  });
-
-  it("fail-opens when min doc is missing", async () => {
-    subscribeMock.mockImplementation((onChange: (min: string | null) => void) => {
-      onChange(null);
-    });
-
-    renderGate(<div>app-content</div>);
-
-    await waitFor(() => expect(subscribeMock).toHaveBeenCalled());
-    expect(screen.getByText("app-content")).toBeInTheDocument();
-  });
-
-  it("fail-opens when the min-version listener errors", async () => {
-    subscribeMock.mockImplementation(
-      (_onChange: (min: string | null) => void, onError: (error: Error) => void) => {
+  it.each([
+    {
+      name: "at or above min",
+      drive: (onChange: (min: string | null) => void) => {
+        onChange("0.10.0");
+      },
+    },
+    {
+      name: "min doc missing",
+      drive: (onChange: (min: string | null) => void) => {
+        onChange(null);
+      },
+    },
+    {
+      name: "listener errors",
+      drive: (_onChange: (min: string | null) => void, onError: (error: Error) => void) => {
         onError(new Error("unavailable"));
       },
-    );
+    },
+  ])("fail-opens / shows children when $name", async ({ drive }) => {
+    subscribeMock.mockImplementation(drive);
 
     renderGate(<div>app-content</div>);
 

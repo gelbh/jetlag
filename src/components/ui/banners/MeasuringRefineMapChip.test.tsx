@@ -17,36 +17,30 @@ beforeEach(() => {
 });
 
 describe("MeasuringRefineMapChip", () => {
-  it("uses measuring copy by default", () => {
-    renderWithAppUi(<MeasuringRefineMapChip visible />);
-    expect(screen.getByText("Refining measure")).toBeTruthy();
-    expect(screen.getByText("Adding detail to the shaded area…")).toBeTruthy();
-  });
-
-  it("renders catalog hydrate copy when provided", () => {
-    renderWithAppUi(
-      <MeasuringRefineMapChip
-        visible
-        title="Loading places"
-        body="Adding remaining areas to the map…"
-      />,
-    );
-    expect(screen.getByText("Loading places")).toBeTruthy();
-    expect(screen.getByText("Adding remaining areas to the map…")).toBeTruthy();
-  });
-
-  it("uses MapFloatSurface without Survey float chrome", () => {
-    renderWithAppUi(
-      <MeasuringRefineMapChip
-        visible
-        title="Loading places"
-        body="Adding remaining areas to the map…"
-      />,
-    );
+  it.each([
+    {
+      name: "default measuring copy",
+      props: { visible: true },
+      title: "Refining measure",
+      body: "Adding detail to the shaded area…",
+    },
+    {
+      name: "catalog hydrate copy",
+      props: {
+        visible: true,
+        title: "Loading places",
+        body: "Adding remaining areas to the map…",
+      },
+      title: "Loading places",
+      body: "Adding remaining areas to the map…",
+    },
+  ])("shows $name without Survey float chrome", ({ props, title, body }) => {
+    renderWithAppUi(<MeasuringRefineMapChip {...props} />);
+    expect(screen.getByText(title)).toBeTruthy();
+    expect(screen.getByText(body)).toBeTruthy();
     const chip = screen.getByTestId("measuring-refine-chip");
     expect(chip).toBeInTheDocument();
     expect(chip.className).not.toMatch(/map-float-alert/);
-    expect(screen.getByText("Loading places")).toBeTruthy();
   });
 
   it("hides when not refining", () => {
