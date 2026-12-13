@@ -1,5 +1,6 @@
 import type { MeasuringPlace } from "@/domain/geo/types";
 import { distanceBetweenPoints, type LatLngTuple } from "@/domain/geometry/gameArea/geometry";
+import { applyMeasuringPlaceBudget } from "@/domain/geometry/measuring/measuringPlaceBudget";
 import type { AnnotationRecord } from "@/domain/map/annotations";
 import { poiPinsForCategory } from "@/domain/map/annotations/poiPinCategories";
 import {
@@ -35,14 +36,23 @@ export function resolveAllPlacesTarget(input: {
     ...poiPinsForCategory(input.annotations, category),
   ];
   const seen = new Set(fetched.map((place) => place.id));
-  const places = [...fetched, ...pinPlaces.filter((place) => !seen.has(place.id))];
+  const merged = [...fetched, ...pinPlaces.filter((place) => !seen.has(place.id))];
 
-  if (places.length === 0) {
+  if (merged.length === 0) {
+    return null;
+  }
+
+  const budget = applyMeasuringPlaceBudget(merged);
+  const places = budget.places;
+  const total = Math.max(input.placesTotal ?? 0, budget.total);
+
+  const firstPlace = places[0];
+  if (!firstPlace) {
     return null;
   }
 
   let nearestDistance = Infinity;
-  let nearestPlace = places[0];
+  let nearestPlace = firstPlace;
 
   for (const place of places) {
     const distanceMeters = distanceBetweenPoints(input.seekerPoint, place.point);
@@ -57,7 +67,7 @@ export function resolveAllPlacesTarget(input: {
     targetPoint: nearestPlace.point,
     targetName: measuringBudgetedMultiPlaceTargetLabel(
       places.length,
-      input.placesTotal ?? places.length,
+      total,
       input.kind,
       input.session,
     ),

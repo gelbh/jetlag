@@ -224,6 +224,7 @@ async function resolveMeasuringTarget(
   }
 
   if (measuringUsesAllPlacesInArea(kind, session)) {
+    let placesTotal: number | undefined;
     const fetched = await fetchMeasuringPlacesInArea(
       gameArea,
       locationCategory,
@@ -233,6 +234,9 @@ async function resolveMeasuringTarget(
         subregionId: session.regionPackSubregionId,
         transitMetroId: session.transitMetroId,
         transitStationFilter: session.transitStationFilter,
+        onBudget: (meta) => {
+          placesTotal = meta.total;
+        },
         ...(ctx.task ? { task: ctx.task } : {}),
       },
     );
@@ -243,6 +247,7 @@ async function resolveMeasuringTarget(
       annotations,
       category: locationCategory,
       kind,
+      placesTotal,
     });
     if (!target) return null;
     return { ...target, coastSegments: [] };

@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import type { MeasuringPlace } from "@/domain/geo/types";
-import { measuringMultiPlaceTargetLabel } from "@/domain/questions";
+import { distanceBetweenPoints } from "@/domain/geometry/gameArea/geometry";
+import {
+  measuringBudgetedMultiPlaceTargetLabel,
+  measuringMultiPlaceTargetLabel,
+} from "@/domain/questions";
 import type { SessionCustomLocationPin } from "@/domain/session/catalog/sessionCustomContent";
 import { createTestPinAnnotation } from "@/test/fixtures/sessions";
 import { resolveAllPlacesTarget } from "./allPlacesTarget";
@@ -118,5 +122,76 @@ describe("resolveAllPlacesTarget", () => {
       }),
     );
     expect(result?.targetName).toBe("1 brewery");
+  });
+
+  it("budgets merged pins before nearest distance and uses the post-merge total", () => {
+    const fetched: MeasuringPlace[] = [
+      ...Array.from({ length: 399 }, (_, index) => ({
+        id: `c${index}`,
+        name: "Cluster zoo",
+        point: [53.35, -6.3] as [number, number],
+      })),
+      { id: "outlier", name: "Outlier zoo", point: [54.2, -5.5] },
+    ];
+    const nearPin = createTestPinAnnotation({
+      id: "pin-near",
+      geometry: {
+        type: "Feature",
+        properties: {},
+        geometry: { type: "Point", coordinates: [-6.3, 53.349] },
+      },
+      metadata: { createdAt: "2026-01-01T00:00:00.000Z", label: "Near zoo", poiCategory: "zoo" },
+    });
+
+    const result = resolveAllPlacesTarget({
+      seekerPoint,
+      fetched,
+      customLocationPins: [],
+      annotations: [nearPin],
+      category: "zoo",
+      kind: "zoo",
+      placesTotal: 400,
+    });
+
+    expect(result?.places.map((place) => place.id)).not.toContain("pin-near");
+    expect(result?.places.length).toBeLessThanOrEqual(400);
+    expect(result?.targetPoint).toEqual([53.35, -6.3]);
+    expect(result?.distanceMeters).toBe(distanceBetweenPoints(seekerPoint, [53.35, -6.3]));
+    expect(result?.targetName).toBe(measuringBudgetedMultiPlaceTargetLabel(2, 401, "zoo"));
+  });
+
+  it("keeps a larger fetch total when pins do not raise it", () => {
+    const fetched: MeasuringPlace[] = [
+      ...Array.from({ length: 399 }, (_, index) => ({
+        id: `c${index}`,
+        name: "Cluster zoo",
+        point: [53.35, -6.3] as [number, number],
+      })),
+      { id: "outlier", name: "Outlier zoo", point: [54.2, -5.5] },
+    ];
+    const nearPin = createTestPinAnnotation({
+      id: "pin-near",
+      geometry: {
+        type: "Feature",
+        properties: {},
+        geometry: { type: "Point", coordinates: [-6.3, 53.349] },
+      },
+      metadata: { createdAt: "2026-01-01T00:00:00.000Z", label: "Near zoo", poiCategory: "zoo" },
+    });
+
+    const result = resolveAllPlacesTarget({
+      seekerPoint,
+      fetched,
+      customLocationPins: [],
+      annotations: [nearPin],
+      category: "zoo",
+      kind: "zoo",
+      placesTotal: 5293,
+    });
+
+    expect(result?.targetName).toBe(
+      measuringBudgetedMultiPlaceTargetLabel(result?.places.length ?? 0, 5293, "zoo"),
+    );
+    expect(result?.distanceMeters).toBe(distanceBetweenPoints(seekerPoint, [53.35, -6.3]));
   });
 });

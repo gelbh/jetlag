@@ -328,6 +328,19 @@ describe("resolveRandomizedMeasuring", () => {
     ).toBeNull();
   });
 
+  it("labels an all-places fetch with the onBudget total", async () => {
+    vi.mocked(fetchMeasuringPlacesInArea).mockImplementation(
+      async (_gameArea, _category, _custom, _pack, options) => {
+        options?.onBudget?.({ total: 900, subsampled: true });
+        return [{ id: "m1", name: "Museum A", point: [51.49, -0.1] }];
+      },
+    );
+
+    const built = await resolveRandomizedMeasuring(anchor, "museum", cards, ctx());
+
+    expect(built?.placement.metadata.measuringTargetName).toBe("using 2 of 900 museums");
+  });
+
   it("builds an all-places payload with the annotated pins merged in", async () => {
     vi.mocked(fetchMeasuringPlacesInArea).mockResolvedValue([
       { id: "m1", name: "Museum A", point: [51.49, -0.1] },
@@ -348,7 +361,8 @@ describe("resolveRandomizedMeasuring", () => {
       .calls[0]!;
     expect(category).toBe("museum");
     expect(regionPackId).toBe("london");
-    expect(options).toEqual({ subregionId: undefined });
+    expect(options).toMatchObject({ subregionId: undefined });
+    expect(options?.onBudget).toEqual(expect.any(Function));
   });
 
   it("passes regionPackSubregionId through to measuring place fetch", async () => {
@@ -365,7 +379,8 @@ describe("resolveRandomizedMeasuring", () => {
 
     const [, , , regionPackId, options] = vi.mocked(fetchMeasuringPlacesInArea).mock.calls[0]!;
     expect(regionPackId).toBe("australia");
-    expect(options).toEqual({ subregionId: "nsw" });
+    expect(options).toMatchObject({ subregionId: "nsw" });
+    expect(options?.onBudget).toEqual(expect.any(Function));
   });
 
   it("returns null when no places or pins exist", async () => {
