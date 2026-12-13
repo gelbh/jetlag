@@ -7,6 +7,19 @@ import {
   TRANSIT_METROS,
 } from "./transitCatalog";
 
+const CENTRAL_PARIS_AREA: GameArea = {
+  type: "Polygon",
+  coordinates: [
+    [
+      [2.33, 48.84],
+      [2.38, 48.84],
+      [2.38, 48.87],
+      [2.33, 48.87],
+      [2.33, 48.84],
+    ],
+  ],
+};
+
 const BLUE_MOUNTAINS_AREA: GameArea = {
   type: "Polygon",
   coordinates: [
@@ -71,5 +84,17 @@ describe("transitCatalog", () => {
     expect(resolveTransitMetroId("sydney", BLUE_MOUNTAINS_AREA)).toBe("sydney");
     expect(resolveTransitMetroId(null, BLUE_MOUNTAINS_AREA)).toBeNull();
     expect(resolveTransitMetroId("not-a-metro", BLUE_MOUNTAINS_AREA)).toBeNull();
+  });
+
+  it("registers paris as static-only (no RT)", () => {
+    const paris = TRANSIT_METROS.find((m) => m.id === "paris");
+    expect(paris?.transitlandFeed).toBe("f-u09-paris~metro~bus~tram");
+    expect(paris?.transitlandRtFeed).toBeUndefined();
+    expect(metroSupportsLiveVehicles(paris ?? null)).toBe(false);
+  });
+
+  it("infers paris for a central Paris game area", () => {
+    expect(inferTransitMetroId(CENTRAL_PARIS_AREA)).toBe("paris");
+    expect(resolveTransitMetroId(null, CENTRAL_PARIS_AREA)).toBe("paris");
   });
 });

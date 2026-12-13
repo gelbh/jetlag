@@ -89,6 +89,13 @@ export const TRANSIT_METROS: TransitMetro[] = [
     radiusKm: 70,
     transitlandFeed: "f-r6-nswtrainlink~sydneytrains~buswayswesternsydney~interlinebus",
   },
+  {
+    id: "paris",
+    label: "Paris",
+    center: [48.8566, 2.3522],
+    radiusKm: 22,
+    transitlandFeed: "f-u09-paris~metro~bus~tram",
+  },
 ];
 
 export function getTransitMetro(metroId: string | undefined): TransitMetro | null {
