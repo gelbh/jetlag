@@ -97,6 +97,29 @@ function samePolledCodeRun(incident, agentId, runId) {
   return ids.agentId === agentId && ids.runId === runId;
 }
 
+function sameOrphanReconcile(incident, agentId, runId) {
+  const fixCase = readFixCase(incident);
+  if (fixCase.needsOrphanReconcile !== true) {
+    return false;
+  }
+  return nonEmpty(fixCase.orphanCodeAgentId) === agentId && nonEmpty(fixCase.orphanCodeRunId) === runId;
+}
+
+function reattachedAgent(incident, agentId, runId, launchedAt) {
+  const prior =
+    incident?.agent && typeof incident.agent === "object" && !Array.isArray(incident.agent)
+      ? incident.agent
+      : {};
+  return {
+    ...prior,
+    status: "launched",
+    cursorAgentId: agentId || null,
+    cursorRunId: runId || null,
+    launchedAt,
+    source: nonEmpty(prior.source) || "fix_case",
+  };
+}
+
 function resolveRunTransaction(db, deps) {
   if (typeof deps?.runTransaction === "function") {
     return deps.runTransaction;
@@ -147,6 +170,51 @@ async function commitFixCaseCodeOutcome({
       await transaction.set(ref, patch, { merge: true });
     }
     return { ok: true, stored, patch };
+  });
+  if (committed?.ok && explicitWrite) {
+    await writeIncident(committed.patch);
+  }
+  return committed;
+}
+
+async function commitOrphanReconcile({
+  db,
+  incidentId,
+  deps,
+  writeIncident,
+  incident,
+  agentId,
+  runId,
+  buildPatch,
+}) {
+  const apply = (currentIncident) => {
+    if (!sameOrphanReconcile(currentIncident, agentId, runId)) {
+      return null;
+    }
+    return buildPatch(currentIncident);
+  };
+  const runTransaction = resolveRunTransaction(db, deps);
+  const explicitWrite = typeof deps.writeIncident === "function";
+  if (typeof runTransaction !== "function") {
+    const patch = apply(incident);
+    if (!patch) {
+      return { ok: false, reason: "stale_reconcile" };
+    }
+    await writeIncident(patch);
+    return { ok: true, patch };
+  }
+  const ref = db.collection("incidents").doc(incidentId);
+  const committed = await runTransaction(async (transaction) => {
+    const snap = await transaction.get(ref);
+    const fresh = snap?.exists ? (snap.data() ?? {}) : incident;
+    const patch = apply(fresh);
+    if (!patch) {
+      return { ok: false, reason: "stale_reconcile" };
+    }
+    if (!explicitWrite) {
+      await transaction.set(ref, patch, { merge: true });
+    }
+    return { ok: true, patch };
   });
   if (committed?.ok && explicitWrite) {
     await writeIncident(committed.patch);
@@ -405,27 +473,49 @@ export async function reconcileOrphanFixCaseCode(db, incidentId, incident, deps 
   const agentId = nonEmpty(fixCase.orphanCodeAgentId);
   const runId = nonEmpty(fixCase.orphanCodeRunId);
   const stopped = await confirmedOrphanStop(agentId, runId, deps);
+  const committed = await commitOrphanReconcile({
+    db,
+    incidentId,
+    deps,
+    writeIncident,
+    incident,
+    agentId,
+    runId,
+    buildPatch: (currentIncident) => {
+      const current = readFixCase(currentIncident);
+      if (stopped) {
+        return {
+          fixCase: {
+            ...current,
+            phase: "blocked",
+            blockReason: nonEmpty(current.blockReason) || "orphan_code_launch",
+            needsOrphanReconcile: false,
+            updatedAt,
+          },
+          updatedAt,
+        };
+      }
+      return {
+        fixCase: {
+          ...current,
+          phase: "code_running",
+          codeAgentId: agentId || null,
+          codeRunId: runId || null,
+          needsOrphanReconcile: false,
+          blockReason: null,
+          updatedAt,
+        },
+        agent: reattachedAgent(currentIncident, agentId, runId, updatedAt),
+        updatedAt,
+      };
+    },
+  });
+  if (!committed?.ok) {
+    return { action: "noop", phase: fixCase.phase };
+  }
   if (stopped) {
-    const stored = {
-      ...fixCase,
-      phase: "blocked",
-      blockReason: nonEmpty(fixCase.blockReason) || "orphan_code_launch",
-      needsOrphanReconcile: false,
-      updatedAt,
-    };
-    await writeIncident({ fixCase: stored, updatedAt });
     return { action: "cleared", phase: "blocked" };
   }
-  const stored = {
-    ...fixCase,
-    phase: "code_running",
-    codeAgentId: agentId || null,
-    codeRunId: runId || null,
-    needsOrphanReconcile: false,
-    blockReason: null,
-    updatedAt,
-  };
-  await writeIncident({ fixCase: stored, updatedAt });
   return { action: "reattach", phase: "code_running" };
 }
 

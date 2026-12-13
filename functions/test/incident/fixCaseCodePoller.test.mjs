@@ -5,6 +5,7 @@ import {
   finalizeFixCaseCodeRunIfReady,
   pollFixCaseCodeRuns,
   pollSessionOpsAndFixCaseCode,
+  reconcileOrphanFixCaseCode,
 } from "../../incident/fixCaseCodePoller.mjs";
 
 test("records prUrl and code_pr_open when CODE run finished with PR", async () => {
@@ -784,4 +785,101 @@ test("poll reconcile clears needsOrphanReconcile after a confirmed stop", async 
   assert.equal(writes[0].fixCase.blockReason, "orphan_code_launch");
   assert.equal(writes[0].fixCase.orphanCodeAgentId, "bc-stopped");
   assert.equal(writes[0].fixCase.orphanCodeRunId, "run-stopped");
+});
+
+test("reconcile reattach refreshes agent.launchedAt to the reattach time", async () => {
+  const writes = [];
+  const reattachAt = "2026-12-13T12:05:00.000Z";
+  const orphan = {
+    id: "inc-orphan-launch",
+    data: {
+      fixCase: {
+        phase: "blocked",
+        blockReason: "orphan_code_launch",
+        needsOrphanReconcile: true,
+        orphanCodeAgentId: "bc-orphan",
+        orphanCodeRunId: "run-orphan",
+      },
+      agent: {
+        status: "launched",
+        cursorAgentId: "bc-old",
+        cursorRunId: "run-old",
+        launchedAt: "2026-12-12T20:00:00.000Z",
+        source: "fix_case",
+      },
+    },
+  };
+  const results = await pollFixCaseCodeRuns(orphanReconcileDb(orphan), {
+    now: () => new Date(reattachAt),
+    getRun: async () => ({ status: "RUNNING" }),
+    writeIncident: async (patch) => writes.push(patch),
+  });
+  const reconciled = results.find((row) => row.incidentId === "inc-orphan-launch");
+  assert.equal(reconciled?.action, "reattach");
+  assert.equal(writes.length, 1);
+  assert.equal(writes[0].agent.launchedAt, reattachAt);
+  assert.equal(writes[0].agent.cursorAgentId, "bc-orphan");
+  assert.equal(writes[0].agent.cursorRunId, "run-orphan");
+  assert.equal(writes[0].fixCase.codeAgentId, "bc-orphan");
+  assert.equal(writes[0].fixCase.codeRunId, "run-orphan");
+});
+
+test("stale orphan reconcile is a no-op when needsOrphanReconcile is already cleared", async () => {
+  const writes = [];
+  const sets = [];
+  const db = {
+    collection() {
+      return {
+        doc() {
+          return { id: "inc-stale" };
+        },
+      };
+    },
+  };
+  const result = await reconcileOrphanFixCaseCode(
+    db,
+    "inc-stale",
+    {
+      fixCase: {
+        phase: "blocked",
+        blockReason: "orphan_code_launch",
+        needsOrphanReconcile: true,
+        orphanCodeAgentId: "bc-orphan",
+        orphanCodeRunId: "run-orphan",
+      },
+      agent: {
+        launchedAt: "2026-12-12T20:00:00.000Z",
+        cursorAgentId: "bc-old",
+        cursorRunId: "run-old",
+      },
+    },
+    {
+      now: () => new Date("2026-12-13T12:05:00.000Z"),
+      getRun: async () => ({ status: "RUNNING" }),
+      writeIncident: async (patch) => writes.push(patch),
+      runTransaction: async (fn) =>
+        fn({
+          get: async () => ({
+            exists: true,
+            data: () => ({
+              fixCase: {
+                phase: "code_pr_open",
+                needsOrphanReconcile: false,
+                orphanCodeAgentId: "bc-orphan",
+                orphanCodeRunId: "run-orphan",
+                codeAgentId: "bc-orphan",
+                codeRunId: "run-orphan",
+                prUrl: "https://github.com/gelbh/jetlag/pull/9",
+              },
+            }),
+          }),
+          set: async (_ref, data) => {
+            sets.push(data);
+          },
+        }),
+    },
+  );
+  assert.equal(result.action, "noop");
+  assert.equal(writes.length, 0);
+  assert.equal(sets.length, 0);
 });
