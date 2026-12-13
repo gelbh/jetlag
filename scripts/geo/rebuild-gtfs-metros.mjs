@@ -110,6 +110,16 @@ const METRO_SOURCES = {
       },
     ],
   },
+  paris: {
+    feedOnestopId: "f-u09-paris~metro~bus~tram",
+    sources: [
+      {
+        name: "idfm-gtfs.zip",
+        url: "https://data.iledefrance-mobilites.fr/api/v2/catalog/datasets/offre-horaires-tc-gtfs-idfm/files/a925e164271e4bca93433756d6a340d1",
+      },
+    ],
+    note: "IDFM consolidated; keepModes metro+rail in build script. URL pinned 2026-12-12.",
+  },
   "portland-maine": {
     feedOnestopId: "mdb-gpmetro-south-portland",
     sources: [
