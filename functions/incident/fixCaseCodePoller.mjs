@@ -97,12 +97,28 @@ function samePolledCodeRun(incident, agentId, runId) {
   return ids.agentId === agentId && ids.runId === runId;
 }
 
+function orphanReconcilePhaseIsSafe(fixCase, agentId) {
+  if (fixCase.phase === "code_pr_open" || fixCase.phase === "already_fixed") {
+    return false;
+  }
+  if (fixCase.phase === "code_running") {
+    const currentAgent = nonEmpty(fixCase.codeAgentId);
+    if (currentAgent && currentAgent !== agentId) {
+      return false;
+    }
+  }
+  return true;
+}
+
 function sameOrphanReconcile(incident, agentId, runId) {
   const fixCase = readFixCase(incident);
   if (fixCase.needsOrphanReconcile !== true) {
     return false;
   }
-  return nonEmpty(fixCase.orphanCodeAgentId) === agentId && nonEmpty(fixCase.orphanCodeRunId) === runId;
+  if (nonEmpty(fixCase.orphanCodeAgentId) !== agentId || nonEmpty(fixCase.orphanCodeRunId) !== runId) {
+    return false;
+  }
+  return orphanReconcilePhaseIsSafe(fixCase, agentId);
 }
 
 function reattachedAgent(incident, agentId, runId, launchedAt) {

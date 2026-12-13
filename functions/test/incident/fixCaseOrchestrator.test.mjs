@@ -1153,3 +1153,44 @@ test("launch success and all writes fail still returns enqueued false", async ()
   assert.match(logged, /bc-unpersisted/);
   assert.match(logged, /run-unpersisted/);
 });
+
+test("successful launch after orphan clears needsOrphanReconcile", async () => {
+  const writes = [];
+  const result = await maybeEnqueueFixCaseCode(
+    {},
+    "inc-relaunch",
+    {
+      triage: { outcome: "agent", reason: "clear_bug" },
+      fixCase: {
+        phase: "blocked",
+        blockReason: "orphan_code_launch",
+        pendingDurable: true,
+        needsOrphanReconcile: true,
+        orphanCodeAgentId: "bc-orphan",
+        orphanCodeRunId: "run-orphan",
+      },
+    },
+    {
+      forceCode: true,
+      now: () => new Date("2026-12-13T12:10:00Z"),
+      dedupe: async () => ({ action: "launch", reason: "none" }),
+      launchCode: async () => ({
+        agentId: "bc-fresh",
+        agentUrl: "https://cursor.com/agents/bc-fresh",
+        runId: "run-fresh",
+      }),
+      writeIncident: async (patch) => {
+        writes.push(patch);
+      },
+      appendSupportMessage: async () => ({ messageId: "m-clear-orphan" }),
+    },
+  );
+  assert.equal(result.enqueued, true);
+  assert.equal(result.phase, "code_running");
+  const running = writes.find((patch) => patch.fixCase?.phase === "code_running");
+  assert.equal(running?.fixCase.needsOrphanReconcile, false);
+  assert.equal(running?.fixCase.orphanCodeAgentId, null);
+  assert.equal(running?.fixCase.orphanCodeRunId, null);
+  assert.equal(running?.fixCase.codeAgentId, "bc-fresh");
+  assert.equal(running?.fixCase.codeRunId, "run-fresh");
+});

@@ -883,3 +883,129 @@ test("stale orphan reconcile is a no-op when needsOrphanReconcile is already cle
   assert.equal(writes.length, 0);
   assert.equal(sets.length, 0);
 });
+
+test("reconcile is a no-op when phase is code_pr_open with stale orphan flags", async () => {
+  const writes = [];
+  const sets = [];
+  const db = {
+    collection() {
+      return {
+        doc() {
+          return { id: "inc-pr-stale" };
+        },
+      };
+    },
+  };
+  const result = await reconcileOrphanFixCaseCode(
+    db,
+    "inc-pr-stale",
+    {
+      fixCase: {
+        phase: "blocked",
+        blockReason: "orphan_code_launch",
+        needsOrphanReconcile: true,
+        orphanCodeAgentId: "bc-orphan",
+        orphanCodeRunId: "run-orphan",
+      },
+    },
+    {
+      now: () => new Date("2026-12-13T12:07:00.000Z"),
+      getRun: async () => ({ status: "RUNNING" }),
+      writeIncident: async (patch) => writes.push(patch),
+      runTransaction: async (fn) =>
+        fn({
+          get: async () => ({
+            exists: true,
+            data: () => ({
+              fixCase: {
+                phase: "code_pr_open",
+                needsOrphanReconcile: true,
+                orphanCodeAgentId: "bc-orphan",
+                orphanCodeRunId: "run-orphan",
+                codeAgentId: "bc-fresh",
+                codeRunId: "run-fresh",
+                prUrl: "https://github.com/gelbh/jetlag/pull/9",
+              },
+            }),
+          }),
+          set: async (_ref, data) => {
+            sets.push(data);
+          },
+        }),
+    },
+  );
+  assert.equal(result.action, "noop");
+  assert.equal(result.phase, "blocked");
+  assert.equal(writes.length, 0);
+  assert.equal(sets.length, 0);
+});
+
+async function reconcileAgainstFreshPhase(freshFixCase) {
+  const writes = [];
+  const sets = [];
+  const db = {
+    collection() {
+      return {
+        doc() {
+          return { id: "inc-fresh-phase" };
+        },
+      };
+    },
+  };
+  const result = await reconcileOrphanFixCaseCode(
+    db,
+    "inc-fresh-phase",
+    {
+      fixCase: {
+        phase: "blocked",
+        blockReason: "orphan_code_launch",
+        needsOrphanReconcile: true,
+        orphanCodeAgentId: "bc-orphan",
+        orphanCodeRunId: "run-orphan",
+      },
+    },
+    {
+      now: () => new Date("2026-12-13T12:08:00.000Z"),
+      getRun: async () => ({ status: "RUNNING" }),
+      writeIncident: async (patch) => writes.push(patch),
+      runTransaction: async (fn) =>
+        fn({
+          get: async () => ({
+            exists: true,
+            data: () => ({ fixCase: freshFixCase }),
+          }),
+          set: async (_ref, data) => {
+            sets.push(data);
+          },
+        }),
+    },
+  );
+  return { result, writes, sets };
+}
+
+test("reconcile is a no-op when phase is already_fixed with stale orphan flags", async () => {
+  const { result, writes, sets } = await reconcileAgainstFreshPhase({
+    phase: "already_fixed",
+    needsOrphanReconcile: true,
+    orphanCodeAgentId: "bc-orphan",
+    orphanCodeRunId: "run-orphan",
+    prUrl: "https://github.com/gelbh/jetlag/pull/10",
+  });
+  assert.equal(result.action, "noop");
+  assert.equal(writes.length, 0);
+  assert.equal(sets.length, 0);
+});
+
+test("reconcile is a no-op when healthy code_running has a different codeAgentId", async () => {
+  const { result, writes, sets } = await reconcileAgainstFreshPhase({
+    phase: "code_running",
+    needsOrphanReconcile: true,
+    orphanCodeAgentId: "bc-orphan",
+    orphanCodeRunId: "run-orphan",
+    codeAgentId: "bc-fresh",
+    codeRunId: "run-fresh",
+  });
+  assert.equal(result.action, "noop");
+  assert.equal(writes.length, 0);
+  assert.equal(sets.length, 0);
+});

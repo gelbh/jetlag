@@ -27,7 +27,7 @@ export async function stopCursorCloudAgent(input = {}, deps = {}) {
   if (!apiKey || !agentId) {
     return { ok: false, reason: "misconfigured" };
   }
-  const fetchImpl = deps.fetch;
+  const fetchImpl = deps.fetch ?? globalThis.fetch;
   if (typeof fetchImpl !== "function") {
     return { ok: false, reason: "unsupported" };
   }
