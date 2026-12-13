@@ -88,8 +88,79 @@ function codeRunIds(incident, fixCase) {
   return { agentId, runId };
 }
 
-async function writeBlockedCodeRun({
+function samePolledCodeRun(incident, agentId, runId) {
+  const fixCase = readFixCase(incident);
+  if (!includeInCodePoll({ ...incident, fixCase })) {
+    return false;
+  }
+  const ids = codeRunIds(incident, fixCase);
+  return ids.agentId === agentId && ids.runId === runId;
+}
+
+function resolveRunTransaction(db, deps) {
+  if (typeof deps?.runTransaction === "function") {
+    return deps.runTransaction;
+  }
+  if (typeof db?.runTransaction === "function") {
+    return (fn) => db.runTransaction(fn);
+  }
+  return null;
+}
+
+async function commitFixCaseCodeOutcome({
+  db,
+  incidentId,
+  deps,
+  writeIncident,
+  incident,
   fixCase,
+  agentId,
+  runId,
+  buildNext,
+}) {
+  const apply = (currentIncident) => {
+    if (!samePolledCodeRun(currentIncident, agentId, runId)) {
+      return null;
+    }
+    return buildNext(readFixCase(currentIncident));
+  };
+  const runTransaction = resolveRunTransaction(db, deps);
+  const explicitWrite = typeof deps.writeIncident === "function";
+  if (typeof runTransaction !== "function") {
+    const stored = apply({ ...incident, fixCase });
+    if (!stored) {
+      return { ok: false, reason: "stale_run" };
+    }
+    await writeIncident({ fixCase: stored, updatedAt: stored.updatedAt });
+    return { ok: true, stored };
+  }
+  const ref = db.collection("incidents").doc(incidentId);
+  const committed = await runTransaction(async (transaction) => {
+    const snap = await transaction.get(ref);
+    const fresh = snap?.exists ? (snap.data() ?? {}) : { fixCase };
+    const stored = apply(fresh);
+    if (!stored) {
+      return { ok: false, reason: "stale_run" };
+    }
+    const patch = { fixCase: stored, updatedAt: stored.updatedAt };
+    if (!explicitWrite) {
+      await transaction.set(ref, patch, { merge: true });
+    }
+    return { ok: true, stored, patch };
+  });
+  if (committed?.ok && explicitWrite) {
+    await writeIncident(committed.patch);
+  }
+  return committed;
+}
+
+async function writeBlockedCodeRun({
+  db,
+  incidentId,
+  deps,
+  incident,
+  fixCase,
+  agentId,
   reason,
   runId,
   text,
@@ -100,14 +171,31 @@ async function writeBlockedCodeRun({
   if (sameBlockedCodeOutcome(fixCase, reason, runId)) {
     return { handled: false, phase: "blocked", reason: "already_blocked" };
   }
-  const blocked = transitionFixCase(fixCase, { type: "blocked" });
   const updatedAt = now().toISOString();
-  const stored = {
-    ...(blocked.ok ? blocked.next : { ...fixCase, phase: "blocked" }),
-    blockReason: reason,
-    updatedAt,
-  };
-  await writeIncident({ fixCase: stored, updatedAt });
+  const committed = await commitFixCaseCodeOutcome({
+    db,
+    incidentId,
+    deps,
+    writeIncident,
+    incident,
+    fixCase,
+    agentId,
+    runId,
+    buildNext: (current) => {
+      if (sameBlockedCodeOutcome(current, reason, runId)) {
+        return null;
+      }
+      const blocked = transitionFixCase(current, { type: "blocked" });
+      return {
+        ...(blocked.ok ? blocked.next : { ...current, phase: "blocked" }),
+        blockReason: reason,
+        updatedAt,
+      };
+    },
+  });
+  if (!committed.ok) {
+    return { handled: false, reason: committed.reason ?? "stale_run" };
+  }
   await appendSupportMessage(statusMessage(text, now));
   return { handled: true, phase: "blocked", reason };
 }
@@ -153,6 +241,18 @@ export async function finalizeFixCaseCodeRunIfReady(db, incidentId, incident, de
   const appendSupportMessage =
     deps.appendSupportMessage ??
     ((message) => appendSupportThreadMessage(db, incidentId, message, deps.generateId));
+  const outcomeBase = {
+    db,
+    incidentId,
+    deps,
+    incident,
+    fixCase,
+    agentId,
+    runId,
+    writeIncident,
+    appendSupportMessage,
+    now,
+  };
 
   let snapshot;
   try {
@@ -162,13 +262,9 @@ export async function finalizeFixCaseCodeRunIfReady(db, incidentId, incident, de
       throw error;
     }
     return writeBlockedCodeRun({
-      fixCase,
+      ...outcomeBase,
       reason: "code_run_lookup_failed",
-      runId,
       text: "The durable code fix could not be checked before its deadline.",
-      writeIncident,
-      appendSupportMessage,
-      now,
     });
   }
   const status = typeof snapshot?.status === "string" ? snapshot.status : "";
@@ -176,13 +272,9 @@ export async function finalizeFixCaseCodeRunIfReady(db, incidentId, incident, de
   if (!isSessionOpsRunTerminal(status)) {
     if (agedOut) {
       return writeBlockedCodeRun({
-        fixCase,
+        ...outcomeBase,
         reason: "code_run_stale",
-        runId,
         text: "The durable code fix stalled before opening a pull request.",
-        writeIncident,
-        appendSupportMessage,
-        now,
       });
     }
     return { handled: false, reason: "still_running", status };
@@ -190,27 +282,30 @@ export async function finalizeFixCaseCodeRunIfReady(db, incidentId, incident, de
 
   const prUrl = readCodePrUrl(snapshot);
   if (status === "FINISHED" && prUrl) {
-    const next = transitionFixCase(fixCase, { type: "code_pr_recorded" });
     const updatedAt = now().toISOString();
-    const stored = {
-      ...(next.ok ? next.next : { ...fixCase, phase: "code_pr_open" }),
-      prUrl,
-      updatedAt,
-    };
-    await writeIncident({ fixCase: stored, updatedAt });
+    const committed = await commitFixCaseCodeOutcome({
+      ...outcomeBase,
+      buildNext: (current) => {
+        const next = transitionFixCase(current, { type: "code_pr_recorded" });
+        return {
+          ...(next.ok ? next.next : { ...current, phase: "code_pr_open" }),
+          prUrl,
+          updatedAt,
+        };
+      },
+    });
+    if (!committed.ok) {
+      return { handled: false, reason: committed.reason ?? "stale_run" };
+    }
     await appendSupportMessage(statusMessage(`A pull request is open for this fix: ${prUrl}`, now));
     return { handled: true, phase: "code_pr_open", prUrl };
   }
 
   if (status === "FINISHED") {
     return writeBlockedCodeRun({
-      fixCase,
+      ...outcomeBase,
       reason: "code_finished_without_pr",
-      runId,
       text: "The durable code fix finished without opening a pull request.",
-      writeIncident,
-      appendSupportMessage,
-      now,
     });
   }
 
@@ -220,13 +315,9 @@ export async function finalizeFixCaseCodeRunIfReady(db, incidentId, incident, de
     CANCELLED: "The durable code fix was cancelled.",
   };
   return writeBlockedCodeRun({
-    fixCase,
+    ...outcomeBase,
     reason: `code_run_${status.toLowerCase()}`,
-    runId,
     text: failureText[status] ?? "The durable code fix is blocked.",
-    writeIncident,
-    appendSupportMessage,
-    now,
   });
 }
 

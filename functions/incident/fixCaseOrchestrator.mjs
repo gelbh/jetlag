@@ -173,8 +173,12 @@ async function claimFixCaseCodeLaunch(db, incidentId, incident, now, deps) {
     const snap = await transaction.get(ref);
     const fresh = snap?.exists ? (snap.data() ?? {}) : {};
     const current = readFixCase(snap?.exists ? fresh : incident);
+    const terminalForce = deps.forceCode === true && fixCaseCodeHistoryIsTerminal(current);
     const codeAgentIsLive =
-      nonEmpty(current.codeAgentId) && current.phase !== "blocked" && current.phase !== "deduping";
+      nonEmpty(current.codeAgentId) &&
+      current.phase !== "blocked" &&
+      current.phase !== "deduping" &&
+      !terminalForce;
     if (codeAgentIsLive || CLAIMED_CODE_PHASES.has(current.phase)) {
       const phase = CLAIMED_CODE_PHASES.has(current.phase)
         ? current.phase

@@ -565,3 +565,123 @@ test("status lookup failure before the deadline stays retryable", async () => {
   assert.equal(results[0].reason, "error");
   assert.equal(writes.length, 0);
 });
+
+test("does not commit a CODE outcome or notice when the polled run id no longer matches", async () => {
+  const writes = [];
+  const sets = [];
+  const messages = [];
+  const db = {
+    collection() {
+      return {
+        doc() {
+          return { id: "inc-1" };
+        },
+      };
+    },
+  };
+  const result = await finalizeFixCaseCodeRunIfReady(
+    db,
+    "inc-1",
+    {
+      fixCase: {
+        phase: "code_running",
+        codeAgentId: "bc-code",
+        codeRunId: "run-a",
+      },
+    },
+    {
+      now: () => new Date("2026-12-12T21:10:00Z"),
+      getRun: async () => ({
+        status: "FINISHED",
+        prUrl: "https://github.com/gelbh/jetlag/pull/9",
+      }),
+      writeIncident: async (patch) => {
+        writes.push(patch);
+      },
+      appendSupportMessage: async (msg) => {
+        messages.push(msg);
+        return { messageId: "m-stale-run" };
+      },
+      runTransaction: async (fn) =>
+        fn({
+          get: async () => ({
+            exists: true,
+            data: () => ({
+              fixCase: {
+                phase: "code_running",
+                codeAgentId: "bc-code",
+                codeRunId: "run-b",
+              },
+            }),
+          }),
+          set: async (_ref, data) => {
+            sets.push(data);
+          },
+        }),
+    },
+  );
+  assert.equal(result.handled, false);
+  assert.equal(writes.length, 0);
+  assert.equal(sets.length, 0);
+  assert.equal(messages.length, 0);
+});
+
+test("commits a CODE pull request onto the fresh fixCase for the same run", async () => {
+  const sets = [];
+  const messages = [];
+  const db = {
+    collection() {
+      return {
+        doc() {
+          return { id: "inc-1" };
+        },
+      };
+    },
+  };
+  const result = await finalizeFixCaseCodeRunIfReady(
+    db,
+    "inc-1",
+    {
+      fixCase: {
+        phase: "code_running",
+        codeAgentId: "bc-code",
+        codeRunId: "run-a",
+      },
+    },
+    {
+      now: () => new Date("2026-12-12T21:10:00Z"),
+      getRun: async () => ({
+        status: "FINISHED",
+        prUrl: "https://github.com/gelbh/jetlag/pull/9",
+      }),
+      appendSupportMessage: async (msg) => {
+        messages.push(msg);
+        return { messageId: "m-fresh-pr" };
+      },
+      runTransaction: async (fn) =>
+        fn({
+          get: async () => ({
+            exists: true,
+            data: () => ({
+              fixCase: {
+                phase: "code_running",
+                codeAgentId: "bc-code",
+                codeRunId: "run-a",
+                liveAgentId: "kept-live",
+              },
+            }),
+          }),
+          set: async (_ref, data) => {
+            sets.push(data);
+          },
+        }),
+    },
+  );
+  assert.equal(result.handled, true);
+  assert.equal(result.phase, "code_pr_open");
+  assert.equal(sets.length, 1);
+  assert.equal(sets[0].fixCase.phase, "code_pr_open");
+  assert.equal(sets[0].fixCase.liveAgentId, "kept-live");
+  assert.equal(sets[0].fixCase.codeRunId, "run-a");
+  assert.equal(messages.length, 1);
+});

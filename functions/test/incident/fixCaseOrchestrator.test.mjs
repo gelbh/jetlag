@@ -980,3 +980,44 @@ test("enqueue loads allowlisted toolAudit outcomes without freeform text", async
   assert.equal(json.includes("freeform"), false);
   assert.equal(json.includes("reloaded"), false);
 });
+
+test("forceCode relaunches when live_done still has a terminal code agent id", async () => {
+  let launches = 0;
+  const fixCase = {
+    phase: "live_done",
+    pendingDurable: true,
+    codeAgentId: "bc-dead",
+    codeRunId: "run-dead",
+    blockReason: "code_run_error",
+  };
+  const result = await maybeEnqueueFixCaseCode(
+    {},
+    "inc-1",
+    {
+      triage: { outcome: "agent", reason: "clear_bug" },
+      fixCase,
+    },
+    {
+      forceCode: true,
+      now: () => new Date("2026-12-12T21:00:00.000Z"),
+      dedupe: async () => ({ action: "launch", reason: "none" }),
+      runTransaction: async (fn) =>
+        fn({
+          get: async () => ({
+            exists: true,
+            data: () => ({ fixCase }),
+          }),
+          set: () => {},
+        }),
+      launchCode: async () => {
+        launches += 1;
+        return { agentId: "bc-relaunch", runId: "run-relaunch" };
+      },
+      writeIncident: async () => {},
+      appendSupportMessage: async () => ({ messageId: "m-force-relaunch" }),
+    },
+  );
+  assert.equal(launches, 1);
+  assert.equal(result.enqueued, true);
+  assert.equal(result.runId, "run-relaunch");
+});
