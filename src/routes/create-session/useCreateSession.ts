@@ -62,7 +62,10 @@ import { ANALYTICS_EVENTS, track } from "../../services/core/analytics/analytics
 import { isCastleSiegeModeEnabled } from "../../services/core/analytics/castleSiegeFlag";
 import { grantAccess, hasAccessClaim } from "../../services/core/auth/accessControl";
 import { setPremiumApiContext } from "../../services/core/auth/premiumApiContext";
-import { ensureAnonymousUser, isFirebaseConfigured } from "../../services/core/firebase/firebase";
+import {
+  ensureFreshAnonymousUser,
+  isFirebaseConfigured,
+} from "../../services/core/firebase/firebase";
 import { requestLocationAccess } from "../../services/core/location/geolocation";
 import { retryAsync } from "../../services/core/network/retryAsync";
 import { createRemoteSession } from "../../services/firestore/firestoreAnnotations";
@@ -635,7 +638,7 @@ export function useCreateSession() {
     }
     setHostAuthError(null);
     try {
-      const user = await ensureAnonymousUser();
+      const user = await ensureFreshAnonymousUser();
       if (signal?.cancelled) {
         return;
       }
@@ -1040,7 +1043,7 @@ export function useCreateSession() {
       let gameId = LOCAL_SESSION_ID;
       if (isFirebaseConfigured()) {
         signInStage?.start();
-        const user = await retryAsync(() => ensureAnonymousUser());
+        const user = await retryAsync(() => ensureFreshAnonymousUser());
         signInStage?.finish();
         createStage?.start();
         const premiumSubmitError = validatePremiumHostSubmit(
