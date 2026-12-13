@@ -294,6 +294,28 @@ describe("usePlayerLocationPublish", () => {
     expect(captureException).not.toHaveBeenCalled();
   });
 
+  it("retries location once-tag after a not-ready capture then latches", async () => {
+    const error = new FirebaseError("permission-denied", "Missing or insufficient permissions.");
+    writePlayerLocation.mockRejectedValue(error);
+    withSessionWriteAccess.mockRejectedValue(error);
+    captureFirestorePermissionDeniedOnce.mockReturnValueOnce(false).mockReturnValue(true);
+
+    const { rerender } = renderPublisher(readingAt(53.1));
+    await flushMicrotasks();
+    await flushMicrotasks();
+    expect(captureFirestorePermissionDeniedOnce).toHaveBeenCalledTimes(1);
+
+    rerender({ reading: readingAt(53.2) });
+    await flushMicrotasks();
+    await flushMicrotasks();
+    expect(captureFirestorePermissionDeniedOnce).toHaveBeenCalledTimes(2);
+
+    rerender({ reading: readingAt(53.3) });
+    await flushMicrotasks();
+    await flushMicrotasks();
+    expect(captureFirestorePermissionDeniedOnce).toHaveBeenCalledTimes(2);
+  });
+
   it("drops the held reading when unmounted before the ack", async () => {
     const { unmount, first } = await holdOneReadingOffline();
 

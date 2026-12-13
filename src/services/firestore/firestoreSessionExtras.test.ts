@@ -289,6 +289,31 @@ describe("firestoreSessionExtras writes", () => {
     expect(mockCaptureException).not.toHaveBeenCalled();
   });
 
+  it("retries trail once-tag after a not-ready capture then latches", async () => {
+    const denial = new FirebaseError("permission-denied", "Missing or insufficient permissions.");
+    mockCaptureFirestorePermissionDeniedOnce.mockReturnValueOnce(false).mockReturnValue(true);
+    const point = {
+      uid: "seeker-1",
+      sessionId: "session-1",
+      lat: 1,
+      lng: 2,
+      role: "hider" as const,
+      recordedAt: "2026-01-01T00:00:00.000Z",
+    };
+
+    firestoreMocks.addDoc.mockRejectedValueOnce(denial);
+    await expect(appendPlayerTrailPoint("session-1", point)).resolves.toBeUndefined();
+    expect(mockCaptureFirestorePermissionDeniedOnce).toHaveBeenCalledTimes(1);
+
+    firestoreMocks.addDoc.mockRejectedValueOnce(denial);
+    await expect(appendPlayerTrailPoint("session-1", point)).resolves.toBeUndefined();
+    expect(mockCaptureFirestorePermissionDeniedOnce).toHaveBeenCalledTimes(2);
+
+    firestoreMocks.addDoc.mockRejectedValueOnce(denial);
+    await expect(appendPlayerTrailPoint("session-1", point)).resolves.toBeUndefined();
+    expect(mockCaptureFirestorePermissionDeniedOnce).toHaveBeenCalledTimes(2);
+  });
+
   it("rethrows unrelated trail-point write failures", async () => {
     firestoreMocks.addDoc.mockRejectedValueOnce(new Error("network down"));
     await expect(

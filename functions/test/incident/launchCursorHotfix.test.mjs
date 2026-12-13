@@ -525,6 +525,19 @@ test("launchCursorHotfixForIncident redacts Authorization Basic secrets from ups
   assert.doesNotMatch(meta.text, /YWJjOmRlZg/);
 });
 
+test("launchCursorHotfixForIncident redacts JSON Authorization values from upstream detail", async () => {
+  const raw = JSON.stringify({
+    error: { code: "invalid_model", message: "nope" },
+    Authorization: "Basic YWJjOmRlZg==",
+  });
+  const { incident, meta } = await launchWithUpstreamBody(raw, { status: 401, ok: false });
+
+  assert.match(incident.agent.upstreamDetail, /"Authorization":"\[redacted\]"/);
+  assert.match(incident.agent.upstreamDetail, /invalid_model/);
+  assert.doesNotMatch(incident.agent.upstreamDetail, /YWJjOmRlZg/);
+  assert.doesNotMatch(meta.text, /YWJjOmRlZg/);
+});
+
 test("launchCursorHotfixForIncident caps Cursor upstream detail at 500 characters", async () => {
   const raw = `start ${"y".repeat(800)} end`;
   const { incident, meta } = await launchWithUpstreamBody(raw, { status: 502, ok: false });

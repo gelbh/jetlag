@@ -23,7 +23,8 @@ function scrubCursorUpstreamDetail(status, bodyText) {
   const statusLabel = Number.isFinite(status) ? String(status) : "?";
   const redacted = String(bodyText ?? "")
     .replace(/Authorization\s*:\s*Bearer\s+\S+/gi, "Authorization: Bearer [redacted]")
-    .replace(/Authorization\s*:\s*Basic\s+\S+/gi, "Authorization: Basic [redacted]");
+    .replace(/Authorization\s*:\s*Basic\s+\S+/gi, "Authorization: Basic [redacted]")
+    .replace(/"Authorization"\s*:\s*"[^"]*"/gi, '"Authorization":"[redacted]"');
   const detail = `${statusLabel}: ${redacted}`;
   return detail.length > UPSTREAM_DETAIL_CAP ? detail.slice(0, UPSTREAM_DETAIL_CAP) : detail;
 }
