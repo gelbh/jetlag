@@ -136,8 +136,8 @@ describe("ModPanel", () => {
     expect(screen.queryByTestId("mod-receipt")).not.toBeInTheDocument();
   });
 
-  it("shows receipt from moderationReceipt prop", async () => {
-    renderWithAppUi(
+  it("shows receipt from moderationReceipt pulse and re-fires on new key", async () => {
+    const { rerender } = renderWithAppUi(
       <ModPanel
         sessionId="session-1"
         liveAnnotations={[]}
@@ -149,7 +149,41 @@ describe("ModPanel", () => {
         onNoticeDraftChange={vi.fn()}
         moderationBusy={false}
         onModerationAction={vi.fn()}
-        moderationReceipt="moderate · end"
+        moderationReceipt={{ text: "moderate · end", key: 1 }}
+      />,
+    );
+    expect(await screen.findByTestId("mod-receipt")).toHaveTextContent("moderate · end");
+
+    rerender(
+      <ModPanel
+        sessionId="session-1"
+        liveAnnotations={[]}
+        hidingZones={[]}
+        pendingBoardOp={null}
+        onBoardPreview={vi.fn()}
+        onClearBoardPreview={vi.fn()}
+        noticeDraft={null}
+        onNoticeDraftChange={vi.fn()}
+        moderationBusy={false}
+        onModerationAction={vi.fn()}
+        moderationReceipt={null}
+      />,
+    );
+    expect(screen.getByTestId("mod-receipt")).toBeInTheDocument();
+
+    rerender(
+      <ModPanel
+        sessionId="session-1"
+        liveAnnotations={[]}
+        hidingZones={[]}
+        pendingBoardOp={null}
+        onBoardPreview={vi.fn()}
+        onClearBoardPreview={vi.fn()}
+        noticeDraft={null}
+        onNoticeDraftChange={vi.fn()}
+        moderationBusy={false}
+        onModerationAction={vi.fn()}
+        moderationReceipt={{ text: "moderate · end", key: 2 }}
       />,
     );
     expect(await screen.findByTestId("mod-receipt")).toHaveTextContent("moderate · end");

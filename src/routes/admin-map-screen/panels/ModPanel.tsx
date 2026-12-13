@@ -11,6 +11,8 @@ import type { ModerationAction } from "../useModerationConfirm";
 
 const RECEIPT_MS = 8000;
 
+export type ModerationReceiptPulse = { text: string; key: number };
+
 interface ModPanelProps {
   sessionId: string;
   liveAnnotations: readonly AnnotationRecord[];
@@ -22,7 +24,7 @@ interface ModPanelProps {
   onNoticeDraftChange: (draft: SessionNoticeDraft | null) => void;
   moderationBusy: boolean;
   onModerationAction: (action: ModerationAction) => void;
-  moderationReceipt?: string | null;
+  moderationReceipt?: ModerationReceiptPulse | null;
 }
 
 export function ModPanel({
@@ -52,9 +54,8 @@ export function ModPanel({
   }, [pendingBoardOp]);
 
   useEffect(() => {
-    if (moderationReceipt) {
-      setReceipt(moderationReceipt);
-    }
+    if (!moderationReceipt) return;
+    setReceipt(moderationReceipt.text);
   }, [moderationReceipt]);
 
   useEffect(() => {
@@ -68,7 +69,7 @@ export function ModPanel({
       {receipt ? (
         <Text
           size="sm"
-          c="trail"
+          c="var(--color-trail)"
           role="status"
           data-testid="mod-receipt"
           style={{

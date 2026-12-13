@@ -62,7 +62,10 @@ export function AdminMapScreen({ embeddedMonitor = false }: { embeddedMonitor?: 
   const [railCollapsed, setRailCollapsed] = useState(embeddedMonitor);
   const [railTab, setRailTab] = useState<AdminMonitorRailTab>("overview");
   const [noticeDraft, setNoticeDraft] = useState<SessionNoticeDraft | null>(null);
-  const [moderationReceipt, setModerationReceipt] = useState<string | null>(null);
+  const [moderationReceipt, setModerationReceipt] = useState<{
+    text: string;
+    key: number;
+  } | null>(null);
   const boardPreview = useAdminBoardPreview(controller.annotations);
   const mapAnnotations = boardPreview.previewAnnotations ?? controller.annotations;
   const liveOpsNotice = useSessionNotices(controller.session?.id, controller.uid ?? undefined);
@@ -109,8 +112,15 @@ export function AdminMapScreen({ embeddedMonitor = false }: { embeddedMonitor?: 
   const moderation = useModerationConfirm({
     sessionCode: controller.session?.code ?? null,
     run: runModeration,
-    onSucceeded: (action) => setModerationReceipt(`moderate · ${action}`),
+    onSucceeded: (action) =>
+      setModerationReceipt({ text: `moderate · ${action}`, key: Date.now() }),
   });
+
+  useEffect(() => {
+    if (!moderationReceipt) return;
+    const timer = window.setTimeout(() => setModerationReceipt(null), 0);
+    return () => window.clearTimeout(timer);
+  }, [moderationReceipt]);
 
   useEffect(() => {
     if (!isWide) {
