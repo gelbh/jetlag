@@ -471,4 +471,23 @@ describe("bundledPresetFlags", () => {
       expect(asset.src.endsWith(`/${id}.png`), id).toBe(true);
     }
   });
+
+  it("nests Île-de-France hierarchy flags under catalog pack paths", () => {
+    expect(flagMarkForHierarchySegmentId("country-france")?.src).toBe(
+      "/region-flags/global/countries/country-france.png",
+    );
+    expect(flagMarkForHierarchySegmentId("region-ile-de-france")?.src).toBe(
+      "/region-flags/global/regions/region-ile-de-france.png",
+    );
+    expect(flagMarkForBundledPresetId("bundled:ile-de-france")?.src).toBe(
+      "/region-flags/global/regions/region-ile-de-france.png",
+    );
+    expect(flagMarkForHierarchySegmentId("departement-75")?.src).toBe(
+      "/region-flags/ile-de-france/departement-75.png",
+    );
+    expect(flagMarkForHierarchySegmentId("1")?.src).toBe("/region-flags/paris/1.png");
+    expect(flagMarkForBundledPresetId("bundled:ile-de-france-75-1")?.src).toBe(
+      "/region-flags/paris/1.png",
+    );
+  });
 });
