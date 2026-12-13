@@ -47,8 +47,8 @@ export const REGION_PACK_REFERENCE_BBOXES: Record<RegionPackId, BoundingBox> = {
   utrecht: { south: 52.0163, west: 4.9601, north: 52.1521, east: 5.2052 },
   // AABB from public/geo/wroclaw/dzielnice.geojson (+0.01° pad).
   wroclaw: { south: 51.0327, west: 16.7973, north: 51.2201, east: 17.1862 },
-  // AABB from public/geo/paris/arrondissements.geojson (+0.01° pad).
-  paris: { south: 48.8056, west: 2.2141, north: 48.9122, east: 2.4798 },
+  // AABB from public/geo/ile-de-france/region.geojson (+0.01° pad).
+  "ile-de-france": { south: 48.1101, west: 1.4363, north: 49.2515, east: 3.569 },
 };
 
 export const PACK_GEO_POINT_CATEGORIES = BASE_MEASURING_CATALOG.filter(
