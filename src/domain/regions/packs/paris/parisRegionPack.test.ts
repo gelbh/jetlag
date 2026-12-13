@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { isRegionPackId, REGION_PACK_IDS } from "../../regionPack";
 import { regionPackDisplayLabel } from "../../regionPackDisplayLabel";
@@ -26,5 +27,16 @@ describe("paris region pack wiring", () => {
     expect(config?.unsupportedBorders.has("admin4_border")).toBe(true);
     expect(config?.unsupportedMatching.has("admin_division_3")).toBe(false);
     expect(config?.unsupportedBorders.has("admin3_border")).toBe(false);
+  });
+
+  it("ships twenty arrondissement features on the pack primary path", () => {
+    const config = getRegionPackConfig("paris");
+    expect(config?.geoAssets.primary).toBe("/geo/paris/arrondissements.geojson");
+    const raw = readFileSync("public/geo/paris/arrondissements.geojson", "utf8");
+    const gj = JSON.parse(raw);
+    expect(gj.features).toHaveLength(20);
+    const ids = new Set(gj.features.map((f) => f.properties.arrondissementId));
+    expect(ids.size).toBe(20);
+    expect(ids).toEqual(new Set(Array.from({ length: 20 }, (_, index) => String(index + 1))));
   });
 });

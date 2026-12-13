@@ -1,0 +1,13 @@
+{
+  "source": "none",
+  "bbox": {
+    "south": 48.8056,
+    "west": 2.2141,
+    "north": 48.9122,
+    "east": 2.4798
+  },
+  "divisions": 20,
+  "cells": [],
+  "cellElevations": [],
+  "complete": false
+}
