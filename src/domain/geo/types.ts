@@ -11,6 +11,7 @@ export interface MeasuringPlace {
   confirmStatus?: PoiConfirmStatus;
   osmId?: string;
   wikidataId?: string;
+  budgetLocked?: boolean;
 }
 
 export interface MatchingFeature {

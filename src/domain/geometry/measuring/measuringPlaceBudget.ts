@@ -4,6 +4,7 @@ export const MEASURING_ALL_PLACES_SOFT_CAP = 400;
 
 type BudgetPlace = {
   point: LatLngTuple;
+  budgetLocked?: boolean;
 };
 
 type Bounds = {
@@ -20,11 +21,23 @@ export function applyMeasuringPlaceBudget<T extends BudgetPlace>(
   cap = MEASURING_ALL_PLACES_SOFT_CAP,
 ): { places: T[]; total: number; subsampled: boolean } {
   const total = places.length;
-  if (total <= cap) {
+  const locked: T[] = [];
+  const rest: T[] = [];
+  for (const place of places) {
+    if (place.budgetLocked) {
+      locked.push(place);
+    } else {
+      rest.push(place);
+    }
+  }
+  if (locked.length < cap && rest.length <= cap - locked.length) {
     return { places: places as T[], total, subsampled: false };
   }
+  if (locked.length >= cap) {
+    return { places: locked, total, subsampled: rest.length > 0 };
+  }
   return {
-    places: subsampleByGrid(places, cap),
+    places: [...locked, ...subsampleByGrid(rest, cap - locked.length)],
     total,
     subsampled: true,
   };
@@ -59,7 +72,9 @@ function gridShape(bounds: Bounds, cap: number): { cols: number; rows: number } 
     if (nextRows < 1) continue;
     const nextCells = nextCols * nextRows;
     const nextError = Math.abs(Math.log(nextCols / nextRows / aspect));
-    if (nextCells > cells || (nextCells === cells && nextError < aspectError)) {
+    const betterAspect = nextError < aspectError - 1e-9;
+    const sameAspect = Math.abs(nextError - aspectError) <= 1e-9;
+    if (betterAspect || (sameAspect && nextCells > cells)) {
       cols = nextCols;
       rows = nextRows;
       cells = nextCells;

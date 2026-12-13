@@ -294,6 +294,7 @@ describe("resolveAllPlacesTarget", () => {
 
     expect(result?.places).toHaveLength(MEASURING_ALL_PLACES_SOFT_CAP + 1);
     expect(result?.places.map((place) => place.id)).toEqual(annotations.map((pin) => pin.id));
+    expect(result?.places.every((place) => place.budgetLocked)).toBe(true);
     expect(result?.targetPoint).toEqual([53.35, -6.3]);
   });
 });

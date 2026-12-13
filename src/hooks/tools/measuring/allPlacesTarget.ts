@@ -152,11 +152,14 @@ function capMergedPlaces(
 
   const leftover = pool.filter((place) => !mustKeepIds.has(place.id));
   const slots = Math.max(0, MEASURING_ALL_PLACES_SOFT_CAP - mustKeep.length);
+  const locked = mustKeep.map((place) =>
+    place.budgetLocked ? place : { ...place, budgetLocked: true as const },
+  );
   if (slots === 0 || leftover.length === 0) {
-    return [...mustKeep];
+    return locked;
   }
   if (leftover.length <= slots) {
-    return [...mustKeep, ...leftover];
+    return [...locked, ...leftover];
   }
-  return [...mustKeep, ...applyMeasuringPlaceBudget(leftover, slots).places];
+  return [...locked, ...applyMeasuringPlaceBudget(leftover, slots).places];
 }

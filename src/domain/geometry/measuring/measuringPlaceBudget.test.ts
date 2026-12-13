@@ -55,6 +55,28 @@ describe("applyMeasuringPlaceBudget", () => {
     expect(second.subsampled).toBe(first.subsampled);
   });
 
+  it("keeps a 2d spread when the leftover budget is prime", () => {
+    const places = gridPlaces(45 * 45);
+    const result = applyMeasuringPlaceBudget(places, 397);
+    const lats = new Set(result.places.map((place) => place.point[0]));
+    const lngs = new Set(result.places.map((place) => place.point[1]));
+
+    expect(result.places.length).toBeLessThanOrEqual(397);
+    expect(lats.size).toBeGreaterThan(5);
+    expect(lngs.size).toBeGreaterThan(5);
+  });
+
+  it("keeps every budget-locked place when that set exceeds the cap", () => {
+    const locked = gridPlaces(MEASURING_ALL_PLACES_SOFT_CAP + 1).map((place) => ({
+      ...place,
+      budgetLocked: true,
+    }));
+    const result = applyMeasuringPlaceBudget(locked);
+
+    expect(result.places.map((place) => place.id)).toEqual(locked.map((place) => place.id));
+    expect(result.subsampled).toBe(false);
+  });
+
   it("keeps a distant outlier when the rest of the list is a dense cluster", () => {
     const dense: FixturePlace[] = Array.from({ length: 1999 }, (_, index) => ({
       id: `d${index}`,

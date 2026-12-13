@@ -102,6 +102,26 @@ describe("buildMeasuringPendingInput", () => {
     expect(stored.length).toBeGreaterThan(1);
   });
 
+  it("keeps budget-locked pins in measuringPlacesJson when they exceed the soft cap", () => {
+    const places = gridPlaces(MEASURING_ALL_PLACES_SOFT_CAP + 1).map((place) => ({
+      ...place,
+      budgetLocked: true,
+    }));
+    const metadata = metadataOf(
+      buildMeasuringPendingInput({
+        ...base,
+        subject: "location",
+        locationCategory: "rail_station",
+        targetName: "rail stations",
+        places,
+        usesAllPlacesInArea: true,
+      }),
+    );
+
+    const stored = JSON.parse(metadata.measuringPlacesJson as string) as { id: string }[];
+    expect(stored.map((place) => place.id)).toEqual(places.map((place) => place.id));
+  });
+
   it("builds the coastline payload with the coast point and segments", () => {
     const segment: Feature<LineString> = {
       type: "Feature",
