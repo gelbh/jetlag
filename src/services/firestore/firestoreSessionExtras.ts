@@ -31,7 +31,12 @@ import {
 } from "../../domain/session/activity/sessionChat";
 import type { HidingZoneRecord } from "../../domain/session/hiding/hidingZone";
 import type { PlayerRole } from "../../domain/session/players/playerRole";
-import { captureException } from "../core/analytics/clientErrors";
+import { ANALYTICS_EVENTS } from "../core/analytics/analyticsEvents";
+import {
+  captureException,
+  captureFirestorePermissionDeniedOnce,
+} from "../core/analytics/clientErrors";
+import { readFirebaseErrorCode } from "../core/analytics/firebaseExceptionEnrich";
 import { getFirestoreDb } from "../core/firebase/firebase";
 import { emitQuestionCancelledActivity } from "../session/chrome/emitSessionActivity";
 import { arePlayerLocationPublishesBlocked } from "../session/sync/playerLocationPublishGate";
@@ -168,9 +173,14 @@ export async function appendPlayerTrailPoint(
     }
     // Rules bind role to memberRoles; a point queued before an own-role switch is denied on replay.
     if (isFirestorePermissionDenied(error)) {
-      if (!taggedTrailPermissionDeniedSessions.has(sessionId)) {
+      if (
+        !taggedTrailPermissionDeniedSessions.has(sessionId) &&
+        captureFirestorePermissionDeniedOnce(ANALYTICS_EVENTS.firestore_permission_denied_once, {
+          firestore_op: "write:playerTrail",
+          firebase_code: readFirebaseErrorCode(error) ?? "permission-denied",
+        })
+      ) {
         taggedTrailPermissionDeniedSessions.add(sessionId);
-        captureException(error, { firestore_op: "write:playerTrail" });
       }
       return;
     }

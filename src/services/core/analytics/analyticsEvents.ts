@@ -41,6 +41,7 @@ export const ANALYTICS_EVENTS = {
   pwa_installed: "pwa_installed",
   thermometer_send_blocked: "thermometer_send_blocked",
   game_area_preload_finished: "game_area_preload_finished",
+  firestore_permission_denied_once: "firestore_permission_denied_once",
 } as const;
 
 export type AnalyticsEventName = (typeof ANALYTICS_EVENTS)[keyof typeof ANALYTICS_EVENTS];
@@ -151,5 +152,9 @@ export type AnalyticsEventProps = {
     completedJobs: number;
     failedJobs: number;
     durationMs: number;
+  };
+  firestore_permission_denied_once: {
+    firestore_op: "write:playerLocation" | "write:playerTrail";
+    firebase_code: string;
   };
 };

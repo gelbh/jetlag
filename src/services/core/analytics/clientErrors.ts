@@ -1,3 +1,17 @@
+import { isProductAnalyticsReady, track } from "./analytics";
+import { ANALYTICS_EVENTS, type AnalyticsEventProps } from "./analyticsEvents";
+
+export function captureFirestorePermissionDeniedOnce(
+  event: typeof ANALYTICS_EVENTS.firestore_permission_denied_once,
+  props: AnalyticsEventProps["firestore_permission_denied_once"],
+): boolean {
+  if (!isProductAnalyticsReady()) {
+    return false;
+  }
+  track(event, props);
+  return true;
+}
+
 function captureClientException(
   error: unknown,
   additionalProperties?: Record<string, unknown>,
@@ -109,6 +123,8 @@ export function captureResumeShellUnresponsive(
 export function captureMapWebGlContextLost(): void {
   captureClientException(new Error("map_webgl_context_lost"), {
     map_webgl_context_lost: true,
+    $exception_fingerprint: "map_webgl_context_lost",
+    $exception_level: "warning",
   });
 }
 

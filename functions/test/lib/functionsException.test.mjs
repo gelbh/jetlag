@@ -463,6 +463,11 @@ test("shouldSkipFunctionsException skips sweep PostHog auth failure message", ()
   assert.equal(shouldSkipFunctionsException(new Error("other")), false);
 });
 
+test("shouldSkipFunctionsException keeps Cursor launch internal canary", () => {
+  const error = new HttpsError("internal", "Could not launch the Cursor agent.");
+  assert.equal(shouldSkipFunctionsException(error), false);
+});
+
 test("captureFunctionsExceptionAsync skips sweep PostHog auth failure", async () => {
   const { captureFunctionsExceptionAsync } = await import("../../lib/functionsException.mjs");
   const calls = [];

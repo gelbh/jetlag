@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   buildCursorHotfixPrompt,
+  CURSOR_HOTFIX_FAILED,
   CURSOR_HOTFIX_MISCONFIGURED,
   CURSOR_HOTFIX_SKIPPED,
   createCursorCloudAgent,
@@ -142,15 +143,17 @@ test("createCursorCloudAgent posts to /v1/agents with Basic auth", async () => {
     {
       fetch: async (url, init) => {
         calls.push({ url, init });
+        const payload = {
+          agent: {
+            id: "bc-agent-1",
+            url: "https://cursor.com/agents/bc-agent-1",
+          },
+          run: { id: "run-1" },
+        };
         return {
           ok: true,
-          json: async () => ({
-            agent: {
-              id: "bc-agent-1",
-              url: "https://cursor.com/agents/bc-agent-1",
-            },
-            run: { id: "run-1" },
-          }),
+          status: 200,
+          text: async () => JSON.stringify(payload),
         };
       },
     },
@@ -223,6 +226,8 @@ test("launchCursorHotfixForIncident writes agent_meta into hotfix thread", async
   const incident = db.documents.get("incidents/inc-1");
   assert.equal(incident.agent.status, "launched");
   assert.equal(incident.agent.cursorAgentId, "bc-agent-9");
+  assert.equal(incident.agent.upstreamDetail, null);
+  assert.equal(incident.agent.error, null);
   assert.equal(incident.triage.outcome, "agent");
 });
 
@@ -371,6 +376,11 @@ test("launchCursorHotfixForIncident records misconfigured when API key missing",
     "incidents/inc-1": {
       status: "open",
       diagnostics: clearBugDiagnostics,
+      agent: {
+        status: "failed",
+        error: CURSOR_HOTFIX_FAILED,
+        upstreamDetail: "400: stale",
+      },
     },
   });
 
@@ -394,6 +404,9 @@ test("launchCursorHotfixForIncident records misconfigured when API key missing",
   const meta = db.documents.get("incidents/inc-1/threads/hotfix/messages/msg-misc");
   assert.equal(meta.kind, "agent_meta");
   assert.match(meta.text, /not configured/i);
+  const incident = db.documents.get("incidents/inc-1");
+  assert.equal(incident.agent.status, "misconfigured");
+  assert.equal(incident.agent.upstreamDetail, null);
 });
 
 test("createCursorCloudAgent rejects missing API key", async () => {
@@ -405,4 +418,128 @@ test("createCursorCloudAgent rejects missing API key", async () => {
     }),
     (error) => error.message === CURSOR_HOTFIX_MISCONFIGURED,
   );
+});
+
+const agentTriage = {
+  outcome: "agent",
+  reason: "posthog_exception",
+  matchedErrorName: "TypeError",
+};
+
+async function launchWithUpstreamBody(body, { status, ok }) {
+  const db = createInMemoryFirestore({
+    "incidents/inc-1": {
+      status: "open",
+      diagnostics: clearBugDiagnostics,
+    },
+  });
+  const result = await launchCursorHotfixForIncident(
+    db,
+    {
+      incidentId: "inc-1",
+      diagnostics: clearBugDiagnostics,
+      triage: agentTriage,
+    },
+    {
+      apiKey: "test-key",
+      repositoryUrl: "https://github.com/gelbh/jetlag",
+      now: () => new Date("2026-07-25T12:00:00.000Z"),
+      generateId: () => "msg-upstream",
+      fetch: async () => ({
+        ok,
+        status,
+        text: async () => body,
+      }),
+    },
+  );
+  return {
+    result,
+    incident: db.documents.get("incidents/inc-1"),
+    meta: db.documents.get("incidents/inc-1/threads/hotfix/messages/msg-upstream"),
+  };
+}
+
+test("launchCursorHotfixForIncident keeps HTTP 400 invalid_model detail in hotfix thread only", async () => {
+  const body = JSON.stringify({
+    error: { code: "invalid_model", message: "model not in catalog" },
+  });
+  const { result, incident, meta } = await launchWithUpstreamBody(body, {
+    status: 400,
+    ok: false,
+  });
+
+  assert.equal(result.launched, false);
+  assert.equal(result.code, CURSOR_HOTFIX_FAILED);
+  assert.equal(incident.agent.status, "failed");
+  assert.equal(incident.agent.error, CURSOR_HOTFIX_FAILED);
+  assert.equal(incident.agent.upstreamDetail, null);
+  assert.match(meta.text, /Coding agent launch failed \(CURSOR_HOTFIX_FAILED\):/);
+  assert.match(meta.text, /invalid_model/);
+});
+
+test("launchCursorHotfixForIncident keeps HTTP 200 non-JSON detail in hotfix thread only", async () => {
+  const raw = "<html>upstream said not json</html>";
+  const { result, incident, meta } = await launchWithUpstreamBody(raw, {
+    status: 200,
+    ok: true,
+  });
+
+  assert.equal(result.launched, false);
+  assert.equal(result.code, CURSOR_HOTFIX_FAILED);
+  assert.equal(incident.agent.upstreamDetail, null);
+  assert.match(meta.text, /upstream said not json/);
+});
+
+test("launchCursorHotfixForIncident keeps missing Cursor agent id detail in hotfix thread only", async () => {
+  const raw = JSON.stringify({ agent: { url: "https://cursor.com/agents/none" } });
+  const { result, incident, meta } = await launchWithUpstreamBody(raw, {
+    status: 200,
+    ok: true,
+  });
+
+  assert.equal(result.launched, false);
+  assert.equal(result.code, CURSOR_HOTFIX_FAILED);
+  assert.equal(incident.agent.upstreamDetail, null);
+  assert.match(meta.text, /cursor\.com\/agents\/none/);
+});
+
+test("launchCursorHotfixForIncident redacts Authorization Bearer secrets in hotfix thread", async () => {
+  const raw = "fail Authorization: Bearer secret-token trailing";
+  const { incident, meta } = await launchWithUpstreamBody(raw, { status: 500, ok: false });
+
+  assert.equal(incident.agent.upstreamDetail, null);
+  assert.match(meta.text, /fail Authorization: Bearer \[redacted\] trailing/);
+  assert.doesNotMatch(meta.text, /secret-token/);
+});
+
+test("launchCursorHotfixForIncident redacts Authorization Basic secrets in hotfix thread", async () => {
+  const raw = "fail Authorization: Basic YWJjOmRlZg== trailing";
+  const { incident, meta } = await launchWithUpstreamBody(raw, { status: 401, ok: false });
+
+  assert.equal(incident.agent.upstreamDetail, null);
+  assert.match(meta.text, /fail Authorization: Basic \[redacted\] trailing/);
+  assert.doesNotMatch(meta.text, /YWJjOmRlZg/);
+});
+
+test("launchCursorHotfixForIncident redacts JSON Authorization values in hotfix thread", async () => {
+  const raw = JSON.stringify({
+    error: { code: "invalid_model", message: "nope" },
+    Authorization: "Basic YWJjOmRlZg==",
+  });
+  const { incident, meta } = await launchWithUpstreamBody(raw, { status: 401, ok: false });
+
+  assert.equal(incident.agent.upstreamDetail, null);
+  assert.match(meta.text, /"Authorization":"\[redacted\]"/);
+  assert.match(meta.text, /invalid_model/);
+  assert.doesNotMatch(meta.text, /YWJjOmRlZg/);
+});
+
+test("launchCursorHotfixForIncident caps Cursor upstream detail at 500 characters in hotfix thread", async () => {
+  const raw = `start ${"y".repeat(800)} end`;
+  const { incident, meta } = await launchWithUpstreamBody(raw, { status: 502, ok: false });
+
+  assert.equal(incident.agent.upstreamDetail, null);
+  assert.match(meta.text, /^Coding agent launch failed \(CURSOR_HOTFIX_FAILED\): 502: start /);
+  assert.doesNotMatch(meta.text, / end$/);
+  assert.ok(meta.text.length <= "Coding agent launch failed (CURSOR_HOTFIX_FAILED): ".length + 500);
 });

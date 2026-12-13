@@ -21,7 +21,7 @@ function codingAgentHint(agent: IncidentCodingAgentState | null | undefined): st
     case "launched":
       return agent.forced ? "Cursor agent launched (admin force)." : "Cursor agent launched.";
     case "failed":
-      return "Last launch failed - retry when ready.";
+      return "Last launch failed - see the hotfix thread for upstream detail, then retry.";
     case "misconfigured":
       return "Cursor API is not configured - fix the secret, then retry.";
     default: {

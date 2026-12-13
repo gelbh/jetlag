@@ -62,6 +62,7 @@ const firestoreMocks = vi.hoisted(() => {
 });
 
 const mockCaptureException = vi.hoisted(() => vi.fn());
+const mockCaptureFirestorePermissionDeniedOnce = vi.hoisted(() => vi.fn());
 
 vi.mock("firebase/firestore", () => ({
   addDoc: firestoreMocks.addDoc,
@@ -88,6 +89,7 @@ vi.mock("../core/firebase/firebase", () => ({
 
 vi.mock("../core/analytics/clientErrors", () => ({
   captureException: mockCaptureException,
+  captureFirestorePermissionDeniedOnce: mockCaptureFirestorePermissionDeniedOnce,
 }));
 
 import { onSnapshot } from "firebase/firestore";
@@ -166,6 +168,7 @@ describe("pending question status reads", () => {
 describe("firestoreSessionExtras writes", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mockCaptureFirestorePermissionDeniedOnce.mockReturnValue(true);
     resetTrailPermissionDeniedTagsForTests();
   });
 
@@ -262,9 +265,14 @@ describe("firestoreSessionExtras writes", () => {
         recordedAt: "2026-01-01T00:00:00.000Z",
       }),
     ).resolves.toBeUndefined();
-    expect(mockCaptureException).toHaveBeenCalledExactlyOnceWith(denial, {
-      firestore_op: "write:playerTrail",
-    });
+    expect(mockCaptureFirestorePermissionDeniedOnce).toHaveBeenCalledExactlyOnceWith(
+      "firestore_permission_denied_once",
+      {
+        firestore_op: "write:playerTrail",
+        firebase_code: "permission-denied",
+      },
+    );
+    expect(mockCaptureException).not.toHaveBeenCalled();
 
     firestoreMocks.addDoc.mockRejectedValueOnce(denial);
     await expect(
@@ -277,7 +285,33 @@ describe("firestoreSessionExtras writes", () => {
         recordedAt: "2026-01-01T00:00:00.000Z",
       }),
     ).resolves.toBeUndefined();
-    expect(mockCaptureException).toHaveBeenCalledTimes(1);
+    expect(mockCaptureFirestorePermissionDeniedOnce).toHaveBeenCalledTimes(1);
+    expect(mockCaptureException).not.toHaveBeenCalled();
+  });
+
+  it("retries trail once-tag after a not-ready capture then latches", async () => {
+    const denial = new FirebaseError("permission-denied", "Missing or insufficient permissions.");
+    mockCaptureFirestorePermissionDeniedOnce.mockReturnValueOnce(false).mockReturnValue(true);
+    const point = {
+      uid: "seeker-1",
+      sessionId: "session-1",
+      lat: 1,
+      lng: 2,
+      role: "hider" as const,
+      recordedAt: "2026-01-01T00:00:00.000Z",
+    };
+
+    firestoreMocks.addDoc.mockRejectedValueOnce(denial);
+    await expect(appendPlayerTrailPoint("session-1", point)).resolves.toBeUndefined();
+    expect(mockCaptureFirestorePermissionDeniedOnce).toHaveBeenCalledTimes(1);
+
+    firestoreMocks.addDoc.mockRejectedValueOnce(denial);
+    await expect(appendPlayerTrailPoint("session-1", point)).resolves.toBeUndefined();
+    expect(mockCaptureFirestorePermissionDeniedOnce).toHaveBeenCalledTimes(2);
+
+    firestoreMocks.addDoc.mockRejectedValueOnce(denial);
+    await expect(appendPlayerTrailPoint("session-1", point)).resolves.toBeUndefined();
+    expect(mockCaptureFirestorePermissionDeniedOnce).toHaveBeenCalledTimes(2);
   });
 
   it("rethrows unrelated trail-point write failures", async () => {

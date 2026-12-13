@@ -14,13 +14,19 @@ import {
   usePlayerLocationPublish,
 } from "./usePlayerLocationPublish";
 
-const { writePlayerLocation, appendPlayerTrailPoint, captureException, withSessionWriteAccess } =
-  vi.hoisted(() => ({
-    writePlayerLocation: vi.fn<(...args: unknown[]) => Promise<void>>(),
-    appendPlayerTrailPoint: vi.fn(async () => undefined),
-    captureException: vi.fn(),
-    withSessionWriteAccess: vi.fn<(input: SessionWriteAccessInput) => Promise<void>>(),
-  }));
+const {
+  writePlayerLocation,
+  appendPlayerTrailPoint,
+  captureException,
+  captureFirestorePermissionDeniedOnce,
+  withSessionWriteAccess,
+} = vi.hoisted(() => ({
+  writePlayerLocation: vi.fn<(...args: unknown[]) => Promise<void>>(),
+  appendPlayerTrailPoint: vi.fn(async () => undefined),
+  captureException: vi.fn(),
+  captureFirestorePermissionDeniedOnce: vi.fn(),
+  withSessionWriteAccess: vi.fn<(input: SessionWriteAccessInput) => Promise<void>>(),
+}));
 
 vi.mock("@/services/core/firebase/firebase", () => ({
   isFirebaseConfigured: () => true,
@@ -35,7 +41,10 @@ vi.mock("@/services/firestore/sessionMembershipHeal", () => ({
   withSessionWriteAccess,
 }));
 
-vi.mock("@/services/core/analytics/clientErrors", () => ({ captureException }));
+vi.mock("@/services/core/analytics/clientErrors", () => ({
+  captureException,
+  captureFirestorePermissionDeniedOnce,
+}));
 
 async function flushMicrotasks() {
   await act(async () => {
@@ -109,6 +118,8 @@ describe("usePlayerLocationPublish", () => {
       await write("remote-session");
     });
     captureException.mockClear();
+    captureFirestorePermissionDeniedOnce.mockClear();
+    captureFirestorePermissionDeniedOnce.mockReturnValue(true);
     resetTrailPointCacheForTests();
     resetLocationPermissionDeniedTagsForTests();
     seedMemberSession();
@@ -179,6 +190,7 @@ describe("usePlayerLocationPublish", () => {
     renderPublisher(readingAt(53.1));
 
     await waitFor(() => expect(captureException).toHaveBeenCalledWith(failure));
+    expect(captureFirestorePermissionDeniedOnce).not.toHaveBeenCalled();
   });
 
   it("does not let a stale heal overwrite a newer online publish", async () => {
@@ -251,9 +263,14 @@ describe("usePlayerLocationPublish", () => {
       await flushMicrotasks();
 
       expect(unhandled).not.toHaveBeenCalled();
-      expect(captureException).toHaveBeenCalledExactlyOnceWith(error, {
-        firestore_op: "write:playerLocation",
-      });
+      expect(captureFirestorePermissionDeniedOnce).toHaveBeenCalledExactlyOnceWith(
+        "firestore_permission_denied_once",
+        {
+          firestore_op: "write:playerLocation",
+          firebase_code: "permission-denied",
+        },
+      );
+      expect(captureException).not.toHaveBeenCalled();
     } finally {
       process.off("unhandledRejection", unhandled);
     }
@@ -267,12 +284,36 @@ describe("usePlayerLocationPublish", () => {
     const { rerender } = renderPublisher(readingAt(53.1));
     await flushMicrotasks();
     await flushMicrotasks();
-    expect(captureException).toHaveBeenCalledTimes(1);
+    expect(captureFirestorePermissionDeniedOnce).toHaveBeenCalledTimes(1);
+    expect(captureException).not.toHaveBeenCalled();
 
     rerender({ reading: readingAt(53.2) });
     await flushMicrotasks();
     await flushMicrotasks();
-    expect(captureException).toHaveBeenCalledTimes(1);
+    expect(captureFirestorePermissionDeniedOnce).toHaveBeenCalledTimes(1);
+    expect(captureException).not.toHaveBeenCalled();
+  });
+
+  it("retries location once-tag after a not-ready capture then latches", async () => {
+    const error = new FirebaseError("permission-denied", "Missing or insufficient permissions.");
+    writePlayerLocation.mockRejectedValue(error);
+    withSessionWriteAccess.mockRejectedValue(error);
+    captureFirestorePermissionDeniedOnce.mockReturnValueOnce(false).mockReturnValue(true);
+
+    const { rerender } = renderPublisher(readingAt(53.1));
+    await flushMicrotasks();
+    await flushMicrotasks();
+    expect(captureFirestorePermissionDeniedOnce).toHaveBeenCalledTimes(1);
+
+    rerender({ reading: readingAt(53.2) });
+    await flushMicrotasks();
+    await flushMicrotasks();
+    expect(captureFirestorePermissionDeniedOnce).toHaveBeenCalledTimes(2);
+
+    rerender({ reading: readingAt(53.3) });
+    await flushMicrotasks();
+    await flushMicrotasks();
+    expect(captureFirestorePermissionDeniedOnce).toHaveBeenCalledTimes(2);
   });
 
   it("drops the held reading when unmounted before the ack", async () => {

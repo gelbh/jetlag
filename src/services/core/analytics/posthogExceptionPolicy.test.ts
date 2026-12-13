@@ -78,6 +78,28 @@ describe("filterPosthogException", () => {
     expect(kept?.properties.$exception_level).toBe("warning");
   });
 
+  it("stamps fingerprint and warning on a live map_webgl_context_lost capture", () => {
+    const capture: CaptureResult = {
+      uuid: "test-uuid",
+      event: "$exception",
+      properties: {
+        map_webgl_context_lost: true,
+        $exception_level: "error",
+        $exception_list: [
+          {
+            type: "Error",
+            value: "map_webgl_context_lost",
+            mechanism: { handled: true, synthetic: false, type: "generic" },
+          },
+        ],
+      },
+    };
+    const kept = filterPosthogException(capture, () => 0.99);
+    expect(kept).not.toBeNull();
+    expect(kept?.properties.$exception_fingerprint).toBe("map_webgl_context_lost");
+    expect(kept?.properties.$exception_level).toBe("warning");
+  });
+
   it("keeps exceptions without a readable exception list", () => {
     const capture: CaptureResult = {
       uuid: "test-uuid",
