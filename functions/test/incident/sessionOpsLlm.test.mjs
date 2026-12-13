@@ -30,6 +30,8 @@ test("buildPolicyMessages binds session/incident and never includes user NL", ()
   assert.equal(policy[0].content.includes(userText), false);
   assert.equal(policy[0].content.includes("sess-evil"), false);
   assert.equal(policy[0].content.includes("wipe_db"), false);
+  assert.match(policy[0].content, /existing in-flight or merged fix/);
+  assert.match(policy[0].content, /do not claim you opened a GitHub PR/);
 });
 
 test("buildDataMessages labels untrusted user text separately from policy", () => {

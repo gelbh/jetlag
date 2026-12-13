@@ -7,6 +7,7 @@
 
 import { randomUUID } from "node:crypto";
 import { INCIDENT_RATE_LIMITED } from "./createIncident.mjs";
+import { fixCaseCodeClaimIsFresh, fixCaseCodeHistoryIsTerminal } from "./fixCase.mjs";
 import {
   INCIDENT_FORBIDDEN,
   INCIDENT_INVALID_MESSAGE,
@@ -66,6 +67,30 @@ export {
   SESSION_OPS_TOOL_CAP,
   SESSION_OPS_TURN_CAP,
 };
+
+function phaseAfterLiveTurn(fixCase, now = new Date()) {
+  const phase = typeof fixCase?.phase === "string" ? fixCase.phase : "";
+  const historyTerminal = fixCaseCodeHistoryIsTerminal(fixCase);
+  const codeAgentId =
+    !historyTerminal && typeof fixCase?.codeAgentId === "string" && fixCase.codeAgentId.trim();
+  const prUrl = typeof fixCase?.prUrl === "string" && fixCase.prUrl.trim();
+  if (phase === "code_pr_open" || (phase === "code_running" && prUrl)) {
+    return "code_pr_open";
+  }
+  if (phase === "code_running") {
+    return "code_running";
+  }
+  if (phase === "deduping" || fixCaseCodeClaimIsFresh(fixCase, now)) {
+    return "deduping";
+  }
+  if (codeAgentId && prUrl) {
+    return "code_pr_open";
+  }
+  if (codeAgentId) {
+    return "code_running";
+  }
+  return "live_running";
+}
 
 /**
  * @param db
@@ -327,25 +352,45 @@ export async function supportAgentTurnHandler(db, input, deps = {}) {
   });
 
   const nowIso = now().toISOString();
-  await incidentRef.set(
-    {
-      cursorAgentId: agentId,
-      ...(agentUrl ? { cursorAgentUrl: agentUrl } : {}),
-      supportAgentRun: {
-        runId,
-        agentId,
-        status: "working",
-        startedAt: nowIso,
-        workingMessageId: working?.messageId ?? null,
-        summonId,
-        actorUid: uid,
-        claimToken,
+  const priorFixCase =
+    incident.fixCase && typeof incident.fixCase === "object" && !Array.isArray(incident.fixCase)
+      ? incident.fixCase
+      : {};
+  const runTransaction = deps.runTransaction ?? ((fn) => db.runTransaction(fn));
+  await runTransaction(async (transaction) => {
+    const freshSnap = await transaction.get(incidentRef);
+    const fresh = freshSnap.exists ? (freshSnap.data() ?? {}) : {};
+    const freshFixCase =
+      fresh.fixCase && typeof fresh.fixCase === "object" && !Array.isArray(fresh.fixCase)
+        ? fresh.fixCase
+        : priorFixCase;
+    transaction.set(
+      incidentRef,
+      {
+        cursorAgentId: agentId,
+        fixCase: {
+          ...freshFixCase,
+          phase: phaseAfterLiveTurn(freshFixCase, now()),
+          liveAgentId: agentId,
+          updatedAt: nowIso,
+        },
+        ...(agentUrl ? { cursorAgentUrl: agentUrl } : {}),
+        supportAgentRun: {
+          runId,
+          agentId,
+          status: "working",
+          startedAt: nowIso,
+          workingMessageId: working?.messageId ?? null,
+          summonId,
+          actorUid: uid,
+          claimToken,
+        },
+        updatedAt: nowIso,
+        ...(incident.status === "open" ? { status: "chatting" } : {}),
       },
-      updatedAt: nowIso,
-      ...(incident.status === "open" ? { status: "chatting" } : {}),
-    },
-    { merge: true },
-  );
+      { merge: true },
+    );
+  });
 
   return {
     summonId,

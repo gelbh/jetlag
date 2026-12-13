@@ -219,7 +219,7 @@ test("createIncidentHandler clamps the player note to 140 characters", async () 
   assert.equal(incident.playerNote.length, 140);
 });
 
-test("createIncidentHandler launches cursor hotfix only on clear-bug triage", async () => {
+test("createIncidentHandler marks clear-bug pendingDurable and does not launch hotfix", async () => {
   const launches = [];
   const db = mockDb();
   const result = await createIncidentHandler(
@@ -249,18 +249,19 @@ test("createIncidentHandler launches cursor hotfix only on clear-bug triage", as
   );
 
   assert.equal(result.triage.outcome, "agent");
-  // Sole create-path: exactly one launchCursorHotfix call (no desk v1 duplicate).
-  assert.equal(launches.length, 1);
-  assert.equal(launches[0].incidentId, "id-1");
-  assert.equal(launches[0].triage.outcome, "agent");
-  assert.ok(typeof launches[0].adminPrompt === "string");
-  assert.equal(db._incidents.get("id-1").triage.outcome, "agent");
+  assert.equal(launches.length, 0);
+  const incident = db._incidents.get("id-1");
+  assert.equal(incident.triage.outcome, "agent");
+  assert.equal(incident.fixCase.phase, "idle");
+  assert.equal(incident.fixCase.pendingDurable, true);
+  assert.ok(typeof incident.adminPrompt === "string");
 });
 
 test("createIncidentHandler does not launch cursor when triage is human", async () => {
   const launches = [];
+  const db = mockDb();
   await createIncidentHandler(
-    mockDb(),
+    db,
     baseInput(),
     baseDeps({
       launchCursorHotfix: async (payload) => {
@@ -269,11 +270,14 @@ test("createIncidentHandler does not launch cursor when triage is human", async 
     }),
   );
   assert.equal(launches.length, 0);
+  assert.equal(db._incidents.get("id-1").fixCase, undefined);
 });
 
-test("createIncidentHandler still succeeds when cursor launch throws", async () => {
+test("createIncidentHandler still succeeds when a leftover hotfix dep would throw", async () => {
+  const launches = [];
+  const db = mockDb();
   const result = await createIncidentHandler(
-    mockDb(),
+    db,
     baseInput({
       diagnostics: {
         appVersion: "0.9.5",
@@ -289,10 +293,13 @@ test("createIncidentHandler still succeeds when cursor launch throws", async () 
     }),
     baseDeps({
       launchCursorHotfix: async () => {
+        launches.push("called");
         throw new Error("CURSOR_HOTFIX_FAILED");
       },
     }),
   );
   assert.equal(result.incidentId, "id-1");
   assert.equal(result.triage.outcome, "agent");
+  assert.equal(launches.length, 0);
+  assert.equal(db._incidents.get("id-1").fixCase.pendingDurable, true);
 });

@@ -1,7 +1,12 @@
 import { getFirestore } from "firebase-admin/firestore";
 import { onSchedule } from "firebase-functions/v2/scheduler";
-import { cursorApiKey, posthogProjectApiKey } from "../handlers/incident/shared.mjs";
-import { pollSessionOpsRuns } from "../incident/sessionOpsRunPoller.mjs";
+import {
+  cursorApiKey,
+  cursorHotfixRepoUrl,
+  cursorHotfixStartingRef,
+  posthogProjectApiKey,
+} from "../handlers/incident/shared.mjs";
+import { pollSessionOpsAndFixCaseCode } from "../incident/fixCaseCodePoller.mjs";
 import { withFunctionsExceptionHandler } from "../lib/functionsException.mjs";
 
 export const pollSessionOpsAgentRuns = onSchedule(
@@ -12,8 +17,11 @@ export const pollSessionOpsAgentRuns = onSchedule(
   },
   withFunctionsExceptionHandler(async () => {
     const db = getFirestore();
-    await pollSessionOpsRuns(db, {
+    const deps = {
       apiKey: cursorApiKey.value(),
-    });
+      repositoryUrl: cursorHotfixRepoUrl.value(),
+      startingRef: cursorHotfixStartingRef.value(),
+    };
+    await pollSessionOpsAndFixCaseCode(db, deps);
   }),
 );

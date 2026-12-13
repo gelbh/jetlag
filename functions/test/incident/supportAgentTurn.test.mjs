@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { finalizeFixCaseCodeRunIfReady } from "../../incident/fixCaseCodePoller.mjs";
 import { getSessionOpsCaps } from "../../incident/sessionOpsCaps.mjs";
 import { SESSION_OPS_AGENT_BUSY } from "../../incident/sessionOpsCursorAgent.mjs";
 import {
@@ -158,6 +159,8 @@ test("async turn creates no-repo agent and writes working placeholder", async ()
   assert.equal(incident.cursorAgentId, "bc-agent-1");
   assert.equal(incident.supportAgentRun.runId, "run-1");
   assert.equal(incident.supportAgentRun.status, "working");
+  assert.equal(incident.fixCase.phase, "live_running");
+  assert.equal(incident.fixCase.liveAgentId, "bc-agent-1");
 
   const supportMsgs = [...db.documents.entries()].filter(
     ([path, data]) =>
@@ -174,6 +177,11 @@ test("follow-up turn uses createRun when cursorAgentId exists", async () => {
     incident: {
       cursorAgentId: "bc-existing",
       activeSessionOpsSummonId: "summon-1",
+      fixCase: {
+        phase: "live_done",
+        pendingDurable: true,
+        prUrl: "https://github.com/gelbh/jetlag/pull/1",
+      },
     },
   });
   let id = 0;
@@ -207,6 +215,197 @@ test("follow-up turn uses createRun when cursorAgentId exists", async () => {
   assert.equal(createRunCalls, 1);
   assert.equal(result.runId, "run-2");
   assert.equal(result.status, "working");
+  const incident = db.documents.get("incidents/inc-1");
+  assert.equal(incident.fixCase.phase, "live_running");
+  assert.equal(incident.fixCase.pendingDurable, true);
+  assert.equal(incident.fixCase.liveAgentId, "bc-existing");
+  assert.match(incident.fixCase.prUrl, /pull\/1/);
+});
+
+test("live turn write keeps codeAgentId stored after the turn snapshot", async () => {
+  const db = createInMemoryFirestore();
+  seedIncidentDb(db, {
+    incident: {
+      cursorAgentId: "bc-existing",
+      activeSessionOpsSummonId: "summon-1",
+      fixCase: {
+        phase: "live_done",
+        pendingDurable: true,
+        liveAgentId: "bc-existing",
+      },
+    },
+  });
+  let id = 0;
+
+  await supportAgentTurnHandler(
+    db,
+    {
+      incidentId: "inc-1",
+      uid: "reporter-1",
+      text: "Still blank.",
+      summonId: "summon-1",
+    },
+    {
+      ...cursorDepsBase,
+      now: () => new Date("2026-07-26T00:00:00.000Z"),
+      generateId: () => `id-${(id += 1)}`,
+      consumeSummon: async () => ({ ok: true }),
+      consumeTurn: async () => ({ ok: true }),
+      createAgent: async () => {
+        throw new Error("createAgent should not run");
+      },
+      createRun: async () => {
+        const current = db.documents.get("incidents/inc-1");
+        db.documents.set("incidents/inc-1", {
+          ...current,
+          fixCase: {
+            ...current.fixCase,
+            phase: "code_running",
+            codeAgentId: "bc-code",
+            prUrl: "https://github.com/gelbh/jetlag/pull/9",
+            dedupeResult: { action: "launch", reason: "none" },
+            handoffId: "handoff-1",
+            codeRunId: "code-run-1",
+          },
+        });
+        return { runId: "run-live" };
+      },
+    },
+  );
+
+  const fixCase = db.documents.get("incidents/inc-1").fixCase;
+  assert.equal(fixCase.codeAgentId, "bc-code");
+  assert.equal(fixCase.prUrl, "https://github.com/gelbh/jetlag/pull/9");
+  assert.deepEqual(fixCase.dedupeResult, { action: "launch", reason: "none" });
+  assert.equal(fixCase.handoffId, "handoff-1");
+  assert.equal(fixCase.pendingDurable, true);
+  assert.equal(fixCase.codeRunId, "code-run-1");
+  assert.equal(fixCase.phase, "code_pr_open");
+  assert.equal(fixCase.liveAgentId, "bc-existing");
+});
+
+test("LIVE follow-up keeps code_running so CODE finalize still runs", async () => {
+  const db = createInMemoryFirestore();
+  seedIncidentDb(db, {
+    incident: {
+      cursorAgentId: "bc-live",
+      activeSessionOpsSummonId: "summon-1",
+      fixCase: {
+        phase: "code_running",
+        pendingDurable: true,
+        codeAgentId: "bc-code",
+        codeRunId: "run-9",
+        liveAgentId: "bc-old",
+      },
+    },
+  });
+  let id = 0;
+
+  await supportAgentTurnHandler(
+    db,
+    {
+      incidentId: "inc-1",
+      uid: "reporter-1",
+      text: "Still blank.",
+      summonId: "summon-1",
+    },
+    {
+      ...cursorDepsBase,
+      now: () => new Date("2026-07-26T00:00:00.000Z"),
+      generateId: () => `id-${(id += 1)}`,
+      consumeSummon: async () => ({ ok: true }),
+      consumeTurn: async () => ({ ok: true }),
+      createAgent: async () => {
+        throw new Error("createAgent should not run");
+      },
+      createRun: async () => ({ runId: "run-live" }),
+    },
+  );
+
+  const incident = db.documents.get("incidents/inc-1");
+  assert.equal(incident.fixCase.phase, "code_running");
+  assert.equal(incident.fixCase.codeAgentId, "bc-code");
+  assert.equal(incident.fixCase.codeRunId, "run-9");
+  assert.equal(incident.fixCase.liveAgentId, "bc-live");
+
+  const writes = [];
+  const result = await finalizeFixCaseCodeRunIfReady(db, "inc-1", incident, {
+    now: () => new Date("2026-07-26T00:10:00.000Z"),
+    getRun: async () => ({
+      status: "FINISHED",
+      prUrl: "https://github.com/gelbh/jetlag/pull/42",
+    }),
+    writeIncident: async (patch) => {
+      writes.push(patch);
+    },
+    appendSupportMessage: async () => ({ messageId: "m-pr" }),
+  });
+  assert.equal(result.handled, true);
+  assert.equal(writes[0].fixCase.phase, "code_pr_open");
+});
+
+test("LIVE turn after a blocked CODE run does not revive that run on the next poll", async () => {
+  const db = createInMemoryFirestore();
+  seedIncidentDb(db, {
+    incident: {
+      cursorAgentId: "bc-live",
+      activeSessionOpsSummonId: "summon-1",
+      fixCase: {
+        phase: "blocked",
+        pendingDurable: true,
+        codeAgentId: "bc-dead",
+        codeRunId: "run-dead",
+        blockReason: "code_run_error",
+        liveAgentId: "bc-live",
+      },
+    },
+  });
+  let id = 0;
+  await supportAgentTurnHandler(
+    db,
+    {
+      incidentId: "inc-1",
+      uid: "reporter-1",
+      text: "Still blank.",
+      summonId: "summon-1",
+    },
+    {
+      ...cursorDepsBase,
+      now: () => new Date("2026-07-26T00:00:00.000Z"),
+      generateId: () => `id-${(id += 1)}`,
+      consumeSummon: async () => ({ ok: true }),
+      consumeTurn: async () => ({ ok: true }),
+      createAgent: async () => {
+        throw new Error("createAgent should not run");
+      },
+      createRun: async () => ({ runId: "run-live" }),
+    },
+  );
+
+  const afterTurn = db.documents.get("incidents/inc-1");
+  assert.equal(afterTurn.fixCase.phase, "live_running");
+  assert.equal(afterTurn.fixCase.codeAgentId, "bc-dead");
+  assert.equal(afterTurn.fixCase.codeRunId, "run-dead");
+  assert.equal(afterTurn.fixCase.blockReason, "code_run_error");
+
+  const messages = [];
+  const polled = await finalizeFixCaseCodeRunIfReady(db, "inc-1", afterTurn, {
+    now: () => new Date("2026-07-26T00:10:00.000Z"),
+    getRun: async () => ({ status: "ERROR", text: null }),
+    appendSupportMessage: async (message) => {
+      messages.push(message);
+      return { messageId: "m-revive" };
+    },
+    writeIncident: async (patch) => {
+      const current = db.documents.get("incidents/inc-1");
+      db.documents.set("incidents/inc-1", { ...current, ...patch });
+    },
+  });
+  assert.equal(polled.handled, false);
+  assert.equal(polled.reason, "not_code_running");
+  assert.equal(messages.length, 0);
+  assert.equal(db.documents.get("incidents/inc-1").fixCase.phase, "live_running");
+  assert.equal(db.documents.get("incidents/inc-1").fixCase.codeAgentId, "bc-dead");
 });
 
 test("overlapping working run throws SESSION_OPS_AGENT_BUSY", async () => {
@@ -311,6 +510,137 @@ test("second concurrent claim loses the busy race", async () => {
     (error) => error.message === SESSION_OPS_AGENT_BUSY,
   );
   assert.equal(createCalls, 1);
+});
+
+test("LIVE follow-up keeps a deduping claim when no code agent exists yet", async () => {
+  const db = createInMemoryFirestore();
+  seedIncidentDb(db, {
+    incident: {
+      cursorAgentId: "bc-live",
+      activeSessionOpsSummonId: "summon-1",
+      fixCase: {
+        phase: "deduping",
+        pendingDurable: true,
+        codeClaimToken: "claim-1",
+        codeClaimAt: "2026-07-25T23:00:00.000Z",
+        liveAgentId: "bc-live",
+      },
+    },
+  });
+  let id = 0;
+
+  await supportAgentTurnHandler(
+    db,
+    {
+      incidentId: "inc-1",
+      uid: "reporter-1",
+      text: "Still blank.",
+      summonId: "summon-1",
+    },
+    {
+      ...cursorDepsBase,
+      now: () => new Date("2026-07-26T00:00:00.000Z"),
+      generateId: () => `id-${(id += 1)}`,
+      consumeSummon: async () => ({ ok: true }),
+      consumeTurn: async () => ({ ok: true }),
+      createAgent: async () => {
+        throw new Error("createAgent should not run");
+      },
+      createRun: async () => ({ runId: "run-live" }),
+    },
+  );
+
+  const fixCase = db.documents.get("incidents/inc-1").fixCase;
+  assert.equal(fixCase.phase, "deduping");
+  assert.equal(fixCase.codeClaimToken, "claim-1");
+  assert.equal(fixCase.codeClaimAt, "2026-07-25T23:00:00.000Z");
+  assert.equal(fixCase.pendingDurable, true);
+});
+
+test("LIVE follow-up keeps deduping when a fresh code claim token is present", async () => {
+  const db = createInMemoryFirestore();
+  seedIncidentDb(db, {
+    incident: {
+      cursorAgentId: "bc-live",
+      activeSessionOpsSummonId: "summon-1",
+      fixCase: {
+        phase: "live_running",
+        pendingDurable: true,
+        codeClaimToken: "claim-fresh",
+        codeClaimAt: "2026-07-25T23:59:00.000Z",
+        liveAgentId: "bc-live",
+      },
+    },
+  });
+  let id = 0;
+
+  await supportAgentTurnHandler(
+    db,
+    {
+      incidentId: "inc-1",
+      uid: "reporter-1",
+      text: "Still blank.",
+      summonId: "summon-1",
+    },
+    {
+      ...cursorDepsBase,
+      now: () => new Date("2026-07-26T00:00:00.000Z"),
+      generateId: () => `id-${(id += 1)}`,
+      consumeSummon: async () => ({ ok: true }),
+      consumeTurn: async () => ({ ok: true }),
+      createAgent: async () => {
+        throw new Error("createAgent should not run");
+      },
+      createRun: async () => ({ runId: "run-live" }),
+    },
+  );
+
+  const fixCase = db.documents.get("incidents/inc-1").fixCase;
+  assert.equal(fixCase.phase, "deduping");
+  assert.equal(fixCase.codeClaimToken, "claim-fresh");
+});
+
+test("LIVE follow-up does not restore an expired code claim token", async () => {
+  const db = createInMemoryFirestore();
+  seedIncidentDb(db, {
+    incident: {
+      cursorAgentId: "bc-live",
+      activeSessionOpsSummonId: "summon-1",
+      fixCase: {
+        phase: "live_running",
+        pendingDurable: true,
+        codeClaimToken: "claim-stale",
+        codeClaimAt: "2026-07-25T23:00:00.000Z",
+        liveAgentId: "bc-live",
+      },
+    },
+  });
+  let id = 0;
+
+  await supportAgentTurnHandler(
+    db,
+    {
+      incidentId: "inc-1",
+      uid: "reporter-1",
+      text: "Still blank.",
+      summonId: "summon-1",
+    },
+    {
+      ...cursorDepsBase,
+      now: () => new Date("2026-07-26T00:00:00.000Z"),
+      generateId: () => `id-${(id += 1)}`,
+      consumeSummon: async () => ({ ok: true }),
+      consumeTurn: async () => ({ ok: true }),
+      createAgent: async () => {
+        throw new Error("createAgent should not run");
+      },
+      createRun: async () => ({ runId: "run-live" }),
+    },
+  );
+
+  const fixCase = db.documents.get("incidents/inc-1").fixCase;
+  assert.equal(fixCase.phase, "live_running");
+  assert.equal(fixCase.codeClaimToken, "claim-stale");
 });
 
 test("missing mcp config throws SESSION_OPS_AGENT_MISCONFIGURED", async () => {
