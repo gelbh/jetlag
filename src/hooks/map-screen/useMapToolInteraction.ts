@@ -1,6 +1,7 @@
 import { useCallback } from "react";
 import type { LatLngTuple } from "../../domain/geometry/gameArea/geometry";
 import type { MapTool } from "../../domain/map/tools";
+import { toolAllowsOutsidePlayAreaAnchor } from "../../domain/map/tools/toolAllowsOutsidePlayAreaAnchor";
 
 interface ToolMapClickHandler {
   handleMapClick: (point: LatLngTuple) => void;
@@ -57,7 +58,7 @@ export function useMapToolInteraction({
         return;
       }
 
-      if (activeTool !== "zone" && !ensurePointInGameArea(point)) {
+      if (!toolAllowsOutsidePlayAreaAnchor(activeTool) && !ensurePointInGameArea(point)) {
         return;
       }
 
