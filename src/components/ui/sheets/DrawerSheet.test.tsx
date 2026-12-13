@@ -307,36 +307,31 @@ describe("DrawerSheet", () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
-  it("does not dismiss from gesture when dismissible is false (Verify #2)", () => {
+  it.each([
+    {
+      name: "dismissible is false",
+      setup: () => {},
+      props: { ariaLabel: "Forced", dismissible: false as const },
+    },
+    {
+      name: "decorativeAnimate is false (low power)",
+      setup: () => {
+        useMapStore.getState().setLowPowerMode(true);
+      },
+      props: { ariaLabel: "Settings" },
+    },
+  ])("does not dismiss from gesture when $name (Verify #2)", ({ setup, props }) => {
+    setup();
     const onClose = vi.fn();
     render(
       withAppUi(
-        <DrawerSheet open onClose={onClose} ariaLabel="Forced" dismissible={false}>
+        <DrawerSheet open onClose={onClose} {...props}>
           <p>body</p>
         </DrawerSheet>,
       ),
     );
 
     expect(screen.queryByRole("button", { name: "Drag sheet down to dismiss" })).toBeNull();
-    expect(onClose).not.toHaveBeenCalled();
-  });
-
-  it("does not dismiss from gesture when decorativeAnimate is false (Verify #2)", () => {
-    useMapStore.getState().setLowPowerMode(true);
-    const onClose = vi.fn();
-    render(
-      withAppUi(
-        <DrawerSheet open onClose={onClose} ariaLabel="Settings">
-          <p>body</p>
-        </DrawerSheet>,
-      ),
-    );
-
-    expect(
-      screen.queryByRole("button", {
-        name: "Drag sheet down to dismiss",
-      }),
-    ).toBeNull();
     expect(onClose).not.toHaveBeenCalled();
   });
 

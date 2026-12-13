@@ -27,29 +27,20 @@ describe("SheetHost", () => {
     }));
   });
 
-  it("uses Mantine Drawer for open sheets", () => {
+  it.each([
+    { name: "open sheets", railTab: undefined as string | undefined, body: "mantine body" },
+    { name: "ignores deprecated railTab", railTab: "settings", body: "drawer body" },
+  ])("uses Mantine Drawer for $name", ({ railTab, body }) => {
     render(
       withAppUi(
-        <SheetHost open onClose={() => {}} ariaLabel="Settings">
-          <p>mantine body</p>
+        <SheetHost open onClose={() => {}} ariaLabel="Settings" railTab={railTab}>
+          <p>{body}</p>
         </SheetHost>,
       ),
     );
     expect(screen.getByRole("dialog", { name: "Settings" })).toBeInTheDocument();
-    expect(screen.getByText("mantine body")).toBeInTheDocument();
+    expect(screen.getByText(body)).toBeInTheDocument();
     expect(screen.getByTestId("mantine-drawer-sheet")).toBeInTheDocument();
-  });
-
-  it("ignores deprecated railTab and still uses Drawer", () => {
-    render(
-      withAppUi(
-        <SheetHost open onClose={() => {}} ariaLabel="Settings" railTab="settings">
-          <p>drawer body</p>
-        </SheetHost>,
-      ),
-    );
-    expect(screen.getByTestId("mantine-drawer-sheet")).toBeInTheDocument();
-    expect(screen.getByText("drawer body")).toBeInTheDocument();
   });
 
   it("closes via overlay when sheet requests close", () => {

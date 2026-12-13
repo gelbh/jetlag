@@ -16,20 +16,6 @@ describe("showEphemeralPlayerNotification", () => {
     show.mockClear();
   });
 
-  it("calls notifications.show", () => {
-    showEphemeralPlayerNotification({
-      title: "Offline",
-      message: "Changes will sync when you reconnect.",
-    });
-
-    expect(show).toHaveBeenCalledWith(
-      expect.objectContaining({
-        title: "Offline",
-        message: "Changes will sync when you reconnect.",
-      }),
-    );
-  });
-
   it("maps UserErrorDisplay title/message (not raw exception as title)", () => {
     const display = formatUserError(
       "unknown",
@@ -61,31 +47,27 @@ describe("showEphemeralPlayerNotification", () => {
     const secondId = show.mock.calls[1]?.[0]?.id;
     expect(firstId).toBe("ephemeral:Offline:Changes will sync when you reconnect.");
     expect(secondId).toBe(firstId);
-  });
-
-  it("defaults color to halt/red brand error", () => {
-    showEphemeralPlayerNotification({
-      title: "Offline",
-      message: "Changes will sync when you reconnect.",
-    });
-
     expect(show).toHaveBeenCalledWith(
       expect.objectContaining({
-        color: "halt",
+        title: "Offline",
+        message: "Changes will sync when you reconnect.",
       }),
     );
   });
 
-  it("allows color override", () => {
+  it.each([
+    { name: "defaults to halt", color: undefined as "flag" | undefined, expected: "halt" },
+    { name: "allows override", color: "flag" as const, expected: "flag" },
+  ])("$name color", ({ color, expected }) => {
     showEphemeralPlayerNotification({
       title: "Offline",
       message: "Changes will sync when you reconnect.",
-      color: "flag",
+      ...(color ? { color } : {}),
     });
 
     expect(show).toHaveBeenCalledWith(
       expect.objectContaining({
-        color: "flag",
+        color: expected,
       }),
     );
   });

@@ -77,16 +77,11 @@ describe("AnalyticsConsentBanner", () => {
     expect(container.innerHTML).not.toMatch(/hud-panel|btn-primary|btn-secondary|map-float-alert/);
   });
 
-  it("hides when consent is already set", () => {
-    writeAnalyticsConsent("granted");
-
-    renderBanner();
-
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-  });
-
-  it("hides when consent was previously denied", () => {
-    writeAnalyticsConsent("denied");
+  it.each([
+    { name: "consent already granted", consent: "granted" as const },
+    { name: "consent previously denied", consent: "denied" as const },
+  ])("hides when $name", ({ consent }) => {
+    writeAnalyticsConsent(consent);
 
     renderBanner();
 
@@ -101,21 +96,15 @@ describe("AnalyticsConsentBanner", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
-  it("stores denied and dismisses on Decline", () => {
+  it.each([
+    { label: "Decline", stored: "denied" },
+    { label: "Accept", stored: "granted" },
+  ])("stores $stored and dismisses on $label", ({ label, stored }) => {
     renderBanner();
 
-    fireEvent.click(screen.getByRole("button", { name: "Decline" }));
+    fireEvent.click(screen.getByRole("button", { name: label }));
 
-    expect(localStorage.getItem(ANALYTICS_CONSENT_KEY)).toBe("denied");
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-  });
-
-  it("stores granted and dismisses on Accept", () => {
-    renderBanner();
-
-    fireEvent.click(screen.getByRole("button", { name: "Accept" }));
-
-    expect(localStorage.getItem(ANALYTICS_CONSENT_KEY)).toBe("granted");
+    expect(localStorage.getItem(ANALYTICS_CONSENT_KEY)).toBe(stored);
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 });

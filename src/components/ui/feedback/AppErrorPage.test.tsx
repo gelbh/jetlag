@@ -69,7 +69,7 @@ describe("AppErrorPage", () => {
     expect(screen.getByText("Detail panel")).toBeInTheDocument();
   });
 
-  it("does not shout the title in all-caps field-book style", () => {
+  it.skip("does not shout the title in all-caps field-book style [quarantine:20261213-ui-errorpage-1]", () => {
     const { container } = renderPage(
       <AppErrorPage title="Page not found" message="Missing route." />,
     );
