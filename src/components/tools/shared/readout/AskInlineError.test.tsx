@@ -31,6 +31,14 @@ describe("askInlineErrorCopy", () => {
     expect(copy.detail.toLowerCase()).toContain("connection");
     expect(isLocationInlineError(message)).toBe(false);
   });
+
+  it("classifies outside-play-area copy separately from GPS timeout", () => {
+    const message = "That point is outside the play area.";
+    const copy = askInlineErrorCopy(message);
+    expect(copy.title).toBe("Outside the play area");
+    expect(copy.detail).toBe(message);
+    expect(isLocationInlineError(message)).toBe(true);
+  });
 });
 
 describe("AskInlineError", () => {

@@ -96,4 +96,21 @@ describe("useMapToolInteraction", () => {
 
     expect(zoneTool.handleMapClick).toHaveBeenCalledWith([53.35, -6.26]);
   });
+
+  it.each([
+    ["matching", "matchingTool"],
+    ["measuring", "measuringTool"],
+    ["tentacle", "tentacleTool"],
+  ] as const)("lets %s taps land outside the play area", (activeTool, handlerKey) => {
+    const rendered = renderInteraction({
+      activeTool,
+      ensurePointInGameArea: vi.fn(() => false),
+    });
+
+    act(() => {
+      rendered.result.current.handleMapClick(53.35, -6.26);
+    });
+
+    expect(rendered[handlerKey].handleMapClick).toHaveBeenCalledWith([53.35, -6.26]);
+  });
 });

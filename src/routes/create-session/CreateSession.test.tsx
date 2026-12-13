@@ -19,7 +19,7 @@ import { CreateSession } from "./CreateSession";
 import { pickCreateSessionPreset } from "./createSessionPresetSelectTest";
 import { gpsReadingToFocusBounds, placeToFocusBounds } from "./utils";
 
-const ensureAnonymousUser = vi.hoisted(() => vi.fn(async () => ({ uid: "host-1" })));
+const ensureFreshAnonymousUser = vi.hoisted(() => vi.fn(async () => ({ uid: "host-1" })));
 const isFirebaseConfigured = vi.hoisted(() => vi.fn(() => false));
 const isCastleSiegeModeEnabled = vi.hoisted(() => vi.fn(() => false));
 const createRemoteSession = vi.hoisted(() =>
@@ -141,7 +141,7 @@ vi.mock("@/components/map/layers/GameAreaMask", () => ({
 
 vi.mock("@/services/core/firebase/firebase", () => ({
   isFirebaseConfigured: () => isFirebaseConfigured(),
-  ensureAnonymousUser: () => ensureAnonymousUser(),
+  ensureFreshAnonymousUser: () => ensureFreshAnonymousUser(),
   getFirebaseAuth: () => ({ currentUser: null }),
   waitForAuthStateReady: vi.fn(async () => undefined),
   isAuthBootstrapReady: () => true,
@@ -283,7 +283,7 @@ beforeEach(() => {
   hasAccessClaim.mockResolvedValue(false);
   createRemoteSession.mockClear();
   createPremiumRemoteSession.mockClear();
-  ensureAnonymousUser.mockResolvedValue({ uid: "host-1" });
+  ensureFreshAnonymousUser.mockResolvedValue({ uid: "host-1" });
   loadRegionPackSessionBoundaries.mockClear();
   silentReuseProbe.appliedPresetId = null;
   silentReuseProbe.loadedPresetId = null;
@@ -377,7 +377,7 @@ describe("CreateSession", () => {
   it("disables confirm until host auth is ready when Firebase is configured", async () => {
     isFirebaseConfigured.mockReturnValue(true);
     let resolveAuth: ((user: { uid: string }) => void) | undefined;
-    ensureAnonymousUser.mockImplementation(
+    ensureFreshAnonymousUser.mockImplementation(
       () =>
         new Promise<{ uid: string }>((resolve) => {
           resolveAuth = resolve;
@@ -398,7 +398,7 @@ describe("CreateSession", () => {
 
   it("shows retry when host auth bootstrap fails", async () => {
     isFirebaseConfigured.mockReturnValue(true);
-    ensureAnonymousUser.mockRejectedValue(new Error("auth down"));
+    ensureFreshAnonymousUser.mockRejectedValue(new Error("auth down"));
 
     renderCreateSession();
     goToPlay();

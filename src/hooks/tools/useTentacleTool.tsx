@@ -116,7 +116,6 @@ export function useTentacleTool({
   awaitingPlacement,
   setAwaitingPlacement,
   refreshGps,
-  ensurePointInGameArea,
   armPlacement,
   canSubmitQuestion = true,
   sessionMode = null,
@@ -470,10 +469,6 @@ export function useTentacleTool({
           return;
         }
         const point: LatLngTuple = [reading.lat, reading.lng];
-        if (!ensurePointInGameArea(point)) {
-          return;
-        }
-
         cancelRequests();
         setTentacleLoading(false);
         setTentaclePois([]);
@@ -487,7 +482,7 @@ export function useTentacleTool({
         setMapError(error instanceof Error ? error.message : "GPS location unavailable.");
       }
     },
-    [cancelRequests, ensurePointInGameArea, refreshGps, setAwaitingPlacement, setMapError],
+    [cancelRequests, refreshGps, setAwaitingPlacement, setMapError],
   );
 
   const clearAfterCommit = useCallback(() => {

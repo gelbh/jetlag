@@ -80,23 +80,12 @@ export function useMeasuringInteractions({
           return;
         }
         const point: LatLngTuple = [reading.lat, reading.lng];
-        if (!ensurePointInGameArea(point)) {
-          setMeasuringError("That point is outside the play area.");
-          return;
-        }
-
         setMeasuringSeekerAnchorAndResolve(point);
       } catch (error) {
         setMeasuringError(error instanceof Error ? error.message : "GPS location unavailable.");
       }
     },
-    [
-      ensurePointInGameArea,
-      refreshGps,
-      setMeasuringError,
-      setMeasuringSeekerAnchorAndResolve,
-      submittingRef,
-    ],
+    [refreshGps, setMeasuringError, setMeasuringSeekerAnchorAndResolve, submittingRef],
   );
 
   const handleSearch = useCallback(

@@ -15,7 +15,7 @@ import { jetlagTheme } from "@/theme/theme";
 import { CreateSession } from "./CreateSession";
 import { pickCreateSessionPreset } from "./createSessionPresetSelectTest";
 
-const ensureAnonymousUser = vi.hoisted(() => vi.fn(async () => ({ uid: "host-1" })));
+const ensureFreshAnonymousUser = vi.hoisted(() => vi.fn(async () => ({ uid: "host-1" })));
 const isFirebaseConfigured = vi.hoisted(() => vi.fn(() => false));
 
 vi.mock("@/hooks/navigation/useAppNavigate", () => ({
@@ -121,7 +121,7 @@ vi.mock("@/components/map/layers/GameAreaMask", () => ({
 
 vi.mock("@/services/core/firebase/firebase", () => ({
   isFirebaseConfigured: () => isFirebaseConfigured(),
-  ensureAnonymousUser: () => ensureAnonymousUser(),
+  ensureFreshAnonymousUser: () => ensureFreshAnonymousUser(),
   getFirebaseAuth: () => ({ currentUser: null }),
   waitForAuthStateReady: vi.fn(async () => undefined),
   isAuthBootstrapReady: () => true,
@@ -261,7 +261,7 @@ beforeEach(() => {
   suggestPlacesAtPoint.mockReset();
   suggestPlacesAtPoint.mockResolvedValue([]);
   isFirebaseConfigured.mockReturnValue(false);
-  ensureAnonymousUser.mockResolvedValue({ uid: "host-1" });
+  ensureFreshAnonymousUser.mockResolvedValue({ uid: "host-1" });
   suggestPresetDataReuseForGameArea.mockClear();
   loadRegionPackSessionBoundaries.mockClear();
   loadRegionPackSessionBoundaries.mockResolvedValue({

@@ -16,12 +16,22 @@ function isNetworkTimeoutMessage(lower: string): boolean {
   return lower.startsWith("request timed out after");
 }
 
+function isOutsidePlayAreaMessage(lower: string): boolean {
+  return lower.includes("outside the play area");
+}
+
 export function askInlineErrorCopy(message: string): ErrorCopy {
   const lower = message.toLowerCase();
   if (isNetworkTimeoutMessage(lower)) {
     return {
       title: "Connection timed out",
       detail: "Map data took too long to load. Check your connection and try again.",
+    };
+  }
+  if (isOutsidePlayAreaMessage(lower)) {
+    return {
+      title: "Outside the play area",
+      detail: message,
     };
   }
   if (lower.includes("timed out") || lower.includes("waiting for your location")) {
@@ -57,6 +67,9 @@ export function isLocationInlineError(message: string): boolean {
   const lower = message.toLowerCase();
   if (isNetworkTimeoutMessage(lower)) {
     return false;
+  }
+  if (isOutsidePlayAreaMessage(lower)) {
+    return true;
   }
   return (
     lower.includes("timed out") ||
