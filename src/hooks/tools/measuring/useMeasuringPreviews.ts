@@ -9,6 +9,7 @@ import { previewGeometryFingerprint } from "@/domain/geometry/measuring/previewG
 import type { GameArea } from "@/domain/map/annotations";
 import { paintPolygonLod } from "@/hooks/tools/framework/paintPolygonLod";
 import { getCachedPreparedCoastlineSegments } from "@/services/geo/overpass/coastline";
+import { budgetedMeasuringPlaces } from "./measuringPendingInput";
 import type { MeasuringDraftState } from "./useMeasuringDraftState";
 
 export function useMeasuringPreviews(gameArea: GameArea, draft: MeasuringDraftState) {
@@ -38,6 +39,11 @@ export function useMeasuringPreviews(gameArea: GameArea, draft: MeasuringDraftSt
     return measuringCoastSegments;
   }, [coastlineContextVersion, gameArea, measuringCoastSegments, measuringSubject]);
 
+  const previewPlaces = useMemo(
+    () => (usesAllPlacesInArea ? budgetedMeasuringPlaces(measuringPlaces) : measuringPlaces),
+    [measuringPlaces, usesAllPlacesInArea],
+  );
+
   const measuringRegionInput = useMemo(
     () => ({
       gameArea,
@@ -46,7 +52,7 @@ export function useMeasuringPreviews(gameArea: GameArea, draft: MeasuringDraftSt
       measuringDistanceMeters,
       measuringAnswer,
       measuringTargetPoint,
-      measuringPlaces,
+      measuringPlaces: previewPlaces,
       measuringCoastSegments: resolvedCoastSegments,
       measuringSeaLevelNearRegion,
       usesAllPlacesInArea,
@@ -56,7 +62,7 @@ export function useMeasuringPreviews(gameArea: GameArea, draft: MeasuringDraftSt
       measuringAnswer,
       measuringDistanceMeters,
       measuringLocationCategory,
-      measuringPlaces,
+      previewPlaces,
       measuringSeaLevelNearRegion,
       measuringSubject,
       measuringTargetPoint,

@@ -2,6 +2,7 @@ import type { Feature, LineString, MultiPolygon, Point, Polygon } from "geojson"
 import { closerFurtherAnswerOptions } from "@/components/tools/shared/answers/binaryAnswerOptions";
 import type { MeasuringPlace } from "@/domain/geo/types";
 import type { LatLngTuple } from "@/domain/geometry/gameArea/geometry";
+import { applyMeasuringPlaceBudget } from "@/domain/geometry/measuring/measuringPlaceBudget";
 import {
   type MeasuringLocationCategory,
   type MeasuringSubject,
@@ -10,6 +11,22 @@ import {
 import type { SessionRulesInput } from "@/domain/session/rules";
 import type { ToolPendingInput } from "../matching/matchingPendingInput";
 import { buildStoredMeasuringRegionInput } from "./helpers";
+
+// ponytail: soft cap stays 400 until disk-union perf proof raises it; re-apply so a skipped fetch cap cannot reach JSON or geometry
+export function budgetedMeasuringPlaces(places: readonly MeasuringPlace[]): MeasuringPlace[] {
+  return applyMeasuringPlaceBudget(places).places;
+}
+
+export function measuringPlacesJson(places: readonly MeasuringPlace[]): string {
+  return JSON.stringify(
+    budgetedMeasuringPlaces(places).map((place) => ({
+      id: place.id,
+      name: place.name,
+      lat: place.point[0],
+      lng: place.point[1],
+    })),
+  );
+}
 
 export function buildMeasuringPendingInput(input: {
   seekerPoint: LatLngTuple;
@@ -81,14 +98,7 @@ export function buildMeasuringPendingInput(input: {
   };
 
   if (usesAllPlacesInArea) {
-    metadata.measuringPlacesJson = JSON.stringify(
-      places.map((place) => ({
-        id: place.id,
-        name: place.name,
-        lat: place.point[0],
-        lng: place.point[1],
-      })),
-    );
+    metadata.measuringPlacesJson = measuringPlacesJson(places);
   }
 
   return {

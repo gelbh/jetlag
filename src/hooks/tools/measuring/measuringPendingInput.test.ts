@@ -1,6 +1,7 @@
 import type { Feature, LineString, Polygon } from "geojson";
 import { describe, expect, it } from "vitest";
 import type { MeasuringPlace } from "@/domain/geo/types";
+import { MEASURING_ALL_PLACES_SOFT_CAP } from "@/domain/geometry/measuring/measuringPlaceBudget";
 import { measuringQuestionFor } from "@/domain/questions";
 import { buildMeasuringPendingInput } from "./measuringPendingInput";
 
@@ -25,6 +26,19 @@ const airports: MeasuringPlace[] = [
 
 function metadataOf(input: ReturnType<typeof buildMeasuringPendingInput>) {
   return input.placement?.metadata as Record<string, unknown>;
+}
+
+function gridPlaces(count: number): MeasuringPlace[] {
+  const side = Math.ceil(Math.sqrt(count));
+  return Array.from({ length: count }, (_, index) => {
+    const row = Math.floor(index / side);
+    const col = index % side;
+    return {
+      id: `p${index}`,
+      name: `Place ${index}`,
+      point: [53 + row * 0.001, -6.3 + col * 0.001],
+    };
+  });
 }
 
 describe("buildMeasuringPendingInput", () => {
@@ -69,6 +83,43 @@ describe("buildMeasuringPendingInput", () => {
     const regionInput = JSON.parse(metadata.measuringRegionInputJson as string);
     expect(regionInput.measuringPlaces).toEqual([]);
     expect(regionInput.usesAllPlacesInArea).toBe(true);
+  });
+
+  it("caps measuringPlacesJson at the soft place budget", () => {
+    const metadata = metadataOf(
+      buildMeasuringPendingInput({
+        ...base,
+        subject: "location",
+        locationCategory: "rail_station",
+        targetName: "rail stations",
+        places: gridPlaces(2000),
+        usesAllPlacesInArea: true,
+      }),
+    );
+
+    const stored = JSON.parse(metadata.measuringPlacesJson as string) as unknown[];
+    expect(stored.length).toBeLessThanOrEqual(MEASURING_ALL_PLACES_SOFT_CAP);
+    expect(stored.length).toBeGreaterThan(1);
+  });
+
+  it("keeps budget-locked pins in measuringPlacesJson when they exceed the soft cap", () => {
+    const places = gridPlaces(MEASURING_ALL_PLACES_SOFT_CAP + 1).map((place) => ({
+      ...place,
+      budgetLocked: true,
+    }));
+    const metadata = metadataOf(
+      buildMeasuringPendingInput({
+        ...base,
+        subject: "location",
+        locationCategory: "rail_station",
+        targetName: "rail stations",
+        places,
+        usesAllPlacesInArea: true,
+      }),
+    );
+
+    const stored = JSON.parse(metadata.measuringPlacesJson as string) as { id: string }[];
+    expect(stored.map((place) => place.id)).toEqual(places.map((place) => place.id));
   });
 
   it("builds the coastline payload with the coast point and segments", () => {
