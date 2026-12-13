@@ -77,6 +77,29 @@ describe("posthogBeforeSend", () => {
     expect(result?.properties?.firebase_code).toBe("permission-denied");
   });
 
+  it("stamps fingerprint and warning on a live map_webgl_context_lost capture", () => {
+    writeAnalyticsConsent("denied");
+    const capture: CaptureResult = {
+      uuid: "test-uuid",
+      event: "$exception",
+      properties: {
+        map_webgl_context_lost: true,
+        $exception_level: "error",
+        $exception_list: [
+          {
+            type: "Error",
+            value: "map_webgl_context_lost",
+            mechanism: { handled: true, synthetic: false, type: "generic" },
+          },
+        ],
+      },
+    };
+    const result = posthogBeforeSend(capture, () => 0.99);
+    expect(result).not.toBeNull();
+    expect(result?.properties.$exception_fingerprint).toBe("map_webgl_context_lost");
+    expect(result?.properties.$exception_level).toBe("warning");
+  });
+
   it("drops product events when consent is unset", () => {
     const capture: CaptureResult = {
       uuid: "test-uuid",

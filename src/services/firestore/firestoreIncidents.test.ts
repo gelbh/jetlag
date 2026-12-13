@@ -77,3 +77,22 @@ describe("deserializeIncidentFromFirestore posthogIssue", () => {
     ).toBeUndefined();
   });
 });
+
+describe("deserializeIncidentFromFirestore coding agent", () => {
+  it("keeps upstream detail on a failed agent", () => {
+    const record = deserializeIncidentFromFirestore(
+      "inc-1",
+      {
+        ...base,
+        agent: {
+          status: "failed",
+          error: "CURSOR_HOTFIX_FAILED",
+          upstreamDetail: "400: invalid_model",
+        },
+      },
+      { includeCodingAgent: true },
+    );
+
+    expect(record?.agent?.upstreamDetail).toBe("400: invalid_model");
+  });
+});

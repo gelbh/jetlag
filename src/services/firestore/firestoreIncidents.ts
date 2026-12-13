@@ -254,6 +254,9 @@ function parseCodingAgent(value: unknown): IncidentCodingAgentState | undefined 
   if ("error" in raw) {
     agent.error = asNullableString(raw.error);
   }
+  if ("upstreamDetail" in raw) {
+    agent.upstreamDetail = asNullableString(raw.upstreamDetail);
+  }
   if (typeof raw.forced === "boolean") {
     agent.forced = raw.forced;
   }

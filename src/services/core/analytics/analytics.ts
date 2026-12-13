@@ -371,6 +371,10 @@ export function trackPageView(path: string): void {
   posthog.capture("$pageview", pageViewProperties(path));
 }
 
+export function isProductAnalyticsReady(): boolean {
+  return initialized;
+}
+
 export function track<E extends AnalyticsEventName>(
   event: E,
   props?: AnalyticsEventProps[E],

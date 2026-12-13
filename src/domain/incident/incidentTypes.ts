@@ -96,6 +96,7 @@ export interface IncidentCodingAgentState {
   cursorAgentUrl?: string | null;
   cursorRunId?: string | null;
   error?: string | null;
+  upstreamDetail?: string | null;
   forced?: boolean;
   forcedByUid?: string | null;
   launchedAt?: string;

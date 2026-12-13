@@ -119,11 +119,44 @@ function isRetryableOverpassError(error: unknown): boolean {
 }
 
 function isNonRetryableOverpassFailure(error: unknown): boolean {
-  return (
-    error instanceof Error &&
-    (error.message === "Overpass query failed." ||
-      error.message === "Overpass query returned an invalid response.")
-  );
+  return error instanceof Error && error.message === "Overpass query failed.";
+}
+
+const OVERPASS_RUNTIME_REMARK = /runtime error|Query timed out/i;
+
+type OverpassBodyAccept =
+  | { ok: true; response: Response }
+  | { ok: false; error: OverpassUnavailableError; coolHost: boolean };
+
+function acceptOverpassBody(text: string): OverpassBodyAccept {
+  if (!text.trimStart().startsWith("{")) {
+    return { ok: false, error: new OverpassUnavailableError(), coolHost: true };
+  }
+
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(text) as unknown;
+  } catch {
+    return { ok: false, error: new OverpassUnavailableError(), coolHost: true };
+  }
+
+  if (
+    typeof parsed === "object" &&
+    parsed !== null &&
+    "remark" in parsed &&
+    typeof parsed.remark === "string" &&
+    OVERPASS_RUNTIME_REMARK.test(parsed.remark)
+  ) {
+    return { ok: false, error: new OverpassUnavailableError(), coolHost: false };
+  }
+
+  return {
+    ok: true,
+    response: new Response(text, {
+      status: 200,
+      headers: { "Content-Type": "application/json" },
+    }),
+  };
 }
 
 function throwIfOverpassQueryTooExpensive(source: { status: number } | { error: unknown }): void {
@@ -182,7 +215,15 @@ async function fetchOverpassDirect(query: string, context: AttemptContext = {}):
         const response = await postOverpassQuery(endpoint, query, signal);
 
         if (response.ok) {
-          return response;
+          const accepted = acceptOverpassBody(await response.text());
+          if (!accepted.ok) {
+            if (accepted.coolHost) {
+              recordOverpassHostCooldown(host);
+            }
+            lastError = accepted.error;
+            break;
+          }
+          return accepted.response;
         }
 
         throwIfOverpassQueryTooExpensive({ status: response.status });
@@ -293,7 +334,16 @@ async function fetchOverpassViaProxy(
       }
 
       if (response.ok) {
-        return response;
+        const accepted = acceptOverpassBody(await response.text());
+        if (!accepted.ok) {
+          lastError = accepted.error;
+          if (attempt < OVERPASS_PROXY_MAX_RETRIES) {
+            await abortableSleep(retryDelayMs(attempt, null), signal);
+            continue;
+          }
+          break;
+        }
+        return accepted.response;
       }
 
       throwIfOverpassQueryTooExpensive({ status: response.status });
@@ -404,7 +454,7 @@ export async function queryOverpass<T>(
       try {
         return JSON.parse(text) as T;
       } catch {
-        throw new Error("Overpass query returned an invalid response.");
+        throw new OverpassUnavailableError();
       }
     },
     {

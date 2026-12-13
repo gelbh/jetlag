@@ -25,6 +25,7 @@ import {
   captureAuthPersistenceFallback,
   captureErrorBoundaryException,
   captureException,
+  captureFirestorePermissionDeniedOnce,
   captureMapWebGlContextLost,
   captureMapWebGlContextLostOnce,
   capturePendingResolveFailure,
@@ -232,6 +233,8 @@ describe("tagged captures", () => {
     });
     expect(posthogCaptureException.mock.calls[0]?.[1]).toMatchObject({
       map_webgl_context_lost: true,
+      $exception_fingerprint: "map_webgl_context_lost",
+      $exception_level: "warning",
     });
   });
 
@@ -246,7 +249,43 @@ describe("tagged captures", () => {
     });
     expect(posthogCaptureException.mock.calls[0]?.[1]).toMatchObject({
       map_webgl_context_lost: true,
+      $exception_fingerprint: "map_webgl_context_lost",
+      $exception_level: "warning",
     });
+  });
+});
+
+describe("captureFirestorePermissionDeniedOnce", () => {
+  afterEach(() => {
+    resetAnalyticsForTests();
+    posthogCapture.mockClear();
+    posthogCaptureException.mockClear();
+  });
+
+  it("emits firestore_permission_denied_once only after product analytics is initialized", () => {
+    resetAnalyticsForTests({ initialized: false });
+
+    expect(
+      captureFirestorePermissionDeniedOnce("firestore_permission_denied_once", {
+        firestore_op: "write:playerTrail",
+        firebase_code: "firestore/permission-denied",
+      }),
+    ).toBe(false);
+    expect(posthogCapture).not.toHaveBeenCalled();
+    expect(posthogCaptureException).not.toHaveBeenCalled();
+
+    resetAnalyticsForTests({ initialized: true });
+    expect(
+      captureFirestorePermissionDeniedOnce("firestore_permission_denied_once", {
+        firestore_op: "write:playerLocation",
+        firebase_code: "permission-denied",
+      }),
+    ).toBe(true);
+    expect(posthogCapture).toHaveBeenCalledExactlyOnceWith("firestore_permission_denied_once", {
+      firestore_op: "write:playerLocation",
+      firebase_code: "permission-denied",
+    });
+    expect(posthogCaptureException).not.toHaveBeenCalled();
   });
 });
 

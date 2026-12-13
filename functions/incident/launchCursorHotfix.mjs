@@ -17,6 +17,24 @@ export const CURSOR_HOTFIX_FAILED = "CURSOR_HOTFIX_FAILED";
 export const CURSOR_HOTFIX_SKIPPED = "CURSOR_HOTFIX_SKIPPED";
 
 const EMPTY = "—";
+const UPSTREAM_DETAIL_CAP = 500;
+
+function scrubCursorUpstreamDetail(status, bodyText) {
+  const statusLabel = Number.isFinite(status) ? String(status) : "?";
+  const redacted = String(bodyText ?? "")
+    .replace(/Authorization\s*:\s*Bearer\s+\S+/gi, "Authorization: Bearer [redacted]")
+    .replace(/Authorization\s*:\s*Basic\s+\S+/gi, "Authorization: Basic [redacted]");
+  const detail = `${statusLabel}: ${redacted}`;
+  return detail.length > UPSTREAM_DETAIL_CAP ? detail.slice(0, UPSTREAM_DETAIL_CAP) : detail;
+}
+
+function cursorHotfixFailed(detail) {
+  const error = new Error(CURSOR_HOTFIX_FAILED);
+  if (typeof detail === "string" && detail) {
+    error.upstreamDetail = detail;
+  }
+  return error;
+}
 
 function orDash(value) {
   const trimmed = typeof value === "string" ? value.trim() : "";
@@ -190,15 +208,26 @@ export async function createCursorCloudAgent(input, deps = {}) {
     throw new Error(CURSOR_HOTFIX_FAILED);
   }
 
-  let payload = null;
+  let rawText = "";
   try {
-    payload = await response.json();
+    rawText = await response.text();
   } catch {
-    payload = null;
+    rawText = "";
+  }
+  if (typeof rawText !== "string") {
+    rawText = String(rawText ?? "");
   }
 
+  const detail = scrubCursorUpstreamDetail(response.status, rawText);
   if (!response.ok) {
-    throw new Error(CURSOR_HOTFIX_FAILED);
+    throw cursorHotfixFailed(detail);
+  }
+
+  let payload;
+  try {
+    payload = JSON.parse(rawText);
+  } catch {
+    throw cursorHotfixFailed(detail);
   }
 
   const agent = payload?.agent ?? payload;
@@ -218,7 +247,7 @@ export async function createCursorCloudAgent(input, deps = {}) {
         : null;
 
   if (!agentId) {
-    throw new Error(CURSOR_HOTFIX_FAILED);
+    throw cursorHotfixFailed(detail);
   }
 
   return { agentId, agentUrl, runId, raw: payload };
@@ -317,6 +346,7 @@ async function executeCursorHotfixLaunch(db, ctx, deps = {}) {
           error: CURSOR_HOTFIX_MISCONFIGURED,
           updatedAt: nowIso,
           ...extras,
+          upstreamDetail: null,
         },
         updatedAt: nowIso,
       },
@@ -360,13 +390,19 @@ async function executeCursorHotfixLaunch(db, ctx, deps = {}) {
       error instanceof Error && error.message === CURSOR_HOTFIX_MISCONFIGURED
         ? CURSOR_HOTFIX_MISCONFIGURED
         : CURSOR_HOTFIX_FAILED;
+    const upstreamDetail =
+      error instanceof Error && typeof error.upstreamDetail === "string"
+        ? error.upstreamDetail
+        : "";
     await appendHotfixThreadMessage(
       db,
       incidentId,
       {
         sender: "system",
         kind: "agent_meta",
-        text: `Coding agent launch failed (${code}).`,
+        text: upstreamDetail
+          ? `Coding agent launch failed (${code}): ${upstreamDetail}`
+          : `Coding agent launch failed (${code}).`,
         createdAt: nowIso,
       },
       deps.generateId,
@@ -379,6 +415,7 @@ async function executeCursorHotfixLaunch(db, ctx, deps = {}) {
           error: code,
           updatedAt: nowIso,
           ...extras,
+          upstreamDetail: upstreamDetail || null,
         },
         updatedAt: nowIso,
       },
@@ -424,6 +461,8 @@ async function executeCursorHotfixLaunch(db, ctx, deps = {}) {
         launchedAt: nowIso,
         updatedAt: nowIso,
         ...extras,
+        upstreamDetail: null,
+        error: null,
       },
       updatedAt: nowIso,
     },

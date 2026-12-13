@@ -7,7 +7,12 @@ import type {
   PlayerLocationRole,
 } from "@/domain/session/activity/sessionChat";
 import { playerLocationPublishEligible } from "@/domain/session/players/playerLocationPublishEligible";
-import { captureException } from "@/services/core/analytics/clientErrors";
+import { ANALYTICS_EVENTS } from "@/services/core/analytics/analyticsEvents";
+import {
+  captureException,
+  captureFirestorePermissionDeniedOnce,
+} from "@/services/core/analytics/clientErrors";
+import { readFirebaseErrorCode } from "@/services/core/analytics/firebaseExceptionEnrich";
 import { isFirebaseConfigured } from "@/services/core/firebase/firebase";
 import type { GeolocationReading } from "@/services/core/location/geolocation";
 import { isFirestorePermissionDenied } from "@/services/firestore/firestoreAnnotations";
@@ -44,8 +49,15 @@ function reportLocationPublishError(error: unknown, sessionId: string): void {
     if (taggedLocationPermissionDeniedSessions.has(sessionId)) {
       return;
     }
+    if (
+      !captureFirestorePermissionDeniedOnce(ANALYTICS_EVENTS.firestore_permission_denied_once, {
+        firestore_op: "write:playerLocation",
+        firebase_code: readFirebaseErrorCode(error) ?? "permission-denied",
+      })
+    ) {
+      return;
+    }
     taggedLocationPermissionDeniedSessions.add(sessionId);
-    captureException(error, { firestore_op: "write:playerLocation" });
     return;
   }
   captureException(error);

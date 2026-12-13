@@ -60,6 +60,28 @@ function mockOverpassResponse(payload: unknown) {
   };
 }
 
+function mockOkBody(body: string) {
+  return {
+    ok: true,
+    status: 200,
+    headers: new Headers(),
+    text: async () => body,
+  };
+}
+
+const RETIRED_INVALID_OVERPASS_RESPONSE = "Overpass query returned an invalid response.";
+
+async function expectOverpassUnavailable(result: Promise<unknown>): Promise<void> {
+  const error = await result.then(
+    () => null,
+    (caught: unknown) => caught,
+  );
+  expect(error).toBeInstanceOf(OverpassUnavailableError);
+  expect(error).toMatchObject({
+    message: expect.not.stringContaining(RETIRED_INVALID_OVERPASS_RESPONSE),
+  });
+}
+
 describe("overpassClient", () => {
   beforeEach(() => {
     vi.stubEnv("VITE_OVERPASS_PROXY_URL", "");
@@ -100,6 +122,67 @@ describe("overpassClient", () => {
     ).toHaveLength(1);
     expect(fetchMock.mock.calls.some(([url]) => String(url).includes("mail.ru"))).toBe(true);
     expect(isOverpassHostCooled("overpass-api.de")).toBe(true);
+  });
+
+  it("rejects an ok HTML body as OverpassUnavailableError", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(mockOkBody("<html>overpass down</html>")));
+
+    await expectOverpassUnavailable(queryOverpass("[out:json];"));
+  });
+
+  it("rejects an ok JSON body when remark is a runtime timeout", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(
+        mockOkBody(
+          JSON.stringify({
+            elements: [{ id: 1 }],
+            remark: "runtime error: Query timed out",
+          }),
+        ),
+      ),
+    );
+
+    await expectOverpassUnavailable(queryOverpass("[out:json];"));
+    expect(isOverpassHostCooled("overpass-api.de")).toBe(false);
+  });
+
+  it("uses the next mirror when the first returns ok HTML", async () => {
+    const fetchMock = vi.fn().mockImplementation(async (url: string) => {
+      if (String(url).includes("overpass-api.de")) {
+        return mockOkBody("<html>overpass down</html>");
+      }
+      return mockOverpassResponse({ elements: [] });
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(queryOverpass<{ elements: unknown[] }>("[out:json];")).resolves.toEqual({
+      elements: [],
+    });
+    expect(
+      fetchMock.mock.calls.filter(([url]) => String(url).includes("overpass-api.de")),
+    ).toHaveLength(1);
+    expect(fetchMock.mock.calls.some(([url]) => String(url).includes("mail.ru"))).toBe(true);
+    expect(isOverpassHostCooled("overpass-api.de")).toBe(true);
+  });
+
+  it("retries the proxy when the first ok body is HTML", async () => {
+    vi.stubEnv("VITE_OVERPASS_PROXY_URL", "https://proxy.example/overpass");
+    setPremiumApiContext(premiumSession());
+    vi.spyOn(accessControl, "buildPremiumProxyHeaders").mockResolvedValue({
+      Authorization: "Bearer test-token",
+      "X-Session-Id": "session-premium",
+    });
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(mockOkBody("<html>overpass down</html>"))
+      .mockResolvedValueOnce(mockOverpassResponse({ elements: [] }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(queryOverpass<{ elements: unknown[] }>("[out:json];")).resolves.toEqual({
+      elements: [],
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
   it("throws OverpassQueryTooExpensiveError on the first 504", async () => {
