@@ -11,6 +11,7 @@ import { dublinPresets } from "../packs/dublin/presets";
 import { londonPresets } from "../packs/london/presets";
 import { nycPresets } from "../packs/nyc/presets";
 import { osakaPresets } from "../packs/osaka/presets";
+import { parisPresets } from "../packs/paris/presets";
 import { portlandMainePresets } from "../packs/portlandMaine/presets";
 import { princeRupertPresets } from "../packs/princeRupert/presets";
 import { singaporePresets } from "../packs/singapore/presets";
@@ -46,6 +47,7 @@ export const BUNDLED_GAME_PRESET_DEFINITIONS: readonly BundledGamePresetDefiniti
   ...utrechtPresets(),
   ...wroclawPresets(),
   ...amsterdamPresets(),
+  ...parisPresets(),
 ];
 
 export function isBundledPresetId(id: string): boolean {
