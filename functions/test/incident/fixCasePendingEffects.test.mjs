@@ -133,6 +133,24 @@ test("relay clear keeps a newer phase read in the transaction", async () => {
   assert.equal(writes[0].fixCase.codeRunId, "run-1");
 });
 
+test("support notice createdAt stays stable across relay retries", async () => {
+  const sets = [];
+  const effect = buildSupportNoticeEffect({
+    id: "fx-1",
+    text: "A durable code fix is running.",
+    kind: "status",
+    createdAt: "2026-12-13T11:00:00.000Z",
+  });
+  const incident = {
+    fixCase: withPendingEffect({ phase: "code_running", codeRunId: "run-1" }, effect),
+  };
+  await relayPendingSupportEffects(messageDb(sets), "inc-1", incident, {
+    now: () => new Date("2026-12-13T12:00:00.000Z"),
+  });
+  const thread = sets.find((row) => row.path === "incidents/inc-1/threads/support/messages/fx-1");
+  assert.equal(thread.payload.createdAt, "2026-12-13T11:00:00.000Z");
+});
+
 test("clearRelayedEffect uses transaction.set even when writeIncident is injected", async () => {
   const txnWrites = [];
   const outsideWrites = [];

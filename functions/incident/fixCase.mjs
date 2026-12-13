@@ -137,6 +137,9 @@ function normalizePendingEffects(value) {
     if (typeof item.runId === "string" && item.runId.trim()) {
       effect.runId = item.runId.trim();
     }
+    if (typeof item.createdAt === "string" && item.createdAt.trim()) {
+      effect.createdAt = item.createdAt.trim();
+    }
     effects.push(effect);
   }
   return effects;

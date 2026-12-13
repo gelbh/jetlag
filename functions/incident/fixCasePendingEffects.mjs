@@ -24,7 +24,7 @@ export function supportNoticeId(generateId) {
   return randomUUID();
 }
 
-export function buildSupportNoticeEffect({ id, text, runId, kind } = {}) {
+export function buildSupportNoticeEffect({ id, text, runId, kind, createdAt } = {}) {
   const effect = {
     id: effectId(id),
     type: "support_notice",
@@ -33,6 +33,9 @@ export function buildSupportNoticeEffect({ id, text, runId, kind } = {}) {
   };
   if (typeof runId === "string" && runId.trim()) {
     effect.runId = runId.trim();
+  }
+  if (typeof createdAt === "string" && createdAt.trim()) {
+    effect.createdAt = createdAt.trim();
   }
   return effect;
 }
@@ -61,12 +64,17 @@ export function clearPendingEffect(fixCase, effectIdToClear) {
   };
 }
 
-export function attachSupportNotice(fixCase, notice, generateId) {
+export function attachSupportNotice(fixCase, notice, generateId, now = () => new Date()) {
+  const clock = typeof now === "function" ? now : () => new Date();
   const effect = buildSupportNoticeEffect({
     id: effectId(notice?.id) || supportNoticeId(generateId),
     text: notice?.text,
     runId: notice?.runId,
     kind: notice?.kind,
+    createdAt:
+      typeof notice?.createdAt === "string" && notice.createdAt.trim()
+        ? notice.createdAt.trim()
+        : clock().toISOString(),
   });
   return { effect, fixCase: withPendingEffect(fixCase, effect) };
 }
@@ -79,7 +87,10 @@ export function supportNoticeMessage(effect, now = () => new Date()) {
     kind: effect.kind || "status",
     visibility: "support",
     text: effect.text,
-    createdAt: clock().toISOString(),
+    createdAt:
+      typeof effect.createdAt === "string" && effect.createdAt.trim()
+        ? effect.createdAt.trim()
+        : clock().toISOString(),
   };
 }
 

@@ -494,47 +494,75 @@ export async function maybeEnqueueFixCaseCode(db, incidentId, incident, deps = {
     });
   }
 
-  const started = transitionFixCase(phaseState, { type: "code_started" });
   const agentId = nonEmpty(launched?.agentId) || null;
   const noticeId = supportNoticeId(deps.generateId);
   const runningText = "A durable code fix is running.";
-  const { fixCase: stored, effect: runningNotice } = attachSupportNotice(
-    {
-      ...(started.ok ? started.next : { ...phaseState, phase: "code_running" }),
-      codeAgentId: agentId,
-      codeRunId: runId,
-      codeClaimToken: null,
-      needsOrphanReconcile: false,
-      orphanCodeAgentId: null,
-      orphanCodeRunId: null,
-      dedupeResult: decision ?? { action: "launch" },
-      updatedAt,
-    },
-    { id: noticeId, text: runningText, runId, kind: "status" },
-  );
-  const codeRunningPatch = {
-    fixCase: stored,
-    agent: {
-      status: "launched",
-      cursorAgentId: agentId,
-      cursorAgentUrl: launched?.agentUrl ?? null,
-      cursorRunId: runId,
-      launchedAt: updatedAt,
-      source: "fix_case",
-    },
-    updatedAt,
+  const buildRunning = (base) => {
+    const started = transitionFixCase(base, { type: "code_started" });
+    return attachSupportNotice(
+      {
+        ...(started.ok ? started.next : { ...base, phase: "code_running" }),
+        codeAgentId: agentId,
+        codeRunId: runId,
+        codeClaimToken: null,
+        needsOrphanReconcile: false,
+        orphanCodeAgentId: null,
+        orphanCodeRunId: null,
+        dedupeResult: decision ?? { action: "launch" },
+        updatedAt,
+      },
+      { id: noticeId, text: runningText, runId, kind: "status" },
+      deps.generateId,
+      now,
+    );
   };
+  const agentPatch = {
+    status: "launched",
+    cursorAgentId: agentId,
+    cursorAgentUrl: launched?.agentUrl ?? null,
+    cursorRunId: runId,
+    launchedAt: updatedAt,
+    source: "fix_case",
+  };
+  let stored = null;
+  let runningNotice = null;
   let wroteCodeRunning = false;
+  const runTransaction = resolveRunTransaction(db, deps);
   for (let attempt = 0; attempt < 3; attempt += 1) {
     try {
-      await writeIncident(codeRunningPatch);
+      if (typeof runTransaction === "function") {
+        const ref = incidentDocRef(db, incidentId);
+        const committed = await runTransaction(async (transaction) => {
+          const snap = await transaction.get(ref);
+          const fresh = snap?.exists ? (snap.data() ?? {}) : {};
+          const current = readFixCase(snap?.exists ? fresh : { fixCase: phaseState });
+          const attached = buildRunning(current);
+          await transaction.set(
+            ref,
+            { fixCase: attached.fixCase, agent: agentPatch, updatedAt },
+            { merge: true },
+          );
+          return attached;
+        });
+        stored = committed.fixCase;
+        runningNotice = committed.effect;
+      } else {
+        const attached = buildRunning(phaseState);
+        stored = attached.fixCase;
+        runningNotice = attached.effect;
+        await writeIncident({
+          fixCase: stored,
+          agent: agentPatch,
+          updatedAt,
+        });
+      }
       wroteCodeRunning = true;
       break;
     } catch {
       wroteCodeRunning = false;
     }
   }
-  if (!wroteCodeRunning) {
+  if (!wroteCodeRunning || !stored || !runningNotice) {
     return compensateOrphanCodeLaunch({
       incidentId,
       phaseState,
