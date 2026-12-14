@@ -2,6 +2,19 @@ import { randomUUID } from "node:crypto";
 import { readFixCase, transitionFixCase } from "./fixCase.mjs";
 import { cannedFixCaseLiveSummary } from "./fixCaseHandoff.mjs";
 import { maybeEnqueueFixCaseCode } from "./fixCaseOrchestrator.mjs";
+import {
+  ensureFixCasePollBudget,
+  FIX_CASE_POLL_PAGE_SIZE,
+  pageIncidentQuery,
+  pollClock,
+  queryIncidentPage,
+} from "./fixCasePollBudget.mjs";
+import {
+  applyPageCursor,
+  readFixCasePollCursors,
+  warnPollTruncation,
+  writeFixCasePollCursors,
+} from "./fixCasePollCursors.mjs";
 import { getSessionOpsRun } from "./sessionOpsCursorAgent.mjs";
 import { appendSupportThreadMessage, SUPPORT_AGENT_WORKING_TEXT } from "./sessionOpsThread.mjs";
 
@@ -650,31 +663,27 @@ async function recordLiveFinishedFixCase(db, incidentId, incident, fresh, deps) 
   }
 }
 
-/**
- * Query active session-ops runs and finalize those that are terminal.
- *
- * @param db
- * @param deps {{
- *   apiKey: string,
- *   listActiveIncidents?: () => Promise<Array<{ id: string, data: object }>>,
- *   getRun?: typeof getSessionOpsRun,
- *   fetch?: typeof fetch,
- *   now?: () => Date,
- *   generateId?: () => string,
- *   runTransaction?: Function,
- *   maxAgeMs?: number,
- * }}
- */
-async function listDefaultPendingEnqueueIncidents(db) {
-  if (typeof db?.collection !== "function") {
-    return [];
+async function pageLiveQuery(db, deps, cursors, budget, spec) {
+  const page = await pageIncidentQuery({
+    pageSize: FIX_CASE_POLL_PAGE_SIZE,
+    maxMs: budget.maxMs,
+    now: pollClock(deps),
+    budget,
+    cursor: cursors[spec.queryKey] ?? null,
+    runQueryPage: (cursor, pageSize) =>
+      queryIncidentPage(db, {
+        whereField: spec.whereField,
+        whereOp: spec.whereOp,
+        whereValue: spec.whereValue,
+        orderField: spec.orderField,
+        cursor,
+        pageSize,
+      }),
+  });
+  if (applyPageCursor(cursors, spec.queryKey, page)) {
+    warnPollTruncation(spec.queryKey, page.nextCursor);
   }
-  const collection = db.collection("incidents");
-  if (typeof collection.where !== "function") {
-    return [];
-  }
-  const snap = await collection.where("fixCase.pendingEnqueue", "==", true).limit(50).get();
-  return snap.docs.map((doc) => ({ id: doc.id, data: doc.data() ?? {} }));
+  return page.rows.map((row) => ({ id: row.id, data: row.data }));
 }
 
 async function retryPendingFixCaseEnqueue(db, incidentId, incident, deps) {
@@ -713,19 +722,56 @@ async function retryPendingFixCaseEnqueue(db, incidentId, incident, deps) {
   return { handled: true };
 }
 
+/**
+ * Query active session-ops runs and finalize those that are terminal.
+ *
+ * @param db
+ * @param deps {{
+ *   apiKey: string,
+ *   listActiveIncidents?: () => Promise<Array<{ id: string, data: object }>>,
+ *   getRun?: typeof getSessionOpsRun,
+ *   fetch?: typeof fetch,
+ *   now?: () => Date,
+ *   generateId?: () => string,
+ *   runTransaction?: Function,
+ *   maxAgeMs?: number,
+ * }}
+ */
+function liveBudgetSlice(live, additionalCap) {
+  const remaining = Math.max(0, live.maxItems - live.itemsUsed);
+  const cap = Math.min(remaining, Math.max(0, additionalCap));
+  return {
+    maxItems: live.itemsUsed + cap,
+    itemsUsed: live.itemsUsed,
+    startedAt: live.startedAt,
+    maxMs: live.maxMs,
+  };
+}
+
 export async function pollSessionOpsRuns(db, deps) {
+  const budget = ensureFixCasePollBudget(deps);
+  const defaultActive = typeof deps.listActiveIncidents !== "function";
+  const defaultPending = typeof deps.listPendingEnqueueIncidents !== "function";
+  const cursors =
+    deps.pollCursors ?? (defaultActive || defaultPending ? await readFixCasePollCursors(db) : null);
+  const liveMax = budget.live.maxItems;
+  const reservedPending =
+    liveMax <= 0 ? 0 : Math.min(liveMax, Math.max(1, Math.floor(liveMax / 2)));
+  const activeCap = Math.max(0, liveMax - reservedPending);
+  const activeSlice = liveBudgetSlice(budget.live, activeCap);
   const listActiveIncidents =
     deps.listActiveIncidents ??
-    (async () => {
-      const snap = await db
-        .collection("incidents")
-        .where("supportAgentRun.status", "in", ["working", "running"])
-        .limit(50)
-        .get();
-      return snap.docs.map((doc) => ({ id: doc.id, data: doc.data() ?? {} }));
-    });
+    (async () =>
+      pageLiveQuery(db, deps, cursors, activeSlice, {
+        queryKey: "activeSupportRuns",
+        whereField: "supportAgentRun.status",
+        whereOp: "in",
+        whereValue: ["working", "running"],
+        orderField: "updatedAt",
+      }));
 
   const incidents = await listActiveIncidents();
+  budget.live.itemsUsed = activeSlice.itemsUsed;
   /** @type {Array<object>} */
   const results = [];
   const seen = new Set();
@@ -744,9 +790,22 @@ export async function pollSessionOpsRuns(db, deps) {
     }
   }
 
+  const pendingSlice = liveBudgetSlice(
+    budget.live,
+    Math.max(0, budget.live.maxItems - budget.live.itemsUsed),
+  );
   const listPending =
-    deps.listPendingEnqueueIncidents ?? (() => listDefaultPendingEnqueueIncidents(db));
+    deps.listPendingEnqueueIncidents ??
+    (async () =>
+      pageLiveQuery(db, deps, cursors, pendingSlice, {
+        queryKey: "pendingEnqueue",
+        whereField: "fixCase.pendingEnqueue",
+        whereOp: "==",
+        whereValue: true,
+        orderField: "fixCase.updatedAt",
+      }));
   const pending = await listPending();
+  budget.live.itemsUsed = pendingSlice.itemsUsed;
   for (const entry of pending) {
     if (seen.has(entry.id)) {
       continue;
@@ -763,6 +822,9 @@ export async function pollSessionOpsRuns(db, deps) {
         error: error instanceof Error ? error.message : String(error),
       });
     }
+  }
+  if (!deps.pollCursors && cursors && (defaultActive || defaultPending)) {
+    await writeFixCasePollCursors(db, cursors);
   }
   return results;
 }
