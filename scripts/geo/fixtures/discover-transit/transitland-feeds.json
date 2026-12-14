@@ -1,0 +1,34 @@
+{
+  "feeds": [
+    {
+      "onestop_id": "f-gcpv-publicmetro",
+      "spec": "gtfs",
+      "name": "Public Metro",
+      "feed_namespace_id": "f-gcpv-publicmetro",
+      "urls": {
+        "static_current": "https://example.com/public.zip"
+      },
+      "license": {
+        "url": "https://example.com/public-license"
+      }
+    },
+    {
+      "onestop_id": "f-gcpv-sidebus",
+      "spec": "gtfs",
+      "name": "Side Bus",
+      "feed_namespace_id": "f-gcpv-sidebus",
+      "urls": {
+        "static_current": "https://example.com/side.zip"
+      }
+    },
+    {
+      "onestop_id": "f-gcpv-publicmetro-rt",
+      "spec": "gtfs-rt",
+      "static_onestop_id": "f-gcpv-publicmetro",
+      "feed_namespace_id": "f-gcpv-publicmetro",
+      "urls": {
+        "realtime_trip_updates": "https://example.com/public-rt.pb"
+      }
+    }
+  ]
+}

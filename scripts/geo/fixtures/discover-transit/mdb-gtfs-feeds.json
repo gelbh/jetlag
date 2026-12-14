@@ -1,0 +1,46 @@
+[
+  {
+    "id": "1001",
+    "data_type": "gtfs",
+    "status": "active",
+    "official": true,
+    "provider": "Public Metro Authority",
+    "source_info": {
+      "producer_url": "https://example.com/public.zip",
+      "authentication_type": 0,
+      "authentication_info_url": null,
+      "license_url": "https://example.com/public-license"
+    },
+    "latest_dataset": {
+      "hosted_url": "https://files.mobilitydatabase.org/mdb-1001/latest.zip",
+      "bounding_box": {
+        "minimum_latitude": 51.35,
+        "maximum_latitude": 51.65,
+        "minimum_longitude": -0.4,
+        "maximum_longitude": 0.2
+      }
+    }
+  },
+  {
+    "id": "1002",
+    "data_type": "gtfs",
+    "status": "inactive",
+    "official": false,
+    "provider": "Private Shuttle",
+    "source_info": {
+      "producer_url": "https://example.com/private.zip",
+      "authentication_type": 2,
+      "authentication_info_url": "https://example.com/private-auth",
+      "license_url": "https://example.com/private-license"
+    },
+    "latest_dataset": {
+      "hosted_url": "https://files.mobilitydatabase.org/mdb-1002/latest.zip",
+      "bounding_box": {
+        "minimum_latitude": 51.68,
+        "maximum_latitude": 51.72,
+        "minimum_longitude": 0.25,
+        "maximum_longitude": 0.35
+      }
+    }
+  }
+]
