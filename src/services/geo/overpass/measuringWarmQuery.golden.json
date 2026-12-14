@@ -1,0 +1,11 @@
+{
+  "bbox": {
+    "south": 40.74,
+    "west": -74.01,
+    "north": 40.77,
+    "east": -73.97
+  },
+  "park": "\n    [out:json][timeout:25];\n    \n  (\n    node[\"leisure\"=\"park\"](40.74,-74.01,40.77,-73.97);\n    way[\"leisure\"=\"park\"](40.74,-74.01,40.77,-73.97);\n    relation[\"leisure\"=\"park\"](40.74,-74.01,40.77,-73.97);\n    node[\"boundary\"=\"national_park\"](40.74,-74.01,40.77,-73.97);\n    way[\"boundary\"=\"national_park\"](40.74,-74.01,40.77,-73.97);\n    relation[\"boundary\"=\"national_park\"](40.74,-74.01,40.77,-73.97);\n    node[\"boundary\"=\"protected_area\"][\"protect_class\"](40.74,-74.01,40.77,-73.97);\n    way[\"boundary\"=\"protected_area\"][\"protect_class\"](40.74,-74.01,40.77,-73.97);\n    relation[\"boundary\"=\"protected_area\"][\"protect_class\"](40.74,-74.01,40.77,-73.97);\n  );\n  out center 200;\n  \n  ",
+  "museum": "\n    [out:json][timeout:25];\n    \n  (\n    node[\"tourism\"=\"museum\"](40.74,-74.01,40.77,-73.97);\n    way[\"tourism\"=\"museum\"](40.74,-74.01,40.77,-73.97);\n    relation[\"tourism\"=\"museum\"](40.74,-74.01,40.77,-73.97);\n    node[\"amenity\"=\"museum\"](40.74,-74.01,40.77,-73.97);\n    way[\"amenity\"=\"museum\"](40.74,-74.01,40.77,-73.97);\n    relation[\"amenity\"=\"museum\"](40.74,-74.01,40.77,-73.97);\n  );\n  out center 200;\n  \n  ",
+  "hospital": "\n    [out:json][timeout:25];\n    \n  (\n    node[\"amenity\"=\"hospital\"](40.74,-74.01,40.77,-73.97);\n    way[\"amenity\"=\"hospital\"](40.74,-74.01,40.77,-73.97);\n    relation[\"amenity\"=\"hospital\"](40.74,-74.01,40.77,-73.97);\n  );\n  out center 200;\n  \n  "
+}
