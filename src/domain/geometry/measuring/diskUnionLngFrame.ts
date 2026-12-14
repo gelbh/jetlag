@@ -106,15 +106,40 @@ export function shiftGameArea(gameArea: GameArea, refLng: number): GameArea {
   }
 }
 
+const DATELINE_BAND_DEG = 20;
+
+function lngInDatelineBand(lng: number): "east" | "west" | null {
+  const wrapped = wrapLng(lng);
+  if (wrapped >= 180 - DATELINE_BAND_DEG) {
+    return "east";
+  }
+  if (wrapped <= -180 + DATELINE_BAND_DEG) {
+    return "west";
+  }
+  return null;
+}
+
 export function diskUnionNeedsLngFrame(
   gameArea: GameArea,
   places: readonly LatLngTuple[],
 ): boolean {
-  const arc = occupiedLngArc([...gameAreaLngs(gameArea), ...places.map(([, lng]) => lng)]);
-  if (arc === null) {
-    return false;
+  let hasEast = false;
+  let hasWest = false;
+  for (const lng of [...gameAreaLngs(gameArea), ...places.map(([, placeLng]) => placeLng)]) {
+    if (!Number.isFinite(lng)) {
+      continue;
+    }
+    const side = lngInDatelineBand(lng);
+    if (side === "east") {
+      hasEast = true;
+    } else if (side === "west") {
+      hasWest = true;
+    }
+    if (hasEast && hasWest) {
+      return true;
+    }
   }
-  return arc.start + arc.span >= 180;
+  return false;
 }
 
 function continuousUnshiftRing(ring: Position[], refLng: number): Position[] {
@@ -153,41 +178,115 @@ function shiftRingByTurn(ring: Position[], turn: number): Position[] {
   return ring.map(([lng = Number.NaN, lat = Number.NaN, ...rest]) => [lng + turn, lat, ...rest]);
 }
 
-function unshiftPolygonRings(rings: Position[][], refLng: number, anchorLng: number): Position[][] {
+function clampLngToCanonical(lng: number): number {
+  if (lng > 180) {
+    return 180;
+  }
+  if (lng < -180) {
+    return -180;
+  }
+  return lng;
+}
+
+function clampRingToCanonical(ring: Position[]): Position[] {
+  return ring.map(([lng = Number.NaN, lat = Number.NaN, ...rest]) => [
+    clampLngToCanonical(lng),
+    lat,
+    ...rest,
+  ]);
+}
+
+function continuousRingCrossesAntimeridian(ring: Position[]): boolean {
+  let min = Number.POSITIVE_INFINITY;
+  let max = Number.NEGATIVE_INFINITY;
+  for (const [lng] of ring) {
+    if (lng === undefined || !Number.isFinite(lng)) {
+      continue;
+    }
+    min = Math.min(min, lng);
+    max = Math.max(max, lng);
+  }
+  if (!Number.isFinite(min) || !Number.isFinite(max) || max - min > 180) {
+    return false;
+  }
+  const firstCut = Math.ceil((min - 180) / 360) * 360 + 180;
+  return firstCut < max;
+}
+
+function unshiftPolygonToPieces(rings: Position[][], refLng: number): Position[][][] {
   const continuous = rings.map((ring) => continuousUnshiftRing(ring, refLng));
   const outer = continuous[0];
-  const mean = outer === undefined ? null : ringLngMean(outer);
-  if (mean === null || !Number.isFinite(anchorLng)) {
-    return continuous;
+  if (outer === undefined) {
+    return [];
   }
 
-  return continuous.map((ring) => shiftRingByTurn(ring, canonicalBranchTurn(mean)));
+  const mean = ringLngMean(outer);
+  if (mean === null) {
+    return [continuous];
+  }
+
+  const primaryTurn = canonicalBranchTurn(mean);
+  const primary = continuous.map((ring) =>
+    clampRingToCanonical(shiftRingByTurn(ring, primaryTurn)),
+  );
+
+  if (!continuousRingCrossesAntimeridian(outer)) {
+    return [primary];
+  }
+
+  const secondaryTurn = primaryTurn === 0 ? -360 : 0;
+  const secondary = continuous.map((ring) =>
+    clampRingToCanonical(shiftRingByTurn(ring, secondaryTurn)),
+  );
+  return [primary, secondary];
 }
 
 export function unshiftGeoJsonFeature(
   feature: Feature<Polygon | MultiPolygon>,
   refLng: number,
-  anchorLng: number,
+  _anchorLng: number,
 ): Feature<Polygon | MultiPolygon> {
   switch (feature.geometry.type) {
-    case "Polygon":
-      return {
-        ...feature,
-        geometry: {
-          type: "Polygon",
-          coordinates: unshiftPolygonRings(feature.geometry.coordinates, refLng, anchorLng),
-        },
-      };
-    case "MultiPolygon":
+    case "Polygon": {
+      const pieces = unshiftPolygonToPieces(feature.geometry.coordinates, refLng);
+      if (pieces.length <= 1) {
+        return {
+          ...feature,
+          geometry: {
+            type: "Polygon",
+            coordinates: pieces[0] ?? feature.geometry.coordinates,
+          },
+        };
+      }
       return {
         ...feature,
         geometry: {
           type: "MultiPolygon",
-          coordinates: feature.geometry.coordinates.map((polygon) =>
-            unshiftPolygonRings(polygon, refLng, anchorLng),
-          ),
+          coordinates: pieces,
         },
       };
+    }
+    case "MultiPolygon": {
+      const pieces = feature.geometry.coordinates.flatMap((polygon) =>
+        unshiftPolygonToPieces(polygon, refLng),
+      );
+      if (pieces.length === 1) {
+        return {
+          ...feature,
+          geometry: {
+            type: "Polygon",
+            coordinates: pieces[0]!,
+          },
+        };
+      }
+      return {
+        ...feature,
+        geometry: {
+          type: "MultiPolygon",
+          coordinates: pieces,
+        },
+      };
+    }
     default: {
       const exhaustive: never = feature.geometry;
       return exhaustive;

@@ -163,6 +163,10 @@ describe("measuring disk union longitude frame", () => {
       [1, 2],
       [-1, -3],
     ];
+    const clusteredEast: LatLngTuple[] = Array.from({ length: 65 }, (_, index) => [
+      0,
+      90 + (index % 5) * 0.01,
+    ]);
     const asymmetric: GameArea = {
       type: "Polygon",
       coordinates: rectangle(175, 0, -179, 1),
@@ -181,6 +185,7 @@ describe("measuring disk union longitude frame", () => {
     ];
 
     expect(diskUnionNeedsLngFrame(greenwich, nearPrimeMeridian)).toBe(false);
+    expect(diskUnionNeedsLngFrame(greenwich, clusteredEast)).toBe(false);
     expect(diskUnionNeedsLngFrame(asymmetric, datelinePlaces)).toBe(true);
     expect(diskUnionNeedsLngFrame(symmetric, datelinePlaces)).toBe(true);
     expect(diskUnionNeedsLngFrame(splitDateline, datelinePlaces)).toBe(true);
@@ -205,6 +210,34 @@ describe("measuring disk union longitude frame", () => {
           rectangle(positiveShifted - 0.05, -0.05, positiveShifted + 0.05, 0.05),
           rectangle(negativeShifted - 0.05, -0.05, negativeShifted + 0.05, 0.05),
         ],
+      },
+    };
+
+    for (const anchorLng of [positiveLng, negativeLng]) {
+      const unshifted = unshiftGeoJsonFeature(feature, refLng, anchorLng);
+      expect(booleanPointInPolygon(turfPoint([positiveLng, 0]), unshifted)).toBe(true);
+      expect(booleanPointInPolygon(turfPoint([negativeLng, 0]), unshifted)).toBe(true);
+    }
+  });
+
+  it("keeps both dateline centers inside after unshift of one connected crossing polygon", () => {
+    const dateline: GameArea = {
+      type: "MultiPolygon",
+      coordinates: [rectangle(179.5, -0.4, 180, 0.4), rectangle(-180, -0.4, -179.5, 0.4)],
+    };
+    const positiveLng = 179.9;
+    const negativeLng = -179.9;
+    const refLng = gameAreaMidLng(dateline);
+    const positiveShifted = shiftLng(positiveLng, refLng);
+    const negativeShifted = shiftLng(negativeLng, refLng);
+    const west = Math.min(positiveShifted, negativeShifted) - 0.05;
+    const east = Math.max(positiveShifted, negativeShifted) + 0.05;
+    const feature = {
+      type: "Feature" as const,
+      properties: {},
+      geometry: {
+        type: "Polygon" as const,
+        coordinates: rectangle(west, -0.05, east, 0.05),
       },
     };
 

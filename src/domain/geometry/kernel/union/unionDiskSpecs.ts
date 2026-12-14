@@ -1,5 +1,5 @@
 import { CircleUnion } from "circle-union";
-import { createYieldBudget } from "../../../../services/core/progress/yieldToMain";
+import { createYieldBudget, yieldToMain } from "../../../../services/core/progress/yieldToMain";
 import type { DiskSpec, PolygonFeature } from "../types";
 
 const MEASURING_DISK_UNION_BATCH = 128;
@@ -41,8 +41,8 @@ export async function unionDiskSpecsWithYield(
     await yieldBudget();
   }
 
-  // ponytail: circle-union defers compute to geojson(); yield once so chrome can paint before that sync stall
-  await yieldBudget();
+  // ponytail: circle-union defers compute to geojson(); always yield so chrome can paint before that sync stall
+  await yieldToMain();
 
   return {
     type: "Feature",
