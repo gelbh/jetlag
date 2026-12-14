@@ -288,6 +288,7 @@ export function AdminMapScreen({ embeddedMonitor = false }: { embeddedMonitor?: 
           modPanel={
             <ModPanel
               sessionId={controller.session.id}
+              sessionCode={controller.session.code}
               liveAnnotations={controller.annotations}
               hidingZones={controller.hidingZones}
               pendingBoardOp={boardPreview.pendingOp}

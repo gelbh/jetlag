@@ -1,9 +1,10 @@
-import { Box, Button, Group, Stack, Text, UnstyledButton } from "@mantine/core";
+import { Box, Button, Checkbox, Group, Stack, Text, UnstyledButton } from "@mantine/core";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import type { BoardOpPreview } from "@/domain/admin/applyBoardOpPreview";
+import { type BoardOpPreview, BULK_BOARD_OP_CAP } from "@/domain/admin/applyBoardOpPreview";
 import type { AnnotationRecord } from "@/domain/map/annotations";
 import {
   type AdminBoardAnnotationSummary,
+  adminBulkSessionBoardOps,
   adminListBoardAnnotations,
   adminSessionBoardOps,
 } from "@/services/admin/adminBoardOps";
@@ -21,6 +22,7 @@ import { ModCommitShelf } from "./ModCommitShelf";
 
 interface AdminBoardPanelProps {
   sessionId: string;
+  sessionCode?: string | null;
   liveAnnotations: readonly AnnotationRecord[];
   confirmedHide: { lat: number; lng: number } | null;
   pendingOp: BoardOpPreview | null;
@@ -32,31 +34,56 @@ interface AdminBoardPanelProps {
 
 type StatusFilter = "all" | "active" | "deleted";
 
-function confirmCopy(action: BoardOpPreview["action"], annotationId: string) {
-  switch (action) {
+function confirmCopy(op: BoardOpPreview, sessionCode: string | null | undefined) {
+  const code = sessionCode?.trim() || "this session";
+  switch (op.action) {
     case "softDeleteAnnotation":
       return {
         title: "Soft-delete this annotation?",
-        consequence: `Mark ${annotationId} deleted on the board. Players lose its shade until restored.`,
+        consequence: `Mark ${op.annotationId} deleted on the board. Players lose its shade until restored.`,
         confirmLabel: "Soft-delete",
       };
     case "restoreAnnotation":
       return {
         title: "Restore this annotation?",
-        consequence: `Bring ${annotationId} back to active on the board.`,
+        consequence: `Bring ${op.annotationId} back to active on the board.`,
         confirmLabel: "Restore",
       };
     case "recomputeThermometerFromHide":
       return {
         title: "Recompute thermometer from hide?",
-        consequence: `Rewrite hotter/colder for ${annotationId} from the confirmed hide center.`,
+        consequence: `Rewrite hotter/colder for ${op.annotationId} from the confirmed hide center.`,
         confirmLabel: "Recompute",
       };
+    case "softDeleteAnnotations": {
+      const count = op.annotationIds.length;
+      return {
+        title: `Soft-delete ${count} annotations?`,
+        consequence: `Mark ${count} annotations deleted on ${code}. Players lose their shade until restored.`,
+        confirmLabel: "Soft-delete",
+      };
+    }
+    case "restoreAnnotations": {
+      const count = op.annotationIds.length;
+      return {
+        title: `Restore ${count} annotations?`,
+        consequence: `Bring ${count} annotations back to active on ${code}.`,
+        confirmLabel: "Restore",
+      };
+    }
     default: {
-      const _exhaustive: never = action;
+      const _exhaustive: never = op;
       return _exhaustive;
     }
   }
+}
+
+function pendingIdsFor(op: BoardOpPreview | null): readonly string[] {
+  if (!op) return [];
+  if (op.action === "softDeleteAnnotations" || op.action === "restoreAnnotations") {
+    return op.annotationIds;
+  }
+  return [op.annotationId];
 }
 
 function statusTone(status: string): "ok" | "mispunch" | "neutral" {
@@ -98,6 +125,7 @@ function TypeChip({
 
 export function AdminBoardPanel({
   sessionId,
+  sessionCode = null,
   liveAnnotations,
   confirmedHide,
   pendingOp,
@@ -112,6 +140,7 @@ export function AdminBoardPanel({
   const [executeOpen, setExecuteOpen] = useState(false);
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
   const [typeFilter, setTypeFilter] = useState<string | null>(null);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
 
   const refresh = useCallback(async () => {
     setLoading(true);
@@ -142,6 +171,19 @@ export function AdminBoardPanel({
     });
   }, [rows, statusFilter, typeFilter]);
 
+  const selectedRows = rows.filter((row) => selectedIds.includes(row.id));
+  const selectionCount = selectedRows.length;
+  const withinCap = selectionCount > 0 && selectionCount <= BULK_BOARD_OP_CAP;
+  const canBulkDelete = withinCap && selectedRows.every((row) => row.status === "active");
+  const canBulkRestore = withinCap && selectedRows.every((row) => row.status === "deleted");
+  const pendingIds = pendingIdsFor(pendingOp);
+
+  const toggleSelected = (id: string) => {
+    setSelectedIds((current) =>
+      current.includes(id) ? current.filter((item) => item !== id) : [...current, id],
+    );
+  };
+
   const previewSoftDelete = (annotationId: string) => {
     onPreview({ action: "softDeleteAnnotation", annotationId });
   };
@@ -159,7 +201,23 @@ export function AdminBoardPanel({
     });
   };
 
-  const copy = pendingOp ? confirmCopy(pendingOp.action, pendingOp.annotationId) : null;
+  const previewBulkDelete = () => {
+    if (!canBulkDelete) return;
+    onPreview({
+      action: "softDeleteAnnotations",
+      annotationIds: selectedRows.map((row) => row.id),
+    });
+  };
+
+  const previewBulkRestore = () => {
+    if (!canBulkRestore) return;
+    onPreview({
+      action: "restoreAnnotations",
+      annotationIds: selectedRows.map((row) => row.id),
+    });
+  };
+
+  const copy = pendingOp ? confirmCopy(pendingOp, sessionCode) : null;
 
   return (
     <Stack gap="sm" data-testid="admin-board-panel">
@@ -244,7 +302,7 @@ export function AdminBoardPanel({
           {filteredRows.map((row, index) => {
             const inStore = liveAnnotations.some((annotation) => annotation.id === row.id);
             const canRecompute = row.type === "thermometer" && confirmedHide != null && inStore;
-            const pendingHere = pendingOp?.annotationId === row.id;
+            const pendingHere = pendingIds.includes(row.id);
             return (
               <Box
                 key={row.id}
@@ -258,6 +316,12 @@ export function AdminBoardPanel({
                 <Group justify="space-between" align="flex-start" gap="sm" wrap="wrap">
                   <Stack gap={4} style={{ minWidth: 0, flex: 1 }}>
                     <Group gap={8} wrap="nowrap">
+                      <Checkbox
+                        size="xs"
+                        aria-label={`Select ${row.id}`}
+                        checked={selectedIds.includes(row.id)}
+                        onChange={() => toggleSelected(row.id)}
+                      />
                       <Text size="sm" fw={600} style={{ color: "var(--color-ink)" }}>
                         {row.type}
                       </Text>
@@ -306,6 +370,29 @@ export function AdminBoardPanel({
         </Box>
       )}
 
+      {selectionCount > 0 ? (
+        <Group gap="xs" data-testid="admin-board-bulk-bar">
+          <Button
+            size="compact-sm"
+            variant="default"
+            disabled={!canBulkDelete}
+            onClick={previewBulkDelete}
+            styles={{ root: DESK_RAISED_BUTTON }}
+          >
+            Preview delete {selectionCount}
+          </Button>
+          <Button
+            size="compact-sm"
+            variant="default"
+            disabled={!canBulkRestore}
+            onClick={previewBulkRestore}
+            styles={{ root: DESK_RAISED_BUTTON }}
+          >
+            Preview restore {selectionCount}
+          </Button>
+        </Group>
+      ) : null}
+
       {pendingOp ? (
         <ModCommitShelf
           statusText="Preview - not saved"
@@ -323,13 +410,26 @@ export function AdminBoardPanel({
         title={copy?.title ?? ""}
         consequence={copy?.consequence ?? ""}
         confirmLabel={copy?.confirmLabel ?? "Execute"}
-        destructive={pendingOp?.action === "softDeleteAnnotation"}
+        destructive={
+          pendingOp?.action === "softDeleteAnnotation" ||
+          pendingOp?.action === "softDeleteAnnotations"
+        }
         onClose={() => setExecuteOpen(false)}
         onConfirm={async () => {
           if (!pendingOp) return;
-          await adminSessionBoardOps(sessionId, pendingOp.action, pendingOp.annotationId);
-          onExecuted?.(`${pendingOp.action} · ${pendingOp.annotationId}`);
+          if (
+            pendingOp.action === "softDeleteAnnotations" ||
+            pendingOp.action === "restoreAnnotations"
+          ) {
+            const annotationIds = [...pendingOp.annotationIds];
+            await adminBulkSessionBoardOps(sessionId, pendingOp.action, annotationIds);
+            onExecuted?.(`${pendingOp.action} · ${annotationIds.length}`);
+          } else {
+            await adminSessionBoardOps(sessionId, pendingOp.action, pendingOp.annotationId);
+            onExecuted?.(`${pendingOp.action} · ${pendingOp.annotationId}`);
+          }
           onClearPreview();
+          setSelectedIds([]);
           await refresh();
         }}
       />

@@ -17,6 +17,7 @@ export type ModerationReceiptPulse = { text: string; key: number };
 
 interface ModPanelProps {
   sessionId: string;
+  sessionCode?: string | null;
   liveAnnotations: readonly AnnotationRecord[];
   hidingZones: readonly HidingZoneRecord[];
   pendingBoardOp: BoardOpPreview | null;
@@ -31,6 +32,7 @@ interface ModPanelProps {
 
 export function ModPanel({
   sessionId,
+  sessionCode = null,
   liveAnnotations,
   hidingZones,
   pendingBoardOp,
@@ -94,6 +96,7 @@ export function ModPanel({
         <Box px={16} pb={16} pt={4}>
           <AdminBoardPanel
             sessionId={sessionId}
+            sessionCode={sessionCode}
             liveAnnotations={liveAnnotations}
             confirmedHide={confirmedHide}
             pendingOp={pendingBoardOp}

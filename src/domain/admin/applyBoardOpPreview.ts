@@ -7,16 +7,29 @@ import {
   thermometerHotterTowards,
 } from "../questions/thermometerQuestions";
 
+export const BULK_BOARD_OP_CAP = 20;
+
 export type BoardOpPreviewAction =
   | "softDeleteAnnotation"
   | "restoreAnnotation"
-  | "recomputeThermometerFromHide";
+  | "recomputeThermometerFromHide"
+  | "softDeleteAnnotations"
+  | "restoreAnnotations";
 
-export type BoardOpPreview = {
-  action: BoardOpPreviewAction;
-  annotationId: string;
-  hide?: { lat: number; lng: number };
-};
+export type BoardOpPreview =
+  | {
+      action: "softDeleteAnnotation" | "restoreAnnotation";
+      annotationId: string;
+    }
+  | {
+      action: "recomputeThermometerFromHide";
+      annotationId: string;
+      hide?: { lat: number; lng: number };
+    }
+  | {
+      action: "softDeleteAnnotations" | "restoreAnnotations";
+      annotationIds: readonly string[];
+    };
 
 /**
  * Ops recompute: same A/B hotter rule as `truthThermometer` (end = B), without the
@@ -49,47 +62,57 @@ export function thermometerEndpointsFromAnnotation(
   };
 }
 
+function previewIds(op: BoardOpPreview): ReadonlySet<string> {
+  if (op.action === "softDeleteAnnotations" || op.action === "restoreAnnotations") {
+    return new Set(op.annotationIds);
+  }
+  return new Set([op.annotationId]);
+}
+
 export function applyBoardOpPreview(
   annotations: readonly AnnotationRecord[],
   op: BoardOpPreview,
 ): AnnotationRecord[] {
+  const ids = previewIds(op);
   return annotations.map((annotation) => {
-    if (annotation.id !== op.annotationId) {
+    if (!ids.has(annotation.id)) {
       return annotation;
     }
 
-    if (op.action === "softDeleteAnnotation") {
-      return { ...annotation, status: "deleted" };
-    }
-
-    if (op.action === "restoreAnnotation") {
-      return { ...annotation, status: "active" };
-    }
-
-    if (op.action === "recomputeThermometerFromHide") {
-      if (!op.hide) {
-        return annotation;
+    switch (op.action) {
+      case "softDeleteAnnotation":
+      case "softDeleteAnnotations":
+        return { ...annotation, status: "deleted" };
+      case "restoreAnnotation":
+      case "restoreAnnotations":
+        return { ...annotation, status: "active" };
+      case "recomputeThermometerFromHide": {
+        if (!op.hide) {
+          return annotation;
+        }
+        const endpoints = thermometerEndpointsFromAnnotation(annotation);
+        if (!endpoints) {
+          return annotation;
+        }
+        const { answer, hotterTowards } = computeThermometerAnswerFromHide(
+          endpoints.pointA,
+          endpoints.pointB,
+          op.hide,
+        );
+        return {
+          ...annotation,
+          status: "active",
+          metadata: {
+            ...annotation.metadata,
+            thermometerAnswer: answer,
+            hotterTowards,
+          },
+        };
       }
-      const endpoints = thermometerEndpointsFromAnnotation(annotation);
-      if (!endpoints) {
-        return annotation;
+      default: {
+        const _exhaustive: never = op;
+        return _exhaustive;
       }
-      const { answer, hotterTowards } = computeThermometerAnswerFromHide(
-        endpoints.pointA,
-        endpoints.pointB,
-        op.hide,
-      );
-      return {
-        ...annotation,
-        status: "active",
-        metadata: {
-          ...annotation.metadata,
-          thermometerAnswer: answer,
-          hotterTowards,
-        },
-      };
     }
-
-    return annotation;
   });
 }
