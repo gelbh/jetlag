@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import type { GameArea } from "../../map/annotations";
 import type { LatLngTuple } from "../gameArea/geometryCore";
 import {
+  diskUnionNeedsLngFrame,
   gameAreaMidLng,
   shiftGameArea,
   shiftLatLngTuples,
@@ -150,5 +151,67 @@ describe("measuring disk union longitude frame", () => {
     expect(Math.max(...lngs) - Math.min(...lngs)).toBeLessThan(1);
     expect(booleanPointInPolygon(turfPoint([anchorLng, 0]), unshifted)).toBe(true);
     expect(booleanPointInPolygon(turfPoint([0, 0]), unshifted)).toBe(false);
+  });
+
+  it("frames only a dateline straddle, not a wide Greenwich rectangle", () => {
+    const greenwich: GameArea = {
+      type: "Polygon",
+      coordinates: rectangle(-100, -10, 100, 10),
+    };
+    const nearPrimeMeridian: LatLngTuple[] = [
+      [0, 0],
+      [1, 2],
+      [-1, -3],
+    ];
+    const asymmetric: GameArea = {
+      type: "Polygon",
+      coordinates: rectangle(175, 0, -179, 1),
+    };
+    const symmetric: GameArea = {
+      type: "Polygon",
+      coordinates: rectangle(179, -20, -179, -10),
+    };
+    const splitDateline: GameArea = {
+      type: "MultiPolygon",
+      coordinates: [rectangle(179.5, -0.4, 180, 0.4), rectangle(-180, -0.4, -179.5, 0.4)],
+    };
+    const datelinePlaces: LatLngTuple[] = [
+      [0, 179.9],
+      [0, -179.9],
+    ];
+
+    expect(diskUnionNeedsLngFrame(greenwich, nearPrimeMeridian)).toBe(false);
+    expect(diskUnionNeedsLngFrame(asymmetric, datelinePlaces)).toBe(true);
+    expect(diskUnionNeedsLngFrame(symmetric, datelinePlaces)).toBe(true);
+    expect(diskUnionNeedsLngFrame(splitDateline, datelinePlaces)).toBe(true);
+  });
+
+  it("keeps both dateline centers inside after unshift with one anchor", () => {
+    const dateline: GameArea = {
+      type: "MultiPolygon",
+      coordinates: [rectangle(179.5, -0.4, 180, 0.4), rectangle(-180, -0.4, -179.5, 0.4)],
+    };
+    const positiveLng = 179.9;
+    const negativeLng = -179.9;
+    const refLng = gameAreaMidLng(dateline);
+    const positiveShifted = shiftLng(positiveLng, refLng);
+    const negativeShifted = shiftLng(negativeLng, refLng);
+    const feature = {
+      type: "Feature" as const,
+      properties: {},
+      geometry: {
+        type: "MultiPolygon" as const,
+        coordinates: [
+          rectangle(positiveShifted - 0.05, -0.05, positiveShifted + 0.05, 0.05),
+          rectangle(negativeShifted - 0.05, -0.05, negativeShifted + 0.05, 0.05),
+        ],
+      },
+    };
+
+    for (const anchorLng of [positiveLng, negativeLng]) {
+      const unshifted = unshiftGeoJsonFeature(feature, refLng, anchorLng);
+      expect(booleanPointInPolygon(turfPoint([positiveLng, 0]), unshifted)).toBe(true);
+      expect(booleanPointInPolygon(turfPoint([negativeLng, 0]), unshifted)).toBe(true);
+    }
   });
 });

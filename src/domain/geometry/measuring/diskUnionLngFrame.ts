@@ -28,19 +28,13 @@ function polygonCoordinates(gameArea: GameArea): number[][][][] {
   }
 }
 
-export function gameAreaMidLng(gameArea: GameArea): number {
+function occupiedLngArc(lngs: readonly number[]): { start: number; span: number } | null {
   const unique = [
-    ...new Set(
-      polygonCoordinates(gameArea).flatMap((polygon) =>
-        polygon.flatMap((ring) =>
-          ring.flatMap(([lng]) => (Number.isFinite(lng) ? [wrapLng(lng)] : [])),
-        ),
-      ),
-    ),
+    ...new Set(lngs.flatMap((lng) => (Number.isFinite(lng) ? [wrapLng(lng)] : []))),
   ].sort((a, b) => a - b);
   const first = unique[0];
   if (first === undefined) {
-    return 0;
+    return null;
   }
 
   let maxGap = 0;
@@ -56,8 +50,22 @@ export function gameAreaMidLng(gameArea: GameArea): number {
     }
   }
 
-  const occupiedStart = unique[(gapStartIndex + 1) % unique.length] ?? first;
-  return wrapLng(occupiedStart + (360 - maxGap) / 2);
+  const start = unique[(gapStartIndex + 1) % unique.length] ?? first;
+  return { start, span: 360 - maxGap };
+}
+
+function gameAreaLngs(gameArea: GameArea): number[] {
+  return polygonCoordinates(gameArea).flatMap((polygon) =>
+    polygon.flatMap((ring) => ring.flatMap(([lng]) => (lng === undefined ? [] : [lng]))),
+  );
+}
+
+export function gameAreaMidLng(gameArea: GameArea): number {
+  const arc = occupiedLngArc(gameAreaLngs(gameArea));
+  if (arc === null) {
+    return 0;
+  }
+  return wrapLng(arc.start + arc.span / 2);
 }
 
 function shiftRing(ring: number[][], refLng: number): number[][] {
@@ -102,33 +110,16 @@ export function diskUnionNeedsLngFrame(
   gameArea: GameArea,
   places: readonly LatLngTuple[],
 ): boolean {
-  let min = Infinity;
-  let max = -Infinity;
-  const consider = (lng: number) => {
-    if (!Number.isFinite(lng)) {
-      return;
-    }
-    if (lng < min) min = lng;
-    if (lng > max) max = lng;
-  };
-
-  for (const polygon of polygonCoordinates(gameArea)) {
-    for (const ring of polygon) {
-      for (const [lng] of ring) {
-        if (lng !== undefined) consider(lng);
-      }
-    }
+  const arc = occupiedLngArc([...gameAreaLngs(gameArea), ...places.map(([, lng]) => lng)]);
+  if (arc === null) {
+    return false;
   }
-  for (const [, lng] of places) {
-    consider(lng);
-  }
-
-  return Number.isFinite(min) && max - min >= 180;
+  return arc.start + arc.span >= 180;
 }
 
-function unshiftRing(ring: Position[], refLng: number, anchorLng: number): Position[] {
+function continuousUnshiftRing(ring: Position[], refLng: number): Position[] {
   let previous: number | null = null;
-  const continuous = ring.map((position) => {
+  return ring.map((position) => {
     const [lng = Number.NaN, lat = Number.NaN, ...rest] = position;
     let absolute = lng + refLng;
     if (previous !== null) {
@@ -138,27 +129,39 @@ function unshiftRing(ring: Position[], refLng: number, anchorLng: number): Posit
     previous = absolute;
     return [absolute, lat, ...rest] satisfies Position;
   });
+}
 
+function ringLngMean(ring: Position[]): number | null {
   let count = 0;
   let sum = 0;
-  for (const [lng] of continuous) {
+  for (const [lng] of ring) {
     if (lng === undefined || !Number.isFinite(lng)) continue;
     sum += lng;
     count += 1;
   }
-  if (count === 0 || !Number.isFinite(anchorLng)) {
+  return count === 0 ? null : sum / count;
+}
+
+function canonicalBranchTurn(mean: number): number {
+  return -Math.round(mean / 360) * 360;
+}
+
+function shiftRingByTurn(ring: Position[], turn: number): Position[] {
+  if (turn === 0) {
+    return ring;
+  }
+  return ring.map(([lng = Number.NaN, lat = Number.NaN, ...rest]) => [lng + turn, lat, ...rest]);
+}
+
+function unshiftPolygonRings(rings: Position[][], refLng: number, anchorLng: number): Position[][] {
+  const continuous = rings.map((ring) => continuousUnshiftRing(ring, refLng));
+  const outer = continuous[0];
+  const mean = outer === undefined ? null : ringLngMean(outer);
+  if (mean === null || !Number.isFinite(anchorLng)) {
     return continuous;
   }
 
-  const turn = Math.round((anchorLng - sum / count) / 360) * 360;
-  if (turn === 0) {
-    return continuous;
-  }
-  return continuous.map(([lng = Number.NaN, lat = Number.NaN, ...rest]) => [
-    lng + turn,
-    lat,
-    ...rest,
-  ]);
+  return continuous.map((ring) => shiftRingByTurn(ring, canonicalBranchTurn(mean)));
 }
 
 export function unshiftGeoJsonFeature(
@@ -172,9 +175,7 @@ export function unshiftGeoJsonFeature(
         ...feature,
         geometry: {
           type: "Polygon",
-          coordinates: feature.geometry.coordinates.map((ring) =>
-            unshiftRing(ring, refLng, anchorLng),
-          ),
+          coordinates: unshiftPolygonRings(feature.geometry.coordinates, refLng, anchorLng),
         },
       };
     case "MultiPolygon":
@@ -183,7 +184,7 @@ export function unshiftGeoJsonFeature(
         geometry: {
           type: "MultiPolygon",
           coordinates: feature.geometry.coordinates.map((polygon) =>
-            polygon.map((ring) => unshiftRing(ring, refLng, anchorLng)),
+            unshiftPolygonRings(polygon, refLng, anchorLng),
           ),
         },
       };
