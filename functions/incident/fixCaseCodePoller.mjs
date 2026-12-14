@@ -151,29 +151,21 @@ function resolveRunTransaction(db, deps) {
   return null;
 }
 
-async function commitFixCaseCodeOutcome({
+async function commitIncidentFixCase({
   db,
   incidentId,
   deps,
   writeIncident,
-  incident,
-  fixCase,
-  agentId,
-  runId,
-  buildNext,
+  seedIncident,
+  apply,
+  staleReason,
 }) {
-  const apply = (currentIncident) => {
-    if (!samePolledCodeRun(currentIncident, agentId, runId)) {
-      return null;
-    }
-    return buildNext(readFixCase(currentIncident));
-  };
   const runTransaction = resolveRunTransaction(db, deps);
   const explicitWrite = typeof deps.writeIncident === "function";
   if (typeof runTransaction !== "function") {
-    const stored = apply({ ...incident, fixCase });
+    const stored = apply(seedIncident);
     if (!stored) {
-      return { ok: false, reason: "stale_run" };
+      return { ok: false, reason: staleReason };
     }
     await writeIncident({ fixCase: stored, updatedAt: stored.updatedAt });
     return { ok: true, stored };
@@ -181,10 +173,10 @@ async function commitFixCaseCodeOutcome({
   const ref = db.collection("incidents").doc(incidentId);
   const committed = await runTransaction(async (transaction) => {
     const snap = await transaction.get(ref);
-    const fresh = snap?.exists ? (snap.data() ?? {}) : { fixCase };
+    const fresh = snap?.exists ? (snap.data() ?? {}) : seedIncident;
     const stored = apply(fresh);
     if (!stored) {
-      return { ok: false, reason: "stale_run" };
+      return { ok: false, reason: staleReason };
     }
     const patch = { fixCase: stored, updatedAt: stored.updatedAt };
     if (!explicitWrite) {
@@ -196,6 +188,33 @@ async function commitFixCaseCodeOutcome({
     await writeIncident(committed.patch);
   }
   return committed;
+}
+
+async function commitFixCaseCodeOutcome({
+  db,
+  incidentId,
+  deps,
+  writeIncident,
+  incident,
+  fixCase,
+  agentId,
+  runId,
+  buildNext,
+}) {
+  return commitIncidentFixCase({
+    db,
+    incidentId,
+    deps,
+    writeIncident,
+    seedIncident: { ...incident, fixCase },
+    staleReason: "stale_run",
+    apply: (currentIncident) => {
+      if (!samePolledCodeRun(currentIncident, agentId, runId)) {
+        return null;
+      }
+      return buildNext(readFixCase(currentIncident));
+    },
+  });
 }
 
 async function commitOrphanReconcile({
@@ -314,41 +333,21 @@ async function commitStoredPrRecheck({
   prUrl,
   buildNext,
 }) {
-  const apply = (currentIncident) => {
-    const current = readFixCase(currentIncident);
-    if (current.phase !== "code_pr_open" || usablePrUrl(current.prUrl) !== prUrl) {
-      return null;
-    }
-    return buildNext(current);
-  };
-  const runTransaction = resolveRunTransaction(db, deps);
-  const explicitWrite = typeof deps.writeIncident === "function";
-  if (typeof runTransaction !== "function") {
-    const stored = apply(incident);
-    if (!stored) {
-      return { ok: false, reason: "stale_pr" };
-    }
-    await writeIncident({ fixCase: stored, updatedAt: stored.updatedAt });
-    return { ok: true, stored };
-  }
-  const ref = db.collection("incidents").doc(incidentId);
-  const committed = await runTransaction(async (transaction) => {
-    const snap = await transaction.get(ref);
-    const fresh = snap?.exists ? (snap.data() ?? {}) : incident;
-    const stored = apply(fresh);
-    if (!stored) {
-      return { ok: false, reason: "stale_pr" };
-    }
-    const patch = { fixCase: stored, updatedAt: stored.updatedAt };
-    if (!explicitWrite) {
-      await transaction.set(ref, patch, { merge: true });
-    }
-    return { ok: true, stored, patch };
+  return commitIncidentFixCase({
+    db,
+    incidentId,
+    deps,
+    writeIncident,
+    seedIncident: incident,
+    staleReason: "stale_pr",
+    apply: (currentIncident) => {
+      const current = readFixCase(currentIncident);
+      if (current.phase !== "code_pr_open" || usablePrUrl(current.prUrl) !== prUrl) {
+        return null;
+      }
+      return buildNext(current);
+    },
   });
-  if (committed?.ok && explicitWrite) {
-    await writeIncident(committed.patch);
-  }
-  return committed;
 }
 
 async function writeStoredPullOutcome({
@@ -366,6 +365,7 @@ async function writeStoredPullOutcome({
 }) {
   const updatedAt = now().toISOString();
   const noticeId = supportNoticeId(deps.generateId);
+  const eventType = phase === "already_fixed" ? "already_fixed" : "blocked";
   const committed = await commitStoredPrRecheck({
     db,
     incidentId,
@@ -374,9 +374,9 @@ async function writeStoredPullOutcome({
     incident,
     prUrl,
     buildNext: (current) => {
+      const moved = transitionFixCase(current, { type: eventType });
       const next = {
-        ...current,
-        phase,
+        ...(moved.ok ? moved.next : { ...current, phase }),
         prUrl,
         updatedAt,
         ...(blockReason ? { blockReason } : {}),
@@ -473,9 +473,6 @@ async function recheckOpenFixCasePull(db, incidentId, incident, deps) {
  * }} [deps]
  */
 export async function finalizeFixCaseCodeRunIfReady(db, incidentId, incident, deps = {}) {
-  if (includeInStoredPrRecheck(incident)) {
-    return recheckOpenFixCasePull(db, incidentId, incident, deps);
-  }
   const fixCase = readFixCase(incident);
   if (!includeInCodePoll(incident)) {
     return { handled: false, reason: "not_code_running" };
@@ -849,7 +846,9 @@ export async function pollFixCaseCodeRuns(db, deps = {}) {
   const results = [];
   for (const entry of incidents) {
     try {
-      const result = await finalizeFixCaseCodeRunIfReady(db, entry.id, entry.data, deps);
+      const result = includeInStoredPrRecheck(entry.data)
+        ? await recheckOpenFixCasePull(db, entry.id, entry.data, deps)
+        : await finalizeFixCaseCodeRunIfReady(db, entry.id, entry.data, deps);
       results.push({ incidentId: entry.id, ...result });
     } catch (error) {
       results.push({

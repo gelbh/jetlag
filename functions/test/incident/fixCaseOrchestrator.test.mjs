@@ -47,6 +47,49 @@ test("enqueue rechecks a stored PR URL and skips when GitHub reports merged", as
   assert.equal(writes[0].fixCase.prUrl, prUrl);
 });
 
+test("enqueue clears a closed stored PR URL when launching a replacement CODE run", async () => {
+  const prUrl = "https://github.com/gelbh/jetlag/pull/999999992";
+  const writes = [];
+  const result = await maybeEnqueueFixCaseCode(
+    {},
+    "inc-closed-relaunch",
+    {
+      diagnostics: {},
+      triage: { outcome: "agent", reason: "clear_bug" },
+      adminPrompt: "summary",
+      fixCase: { phase: "live_done", pendingDurable: true, prUrl },
+    },
+    {
+      now: () => new Date("2026-12-14T12:00:00Z"),
+      githubToken: "gh-test",
+      fetch: async () => ({
+        ok: true,
+        json: async () => ({
+          state: "closed",
+          merged_at: null,
+          html_url: prUrl,
+        }),
+      }),
+      launchCode: async () => ({
+        agentId: "bc-replacement",
+        agentUrl: "https://cursor.com/agents/bc-replacement",
+        runId: "run-replacement",
+      }),
+      writeIncident: async (patch) => {
+        writes.push(patch);
+      },
+      appendSupportMessage: async () => ({ messageId: "m-closed-relaunch" }),
+    },
+  );
+  assert.equal(result.enqueued, true);
+  assert.equal(result.phase, "code_running");
+  const running = writes.find((patch) => patch.fixCase?.phase === "code_running");
+  assert.ok(running);
+  assert.equal(running.fixCase.prUrl, null);
+  assert.equal(running.fixCase.blockReason, null);
+  assert.equal(running.fixCase.codeRunId, "run-replacement");
+});
+
 test("does not launch CODE when dedupe says already_fixed", async () => {
   const writes = [];
   const result = await maybeEnqueueFixCaseCode(

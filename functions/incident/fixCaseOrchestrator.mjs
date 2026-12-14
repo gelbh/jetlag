@@ -507,6 +507,8 @@ export async function maybeEnqueueFixCaseCode(db, incidentId, incident, deps = {
         codeAgentId: agentId,
         codeRunId: runId,
         codeClaimToken: null,
+        prUrl: null,
+        blockReason: null,
         needsOrphanReconcile: false,
         orphanCodeAgentId: null,
         orphanCodeRunId: null,
