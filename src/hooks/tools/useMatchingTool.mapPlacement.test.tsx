@@ -1,5 +1,6 @@
 import { MantineProvider } from "@mantine/core";
 import { act, render, renderHook, screen, waitFor } from "@testing-library/react";
+import { isValidElement } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import * as previewBasemapPoisModule from "@/services/geo/maplibre/previewBasemapPois";
 import { matchingEmptyPlayAreaMessage } from "@/services/geo/matching";
@@ -77,6 +78,16 @@ vi.mock("./matching/commitMatching", async (importOriginal) => {
     commitMatching: () => commitMatchingHang.fn(),
   };
 });
+
+const GPS_TIMEOUT = "Timed out while waiting for your location.";
+const OUTSIDE_PLAY_AREA = "That point is outside the play area.";
+
+function placementChromeError(overlay: unknown): string | null {
+  if (!isValidElement(overlay)) {
+    return null;
+  }
+  return (overlay.props as { error?: string | null }).error ?? null;
+}
 
 describe("useMatchingTool preset", () => {
   beforeEach(() => {
@@ -429,5 +440,75 @@ describe("useMatchingTool map-first answer", () => {
     } finally {
       previewSpy.mockRestore();
     }
+  });
+
+  it("clears a GPS timeout after a map place", async () => {
+    const mocks = createToolHookMocks();
+    mocks.refreshGps.mockRejectedValueOnce(new Error(GPS_TIMEOUT));
+    const { result } = renderHook(() =>
+      useMatchingTool({
+        active: true,
+        annotations: mocks.annotations,
+        gameArea: mocks.gameArea,
+        createAnnotation: mocks.createAnnotation,
+        distanceUnit: mocks.distanceUnit,
+        finishPlacement: mocks.finishPlacement,
+        gpsLoading: mocks.gpsLoading,
+        gpsError: null,
+        mapError: null,
+        refreshGps: mocks.refreshGps,
+        ensurePointInGameArea: mocks.ensurePointInGameArea,
+        awaitHiderAnswer: true,
+      }),
+    );
+
+    await act(async () => {
+      result.current.panel.props.model.onCategoryChange("commercial_airport");
+    });
+    await waitFor(() => {
+      expect(result.current.hud.suppressSheet).toBe(true);
+    });
+
+    act(() => {
+      result.current.panel.props.model.onUseGps();
+    });
+    await waitFor(() => {
+      expect(placementChromeError(result.current.hud.mapOverlay)).toBe(GPS_TIMEOUT);
+    });
+
+    act(() => {
+      expect(result.current.handleMapClick([53.35, -6.26])).toBe(true);
+    });
+
+    expect(placementChromeError(result.current.hud.mapOverlay)).toBeNull();
+  });
+
+  it("shows an outside map error ahead of a GPS timeout", async () => {
+    const mocks = createToolHookMocks();
+    const { result } = renderHook(() =>
+      useMatchingTool({
+        active: true,
+        annotations: mocks.annotations,
+        gameArea: mocks.gameArea,
+        createAnnotation: mocks.createAnnotation,
+        distanceUnit: mocks.distanceUnit,
+        finishPlacement: mocks.finishPlacement,
+        gpsLoading: mocks.gpsLoading,
+        gpsError: GPS_TIMEOUT,
+        mapError: OUTSIDE_PLAY_AREA,
+        refreshGps: mocks.refreshGps,
+        ensurePointInGameArea: mocks.ensurePointInGameArea,
+        awaitHiderAnswer: true,
+      }),
+    );
+
+    await act(async () => {
+      result.current.panel.props.model.onCategoryChange("commercial_airport");
+    });
+    await waitFor(() => {
+      expect(result.current.hud.suppressSheet).toBe(true);
+    });
+
+    expect(placementChromeError(result.current.hud.mapOverlay)).toBe(OUTSIDE_PLAY_AREA);
   });
 });

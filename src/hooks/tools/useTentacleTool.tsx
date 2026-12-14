@@ -609,7 +609,7 @@ export function useTentacleTool({
         awaitingPlacement,
         hasCenter: tentacleCenter !== null,
         gpsLoading,
-        error: tentacleError ?? mapError ?? gpsError,
+        error: mapError ?? tentacleError ?? gpsError,
         onCategoryChange: handleCategoryChange,
         onUseGps: () => void handleUseGps(),
         onPlaceAtMapTap: armPlacement,
@@ -688,7 +688,7 @@ export function useTentacleTool({
 
   const mapPlacementActive = Boolean(mapFirstEligible);
   const placementError =
-    tentacleError ?? (tentacleCenter === null ? gpsError : null) ?? mapError ?? null;
+    mapError ?? tentacleError ?? (tentacleCenter === null ? gpsError : null) ?? null;
 
   let placementPhase: TentacleMapPlacementPhase;
   if (tentacleCenter !== null && !tentacleLoading) {
@@ -736,7 +736,7 @@ export function useTentacleTool({
   const hud = {
     readiness,
     costLabel,
-    error: mapPlacementActive ? null : (tentacleError ?? mapError ?? gpsError ?? null),
+    error: mapPlacementActive ? null : (mapError ?? tentacleError ?? gpsError ?? null),
     onCommit: () => void commit(),
     suppressSheet: mapPlacementActive && !oracleReceipt,
     mapOverlay:
@@ -791,7 +791,7 @@ export function useTentacleTool({
           awaitingPlacement={awaitingPlacement}
           hasCenter={tentacleCenter !== null}
           gpsLoading={gpsLoading}
-          error={tentacleError ?? mapError ?? gpsError}
+          error={mapError ?? tentacleError ?? gpsError}
           onCategoryChange={handleCategoryChange}
           onUseGps={() => void handleUseGps()}
           onPlaceAtMapTap={armPlacement}

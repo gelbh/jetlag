@@ -123,7 +123,7 @@ export function MeasuringToolPanel({
           answer: measuringAnswer,
           seaLevelEdgeCase: measuringSeaLevelEdgeCase,
           seaLevelNote: measuringSeaLevelNote,
-          error: measuringError ?? gpsError ?? mapError,
+          error: mapError ?? measuringError ?? gpsError,
           onMeasureFromChange: handleMeasureFromChange,
           onTargetModeChange: handleTargetModeChange,
           onSearchQueryChange: setMeasuringSearchQuery,

@@ -627,7 +627,7 @@ export function useMatchingTool({
         satelliteBasemap: mapStyle === "satellite",
         gpsLoading,
         matchingAnswer,
-        error: matchingError ?? gpsError ?? mapError,
+        error: mapError ?? matchingError ?? gpsError,
         awaitHiderAnswer,
         costLabel: catalog.costLabel,
         isSubmitting: session.isBusy,
@@ -688,7 +688,7 @@ export function useMatchingTool({
 
   // Drop stale GPS errors once an anchor exists (map tap or later successful fix).
   const placementError =
-    matchingError ?? (matchingSeekerPoint === null ? gpsError : null) ?? mapError ?? null;
+    mapError ?? matchingError ?? (matchingSeekerPoint === null ? gpsError : null) ?? null;
   const categoryDef = matchingCategoryId !== null ? getMatchingCategory(matchingCategoryId) : null;
   const usesContainmentMatching = catalog.matchingUsesContainment;
   const usesLandmassMatching = categoryDef?.resolver === "landmass";
@@ -826,7 +826,7 @@ export function useMatchingTool({
           nearestProvisional={nearestProvisional}
           gpsLoading={gpsLoading}
           answer={matchingAnswer}
-          error={matchingError ?? gpsError ?? mapError}
+          error={mapError ?? matchingError ?? gpsError}
           onCategoryChange={handleCategoryChange}
           onUseGps={() => void handleGps()}
           onAnswerChange={setMatchingAnswerSynced}

@@ -1,5 +1,8 @@
-import { act, renderHook, waitFor } from "@testing-library/react";
+import { MantineProvider } from "@mantine/core";
+import { act, render, renderHook, screen, waitFor } from "@testing-library/react";
+import { isValidElement } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { jetlagTheme } from "@/theme/theme";
 import { milesToMeters } from "../../domain/map/distance";
 import {
   type GeolocationReading,
@@ -181,5 +184,70 @@ describe("useRadarTool map-first", () => {
     });
 
     expect(result.current.draft.radarCenter).toEqual([53.35, -6.26]);
+  });
+
+  it("shows an outside map error instead of a GPS timeout", async () => {
+    const mocks = createToolHookMocks();
+    const { result, rerender } = renderHook(
+      ({ gpsError, mapError }: { gpsError: string | null; mapError: string | null }) =>
+        useRadarTool({
+          active: true,
+          annotations: mocks.annotations,
+          gameSize: "medium",
+          createAnnotation: mocks.createAnnotation,
+          distanceUnit: mocks.distanceUnit,
+          finishPlacement: mocks.finishPlacement,
+          setMapError: mocks.setMapError,
+          mapError,
+          gpsLoading: mocks.gpsLoading,
+          gpsError,
+          awaitingPlacement: false,
+          setAwaitingPlacement: mocks.setAwaitingPlacement,
+          refreshGps: mocks.refreshGps,
+          ensurePointInGameArea: mocks.ensurePointInGameArea,
+          armPlacement: vi.fn(),
+          awaitHiderAnswer: true,
+        }),
+      {
+        initialProps: {
+          gpsError: null as string | null,
+          mapError: null as string | null,
+        },
+      },
+    );
+
+    act(() => {
+      (
+        result.current.panel as {
+          props: { onPresetSelect: (meters: number) => void };
+        }
+      ).props.onPresetSelect(milesToMeters(1));
+    });
+    await waitFor(() => {
+      expect(result.current.hud.suppressSheet).toBe(true);
+    });
+
+    rerender({
+      gpsError: "Timed out while waiting for your location.",
+      mapError: "That point is outside the play area.",
+    });
+
+    await waitFor(() => {
+      const overlay = result.current.hud.mapOverlay;
+      expect(isValidElement(overlay)).toBe(true);
+      if (!isValidElement(overlay)) {
+        return;
+      }
+      expect((overlay.props as { phase?: string }).phase).toBe("failed");
+    });
+
+    render(
+      <MantineProvider theme={jetlagTheme} forceColorScheme="dark">
+        {result.current.hud.mapOverlay}
+      </MantineProvider>,
+    );
+
+    expect(screen.getByText("Outside the play area")).toBeInTheDocument();
+    expect(screen.queryByText("Location timed out")).not.toBeInTheDocument();
   });
 });

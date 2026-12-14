@@ -329,7 +329,7 @@ export function useRadarTool({
   }, []);
 
   const mapPlacementActive = Boolean(mapFirstEligible);
-  const placementError = (radarCenter === null ? gpsError : null) ?? mapError ?? null;
+  const placementError = mapError ?? (radarCenter === null ? gpsError : null) ?? null;
 
   let placementPhase: RadarMapPlacementPhase;
   if (radarCenter !== null) {

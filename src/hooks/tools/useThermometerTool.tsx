@@ -95,6 +95,7 @@ export function useThermometerTool({
   setMapError,
   gpsLoading = false,
   gpsError = null,
+  mapError = null,
   refreshGps,
   ensurePointInGameArea,
 }: UseThermometerToolParams) {
@@ -472,7 +473,8 @@ export function useThermometerTool({
     !session.isBusy &&
     (awaitHiderAnswer || config.answer !== null);
 
-  const placementError = config.panelError ?? session.error ?? gpsError ?? walkTracker.gpsError;
+  const placementError =
+    mapError ?? config.panelError ?? session.error ?? gpsError ?? walkTracker.gpsError;
 
   const commitControlVisible =
     walkingActive ||

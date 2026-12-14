@@ -268,9 +268,9 @@ export function useMeasuringTool({
 
   const mapPlacementActive = Boolean(mapFirstEligible);
   const placementError =
+    mapError ??
     draft.measuringError ??
     (draft.measuringSeekerPoint === null ? gpsError : null) ??
-    mapError ??
     null;
 
   const resolveComplete = hasMeasuringTarget && draft.measuringDistanceMeters !== null;
@@ -384,7 +384,7 @@ export function useMeasuringTool({
           searchQuery={draft.measuringSearchQuery}
           searchLoading={draft.measuringSearchLoading}
           distanceUnit={distanceUnit}
-          error={draft.measuringError ?? gpsError ?? mapError}
+          error={mapError ?? draft.measuringError ?? gpsError}
           anchorLoadingMessage={anchorResolveLoadingMessage(
             draft.measuringSubject,
             measureFromKey,
@@ -427,7 +427,7 @@ export function useMeasuringTool({
   const hud = {
     readiness,
     costLabel: questionCost.label,
-    error: mapPlacementActive ? null : (draft.measuringError ?? gpsError ?? mapError ?? null),
+    error: mapPlacementActive ? null : (mapError ?? draft.measuringError ?? gpsError ?? null),
     onCommit: () => void commit(),
     suppressSheet: mapPlacementActive && !oracleReceipt,
     mapOverlay:
@@ -496,7 +496,7 @@ export function useMeasuringTool({
             searchRole: draft.measuringSearchRole,
             answer: draft.measuringAnswer,
             seaLevelEdgeCase: draft.measuringSeaLevelEdgeCase,
-            error: draft.measuringError ?? gpsError ?? mapError,
+            error: mapError ?? draft.measuringError ?? gpsError,
             onMeasureFromChange: loaders.handleMeasureFromChange,
             onTargetModeChange: loaders.handleTargetModeChange,
             onSearchQueryChange: draft.setMeasuringSearchQuery,

@@ -1,4 +1,5 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
+import { isValidElement } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import * as previewBasemapPoisModule from "@/services/geo/maplibre/previewBasemapPois";
 import { useMapStore } from "../../state/mapStore";
@@ -88,6 +89,16 @@ function renderMeasuringCoastline() {
     ).props.model.onMeasureFromChange("coastline");
   });
   return rendered;
+}
+
+const GPS_TIMEOUT = "Timed out while waiting for your location.";
+const OUTSIDE_PLAY_AREA = "That point is outside the play area.";
+
+function placementChromeError(overlay: unknown): string | null {
+  if (!isValidElement(overlay)) {
+    return null;
+  }
+  return (overlay.props as { error?: string | null }).error ?? null;
 }
 
 describe("useMeasuringTool map-first", () => {
@@ -318,5 +329,43 @@ describe("useMeasuringTool map-first", () => {
     } finally {
       previewSpy.mockRestore();
     }
+  });
+
+  it("shows an outside map error ahead of a GPS timeout", async () => {
+    const mocks = createToolHookMocks();
+    const { result } = renderHook(() =>
+      useMeasuringTool({
+        active: true,
+        annotations: mocks.annotations,
+        gameArea: DUBLIN_CITY_GAME_AREA,
+        sessionRules: { gameSize: "medium" },
+        createAnnotation: mocks.createAnnotation,
+        distanceUnit: mocks.distanceUnit,
+        finishPlacement: mocks.finishPlacement,
+        setMapError: mocks.setMapError,
+        mapError: OUTSIDE_PLAY_AREA,
+        gpsLoading: mocks.gpsLoading,
+        gpsError: GPS_TIMEOUT,
+        refreshGps: mocks.refreshGps,
+        ensurePointInGameArea: mocks.ensurePointInGameArea,
+        awaitHiderAnswer: true,
+      }),
+    );
+
+    act(() => {
+      (
+        result.current.hud.modeBody as {
+          props: {
+            model: { onMeasureFromChange: (kind: string) => void };
+          };
+        }
+      ).props.model.onMeasureFromChange("rail_station");
+    });
+
+    await waitFor(() => {
+      expect(result.current.hud.suppressSheet).toBe(true);
+    });
+
+    expect(placementChromeError(result.current.hud.mapOverlay)).toBe(OUTSIDE_PLAY_AREA);
   });
 });

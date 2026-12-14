@@ -1,4 +1,5 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
+import { isValidElement } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import * as previewBasemapPoisModule from "@/services/geo/maplibre/previewBasemapPois";
 import { useMapStore } from "../../state/mapStore";
@@ -31,6 +32,16 @@ vi.mock("../../services/geo/overpass/tentacleOverpass", () => ({
     },
   ]),
 }));
+
+const GPS_TIMEOUT = "Timed out while waiting for your location.";
+const OUTSIDE_PLAY_AREA = "That point is outside the play area.";
+
+function placementChromeError(overlay: unknown): string | null {
+  if (!isValidElement(overlay)) {
+    return null;
+  }
+  return (overlay.props as { error?: string | null }).error ?? null;
+}
 
 describe("useTentacleTool map-first", () => {
   beforeEach(() => {
@@ -199,5 +210,44 @@ describe("useTentacleTool map-first", () => {
     expect(result.current.draft.tentacleCenter).toEqual([53.36, -6.25]);
     expect(result.current.draft.tentacleOutOfReach).toBe(false);
     expect(result.current.draft.tentacleSelectedPoiId).toBeNull();
+  });
+
+  it("shows an outside map error ahead of a GPS timeout", async () => {
+    const mocks = createToolHookMocks();
+    const { result } = renderHook(() =>
+      useTentacleTool({
+        active: true,
+        annotations: mocks.annotations,
+        gameArea: DUBLIN_CITY_GAME_AREA,
+        sessionRules: { gameSize: "medium" },
+        createAnnotation: mocks.createAnnotation,
+        distanceUnit: mocks.distanceUnit,
+        finishPlacement: mocks.finishPlacement,
+        setMapError: mocks.setMapError,
+        mapError: OUTSIDE_PLAY_AREA,
+        gpsLoading: mocks.gpsLoading,
+        gpsError: GPS_TIMEOUT,
+        awaitingPlacement: false,
+        setAwaitingPlacement: mocks.setAwaitingPlacement,
+        refreshGps: mocks.refreshGps,
+        ensurePointInGameArea: mocks.ensurePointInGameArea,
+        armPlacement: vi.fn(),
+        awaitHiderAnswer: true,
+      }),
+    );
+
+    act(() => {
+      (
+        result.current.panel as {
+          props: { model: { onCategoryChange: (id: string) => void } };
+        }
+      ).props.model.onCategoryChange("train_station");
+    });
+
+    await waitFor(() => {
+      expect(result.current.hud.suppressSheet).toBe(true);
+    });
+
+    expect(placementChromeError(result.current.hud.mapOverlay)).toBe(OUTSIDE_PLAY_AREA);
   });
 });
