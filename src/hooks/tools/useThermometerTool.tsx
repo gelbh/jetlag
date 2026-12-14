@@ -307,6 +307,7 @@ export function useThermometerTool({
         cardKeep,
         completeThermometerWalk,
         patchConfig,
+        setMapError,
         onRemoteSuccess: () => finishPlacementRef.current(),
       });
     },
@@ -319,6 +320,7 @@ export function useThermometerTool({
       patchConfig,
       senderUid,
       sessionId,
+      setMapError,
       thermoA,
       walkingQuestionId,
     ],

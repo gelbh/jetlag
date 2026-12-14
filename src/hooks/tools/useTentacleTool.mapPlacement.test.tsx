@@ -4,6 +4,7 @@ import { isValidElement, type ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import * as previewBasemapPoisModule from "@/services/geo/maplibre/previewBasemapPois";
 import { jetlagTheme } from "@/theme/theme";
+import { queryGeolocationPermission } from "../../services/core/location/geolocation";
 import { useMapStore } from "../../state/mapStore";
 import { DUBLIN_CITY_GAME_AREA } from "../../test/fixtures/dublinGameArea";
 import { createToolHookMocks } from "../../test/helpers/toolHookMocks";
@@ -354,5 +355,107 @@ describe("useTentacleTool map-first", () => {
 
     expect(screen.queryByText("Anchor outside play area")).toBeNull();
     expect(placementChromeError(result.current.hud.mapOverlay)).toBeNull();
+  });
+
+  it("does not set mapError when GPS fails after the tool is no longer active", async () => {
+    let rejectGps: (error: Error) => void = () => {};
+    const refreshGps = vi.fn(
+      () =>
+        new Promise<{ lat: number; lng: number }>((_resolve, reject) => {
+          rejectGps = reject;
+        }),
+    );
+    const mocks = createToolHookMocks();
+    const { result, rerender } = renderHook(
+      ({ active }: { active: boolean }) =>
+        useTentacleTool({
+          active,
+          annotations: mocks.annotations,
+          gameArea: DUBLIN_CITY_GAME_AREA,
+          sessionRules: { gameSize: "medium" },
+          createAnnotation: mocks.createAnnotation,
+          distanceUnit: mocks.distanceUnit,
+          finishPlacement: mocks.finishPlacement,
+          setMapError: mocks.setMapError,
+          mapError: mocks.mapError,
+          gpsLoading: mocks.gpsLoading,
+          awaitingPlacement: false,
+          setAwaitingPlacement: mocks.setAwaitingPlacement,
+          refreshGps,
+          ensurePointInGameArea: mocks.ensurePointInGameArea,
+          armPlacement: vi.fn(),
+          awaitHiderAnswer: true,
+        }),
+      { initialProps: { active: true } },
+    );
+
+    act(() => {
+      result.current.panel.props.model.onUseGps();
+    });
+    await waitFor(() => {
+      expect(refreshGps).toHaveBeenCalledTimes(1);
+    });
+
+    rerender({ active: false });
+    mocks.setMapError.mockClear();
+
+    await act(async () => {
+      rejectGps(new Error(GPS_TIMEOUT));
+    });
+
+    expect(mocks.setMapError).not.toHaveBeenCalled();
+    expect(result.current.draft.tentacleCenter).toBeNull();
+  });
+
+  it("does not set mapError when a superseded GPS fix fails", async () => {
+    vi.mocked(queryGeolocationPermission).mockResolvedValueOnce("granted");
+    vi.spyOn(previewBasemapPoisModule, "previewBasemapPois").mockReturnValue([]);
+    let rejectGps: (error: Error) => void = () => {};
+    const refreshGps = vi.fn(
+      () =>
+        new Promise<{ lat: number; lng: number }>((_resolve, reject) => {
+          rejectGps = reject;
+        }),
+    );
+    const mocks = createToolHookMocks();
+    const { result } = renderHook(() =>
+      useTentacleTool({
+        active: true,
+        annotations: mocks.annotations,
+        gameArea: DUBLIN_CITY_GAME_AREA,
+        sessionRules: { gameSize: "medium" },
+        createAnnotation: mocks.createAnnotation,
+        distanceUnit: mocks.distanceUnit,
+        finishPlacement: mocks.finishPlacement,
+        setMapError: mocks.setMapError,
+        mapError: mocks.mapError,
+        gpsLoading: mocks.gpsLoading,
+        awaitingPlacement: false,
+        setAwaitingPlacement: mocks.setAwaitingPlacement,
+        refreshGps,
+        ensurePointInGameArea: mocks.ensurePointInGameArea,
+        armPlacement: vi.fn(),
+        awaitHiderAnswer: true,
+      }),
+    );
+
+    act(() => {
+      result.current.panel.props.model.onCategoryChange("museum");
+    });
+    await waitFor(() => {
+      expect(refreshGps).toHaveBeenCalledTimes(1);
+    });
+
+    act(() => {
+      expect(result.current.handleMapClick([53.35, -6.26])).toBe(true);
+    });
+    mocks.setMapError.mockClear();
+
+    await act(async () => {
+      rejectGps(new Error(GPS_TIMEOUT));
+    });
+
+    expect(mocks.setMapError).not.toHaveBeenCalled();
+    expect(result.current.draft.tentacleCenter).toEqual([53.35, -6.26]);
   });
 });

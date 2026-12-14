@@ -103,6 +103,7 @@ export function useRadarTool({
   const wizardStepRef = useRef("place");
   const submittingRef = useRef(false);
   const finishPlacementRef = useRef(finishPlacement);
+  const activeRef = useRef(active);
   const [oracleReceipt, setOracleReceipt] = useState<Extract<
     CastleSiegeOracleReceipt,
     { kind: "radar" }
@@ -112,6 +113,7 @@ export function useRadarTool({
     finishPlacementRef.current = finishPlacement;
   }, [finishPlacement]);
   useEffect(() => {
+    activeRef.current = active;
     if (!active) {
       setOracleReceipt(null);
     }
@@ -187,9 +189,10 @@ export function useRadarTool({
       if (submittingRef.current) {
         return;
       }
+      const abandoned = () => (shouldApply ? !shouldApply() : false) || !activeRef.current;
       try {
         const reading = await refreshGps();
-        if (shouldApply && !shouldApply()) {
+        if (abandoned()) {
           return;
         }
         const point: LatLngTuple = [reading.lat, reading.lng];
@@ -202,6 +205,9 @@ export function useRadarTool({
         setAwaitingPlacement(false);
         setMapError(null);
       } catch (error) {
+        if (abandoned()) {
+          return;
+        }
         setMapError(error instanceof Error ? error.message : "GPS location unavailable.");
       }
     },

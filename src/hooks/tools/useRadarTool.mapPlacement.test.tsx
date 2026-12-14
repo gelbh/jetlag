@@ -250,4 +250,159 @@ describe("useRadarTool map-first", () => {
     expect(screen.getByText("Outside the play area")).toBeInTheDocument();
     expect(screen.queryByText("Location timed out")).not.toBeInTheDocument();
   });
+
+  it("does not apply a manual GPS fix after the tool is no longer active", async () => {
+    let resolveGps: (reading: GeolocationReading) => void = () => {};
+    const refreshGps = vi.fn(
+      () =>
+        new Promise<GeolocationReading>((resolve) => {
+          resolveGps = resolve;
+        }),
+    );
+    const mocks = createToolHookMocks();
+    const { result, rerender } = renderHook(
+      ({ active }: { active: boolean }) =>
+        useRadarTool({
+          active,
+          annotations: mocks.annotations,
+          gameSize: "medium",
+          createAnnotation: mocks.createAnnotation,
+          distanceUnit: mocks.distanceUnit,
+          finishPlacement: mocks.finishPlacement,
+          setMapError: mocks.setMapError,
+          mapError: mocks.mapError,
+          gpsLoading: mocks.gpsLoading,
+          awaitingPlacement: false,
+          setAwaitingPlacement: mocks.setAwaitingPlacement,
+          refreshGps,
+          ensurePointInGameArea: mocks.ensurePointInGameArea,
+          armPlacement: vi.fn(),
+          awaitHiderAnswer: true,
+        }),
+      { initialProps: { active: true } },
+    );
+
+    act(() => {
+      result.current.panel.props.onUseGps();
+    });
+    await waitFor(() => {
+      expect(refreshGps).toHaveBeenCalledTimes(1);
+    });
+
+    rerender({ active: false });
+    mocks.setMapError.mockClear();
+    mocks.ensurePointInGameArea.mockClear();
+
+    await act(async () => {
+      resolveGps({ lat: 53.4, lng: -6.3, accuracy: 5, heading: null });
+    });
+
+    expect(mocks.ensurePointInGameArea).not.toHaveBeenCalled();
+    expect(mocks.setMapError).not.toHaveBeenCalled();
+    expect(result.current.draft.radarCenter).toBeNull();
+  });
+
+  it("does not set mapError when GPS fails after the tool is no longer active", async () => {
+    let rejectGps: (error: Error) => void = () => {};
+    const refreshGps = vi.fn(
+      () =>
+        new Promise<GeolocationReading>((_resolve, reject) => {
+          rejectGps = reject;
+        }),
+    );
+    const mocks = createToolHookMocks();
+    const { result, rerender } = renderHook(
+      ({ active }: { active: boolean }) =>
+        useRadarTool({
+          active,
+          annotations: mocks.annotations,
+          gameSize: "medium",
+          createAnnotation: mocks.createAnnotation,
+          distanceUnit: mocks.distanceUnit,
+          finishPlacement: mocks.finishPlacement,
+          setMapError: mocks.setMapError,
+          mapError: mocks.mapError,
+          gpsLoading: mocks.gpsLoading,
+          awaitingPlacement: false,
+          setAwaitingPlacement: mocks.setAwaitingPlacement,
+          refreshGps,
+          ensurePointInGameArea: mocks.ensurePointInGameArea,
+          armPlacement: vi.fn(),
+          awaitHiderAnswer: true,
+        }),
+      { initialProps: { active: true } },
+    );
+
+    act(() => {
+      result.current.panel.props.onUseGps();
+    });
+    await waitFor(() => {
+      expect(refreshGps).toHaveBeenCalledTimes(1);
+    });
+
+    rerender({ active: false });
+    mocks.setMapError.mockClear();
+
+    await act(async () => {
+      rejectGps(new Error("Timed out while waiting for your location."));
+    });
+
+    expect(mocks.setMapError).not.toHaveBeenCalled();
+    expect(mocks.ensurePointInGameArea).not.toHaveBeenCalled();
+  });
+
+  it("does not set mapError when a superseded GPS fix fails", async () => {
+    vi.mocked(queryGeolocationPermission).mockResolvedValueOnce("granted");
+    let rejectGps: (error: Error) => void = () => {};
+    const refreshGps = vi.fn(
+      () =>
+        new Promise<GeolocationReading>((_resolve, reject) => {
+          rejectGps = reject;
+        }),
+    );
+    const mocks = createToolHookMocks();
+    const { result } = renderHook(() =>
+      useRadarTool({
+        active: true,
+        annotations: mocks.annotations,
+        gameSize: "medium",
+        createAnnotation: mocks.createAnnotation,
+        distanceUnit: mocks.distanceUnit,
+        finishPlacement: mocks.finishPlacement,
+        setMapError: mocks.setMapError,
+        mapError: mocks.mapError,
+        gpsLoading: mocks.gpsLoading,
+        awaitingPlacement: false,
+        setAwaitingPlacement: mocks.setAwaitingPlacement,
+        refreshGps,
+        ensurePointInGameArea: mocks.ensurePointInGameArea,
+        armPlacement: vi.fn(),
+        awaitHiderAnswer: true,
+      }),
+    );
+
+    act(() => {
+      (
+        result.current.panel as {
+          props: { onPresetSelect: (meters: number) => void };
+        }
+      ).props.onPresetSelect(milesToMeters(1));
+    });
+    await waitFor(() => {
+      expect(refreshGps).toHaveBeenCalledTimes(1);
+    });
+
+    act(() => {
+      result.current.handleMapClick([53.35, -6.26]);
+    });
+    mocks.setMapError.mockClear();
+
+    await act(async () => {
+      rejectGps(new Error("Timed out while waiting for your location."));
+    });
+
+    expect(mocks.setMapError).not.toHaveBeenCalled();
+    expect(mocks.ensurePointInGameArea).not.toHaveBeenCalled();
+    expect(result.current.draft.radarCenter).toEqual([53.35, -6.26]);
+  });
 });

@@ -307,6 +307,24 @@ describe("MatchingHudBody", () => {
     expect(screen.queryByRole("alert")).toBeNull();
   });
 
+  it("shows the outside notice and an existing inline error together", () => {
+    renderMatching(
+      <MatchingHudBody
+        {...baseProps}
+        categoryChosen
+        categoryId="commercial_airport"
+        hasSeekerPoint
+        anchorOutsidePlayArea
+        error="Timed out while waiting for your location."
+      />,
+    );
+
+    const notice = screen.getByText("Anchor outside play area");
+    expect(notice).toHaveAttribute("role", "status");
+    expect(screen.getByTestId("ask-inline-error")).toBeInTheDocument();
+    expect(screen.getByRole("alert")).toHaveTextContent("Location timed out");
+  });
+
   it("hides the outside notice when the anchor is inside the play area", () => {
     renderMatching(
       <MatchingHudBody
