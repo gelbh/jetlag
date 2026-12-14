@@ -543,3 +543,83 @@ test("launchCursorHotfixForIncident caps Cursor upstream detail at 500 character
   assert.doesNotMatch(meta.text, / end$/);
   assert.ok(meta.text.length <= "Coding agent launch failed (CURSOR_HOTFIX_FAILED): ".length + 500);
 });
+
+test("createCursorCloudAgent sends the resolved override model id", async () => {
+  const calls = [];
+  await createCursorCloudAgent(
+    {
+      apiKey: "test-key",
+      promptText: "Fix the bug",
+      repositoryUrl: "https://github.com/gelbh/jetlag",
+      modelId: "grok-something",
+    },
+    {
+      fetch: async (url, init) => {
+        calls.push({ url, init });
+        return {
+          ok: true,
+          status: 200,
+          text: async () =>
+            JSON.stringify({
+              agent: {
+                id: "bc-agent-override",
+                url: "https://cursor.com/agents/bc-agent-override",
+              },
+              run: { id: "run-override" },
+            }),
+        };
+      },
+    },
+  );
+
+  const body = JSON.parse(calls[0].init.body);
+  assert.equal(body.model.id, "grok-something");
+  assert.ok(body.model.params.some((param) => param.id === "fast" && param.value === "true"));
+});
+
+test("createCursorCloudAgent blank modelId stays composer-2.5 with fast", async () => {
+  const calls = [];
+  await createCursorCloudAgent(
+    {
+      apiKey: "test-key",
+      promptText: "Fix the bug",
+      repositoryUrl: "https://github.com/gelbh/jetlag",
+      modelId: "  ",
+    },
+    {
+      fetch: async (url, init) => {
+        calls.push({ url, init });
+        return {
+          ok: true,
+          status: 200,
+          text: async () =>
+            JSON.stringify({
+              agent: { id: "bc-agent-blank", url: "https://cursor.com/agents/bc-agent-blank" },
+              run: { id: "run-blank" },
+            }),
+        };
+      },
+    },
+  );
+
+  const body = JSON.parse(calls[0].init.body);
+  assert.deepEqual(body.model, {
+    id: "composer-2.5",
+    params: [{ id: "fast", value: "true" }],
+  });
+});
+
+test("launchCursorHotfixForIncident persists canned lastError on HTTP failure", async () => {
+  const raw = "fail Authorization: Bearer secret-token trailing";
+  const { incident, meta } = await launchWithUpstreamBody(raw, { status: 500, ok: false });
+
+  assert.equal(incident.agent.status, "failed");
+  assert.equal(incident.agent.upstreamDetail, null);
+  assert.deepEqual(incident.agent.lastError, {
+    code: CURSOR_HOTFIX_FAILED,
+    message: `Coding agent launch failed (${CURSOR_HOTFIX_FAILED}).`,
+  });
+  assert.doesNotMatch(incident.agent.lastError.message, /secret-token|Bearer/);
+  assert.match(meta.text, /Bearer \[redacted\]/);
+  assert.doesNotMatch(meta.text, /secret-token/);
+});

@@ -95,4 +95,23 @@ describe("deserializeIncidentFromFirestore coding agent", () => {
 
     expect(record?.agent?.upstreamDetail).toBe("400: invalid_model");
   });
+
+  it("keeps lastError on a failed agent", () => {
+    const record = deserializeIncidentFromFirestore(
+      "inc-1",
+      {
+        ...base,
+        agent: {
+          status: "failed",
+          lastError: { code: "CURSOR_HOTFIX_FAILED", message: "400: model not in catalog" },
+        },
+      },
+      { includeCodingAgent: true },
+    );
+
+    expect(record?.agent?.lastError).toEqual({
+      code: "CURSOR_HOTFIX_FAILED",
+      message: "400: model not in catalog",
+    });
+  });
 });

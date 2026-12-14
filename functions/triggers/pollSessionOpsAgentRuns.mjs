@@ -2,6 +2,7 @@ import { getFirestore } from "firebase-admin/firestore";
 import { onSchedule } from "firebase-functions/v2/scheduler";
 import {
   cursorApiKey,
+  cursorCloudAgentModelId,
   cursorHotfixRepoUrl,
   cursorHotfixStartingRef,
   posthogProjectApiKey,
@@ -21,6 +22,7 @@ export const pollSessionOpsAgentRuns = onSchedule(
       apiKey: cursorApiKey.value(),
       repositoryUrl: cursorHotfixRepoUrl.value(),
       startingRef: cursorHotfixStartingRef.value(),
+      modelId: cursorCloudAgentModelId.value(),
     };
     await pollSessionOpsAndFixCaseCode(db, deps);
   }),

@@ -290,6 +290,75 @@ test("append failure after code_running write does not block the launched worker
   assert.equal(writes[0].fixCase.codeAgentId, "bc-code");
 });
 
+test("persists agent.lastError when Cursor HTTP launch fails", async () => {
+  const writes = [];
+  const error = new Error("CURSOR_HOTFIX_FAILED");
+  error.upstreamDetail = "400: model not in catalog";
+  const result = await maybeEnqueueFixCaseCode(
+    {},
+    "inc-1",
+    {
+      triage: { outcome: "agent", reason: "clear_bug" },
+      fixCase: { phase: "live_done", pendingDurable: true },
+    },
+    {
+      now: () => new Date("2026-12-12T21:00:00Z"),
+      dedupe: async () => ({ action: "launch", reason: "none" }),
+      launchCode: async () => {
+        throw error;
+      },
+      writeIncident: async (patch) => {
+        writes.push(patch);
+      },
+      appendSupportMessage: async () => ({ messageId: "m-http" }),
+    },
+  );
+  assert.equal(result.enqueued, false);
+  assert.equal(result.phase, "blocked");
+  const failed = writes.find((patch) => patch.agent?.status === "failed");
+  assert.equal(failed.agent.status, "failed");
+  assert.deepEqual(failed.agent.lastError, {
+    code: "CURSOR_HOTFIX_FAILED",
+    message: "Coding agent launch failed (CURSOR_HOTFIX_FAILED).",
+  });
+  assert.equal(failed.agent.upstreamDetail, null);
+  assert.equal(failed.agent.cursorAgentId, null);
+  assert.equal(failed.agent.cursorAgentUrl, null);
+  assert.equal(failed.agent.cursorRunId, null);
+  assert.equal(failed.agent.source, "fix_case");
+});
+
+test("maps arbitrary launch throw text to canned CURSOR_HOTFIX_FAILED lastError", async () => {
+  const writes = [];
+  const result = await maybeEnqueueFixCaseCode(
+    {},
+    "inc-1",
+    {
+      triage: { outcome: "agent", reason: "clear_bug" },
+      fixCase: { phase: "live_done", pendingDurable: true },
+    },
+    {
+      now: () => new Date("2026-12-12T21:00:00Z"),
+      dedupe: async () => ({ action: "launch", reason: "none" }),
+      launchCode: async () => {
+        throw new TypeError("prompt build blew up with secret-token");
+      },
+      writeIncident: async (patch) => {
+        writes.push(patch);
+      },
+      appendSupportMessage: async () => ({ messageId: "m-type" }),
+    },
+  );
+  assert.equal(result.enqueued, false);
+  const failed = writes.find((patch) => patch.agent?.status === "failed");
+  assert.equal(failed.agent.error, "CURSOR_HOTFIX_FAILED");
+  assert.deepEqual(failed.agent.lastError, {
+    code: "CURSOR_HOTFIX_FAILED",
+    message: "Coding agent launch failed (CURSOR_HOTFIX_FAILED).",
+  });
+  assert.doesNotMatch(JSON.stringify(failed.agent), /secret-token|prompt build/);
+});
+
 test("blocks when launch returns no runId", async () => {
   const writes = [];
   let launches = 0;

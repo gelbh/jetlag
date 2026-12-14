@@ -614,6 +614,7 @@ async function recordLiveFinishedFixCase(db, incidentId, incident, fresh, deps) 
     apiKey: deps.apiKey,
     repositoryUrl: deps.repositoryUrl,
     startingRef: deps.startingRef,
+    modelId: deps.modelId,
     fetch: deps.fetch,
     githubToken: deps.githubToken,
     appendSupportMessage: appendMessage,

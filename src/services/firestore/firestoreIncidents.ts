@@ -233,6 +233,19 @@ function isCodingAgentStatus(value: string): value is IncidentCodingAgentStatus 
   return value === "launched" || value === "failed" || value === "misconfigured";
 }
 
+function parseCodingAgentLastError(value: unknown): { code: string; message: string } | undefined {
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    return undefined;
+  }
+  const raw = value as Record<string, unknown>;
+  const code = typeof raw.code === "string" ? raw.code : "";
+  const message = typeof raw.message === "string" ? raw.message : "";
+  if (!code && !message) {
+    return undefined;
+  }
+  return { code, message };
+}
+
 function parseCodingAgent(value: unknown): IncidentCodingAgentState | undefined {
   if (!value || typeof value !== "object" || Array.isArray(value)) {
     return undefined;
@@ -256,6 +269,10 @@ function parseCodingAgent(value: unknown): IncidentCodingAgentState | undefined 
   }
   if ("upstreamDetail" in raw) {
     agent.upstreamDetail = asNullableString(raw.upstreamDetail);
+  }
+  const lastError = parseCodingAgentLastError(raw.lastError);
+  if (lastError) {
+    agent.lastError = lastError;
   }
   if (typeof raw.forced === "boolean") {
     agent.forced = raw.forced;
@@ -414,6 +431,7 @@ export function subscribeIncident(
   incidentId: string,
   onChange: (incident: IncidentRecord | null) => void,
   onError: (error: Error) => void,
+  options: { includeCodingAgent?: boolean } = {},
 ): Unsubscribe {
   return onSnapshot(
     incidentDoc(incidentId),
@@ -423,7 +441,9 @@ export function subscribeIncident(
         return;
       }
       onChange(
-        deserializeIncidentFromFirestore(snapshot.id, snapshot.data() as Record<string, unknown>),
+        deserializeIncidentFromFirestore(snapshot.id, snapshot.data() as Record<string, unknown>, {
+          includeCodingAgent: options.includeCodingAgent === true,
+        }),
       );
     },
     (error) => onError(error),

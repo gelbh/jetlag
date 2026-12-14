@@ -752,6 +752,7 @@ describe("AdminOpsDesk", () => {
         "inc-outside1",
         expect.any(Function),
         expect.any(Function),
+        { includeCodingAgent: true },
       );
       const actions = screen.getByRole("complementary", { name: "Incident actions" });
       expect(await within(actions).findByRole("button", { name: "Resolve" })).toBeInTheDocument();
