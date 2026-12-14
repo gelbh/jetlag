@@ -7,6 +7,21 @@ import {
   relayPendingSupportEffects,
   supportNoticeId,
 } from "./fixCasePendingEffects.mjs";
+import {
+  ensureFixCasePollBudget,
+  FIX_CASE_CODE_FAMILY_KEYS,
+  FIX_CASE_POLL_MAX_MS,
+  FIX_CASE_POLL_PAGE_SIZE,
+  pageIncidentQuery,
+  pollClock,
+  queryIncidentPage,
+} from "./fixCasePollBudget.mjs";
+import {
+  applyPageCursor,
+  readFixCasePollCursors,
+  warnPollTruncation,
+  writeFixCasePollCursors,
+} from "./fixCasePollCursors.mjs";
 import { getSessionOpsRun } from "./sessionOpsCursorAgent.mjs";
 import { isSessionOpsRunTerminal, pollSessionOpsRuns } from "./sessionOpsRunPoller.mjs";
 import { appendSupportThreadMessage } from "./sessionOpsThread.mjs";
@@ -591,26 +606,69 @@ export async function finalizeFixCaseCodeRunIfReady(db, incidentId, incident, de
   });
 }
 
+async function listEqualityPage(db, field) {
+  const page = await pageIncidentQuery({
+    pageSize: FIX_CASE_POLL_PAGE_SIZE,
+    maxPages: 1,
+    maxMs: FIX_CASE_POLL_MAX_MS,
+    now: () => Date.now(),
+    budget: {
+      maxItems: FIX_CASE_POLL_PAGE_SIZE,
+      itemsUsed: 0,
+      startedAt: Date.now(),
+      maxMs: FIX_CASE_POLL_MAX_MS,
+    },
+    runQueryPage: (cursor, pageSize) =>
+      queryIncidentPage(db, {
+        whereField: field,
+        whereOp: "==",
+        whereValue: true,
+        orderField: "fixCase.updatedAt",
+        cursor,
+        pageSize,
+      }),
+  });
+  return page.rows.map((row) => ({ id: row.id, data: row.data }));
+}
+
 async function listDefaultCodePollIncidents(db) {
-  const phases = ["code_running", ...CODE_FOLLOWUP_PHASES, "code_pr_open"];
   const seen = new Set();
   const rows = [];
-  for (const phase of phases) {
-    const snap = await db
-      .collection("incidents")
-      .where("fixCase.phase", "==", phase)
-      .limit(50)
-      .get();
-    for (const doc of snap.docs) {
-      if (seen.has(doc.id)) {
+  for (const key of FIX_CASE_CODE_FAMILY_KEYS) {
+    if (!key.startsWith("codePhase:")) {
+      continue;
+    }
+    const phase = key.slice("codePhase:".length);
+    const page = await pageIncidentQuery({
+      pageSize: FIX_CASE_POLL_PAGE_SIZE,
+      maxPages: 1,
+      maxMs: FIX_CASE_POLL_MAX_MS,
+      now: () => Date.now(),
+      budget: {
+        maxItems: FIX_CASE_POLL_PAGE_SIZE,
+        itemsUsed: 0,
+        startedAt: Date.now(),
+        maxMs: FIX_CASE_POLL_MAX_MS,
+      },
+      runQueryPage: (cursor, pageSize) =>
+        queryIncidentPage(db, {
+          whereField: "fixCase.phase",
+          whereOp: "==",
+          whereValue: phase,
+          orderField: "fixCase.updatedAt",
+          cursor,
+          pageSize,
+        }),
+    });
+    for (const row of page.rows) {
+      if (seen.has(row.id)) {
         continue;
       }
-      const data = doc.data() ?? {};
-      if (!includeInCodePoll(data) && !includeInStoredPrRecheck(data)) {
+      if (!includeInCodePoll(row.data) && !includeInStoredPrRecheck(row.data)) {
         continue;
       }
-      seen.add(doc.id);
-      rows.push({ id: doc.id, data });
+      seen.add(row.id);
+      rows.push({ id: row.id, data: row.data });
     }
   }
   return rows;
@@ -620,46 +678,14 @@ export async function listPendingEffectIncidents(db) {
   if (typeof db?.collection !== "function") {
     return [];
   }
-  const collection = db.collection("incidents");
-  if (!collection || typeof collection.where !== "function") {
-    return [];
-  }
-  let query = collection.where("fixCase.hasPendingEffects", "==", true);
-  if (query && typeof query.limit === "function") {
-    query = query.limit(50);
-  }
-  if (!query || typeof query.get !== "function") {
-    return [];
-  }
-  const snap = await query.get();
-  const docs = Array.isArray(snap?.docs) ? snap.docs : [];
-  return docs.map((doc) => ({
-    id: doc.id,
-    data: typeof doc.data === "function" ? (doc.data() ?? {}) : {},
-  }));
+  return listEqualityPage(db, "fixCase.hasPendingEffects");
 }
 
 export async function listOrphanReconcileIncidents(db) {
   if (typeof db?.collection !== "function") {
     return [];
   }
-  const collection = db.collection("incidents");
-  if (!collection || typeof collection.where !== "function") {
-    return [];
-  }
-  let query = collection.where("fixCase.needsOrphanReconcile", "==", true);
-  if (query && typeof query.limit === "function") {
-    query = query.limit(50);
-  }
-  if (!query || typeof query.get !== "function") {
-    return [];
-  }
-  const snap = await query.get();
-  const docs = Array.isArray(snap?.docs) ? snap.docs : [];
-  return docs.map((doc) => ({
-    id: doc.id,
-    data: typeof doc.data === "function" ? (doc.data() ?? {}) : {},
-  }));
+  return listEqualityPage(db, "fixCase.needsOrphanReconcile");
 }
 
 function runLookupIsMissing(snapshot) {
@@ -805,7 +831,147 @@ async function relayListedPendingEffects(db, deps) {
   return results;
 }
 
-export async function pollSessionOpsAndFixCaseCode(db, deps = {}) {
+function usesLegacyPollLists(deps) {
+  return (
+    typeof deps.listActiveIncidents === "function" ||
+    typeof deps.listPendingEnqueueIncidents === "function" ||
+    typeof deps.listCodeRunningIncidents === "function" ||
+    typeof deps.listOrphanReconcileIncidents === "function" ||
+    typeof deps.listPendingEffectIncidents === "function"
+  );
+}
+
+function fetchFamilyPage(db, key, cursor, pageSize) {
+  if (key === "orphan") {
+    return queryIncidentPage(db, {
+      whereField: "fixCase.needsOrphanReconcile",
+      whereOp: "==",
+      whereValue: true,
+      orderField: "fixCase.updatedAt",
+      cursor,
+      pageSize,
+    });
+  }
+  if (key === "effects") {
+    return queryIncidentPage(db, {
+      whereField: "fixCase.hasPendingEffects",
+      whereOp: "==",
+      whereValue: true,
+      orderField: "fixCase.updatedAt",
+      cursor,
+      pageSize,
+    });
+  }
+  const phase = key.startsWith("codePhase:") ? key.slice("codePhase:".length) : "";
+  return queryIncidentPage(db, {
+    whereField: "fixCase.phase",
+    whereOp: "==",
+    whereValue: phase,
+    orderField: "fixCase.updatedAt",
+    cursor,
+    pageSize,
+  });
+}
+
+async function handleFamilyRow(db, key, entry, deps) {
+  if (key === "orphan") {
+    return reconcileOrphanFixCaseCode(db, entry.id, entry.data, deps);
+  }
+  if (key === "effects") {
+    return relayPendingSupportEffects(db, entry.id, entry.data, deps);
+  }
+  if (!includeInCodePoll(entry.data) && !includeInStoredPrRecheck(entry.data)) {
+    return null;
+  }
+  if (includeInStoredPrRecheck(entry.data)) {
+    return recheckOpenFixCasePull(db, entry.id, entry.data, deps);
+  }
+  return finalizeFixCaseCodeRunIfReady(db, entry.id, entry.data, deps);
+}
+
+async function pollBudgetedCodeFamily(db, deps, { includeEffects }) {
+  const budget = ensureFixCasePollBudget(deps);
+  const cursors = deps.pollCursors ?? (await readFixCasePollCursors(db));
+  const ownsCursors = deps.pollCursors == null;
+  const keys = FIX_CASE_CODE_FAMILY_KEYS.filter((key) => includeEffects || key !== "effects");
+  const rotate = Number.isInteger(cursors.codeFamilyRotate) ? cursors.codeFamilyRotate : 0;
+  const start = ((rotate % keys.length) + keys.length) % keys.length;
+  const ordered = keys.slice(start).concat(keys.slice(0, start));
+  const quantum = Math.max(1, Math.floor(Math.max(budget.code.maxItems, 1) / keys.length));
+  const exhausted = new Set();
+  const seen = new Set();
+  const results = [];
+  const now = pollClock(deps);
+
+  while (budget.code.itemsUsed < budget.code.maxItems && exhausted.size < ordered.length) {
+    let progress = false;
+    for (const key of ordered) {
+      if (budget.code.itemsUsed >= budget.code.maxItems) {
+        break;
+      }
+      if (exhausted.has(key)) {
+        continue;
+      }
+      const cap = Math.min(quantum, budget.code.maxItems - budget.code.itemsUsed);
+      const slice = {
+        maxItems: budget.code.itemsUsed + cap,
+        itemsUsed: budget.code.itemsUsed,
+        startedAt: budget.code.startedAt,
+        maxMs: budget.code.maxMs,
+      };
+      const page = await pageIncidentQuery({
+        pageSize: FIX_CASE_POLL_PAGE_SIZE,
+        maxMs: budget.code.maxMs,
+        now,
+        budget: slice,
+        cursor: cursors[key] ?? null,
+        runQueryPage: (cursor, pageSize) => fetchFamilyPage(db, key, cursor, pageSize),
+      });
+      budget.code.itemsUsed = slice.itemsUsed;
+      if (page.rows.length === 0) {
+        exhausted.add(key);
+        cursors[key] = null;
+        continue;
+      }
+      progress = true;
+      if (applyPageCursor(cursors, key, page)) {
+        warnPollTruncation(key, page.nextCursor);
+      } else {
+        exhausted.add(key);
+      }
+      for (const row of page.rows) {
+        if (seen.has(row.id)) {
+          continue;
+        }
+        seen.add(row.id);
+        try {
+          const result = await handleFamilyRow(db, key, row, deps);
+          if (result) {
+            results.push({ incidentId: row.id, ...result });
+          }
+        } catch (error) {
+          results.push({
+            incidentId: row.id,
+            handled: false,
+            reason: "error",
+            error: error instanceof Error ? error.message : String(error),
+          });
+        }
+      }
+    }
+    if (!progress) {
+      break;
+    }
+  }
+
+  cursors.codeFamilyRotate = (rotate + 1) % FIX_CASE_CODE_FAMILY_KEYS.length;
+  if (ownsCursors) {
+    await writeFixCasePollCursors(db, cursors);
+  }
+  return results;
+}
+
+async function pollSessionOpsAndFixCaseCodeLegacy(db, deps) {
   try {
     await pollSessionOpsRuns(db, deps);
   } catch (error) {
@@ -824,6 +990,30 @@ export async function pollSessionOpsAndFixCaseCode(db, deps = {}) {
   return [...codeResults, ...noticeResults];
 }
 
+export async function pollSessionOpsAndFixCaseCode(db, deps = {}) {
+  if (usesLegacyPollLists(deps)) {
+    return pollSessionOpsAndFixCaseCodeLegacy(db, deps);
+  }
+  const pollBudget = ensureFixCasePollBudget(deps);
+  const pollCursors = await readFixCasePollCursors(db);
+  const shared = { ...deps, pollBudget, pollCursors };
+  try {
+    await pollSessionOpsRuns(db, shared);
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : String(error);
+    console.warn("[pollSessionOpsAgentRuns] live poll failed:", detail);
+  }
+  let codeResults = [];
+  try {
+    codeResults = await pollBudgetedCodeFamily(db, shared, { includeEffects: true });
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : String(error);
+    console.warn("[fixCaseCodePoller] code poll failed:", detail);
+  }
+  await writeFixCasePollCursors(db, pollCursors);
+  return codeResults;
+}
+
 /**
  * @param {object} db
  * @param {{
@@ -838,6 +1028,16 @@ export async function pollSessionOpsAndFixCaseCode(db, deps = {}) {
  * }} [deps]
  */
 export async function pollFixCaseCodeRuns(db, deps = {}) {
+  if (
+    typeof deps.listCodeRunningIncidents !== "function" &&
+    typeof deps.listOrphanReconcileIncidents !== "function"
+  ) {
+    return pollBudgetedCodeFamily(db, deps, { includeEffects: false });
+  }
+  return pollListedCodeRuns(db, deps);
+}
+
+async function pollListedCodeRuns(db, deps = {}) {
   const listCodeRunningIncidents =
     deps.listCodeRunningIncidents ?? (() => listDefaultCodePollIncidents(db));
 
