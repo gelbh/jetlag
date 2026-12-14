@@ -2,6 +2,7 @@ import { Button } from "@mantine/core";
 import { CaretLeftIcon, CrosshairIcon } from "@phosphor-icons/react";
 import { type CSSProperties, type ReactNode, useEffect } from "react";
 import { OVERLAY_SAFE_PAD_X } from "@/components/map/chrome/OverlayHost";
+import { AnchorOutsidePlayAreaNotice } from "@/components/tools/shared/readout/AnchorOutsidePlayAreaNotice";
 import { askInlineErrorCopy } from "@/components/tools/shared/readout/AskInlineError";
 import { compactFilledStyles, mapChromeSurfaceStyles } from "@/components/ui/entry/entryChrome";
 import { GlobalLoadProgressList } from "@/components/ui/feedback/GlobalLoadProgressList";
@@ -30,6 +31,7 @@ export type AskMapPlacementChromeProps = {
   showSnapLocation?: boolean;
   isSubmitting?: boolean;
   error?: string | null;
+  anchorOutsidePlayArea?: boolean;
   statusTitle: string;
   statusBody: string;
   /** While running, replaces the status body with a progress bar, stage and ETA. */
@@ -174,6 +176,7 @@ export function AskMapPlacementChrome({
   showSnapLocation = false,
   isSubmitting = false,
   error = null,
+  anchorOutsidePlayArea = false,
   statusTitle,
   statusBody,
   statusTask = null,
@@ -316,6 +319,7 @@ export function AskMapPlacementChrome({
             </p>
           </div>
         </div>
+        {anchorOutsidePlayArea ? <AnchorOutsidePlayAreaNotice /> : null}
         <GlobalLoadProgressList />
         {showAnswer && answerErrorCopy ? (
           <HaltErrorAlert

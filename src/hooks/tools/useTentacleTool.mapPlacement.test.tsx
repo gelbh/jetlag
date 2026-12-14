@@ -1,7 +1,9 @@
-import { act, renderHook, waitFor } from "@testing-library/react";
-import { isValidElement } from "react";
+import { MantineProvider } from "@mantine/core";
+import { act, render, renderHook, screen, waitFor } from "@testing-library/react";
+import { isValidElement, type ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import * as previewBasemapPoisModule from "@/services/geo/maplibre/previewBasemapPois";
+import { jetlagTheme } from "@/theme/theme";
 import { useMapStore } from "../../state/mapStore";
 import { DUBLIN_CITY_GAME_AREA } from "../../test/fixtures/dublinGameArea";
 import { createToolHookMocks } from "../../test/helpers/toolHookMocks";
@@ -41,6 +43,10 @@ function placementChromeError(overlay: unknown): string | null {
     return null;
   }
   return (overlay.props as { error?: string | null }).error ?? null;
+}
+
+function renderPlacementOverlay(overlay: ReactNode) {
+  return render(<MantineProvider theme={jetlagTheme}>{overlay}</MantineProvider>);
 }
 
 describe("useTentacleTool map-first", () => {
@@ -249,5 +255,104 @@ describe("useTentacleTool map-first", () => {
     });
 
     expect(placementChromeError(result.current.hud.mapOverlay)).toBe(OUTSIDE_PLAY_AREA);
+  });
+
+  it("shows a soft notice when the placed anchor is outside the play area", async () => {
+    vi.spyOn(previewBasemapPoisModule, "previewBasemapPois").mockReturnValue([]);
+    const mocks = createToolHookMocks();
+    const { result } = renderHook(() =>
+      useTentacleTool({
+        active: true,
+        annotations: mocks.annotations,
+        gameArea: DUBLIN_CITY_GAME_AREA,
+        sessionRules: { gameSize: "medium" },
+        createAnnotation: mocks.createAnnotation,
+        distanceUnit: mocks.distanceUnit,
+        finishPlacement: mocks.finishPlacement,
+        setMapError: mocks.setMapError,
+        mapError: mocks.mapError,
+        gpsLoading: mocks.gpsLoading,
+        awaitingPlacement: false,
+        setAwaitingPlacement: mocks.setAwaitingPlacement,
+        refreshGps: mocks.refreshGps,
+        ensurePointInGameArea: mocks.ensurePointInGameArea,
+        armPlacement: vi.fn(),
+        awaitHiderAnswer: true,
+      }),
+    );
+
+    act(() => {
+      (
+        result.current.panel as {
+          props: { model: { onCategoryChange: (id: string) => void } };
+        }
+      ).props.model.onCategoryChange("train_station");
+    });
+    await waitFor(() => {
+      expect(result.current.hud.suppressSheet).toBe(true);
+    });
+
+    act(() => {
+      expect(result.current.handleMapClick([53.5, -6.26])).toBe(true);
+    });
+    await waitFor(() => {
+      expect(result.current.draft.tentacleCenter).toEqual([53.5, -6.26]);
+    });
+
+    renderPlacementOverlay(result.current.hud.mapOverlay);
+
+    const notice = screen.getByText("Anchor outside play area");
+    expect(notice).toHaveAttribute("role", "status");
+    expect(placementChromeError(result.current.hud.mapOverlay)).toBeNull();
+    expect(screen.queryByTestId("ask-inline-error")).toBeNull();
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("hides the soft notice when the placed anchor is inside the play area", async () => {
+    vi.spyOn(previewBasemapPoisModule, "previewBasemapPois").mockReturnValue([]);
+    const mocks = createToolHookMocks();
+    const { result } = renderHook(() =>
+      useTentacleTool({
+        active: true,
+        annotations: mocks.annotations,
+        gameArea: DUBLIN_CITY_GAME_AREA,
+        sessionRules: { gameSize: "medium" },
+        createAnnotation: mocks.createAnnotation,
+        distanceUnit: mocks.distanceUnit,
+        finishPlacement: mocks.finishPlacement,
+        setMapError: mocks.setMapError,
+        mapError: mocks.mapError,
+        gpsLoading: mocks.gpsLoading,
+        awaitingPlacement: false,
+        setAwaitingPlacement: mocks.setAwaitingPlacement,
+        refreshGps: mocks.refreshGps,
+        ensurePointInGameArea: mocks.ensurePointInGameArea,
+        armPlacement: vi.fn(),
+        awaitHiderAnswer: true,
+      }),
+    );
+
+    act(() => {
+      (
+        result.current.panel as {
+          props: { model: { onCategoryChange: (id: string) => void } };
+        }
+      ).props.model.onCategoryChange("train_station");
+    });
+    await waitFor(() => {
+      expect(result.current.hud.suppressSheet).toBe(true);
+    });
+
+    act(() => {
+      expect(result.current.handleMapClick([53.35, -6.26])).toBe(true);
+    });
+    await waitFor(() => {
+      expect(result.current.draft.tentacleCenter).toEqual([53.35, -6.26]);
+    });
+
+    renderPlacementOverlay(result.current.hud.mapOverlay);
+
+    expect(screen.queryByText("Anchor outside play area")).toBeNull();
+    expect(placementChromeError(result.current.hud.mapOverlay)).toBeNull();
   });
 });

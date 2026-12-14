@@ -17,7 +17,7 @@ import {
   type TentacleMapPlacementPhase,
 } from "../../components/tools/ask/tentacle/TentacleMapPlacementChrome";
 import { TentaclePanel } from "../../components/tools/TentaclePanel";
-import type { LatLngTuple } from "../../domain/geometry/gameArea/geometry";
+import { isPointInGameArea, type LatLngTuple } from "../../domain/geometry/gameArea/geometry";
 import {
   type AnnotationRecord,
   type GameArea,
@@ -687,6 +687,8 @@ export function useTentacleTool({
   });
 
   const mapPlacementActive = Boolean(mapFirstEligible);
+  const anchorOutsidePlayArea =
+    tentacleCenter !== null && !isPointInGameArea(tentacleCenter, gameArea);
   const placementError =
     mapError ?? tentacleError ?? (tentacleCenter === null ? gpsError : null) ?? null;
 
@@ -750,6 +752,7 @@ export function useTentacleTool({
           onUseGps={() => void handleUseGps()}
           gpsLoading={gpsLoading}
           error={placementError}
+          anchorOutsidePlayArea={anchorOutsidePlayArea}
           awaitHiderAnswer={effectiveAwaitHider}
           categoryId={tentacleCategoryId}
           distanceUnit={distanceUnit}

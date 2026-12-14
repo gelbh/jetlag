@@ -11,6 +11,7 @@ import { MeasuringTargetSection } from "@/components/tools/shared/measuring/Meas
 import { anchorResolveLoadingMessage } from "@/components/tools/shared/measuring/measuringPanelUtils";
 import { mapChromeSurfaceStyles } from "@/components/ui/entry/entryChrome";
 import type { AskHudReadiness } from "@/domain/ask/askHudModes";
+import { isPointInGameArea } from "../../domain/geometry/gameArea/geometry";
 import { isActive } from "../../domain/map/annotations";
 import {
   type MeasuringFromKind,
@@ -267,6 +268,8 @@ export function useMeasuringTool({
   });
 
   const mapPlacementActive = Boolean(mapFirstEligible);
+  const anchorOutsidePlayArea =
+    draft.measuringSeekerPoint !== null && !isPointInGameArea(draft.measuringSeekerPoint, gameArea);
   const placementError =
     mapError ??
     draft.measuringError ??
@@ -441,6 +444,7 @@ export function useMeasuringTool({
           onUseGps={() => void interactions.handleGps()}
           gpsLoading={gpsLoading}
           error={placementError}
+          anchorOutsidePlayArea={anchorOutsidePlayArea}
           awaitHiderAnswer={effectiveAwaitHider}
           answer={draft.measuringAnswer}
           onAnswerChange={(answer) => {

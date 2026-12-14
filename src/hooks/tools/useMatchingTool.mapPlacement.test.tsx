@@ -1,6 +1,6 @@
 import { MantineProvider } from "@mantine/core";
 import { act, render, renderHook, screen, waitFor } from "@testing-library/react";
-import { isValidElement } from "react";
+import { isValidElement, type ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import * as previewBasemapPoisModule from "@/services/geo/maplibre/previewBasemapPois";
 import { matchingEmptyPlayAreaMessage } from "@/services/geo/matching";
@@ -87,6 +87,10 @@ function placementChromeError(overlay: unknown): string | null {
     return null;
   }
   return (overlay.props as { error?: string | null }).error ?? null;
+}
+
+function renderPlacementOverlay(overlay: ReactNode) {
+  return render(<MantineProvider theme={jetlagTheme}>{overlay}</MantineProvider>);
 }
 
 describe("useMatchingTool preset", () => {
@@ -510,5 +514,84 @@ describe("useMatchingTool map-first answer", () => {
     });
 
     expect(placementChromeError(result.current.hud.mapOverlay)).toBe(OUTSIDE_PLAY_AREA);
+  });
+
+  it("shows a soft notice when the placed anchor is outside the play area", async () => {
+    const mocks = createToolHookMocks();
+    const { result } = renderHook(() =>
+      useMatchingTool({
+        active: true,
+        annotations: mocks.annotations,
+        gameArea: mocks.gameArea,
+        createAnnotation: mocks.createAnnotation,
+        distanceUnit: mocks.distanceUnit,
+        finishPlacement: mocks.finishPlacement,
+        gpsLoading: mocks.gpsLoading,
+        mapError: mocks.mapError,
+        refreshGps: mocks.refreshGps,
+        ensurePointInGameArea: mocks.ensurePointInGameArea,
+        awaitHiderAnswer: true,
+      }),
+    );
+
+    await act(async () => {
+      result.current.panel.props.model.onCategoryChange("commercial_airport");
+    });
+    await waitFor(() => {
+      expect(result.current.hud.suppressSheet).toBe(true);
+    });
+
+    act(() => {
+      expect(result.current.handleMapClick([53.5, -6.26])).toBe(true);
+    });
+    await waitFor(() => {
+      expect(result.current.draft.matchingSeekerPoint).toEqual([53.5, -6.26]);
+    });
+
+    renderPlacementOverlay(result.current.hud.mapOverlay);
+
+    const notice = screen.getByText("Anchor outside play area");
+    expect(notice).toHaveAttribute("role", "status");
+    expect(placementChromeError(result.current.hud.mapOverlay)).toBeNull();
+    expect(screen.queryByTestId("ask-inline-error")).toBeNull();
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("hides the soft notice when the placed anchor is inside the play area", async () => {
+    const mocks = createToolHookMocks();
+    const { result } = renderHook(() =>
+      useMatchingTool({
+        active: true,
+        annotations: mocks.annotations,
+        gameArea: mocks.gameArea,
+        createAnnotation: mocks.createAnnotation,
+        distanceUnit: mocks.distanceUnit,
+        finishPlacement: mocks.finishPlacement,
+        gpsLoading: mocks.gpsLoading,
+        mapError: mocks.mapError,
+        refreshGps: mocks.refreshGps,
+        ensurePointInGameArea: mocks.ensurePointInGameArea,
+        awaitHiderAnswer: true,
+      }),
+    );
+
+    await act(async () => {
+      result.current.panel.props.model.onCategoryChange("commercial_airport");
+    });
+    await waitFor(() => {
+      expect(result.current.hud.suppressSheet).toBe(true);
+    });
+
+    act(() => {
+      expect(result.current.handleMapClick([53.35, -6.26])).toBe(true);
+    });
+    await waitFor(() => {
+      expect(result.current.draft.matchingSeekerPoint).toEqual([53.35, -6.26]);
+    });
+
+    renderPlacementOverlay(result.current.hud.mapOverlay);
+
+    expect(screen.queryByText("Anchor outside play area")).toBeNull();
+    expect(placementChromeError(result.current.hud.mapOverlay)).toBeNull();
   });
 });
