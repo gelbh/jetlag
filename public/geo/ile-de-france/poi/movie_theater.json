@@ -1,5 +1,2358 @@
 {
   "category": "movie_theater",
-  "source": "none",
-  "places": []
+  "source": "wikidata",
+  "bbox": {
+    "south": 48.1101,
+    "west": 1.4363,
+    "north": 49.2515,
+    "east": 3.569
+  },
+  "places": [
+    {
+      "id": "Q42296758",
+      "name": "20 Siècle",
+      "lat": 48.866382,
+      "lng": 2.383901
+    },
+    {
+      "id": "Q42296603",
+      "name": "3 Parnassiens",
+      "lat": 48.841438,
+      "lng": 2.328321
+    },
+    {
+      "id": "Q42296749",
+      "name": "3 Secretan",
+      "lat": 48.882125,
+      "lng": 2.371527
+    },
+    {
+      "id": "Q42296703",
+      "name": "5 Caumartin",
+      "lat": 48.875519,
+      "lng": 2.327935
+    },
+    {
+      "id": "Q2822663",
+      "name": "Accattone",
+      "lat": 48.848149,
+      "lng": 2.341912
+    },
+    {
+      "id": "Q42295911",
+      "name": "Alésia Palace",
+      "lat": 48.830011,
+      "lng": 2.321415
+    },
+    {
+      "id": "Q42298819",
+      "name": "Alhambra Cinéma",
+      "lat": 48.873027,
+      "lng": 2.376154
+    },
+    {
+      "id": "Q42296704",
+      "name": "Amsterdam Clichy",
+      "lat": 48.883465,
+      "lng": 2.328319
+    },
+    {
+      "id": "Q88412961",
+      "name": "Ancien cinéma Le Rex",
+      "lat": 48.789512,
+      "lng": 2.4018
+    },
+    {
+      "id": "Q88210443",
+      "name": "Ancien cinéma, 69 avenue du Général-de-Gaulle",
+      "lat": 48.83836,
+      "lng": 2.41785
+    },
+    {
+      "id": "Q42296641",
+      "name": "Arcades",
+      "lat": 48.871489,
+      "lng": 2.342254
+    },
+    {
+      "id": "Q42295267",
+      "name": "Artel",
+      "lat": 48.738258,
+      "lng": 2.446868
+    },
+    {
+      "id": "Q42296705",
+      "name": "Artistic",
+      "lat": 48.883646,
+      "lng": 2.329235
+    },
+    {
+      "id": "Q42296560",
+      "name": "Artistic Voltaire",
+      "lat": 48.858652,
+      "lng": 2.370862
+    },
+    {
+      "id": "Q42296722",
+      "name": "Astros",
+      "lat": 48.889704,
+      "lng": 2.322062
+    },
+    {
+      "id": "Q42296604",
+      "name": "Atlantic",
+      "lat": 48.832765,
+      "lng": 2.328052
+    },
+    {
+      "id": "Q42296730",
+      "name": "Atlas Ciné X",
+      "lat": 48.882482,
+      "lng": 2.337661
+    },
+    {
+      "id": "Q97326176",
+      "name": "auditorium Boris Vian",
+      "lat": 48.890912,
+      "lng": 2.390822
+    },
+    {
+      "id": "Q61858420",
+      "name": "auditorium du conservatoire de Bourg-la-Reine",
+      "lat": 48.778994,
+      "lng": 2.317488
+    },
+    {
+      "id": "Q42296732",
+      "name": "Barbes Palace",
+      "lat": 48.88639,
+      "lng": 2.349559
+    },
+    {
+      "id": "Q42296580",
+      "name": "Barbizon",
+      "lat": 48.826152,
+      "lng": 2.359907
+    },
+    {
+      "id": "Q42296750",
+      "name": "Belleville Pathé",
+      "lat": 48.872808,
+      "lng": 2.379043
+    },
+    {
+      "id": "Q42296759",
+      "name": "Bellevue",
+      "lat": 48.871303,
+      "lng": 2.377863
+    },
+    {
+      "id": "Q42296546",
+      "name": "Bosphore",
+      "lat": 48.868631,
+      "lng": 2.357725
+    },
+    {
+      "id": "Q42296659",
+      "name": "Boul'Mich",
+      "lat": 48.849133,
+      "lng": 2.342168
+    },
+    {
+      "id": "Q42296625",
+      "name": "Cambronne",
+      "lat": 48.841193,
+      "lng": 2.303631
+    },
+    {
+      "id": "Q42296634",
+      "name": "Capri",
+      "lat": 48.870992,
+      "lng": 2.342702
+    },
+    {
+      "id": "Q42295269",
+      "name": "Casino",
+      "lat": 48.823601,
+      "lng": 2.542974
+    },
+    {
+      "id": "Q42295128",
+      "name": "Casino de la Maltoumee",
+      "lat": 48.853032,
+      "lng": 2.512853
+    },
+    {
+      "id": "Q42295169",
+      "name": "Casino du Parc",
+      "lat": 48.891744,
+      "lng": 2.407267
+    },
+    {
+      "id": "Q42295273",
+      "name": "Celtic",
+      "lat": 48.848958,
+      "lng": 2.455496
+    },
+    {
+      "id": "Q42295170",
+      "name": "Central",
+      "lat": 48.892122,
+      "lng": 2.409917
+    },
+    {
+      "id": "Q61858549",
+      "name": "Centre culturel Cinéma Yves-Montand",
+      "lat": 48.925687,
+      "lng": 2.545372
+    },
+    {
+      "id": "Q63870922",
+      "name": "Centre culturel de Melun",
+      "lat": 48.54209,
+      "lng": 2.65978
+    },
+    {
+      "id": "Q42296650",
+      "name": "Centre Culturel du Marais",
+      "lat": 48.858105,
+      "lng": 2.360361
+    },
+    {
+      "id": "Q61858481",
+      "name": "centre culturel Wladimir-d'Ormesson",
+      "lat": 48.78671,
+      "lng": 2.54459
+    },
+    {
+      "id": "Q63801354",
+      "name": "Centre Cyrano de Bergerac",
+      "lat": 48.971284,
+      "lng": 2.257133
+    },
+    {
+      "id": "Q42296548",
+      "name": "Chateau d'Eau",
+      "lat": 48.872324,
+      "lng": 2.355222
+    },
+    {
+      "id": "Q2823639",
+      "name": "Christine Cinéma Club",
+      "lat": 48.854662,
+      "lng": 2.339734
+    },
+    {
+      "id": "Q61859638",
+      "name": "Cin'Hoche",
+      "lat": 48.8693,
+      "lng": 2.417128
+    },
+    {
+      "id": "Q42295172",
+      "name": "Ciné 104",
+      "lat": 48.891964,
+      "lng": 2.408908
+    },
+    {
+      "id": "Q28878272",
+      "name": "Ciné 220",
+      "lat": 48.60875,
+      "lng": 2.30425
+    },
+    {
+      "id": "Q42296689",
+      "name": "Ciné Metro Art Saint-Lazare Pasquier",
+      "lat": 48.874744,
+      "lng": 2.323984
+    },
+    {
+      "id": "Q42296549",
+      "name": "Ciné Nord",
+      "lat": 48.880195,
+      "lng": 2.353334
+    },
+    {
+      "id": "Q42296583",
+      "name": "Ciné Orient",
+      "lat": 48.833412,
+      "lng": 2.365808
+    },
+    {
+      "id": "Q42295003",
+      "name": "Ciné-Club",
+      "lat": 48.932335,
+      "lng": 2.424736
+    },
+    {
+      "id": "Q42296606",
+      "name": "Ciné-Théâtre Chaplin Denfert",
+      "lat": 48.834013,
+      "lng": 2.331102
+    },
+    {
+      "id": "Q42296626",
+      "name": "Ciné-Théâtre Chaplin Saint-Lambert",
+      "lat": 48.842959,
+      "lng": 2.298723
+    },
+    {
+      "id": "Q42296642",
+      "name": "Cinéac Italiens",
+      "lat": 48.871519,
+      "lng": 2.338837
+    },
+    {
+      "id": "Q42296608",
+      "name": "Cinéac Montparnasse",
+      "lat": 48.840754,
+      "lng": 2.31947
+    },
+    {
+      "id": "Q42296706",
+      "name": "Cinéac Saint Lazare",
+      "lat": 48.875496,
+      "lng": 2.326671
+    },
+    {
+      "id": "Q31062886",
+      "name": "cinema Abel Gance",
+      "lat": 48.901249,
+      "lng": 2.271638
+    },
+    {
+      "id": "Q42296734",
+      "name": "Cinéma Agora",
+      "lat": 48.883629,
+      "lng": 2.334412
+    },
+    {
+      "id": "Q61858726",
+      "name": "Cinéma Atelier-Barbara",
+      "lat": 48.75362,
+      "lng": 2.48837
+    },
+    {
+      "id": "Q61858756",
+      "name": "cinéma c2l cin'hoche",
+      "lat": 48.93796,
+      "lng": 2.159291
+    },
+    {
+      "id": "Q88312072",
+      "name": "Cinéma Capitole",
+      "lat": 48.82034,
+      "lng": 2.42021
+    },
+    {
+      "id": "Q61858781",
+      "name": "cinéma Centre des Bords de Marne",
+      "lat": 48.84677,
+      "lng": 2.51013
+    },
+    {
+      "id": "Q2973171",
+      "name": "Cinéma des Cinéastes",
+      "lat": 48.8843,
+      "lng": 2.32684
+    },
+    {
+      "id": "Q61859023",
+      "name": "cinéma du Palais",
+      "lat": 48.78612,
+      "lng": 2.44422
+    },
+    {
+      "id": "Q2973174",
+      "name": "Cinéma du Panthéon",
+      "lat": 48.847511,
+      "lng": 2.342283
+    },
+    {
+      "id": "Q61859139",
+      "name": "cinéma Gaumont de Saint-Denis",
+      "lat": 48.925625,
+      "lng": 2.363076
+    },
+    {
+      "id": "Q3103249",
+      "name": "Cinéma Georges Méliès",
+      "lat": 48.8585,
+      "lng": 2.43576
+    },
+    {
+      "id": "Q61859149",
+      "name": "cinéma Gérard Philipe",
+      "lat": 48.774722,
+      "lng": 2.486597
+    },
+    {
+      "id": "Q61859207",
+      "name": "cinéma Jacques Tati",
+      "lat": 48.940953,
+      "lng": 2.570543
+    },
+    {
+      "id": "Q61859237",
+      "name": "cinéma Jean Vilar",
+      "lat": 48.80113,
+      "lng": 2.33081
+    },
+    {
+      "id": "Q61859275",
+      "name": "Cinéma L'Alcazar",
+      "lat": 48.906405,
+      "lng": 2.283984
+    },
+    {
+      "id": "Q61859328",
+      "name": "Cinéma l'Écran de Saint-Denis",
+      "lat": 48.936826,
+      "lng": 2.358766
+    },
+    {
+      "id": "Q109771868",
+      "name": "cinéma L'Étoile",
+      "lat": 48.9276,
+      "lng": 2.3878
+    },
+    {
+      "id": "Q88485552",
+      "name": "Cinéma La Gaité-Palace",
+      "lat": 48.816038,
+      "lng": 2.352099
+    },
+    {
+      "id": "Q61859501",
+      "name": "cinéma la Pléiade",
+      "lat": 48.79618,
+      "lng": 2.33571
+    },
+    {
+      "id": "Q61859531",
+      "name": "cinéma la Tournelle",
+      "lat": 48.77984,
+      "lng": 2.33929
+    },
+    {
+      "id": "Q61859546",
+      "name": "cinéma Landowski",
+      "lat": 48.83614,
+      "lng": 2.23973
+    },
+    {
+      "id": "Q42296633",
+      "name": "Cinéma Latin",
+      "lat": 48.849953,
+      "lng": 2.342187
+    },
+    {
+      "id": "Q61859568",
+      "name": "Cinéma Le Bijou",
+      "lat": 48.848744,
+      "lng": 2.553002
+    },
+    {
+      "id": "Q96604711",
+      "name": "cinéma le Capitole",
+      "lat": 48.86915,
+      "lng": 2.22825
+    },
+    {
+      "id": "Q61859757",
+      "name": "Cinéma Le Forum",
+      "lat": 48.753892,
+      "lng": 2.501645
+    },
+    {
+      "id": "Q61859790",
+      "name": "cinéma le grenier a sel",
+      "lat": 48.776964,
+      "lng": 2.003084
+    },
+    {
+      "id": "Q61859806",
+      "name": "Cinéma Le Kosmos",
+      "lat": 48.85284,
+      "lng": 2.46765
+    },
+    {
+      "id": "Q15794477",
+      "name": "Cinéma Le Palace",
+      "lat": 49.1415,
+      "lng": 2.28302
+    },
+    {
+      "id": "Q61859901",
+      "name": "cinéma le Pôle Culturel",
+      "lat": 48.80555,
+      "lng": 2.42288
+    },
+    {
+      "id": "Q96604717",
+      "name": "cinéma le Rond Point",
+      "lat": 48.8408,
+      "lng": 2.22896
+    },
+    {
+      "id": "Q42296567",
+      "name": "Cinéma Le Royal-Variétés",
+      "lat": 48.851629,
+      "lng": 2.376352
+    },
+    {
+      "id": "Q61860679",
+      "name": "cinéma Le Studio",
+      "lat": 48.910811,
+      "lng": 2.384046
+    },
+    {
+      "id": "Q42295274",
+      "name": "Cinéma Le Vincennes",
+      "lat": 48.845119,
+      "lng": 2.434296
+    },
+    {
+      "id": "Q61860019",
+      "name": "cinéma les 4 Delta",
+      "lat": 48.79346,
+      "lng": 2.51486
+    },
+    {
+      "id": "Q61860121",
+      "name": "cinéma Louis Daquin",
+      "lat": 48.938064,
+      "lng": 2.462418
+    },
+    {
+      "id": "Q66323713",
+      "name": "Cinéma Luxor",
+      "lat": 48.93456,
+      "lng": 2.45277
+    },
+    {
+      "id": "Q2973115",
+      "name": "Cinéma Mac-Mahon",
+      "lat": 48.875494,
+      "lng": 2.294489
+    },
+    {
+      "id": "Q61860191",
+      "name": "cinéma Marcel Pagnol",
+      "lat": 48.82089,
+      "lng": 2.3028
+    },
+    {
+      "id": "Q61860224",
+      "name": "cinéma Mega CGR d'Épinay-sur-Seine",
+      "lat": 48.956593,
+      "lng": 2.302811
+    },
+    {
+      "id": "Q96604718",
+      "name": "cinéma Mignon Palace",
+      "lat": 48.82799,
+      "lng": 2.24335
+    },
+    {
+      "id": "Q106867292",
+      "name": "Cinéma Olympia",
+      "lat": 48.87019,
+      "lng": 2.32835
+    },
+    {
+      "id": "Q42296610",
+      "name": "Cinéma Orléans",
+      "lat": 48.823142,
+      "lng": 2.327033
+    },
+    {
+      "id": "Q110488235",
+      "name": "Cinéma Pantin-Palace",
+      "lat": 48.896127,
+      "lng": 2.401694
+    },
+    {
+      "id": "Q105096595",
+      "name": "cinéma Paramount Bastille",
+      "lat": 48.8528,
+      "lng": 2.37006
+    },
+    {
+      "id": "Q42296744",
+      "name": "Cinéma Paris, avenue de Saint-Ouen",
+      "lat": 48.890842,
+      "lng": 2.326885
+    },
+    {
+      "id": "Q42296696",
+      "name": "Cinéma Paris, Champs-Élysées",
+      "lat": 48.869306,
+      "lng": 2.307995
+    },
+    {
+      "id": "Q61860440",
+      "name": "cinéma pathe (Massy)",
+      "lat": 48.723769,
+      "lng": 2.263149
+    },
+    {
+      "id": "Q42296656",
+      "name": "Cinéma Rivoli",
+      "lat": 48.857851,
+      "lng": 2.35059
+    },
+    {
+      "id": "Q42296557",
+      "name": "Cinéma Strasbourg",
+      "lat": 48.869807,
+      "lng": 2.351998
+    },
+    {
+      "id": "Q61860693",
+      "name": "cinéma studio des champs lasniers",
+      "lat": 48.682754,
+      "lng": 2.170586
+    },
+    {
+      "id": "Q61860732",
+      "name": "cinéma UGC Ciné Cité O'Parinor",
+      "lat": 48.95972,
+      "lng": 2.475312
+    },
+    {
+      "id": "Q61860733",
+      "name": "cinéma ugc les ulis",
+      "lat": 48.677711,
+      "lng": 2.169783
+    },
+    {
+      "id": "Q46698851",
+      "name": "Cinéma UGC Majestic",
+      "lat": 48.95948,
+      "lng": 2.88279
+    },
+    {
+      "id": "Q42296707",
+      "name": "Cinéma X",
+      "lat": 48.882653,
+      "lng": 2.336041
+    },
+    {
+      "id": "Q96604724",
+      "name": "cinéma, 13 rue des Anciennes Mairies",
+      "lat": 48.892931,
+      "lng": 2.196305
+    },
+    {
+      "id": "Q96604729",
+      "name": "cinéma, 14 rue de Vanves",
+      "lat": 48.81183,
+      "lng": 2.27165
+    },
+    {
+      "id": "Q96604735",
+      "name": "cinéma, 8 rue de Ville d'Avray",
+      "lat": 48.824151,
+      "lng": 2.208213
+    },
+    {
+      "id": "Q42295002",
+      "name": "Cinémas Aviatic",
+      "lat": 48.932742,
+      "lng": 2.424149
+    },
+    {
+      "id": "Q61860792",
+      "name": "cinémassy",
+      "lat": 48.732171,
+      "lng": 2.28904
+    },
+    {
+      "id": "Q42295165",
+      "name": "Cinépal",
+      "lat": 48.711714,
+      "lng": 2.245045
+    },
+    {
+      "id": "Q42296550",
+      "name": "Cinéx",
+      "lat": 48.869329,
+      "lng": 2.354267
+    },
+    {
+      "id": "Q42296673",
+      "name": "Cinoches de Saint-Germain",
+      "lat": 48.85158,
+      "lng": 2.33848
+    },
+    {
+      "id": "Q1093108",
+      "name": "Cirque d'Hiver",
+      "lat": 48.863369,
+      "lng": 2.367531
+    },
+    {
+      "id": "Q42296723",
+      "name": "Clichy Palace",
+      "lat": 48.887296,
+      "lng": 2.3262
+    },
+    {
+      "id": "Q42296735",
+      "name": "Clignancourt Palace",
+      "lat": 48.896512,
+      "lng": 2.345612
+    },
+    {
+      "id": "Q42294956",
+      "name": "Club Cinéma",
+      "lat": 48.825572,
+      "lng": 2.496461
+    },
+    {
+      "id": "Q42296674",
+      "name": "Club Video Gay",
+      "lat": 48.852236,
+      "lng": 2.330002
+    },
+    {
+      "id": "Q42296660",
+      "name": "Cluny Écoles",
+      "lat": 48.850065,
+      "lng": 2.343263
+    },
+    {
+      "id": "Q42296760",
+      "name": "Cocorico",
+      "lat": 48.871819,
+      "lng": 2.377594
+    },
+    {
+      "id": "Q42296690",
+      "name": "Colisée Gaumont",
+      "lat": 48.869719,
+      "lng": 2.307855
+    },
+    {
+      "id": "Q96605393",
+      "name": "Colombes Palace",
+      "lat": 48.92371,
+      "lng": 2.25799
+    },
+    {
+      "id": "Q42296736",
+      "name": "Colorado",
+      "lat": 48.88388,
+      "lng": 2.333205
+    },
+    {
+      "id": "Q42296551",
+      "name": "Comedy Club",
+      "lat": 48.870637,
+      "lng": 2.348197
+    },
+    {
+      "id": "Q42295262",
+      "name": "Cyrano",
+      "lat": 48.808006,
+      "lng": 2.130953
+    },
+    {
+      "id": "Q42296575",
+      "name": "Daumesnil",
+      "lat": 48.837583,
+      "lng": 2.400624
+    },
+    {
+      "id": "Q42296761",
+      "name": "Davout",
+      "lat": 48.854044,
+      "lng": 2.410315
+    },
+    {
+      "id": "Q42296708",
+      "name": "Delta",
+      "lat": 48.883072,
+      "lng": 2.347414
+    },
+    {
+      "id": "Q42296584",
+      "name": "Dôme",
+      "lat": 48.827727,
+      "lng": 2.372194
+    },
+    {
+      "id": "Q42296681",
+      "name": "Dominique",
+      "lat": 48.859412,
+      "lng": 2.307027
+    },
+    {
+      "id": "Q42296585",
+      "name": "Domremy",
+      "lat": 48.828413,
+      "lng": 2.369231
+    },
+    {
+      "id": "Q3222222",
+      "name": "Écoles Cinéma Club",
+      "lat": 48.8484,
+      "lng": 2.34899
+    },
+    {
+      "id": "Q95733186",
+      "name": "Eden des Gobelins",
+      "lat": 48.83424,
+      "lng": 2.35397
+    },
+    {
+      "id": "Q2612482",
+      "name": "Élysée Montmartre",
+      "lat": 48.883056,
+      "lng": 2.343333
+    },
+    {
+      "id": "Q42296693",
+      "name": "Elysées Lincoln",
+      "lat": 48.870558,
+      "lng": 2.303149
+    },
+    {
+      "id": "Q42296725",
+      "name": "Empire",
+      "lat": 48.876603,
+      "lng": 2.297024
+    },
+    {
+      "id": "Q42296611",
+      "name": "Entrepot",
+      "lat": 48.833972,
+      "lng": 2.316555
+    },
+    {
+      "id": "Q42296586",
+      "name": "Ermitage Glacière",
+      "lat": 48.82915,
+      "lng": 2.343275
+    },
+    {
+      "id": "Q3203236",
+      "name": "Escurial",
+      "lat": 48.8368,
+      "lng": 2.35019
+    },
+    {
+      "id": "Q61860806",
+      "name": "Espace 1789",
+      "lat": 48.908107,
+      "lng": 2.333716
+    },
+    {
+      "id": "Q61860825",
+      "name": "espace culturel de Villeneuve-le-Roi",
+      "lat": 48.73558,
+      "lng": 2.41688
+    },
+    {
+      "id": "Q42294984",
+      "name": "Espace Culturel Drancy",
+      "lat": 48.927156,
+      "lng": 2.4378
+    },
+    {
+      "id": "Q61860839",
+      "name": "espace des arts",
+      "lat": 48.90303,
+      "lng": 2.50685
+    },
+    {
+      "id": "Q42296612",
+      "name": "Espace Gaité",
+      "lat": 48.83895,
+      "lng": 2.323416
+    },
+    {
+      "id": "Q61860846",
+      "name": "espace Georges-Simenon",
+      "lat": 48.87306,
+      "lng": 2.48169
+    },
+    {
+      "id": "Q61860852",
+      "name": "espace Jean-Marie Poirier",
+      "lat": 48.7707,
+      "lng": 2.51777
+    },
+    {
+      "id": "Q42295174",
+      "name": "Espace Pantin",
+      "lat": 48.903943,
+      "lng": 2.392293
+    },
+    {
+      "id": "Q61860860",
+      "name": "espace Paul Valéry",
+      "lat": 48.80555,
+      "lng": 2.57742
+    },
+    {
+      "id": "Q42295254",
+      "name": "Espace Paul-Eluard",
+      "lat": 48.952146,
+      "lng": 2.381587
+    },
+    {
+      "id": "Q3058157",
+      "name": "Espace Saint-Michel",
+      "lat": 48.8529,
+      "lng": 2.34414
+    },
+    {
+      "id": "Q61860710",
+      "name": "Espace Sarah-Bernhardt",
+      "lat": 49.03194,
+      "lng": 2.47251
+    },
+    {
+      "id": "Q42294995",
+      "name": "Etoile Cinéma",
+      "lat": 48.927723,
+      "lng": 2.387726
+    },
+    {
+      "id": "Q42296110",
+      "name": "Étoile Lilas",
+      "lat": 48.865061,
+      "lng": 2.39905
+    },
+    {
+      "id": "Q42296562",
+      "name": "Excelsior, avenue de la Republique",
+      "lat": 48.863289,
+      "lng": 2.386237
+    },
+    {
+      "id": "Q42296587",
+      "name": "Excelsior, rue Fagon",
+      "lat": 48.832451,
+      "lng": 2.357528
+    },
+    {
+      "id": "Q42296739",
+      "name": "Fantasio Cinéma",
+      "lat": 48.891546,
+      "lng": 2.349673
+    },
+    {
+      "id": "Q42296651",
+      "name": "Far West",
+      "lat": 48.868863,
+      "lng": 2.356304
+    },
+    {
+      "id": "Q42295131",
+      "name": "Fauvette",
+      "lat": 48.873088,
+      "lng": 2.510604
+    },
+    {
+      "id": "Q42296762",
+      "name": "Féerique",
+      "lat": 48.875333,
+      "lng": 2.389896
+    },
+    {
+      "id": "Q3208793",
+      "name": "Ferme du Buisson",
+      "lat": 48.8439,
+      "lng": 2.62451
+    },
+    {
+      "id": "Q3072152",
+      "name": "Filmothèque du Quartier Latin",
+      "lat": 48.8496,
+      "lng": 2.3429
+    },
+    {
+      "id": "Q42296751",
+      "name": "Floréal",
+      "lat": 48.872464,
+      "lng": 2.378316
+    },
+    {
+      "id": "Q42296763",
+      "name": "Florida",
+      "lat": 48.873367,
+      "lng": 2.389712
+    },
+    {
+      "id": "Q42296536",
+      "name": "Folies-Pigalle",
+      "lat": 48.882116,
+      "lng": 2.336977
+    },
+    {
+      "id": "Q42296643",
+      "name": "Gaité Boulevard",
+      "lat": 48.871266,
+      "lng": 2.343628
+    },
+    {
+      "id": "Q42296726",
+      "name": "Gaité Clichy",
+      "lat": 48.888317,
+      "lng": 2.324509
+    },
+    {
+      "id": "Q42296537",
+      "name": "Gaité Rochechouart",
+      "lat": 48.883097,
+      "lng": 2.347638
+    },
+    {
+      "id": "Q42296588",
+      "name": "Galaxie",
+      "lat": 48.825053,
+      "lng": 2.357252
+    },
+    {
+      "id": "Q42296613",
+      "name": "Gaumont Alesia",
+      "lat": 48.82828,
+      "lng": 2.327386
+    },
+    {
+      "id": "Q42296691",
+      "name": "Gaumont Ambassade",
+      "lat": 48.870143,
+      "lng": 2.306539
+    },
+    {
+      "id": "Q42296682",
+      "name": "Gaumont Bosquet",
+      "lat": 48.856741,
+      "lng": 2.304654
+    },
+    {
+      "id": "Q42296692",
+      "name": "Gaumont Champs-Elysées",
+      "lat": 48.870202,
+      "lng": 2.306015
+    },
+    {
+      "id": "Q42296592",
+      "name": "Gaumont Gobelins",
+      "lat": 48.83356,
+      "lng": 2.35377
+    },
+    {
+      "id": "Q3099447",
+      "name": "Gaumont-Palace",
+      "lat": 48.885132,
+      "lng": 2.329718
+    },
+    {
+      "id": "Q3113488",
+      "name": "Grand Action",
+      "lat": 48.8475,
+      "lng": 2.35211
+    },
+    {
+      "id": "Q42294987",
+      "name": "Jaures Palace",
+      "lat": 48.914079,
+      "lng": 2.461774
+    },
+    {
+      "id": "Q97016799",
+      "name": "Kinepolis Brétigny-sur-Orge",
+      "lat": 48.57941,
+      "lng": 2.30019
+    },
+    {
+      "id": "Q3197187",
+      "name": "Kinopanorama",
+      "lat": 48.849908,
+      "lng": 2.298774
+    },
+    {
+      "id": "Q42294989",
+      "name": "Kursaal",
+      "lat": 48.92731,
+      "lng": 2.438945
+    },
+    {
+      "id": "Q3202281",
+      "name": "L'Archipel",
+      "lat": 48.870479,
+      "lng": 2.354615
+    },
+    {
+      "id": "Q3202310",
+      "name": "L'Arlequin",
+      "lat": 48.851111,
+      "lng": 2.330518
+    },
+    {
+      "id": "Q110880572",
+      "name": "L'Entrepôt (Paris)",
+      "lat": 48.833972,
+      "lng": 2.316555
+    },
+    {
+      "id": "Q3205404",
+      "name": "L'Épée de bois",
+      "lat": 48.8413,
+      "lng": 2.34954
+    },
+    {
+      "id": "Q3207505",
+      "name": "La Clef",
+      "lat": 48.8411,
+      "lng": 2.35242
+    },
+    {
+      "id": "Q43053719",
+      "name": "La Coupole",
+      "lat": 48.659281,
+      "lng": 2.565072
+    },
+    {
+      "id": "Q61860880",
+      "name": "la lucarne MJC",
+      "lat": 48.77728,
+      "lng": 2.46638
+    },
+    {
+      "id": "Q722496",
+      "name": "La Pagode",
+      "lat": 48.8516,
+      "lng": 2.31639
+    },
+    {
+      "id": "Q3220259",
+      "name": "Le Balzac",
+      "lat": 48.8726,
+      "lng": 2.29958
+    },
+    {
+      "id": "Q3220615",
+      "name": "Le Brady",
+      "lat": 48.8718,
+      "lng": 2.35542
+    },
+    {
+      "id": "Q3220985",
+      "name": "Le Champo—Espace Jacques-Tati",
+      "lat": 48.850036,
+      "lng": 2.343136
+    },
+    {
+      "id": "Q3223293",
+      "name": "Le Grand Pavois",
+      "lat": 48.8363,
+      "lng": 2.2816
+    },
+    {
+      "id": "Q1809902",
+      "name": "Le Grand Rex",
+      "lat": 48.870503,
+      "lng": 2.347725
+    },
+    {
+      "id": "Q61859818",
+      "name": "Le Lido",
+      "lat": 48.79859,
+      "lng": 2.48569
+    },
+    {
+      "id": "Q1809954",
+      "name": "Le Louxor",
+      "lat": 48.8835,
+      "lng": 2.3499
+    },
+    {
+      "id": "Q3224261",
+      "name": "Le Marbeuf",
+      "lat": 48.869295,
+      "lng": 2.30525
+    },
+    {
+      "id": "Q3226863",
+      "name": "Le Saint-Germain-des-Pres",
+      "lat": 48.8546,
+      "lng": 2.33331
+    },
+    {
+      "id": "Q2381141",
+      "name": "Le Trianon",
+      "lat": 48.882839,
+      "lng": 2.343059
+    },
+    {
+      "id": "Q42295136",
+      "name": "Le Village Théâtre Cinéma",
+      "lat": 48.885339,
+      "lng": 2.268265
+    },
+    {
+      "id": "Q3228364",
+      "name": "Le Zèbre",
+      "lat": 48.870176,
+      "lng": 2.378693
+    },
+    {
+      "id": "Q42296627",
+      "name": "Lecourbe Pathé",
+      "lat": 48.842323,
+      "lng": 2.301743
+    },
+    {
+      "id": "Q3230330",
+      "name": "Les 3 Luxembourg",
+      "lat": 48.8484,
+      "lng": 2.34083
+    },
+    {
+      "id": "Q97321297",
+      "name": "Les 7 Batignoles",
+      "lat": 48.892222,
+      "lng": 2.310556
+    },
+    {
+      "id": "Q42296694",
+      "name": "Lord Byron",
+      "lat": 48.872843,
+      "lng": 2.300332
+    },
+    {
+      "id": "Q3265122",
+      "name": "Lucernaire",
+      "lat": 48.8443,
+      "lng": 2.33045
+    },
+    {
+      "id": "Q3345032",
+      "name": "Luminor Hôtel de Ville",
+      "lat": 48.8587,
+      "lng": 2.3536
+    },
+    {
+      "id": "Q42296727",
+      "name": "Lutétia Pathé",
+      "lat": 48.876747,
+      "lng": 2.296974
+    },
+    {
+      "id": "Q42296576",
+      "name": "Lux Bastille",
+      "lat": 48.853188,
+      "lng": 2.369599
+    },
+    {
+      "id": "Q42294993",
+      "name": "Luxy",
+      "lat": 48.812001,
+      "lng": 2.385845
+    },
+    {
+      "id": "Q42296538",
+      "name": "Lynx",
+      "lat": 48.882291,
+      "lng": 2.336239
+    },
+    {
+      "id": "Q42296563",
+      "name": "Magic",
+      "lat": 48.853383,
+      "lng": 2.379422
+    },
+    {
+      "id": "Q42296683",
+      "name": "Magic Motte-Piquet",
+      "lat": 48.856928,
+      "lng": 2.309112
+    },
+    {
+      "id": "Q42296614",
+      "name": "Maine Rive Gauche",
+      "lat": 48.837106,
+      "lng": 2.323362
+    },
+    {
+      "id": "Q42296564",
+      "name": "Majestic",
+      "lat": 48.865426,
+      "lng": 2.365328
+    },
+    {
+      "id": "Q3280482",
+      "name": "Majestic Bastille",
+      "lat": 48.854,
+      "lng": 2.37002
+    },
+    {
+      "id": "Q42296615",
+      "name": "Majestic Brune",
+      "lat": 48.827747,
+      "lng": 2.305503
+    },
+    {
+      "id": "Q3280486",
+      "name": "Majestic Passy",
+      "lat": 48.8583,
+      "lng": 2.28233
+    },
+    {
+      "id": "Q42296740",
+      "name": "Marcadet Palace",
+      "lat": 48.891519,
+      "lng": 2.343328
+    },
+    {
+      "id": "Q42296644",
+      "name": "Marotte",
+      "lat": 48.871094,
+      "lng": 2.341173
+    },
+    {
+      "id": "Q3302209",
+      "name": "Max Linder Panorama",
+      "lat": 48.871369,
+      "lng": 2.344867
+    },
+    {
+      "id": "Q42296716",
+      "name": "Mayfair",
+      "lat": 48.858959,
+      "lng": 2.275964
+    },
+    {
+      "id": "Q3304207",
+      "name": "Mega CGR Torcy Marne la Vallée",
+      "lat": 48.8408,
+      "lng": 2.65546
+    },
+    {
+      "id": "Q3332800",
+      "name": "Mégarama",
+      "lat": 48.93,
+      "lng": 2.3213
+    },
+    {
+      "id": "Q61860275",
+      "name": "Mégarama Arcueil",
+      "lat": 48.81013,
+      "lng": 2.32823
+    },
+    {
+      "id": "Q42296765",
+      "name": "Menil Palace",
+      "lat": 48.867837,
+      "lng": 2.386417
+    },
+    {
+      "id": "Q42296752",
+      "name": "Météore",
+      "lat": 48.89162,
+      "lng": 2.378292
+    },
+    {
+      "id": "Q42296742",
+      "name": "Mexico",
+      "lat": 48.8844,
+      "lng": 2.330567
+    },
+    {
+      "id": "Q18398232",
+      "name": "Mille-Colonnes",
+      "lat": 48.839732,
+      "lng": 2.323431
+    },
+    {
+      "id": "Q61860908",
+      "name": "MJC de Fresnes",
+      "lat": 48.75253,
+      "lng": 2.313
+    },
+    {
+      "id": "Q3206477",
+      "name": "MK2 Bastille",
+      "lat": 48.8531,
+      "lng": 2.37084
+    },
+    {
+      "id": "Q3273024",
+      "name": "MK2 Beaubourg",
+      "lat": 48.8616,
+      "lng": 2.35217
+    },
+    {
+      "id": "Q3273025",
+      "name": "MK2 Bibliothèque",
+      "lat": 48.8321,
+      "lng": 2.37589
+    },
+    {
+      "id": "Q3273026",
+      "name": "MK2 Gambetta",
+      "lat": 48.8646,
+      "lng": 2.39952
+    },
+    {
+      "id": "Q3273028",
+      "name": "MK2 Hautefeuille",
+      "lat": 48.8521,
+      "lng": 2.34278
+    },
+    {
+      "id": "Q3273029",
+      "name": "MK2 Nation",
+      "lat": 48.8483,
+      "lng": 2.39365
+    },
+    {
+      "id": "Q3273030",
+      "name": "mk2 Odéon (côté St Germain)",
+      "lat": 48.8524,
+      "lng": 2.33825
+    },
+    {
+      "id": "Q3273031",
+      "name": "MK2 Parnasse",
+      "lat": 48.842785,
+      "lng": 2.330528
+    },
+    {
+      "id": "Q3273032",
+      "name": "MK2 Quai de Loire",
+      "lat": 48.8842,
+      "lng": 2.37222
+    },
+    {
+      "id": "Q42295766",
+      "name": "MK2 Quai de Seine",
+      "lat": 48.884842,
+      "lng": 2.37072
+    },
+    {
+      "id": "Q42296663",
+      "name": "Monge Palace",
+      "lat": 48.846072,
+      "lng": 2.351818
+    },
+    {
+      "id": "Q3233921",
+      "name": "Montparnos",
+      "lat": 48.842,
+      "lng": 2.32443
+    },
+    {
+      "id": "Q42296635",
+      "name": "Movie-Les Halles",
+      "lat": 48.861705,
+      "lng": 2.349394
+    },
+    {
+      "id": "Q42296718",
+      "name": "Mozart Pathé",
+      "lat": 48.847889,
+      "lng": 2.264499
+    },
+    {
+      "id": "Q42296593",
+      "name": "National",
+      "lat": 48.830329,
+      "lng": 2.366376
+    },
+    {
+      "id": "Q63870156",
+      "name": "Nouvel Espace Culturel Charentonneau",
+      "lat": 48.81018,
+      "lng": 2.44504
+    },
+    {
+      "id": "Q3345115",
+      "name": "Nouvel Odéon",
+      "lat": 48.8507,
+      "lng": 2.34186
+    },
+    {
+      "id": "Q42296616",
+      "name": "Olympic",
+      "lat": 48.832747,
+      "lng": 2.317571
+    },
+    {
+      "id": "Q42296647",
+      "name": "Opéra Night",
+      "lat": 48.871473,
+      "lng": 2.337106
+    },
+    {
+      "id": "Q42296743",
+      "name": "Ornano 34",
+      "lat": 48.893814,
+      "lng": 2.348053
+    },
+    {
+      "id": "Q21549022",
+      "name": "Ornano 43",
+      "lat": 48.89526,
+      "lng": 2.3464
+    },
+    {
+      "id": "Q42296552",
+      "name": "Pacific",
+      "lat": 48.873212,
+      "lng": 2.35643
+    },
+    {
+      "id": "Q42296709",
+      "name": "Palace",
+      "lat": 48.845138,
+      "lng": 2.297902
+    },
+    {
+      "id": "Q42296595",
+      "name": "Palace Italie",
+      "lat": 48.830314,
+      "lng": 2.357337
+    },
+    {
+      "id": "Q42296652",
+      "name": "Palais des Fetes",
+      "lat": 48.863437,
+      "lng": 2.352535
+    },
+    {
+      "id": "Q42295133",
+      "name": "Palais des Fêtes",
+      "lat": 48.860895,
+      "lng": 2.504688
+    },
+    {
+      "id": "Q3361114",
+      "name": "Palais des Glaces",
+      "lat": 48.8692,
+      "lng": 2.36825
+    },
+    {
+      "id": "Q42296566",
+      "name": "Palermo",
+      "lat": 48.855335,
+      "lng": 2.394194
+    },
+    {
+      "id": "Q42296766",
+      "name": "Paradis",
+      "lat": 48.87301,
+      "lng": 2.38074
+    },
+    {
+      "id": "Q42296597",
+      "name": "Paramount Galaxie",
+      "lat": 48.828057,
+      "lng": 2.355578
+    },
+    {
+      "id": "Q42296648",
+      "name": "Paramount Marivaux",
+      "lat": 48.871375,
+      "lng": 2.33741
+    },
+    {
+      "id": "Q42296695",
+      "name": "Paramount Mercury",
+      "lat": 48.871859,
+      "lng": 2.302338
+    },
+    {
+      "id": "Q42296617",
+      "name": "Paramount Orléans",
+      "lat": 48.826091,
+      "lng": 2.3264
+    },
+    {
+      "id": "Q42296539",
+      "name": "Passage du Nord Ouest",
+      "lat": 48.872368,
+      "lng": 2.343111
+    },
+    {
+      "id": "Q61859086",
+      "name": "Pathé Aéroville",
+      "lat": 48.990236,
+      "lng": 2.523283
+    },
+    {
+      "id": "Q42296156",
+      "name": "Pathé BNP Paribas",
+      "lat": 48.870647,
+      "lng": 2.334367
+    },
+    {
+      "id": "Q122828875",
+      "name": "Pathé Boulogne",
+      "lat": 48.83779,
+      "lng": 2.23931
+    },
+    {
+      "id": "Q24931807",
+      "name": "Pathé Convention",
+      "lat": 48.837907,
+      "lng": 2.295997
+    },
+    {
+      "id": "Q289908",
+      "name": "Pathé Palace",
+      "lat": 48.87125,
+      "lng": 2.333611
+    },
+    {
+      "id": "Q42296554",
+      "name": "Pathé-Journal",
+      "lat": 48.869147,
+      "lng": 2.355012
+    },
+    {
+      "id": "Q3368730",
+      "name": "Pathé-Wepler",
+      "lat": 48.884005,
+      "lng": 2.328077
+    },
+    {
+      "id": "Q42296675",
+      "name": "Pax",
+      "lat": 48.848225,
+      "lng": 2.321233
+    },
+    {
+      "id": "Q42296618",
+      "name": "Pernety Cinéma",
+      "lat": 48.834333,
+      "lng": 2.317857
+    },
+    {
+      "id": "Q42296745",
+      "name": "Petit",
+      "lat": 48.895364,
+      "lng": 2.328304
+    },
+    {
+      "id": "Q42296767",
+      "name": "Phénix",
+      "lat": 48.867592,
+      "lng": 2.385724
+    },
+    {
+      "id": "Q42296653",
+      "name": "Picardy",
+      "lat": 48.867696,
+      "lng": 2.35418
+    },
+    {
+      "id": "Q42295134",
+      "name": "Plaisance",
+      "lat": 48.862179,
+      "lng": 2.504581
+    },
+    {
+      "id": "Q42296619",
+      "name": "PLM Saint Jacques",
+      "lat": 48.831907,
+      "lng": 2.33978
+    },
+    {
+      "id": "Q42295275",
+      "name": "Printania",
+      "lat": 48.847864,
+      "lng": 2.435623
+    },
+    {
+      "id": "Q110390692",
+      "name": "Protestant Chapel of Elisabethville",
+      "lat": 48.974378,
+      "lng": 1.843298
+    },
+    {
+      "id": "Q42296697",
+      "name": "Publicis Cinémas",
+      "lat": 48.87272,
+      "lng": 2.297146
+    },
+    {
+      "id": "Q42296636",
+      "name": "Pygmalion",
+      "lat": 48.859187,
+      "lng": 2.348562
+    },
+    {
+      "id": "Q42296665",
+      "name": "Quintette",
+      "lat": 48.852684,
+      "lng": 2.344643
+    },
+    {
+      "id": "Q42296699",
+      "name": "Raimu",
+      "lat": 48.870438,
+      "lng": 2.304405
+    },
+    {
+      "id": "Q42296676",
+      "name": "Raspail Palace",
+      "lat": 48.847267,
+      "lng": 2.328249
+    },
+    {
+      "id": "Q42296684",
+      "name": "Recamier",
+      "lat": 48.851938,
+      "lng": 2.32764
+    },
+    {
+      "id": "Q3423049",
+      "name": "Reflet Médicis",
+      "lat": 48.8498,
+      "lng": 2.343
+    },
+    {
+      "id": "Q42296540",
+      "name": "Renoir",
+      "lat": 48.883155,
+      "lng": 2.334302
+    },
+    {
+      "id": "Q42296555",
+      "name": "Republique",
+      "lat": 48.86853,
+      "lng": 2.366465
+    },
+    {
+      "id": "Q42296598",
+      "name": "Rex Colonie",
+      "lat": 48.823715,
+      "lng": 2.351381
+    },
+    {
+      "id": "Q42296754",
+      "name": "Rialto Bananas",
+      "lat": 48.884494,
+      "lng": 2.368962
+    },
+    {
+      "id": "Q42296542",
+      "name": "Rio Opéra",
+      "lat": 48.870975,
+      "lng": 2.335392
+    },
+    {
+      "id": "Q42296747",
+      "name": "Ritz",
+      "lat": 48.882449,
+      "lng": 2.339059
+    },
+    {
+      "id": "Q42296543",
+      "name": "Roxy Cinéma Music Hall",
+      "lat": 48.880514,
+      "lng": 2.345868
+    },
+    {
+      "id": "Q42294999",
+      "name": "Royal",
+      "lat": 48.921002,
+      "lng": 2.410985
+    },
+    {
+      "id": "Q2973117",
+      "name": "Royal Palace",
+      "lat": 48.8383,
+      "lng": 2.48943
+    },
+    {
+      "id": "Q42296657",
+      "name": "Royal-Rivoli",
+      "lat": 48.85797,
+      "lng": 2.350901
+    },
+    {
+      "id": "Q42296710",
+      "name": "Saint Léon",
+      "lat": 48.85092,
+      "lng": 2.296237
+    },
+    {
+      "id": "Q3461762",
+      "name": "Saint-André-des-Arts",
+      "lat": 48.8534,
+      "lng": 2.34206
+    },
+    {
+      "id": "Q42296578",
+      "name": "Saint-Antoine",
+      "lat": 48.851291,
+      "lng": 2.375161
+    },
+    {
+      "id": "Q42296711",
+      "name": "Saint-Charles Convention",
+      "lat": 48.845905,
+      "lng": 2.284428
+    },
+    {
+      "id": "Q42296720",
+      "name": "Saint-Didier",
+      "lat": 48.86673,
+      "lng": 2.284709
+    },
+    {
+      "id": "Q42296666",
+      "name": "Saint-Germain Huchette et Village",
+      "lat": 48.851873,
+      "lng": 2.344151
+    },
+    {
+      "id": "Q42296599",
+      "name": "Saint-Marcel Pathé",
+      "lat": 48.837341,
+      "lng": 2.354227
+    },
+    {
+      "id": "Q61860919",
+      "name": "salle André Malraux",
+      "lat": 48.901525,
+      "lng": 2.480298
+    },
+    {
+      "id": "Q61860920",
+      "name": "Salle André Malraux de Chevilly-Larue",
+      "lat": 48.77025,
+      "lng": 2.35077
+    },
+    {
+      "id": "Q61860934",
+      "name": "salle jacques tati bouveche",
+      "lat": 48.697547,
+      "lng": 2.189242
+    },
+    {
+      "id": "Q61860954",
+      "name": "salle Paul Éluard",
+      "lat": 48.76615,
+      "lng": 2.41452
+    },
+    {
+      "id": "Q61860955",
+      "name": "salle Pierre et Jacques Prévert",
+      "lat": 48.81863,
+      "lng": 2.46719
+    },
+    {
+      "id": "Q61860968",
+      "name": "salle Serge Gainsbourg",
+      "lat": 48.95303,
+      "lng": 2.29548
+    },
+    {
+      "id": "Q2399858",
+      "name": "Salon Indien du Grand Café",
+      "lat": 48.870278,
+      "lng": 2.329444
+    },
+    {
+      "id": "Q42296568",
+      "name": "Savoie",
+      "lat": 48.852972,
+      "lng": 2.38894
+    },
+    {
+      "id": "Q3474920",
+      "name": "Scala",
+      "lat": 48.8703,
+      "lng": 2.35453
+    },
+    {
+      "id": "Q42296748",
+      "name": "Scarlett",
+      "lat": 48.882787,
+      "lng": 2.336631
+    },
+    {
+      "id": "Q42296637",
+      "name": "Sebastopol",
+      "lat": 48.861474,
+      "lng": 2.34983
+    },
+    {
+      "id": "Q42296755",
+      "name": "Secrétan",
+      "lat": 48.882433,
+      "lng": 2.370403
+    },
+    {
+      "id": "Q42296756",
+      "name": "Secrétan Palace",
+      "lat": 48.881523,
+      "lng": 2.373398
+    },
+    {
+      "id": "Q3478900",
+      "name": "Sept Parnassiens",
+      "lat": 48.8427,
+      "lng": 2.32689
+    },
+    {
+      "id": "Q42296768",
+      "name": "Séverine",
+      "lat": 48.86426,
+      "lng": 2.408637
+    },
+    {
+      "id": "Q42296685",
+      "name": "Sèvres Pathé",
+      "lat": 48.847567,
+      "lng": 2.317953
+    },
+    {
+      "id": "Q42296620",
+      "name": "Splendid Gaité",
+      "lat": 48.839869,
+      "lng": 2.323973
+    },
+    {
+      "id": "Q42296556",
+      "name": "Splendid Théâtre",
+      "lat": 48.870619,
+      "lng": 2.356972
+    },
+    {
+      "id": "Q3500949",
+      "name": "Studio 28",
+      "lat": 48.886167,
+      "lng": 2.335395
+    },
+    {
+      "id": "Q42294960",
+      "name": "Studio 66 Cinéma",
+      "lat": 48.81417,
+      "lng": 2.50809
+    },
+    {
+      "id": "Q42296667",
+      "name": "Studio Alpha",
+      "lat": 48.85227,
+      "lng": 2.344578
+    },
+    {
+      "id": "Q42296687",
+      "name": "Studio Bertrand",
+      "lat": 48.846479,
+      "lng": 2.314148
+    },
+    {
+      "id": "Q42296712",
+      "name": "Studio de la Bohème",
+      "lat": 48.844539,
+      "lng": 2.319332
+    },
+    {
+      "id": "Q42296668",
+      "name": "Studio de la Harpe",
+      "lat": 48.852466,
+      "lng": 2.344854
+    },
+    {
+      "id": "Q3501027",
+      "name": "Studio des Ursulines",
+      "lat": 48.8427,
+      "lng": 2.3419
+    },
+    {
+      "id": "Q3500983",
+      "name": "Studio Galande",
+      "lat": 48.8518,
+      "lng": 2.34687
+    },
+    {
+      "id": "Q42296658",
+      "name": "Studio Rivoli",
+      "lat": 48.854998,
+      "lng": 2.360329
+    },
+    {
+      "id": "Q42296669",
+      "name": "Studio Saint-Germain",
+      "lat": 48.851456,
+      "lng": 2.343701
+    },
+    {
+      "id": "Q42296670",
+      "name": "Studio Saint-Severin",
+      "lat": 48.852322,
+      "lng": 2.345657
+    },
+    {
+      "id": "Q42296639",
+      "name": "Studio Universel",
+      "lat": 48.867221,
+      "lng": 2.33373
+    },
+    {
+      "id": "Q42296671",
+      "name": "Styx",
+      "lat": 48.852937,
+      "lng": 2.346026
+    },
+    {
+      "id": "Q42296558",
+      "name": "Temple",
+      "lat": 48.870195,
+      "lng": 2.371422
+    },
+    {
+      "id": "Q42296654",
+      "name": "Templiers",
+      "lat": 48.863338,
+      "lng": 2.361117
+    },
+    {
+      "id": "Q42296728",
+      "name": "Ternes-Cinéma",
+      "lat": 48.877815,
+      "lng": 2.297116
+    },
+    {
+      "id": "Q112695237",
+      "name": "The Kinetorium",
+      "lat": 48.878885,
+      "lng": 2.266109
+    },
+    {
+      "id": "Q61860977",
+      "name": "Théâtre André Malraux",
+      "lat": 48.88409,
+      "lng": 2.52965
+    },
+    {
+      "id": "Q61860979",
+      "name": "théâtre Claude Debussy",
+      "lat": 48.80129,
+      "lng": 2.43022
+    },
+    {
+      "id": "Q46698883",
+      "name": "Théâtre de Château-Thierry",
+      "lat": 49.04609,
+      "lng": 3.40319
+    },
+    {
+      "id": "Q2818997",
+      "name": "Théâtre de l'ABC",
+      "lat": 48.870842,
+      "lng": 2.345659
+    },
+    {
+      "id": "Q2895806",
+      "name": "théâtre de la Concorde",
+      "lat": 48.867472,
+      "lng": 2.318583
+    },
+    {
+      "id": "Q63411877",
+      "name": "Théâtre de La Garenne",
+      "lat": 48.90563,
+      "lng": 2.23433
+    },
+    {
+      "id": "Q140697456",
+      "name": "Théâtre de Passy",
+      "lat": 48.862725,
+      "lng": 2.287592
+    },
+    {
+      "id": "Q46699219",
+      "name": "Théâtre de Vernon",
+      "lat": 49.09189,
+      "lng": 1.48775
+    },
+    {
+      "id": "Q65925152",
+      "name": "Théâtre des Folies-Dramatiques",
+      "lat": 48.86845,
+      "lng": 2.36091
+    },
+    {
+      "id": "Q3527752",
+      "name": "Théâtre des Gobelins",
+      "lat": 48.8334,
+      "lng": 2.35456
+    },
+    {
+      "id": "Q17347237",
+      "name": "Théâtre du Garde-Chasse",
+      "lat": 48.8817,
+      "lng": 2.42002
+    },
+    {
+      "id": "Q61860984",
+      "name": "Théâtre et Cinéma de Fontenay-le-Fleury",
+      "lat": 48.81065,
+      "lng": 2.04509
+    },
+    {
+      "id": "Q61860994",
+      "name": "théâtre et cinéma Jacques Prévert",
+      "lat": 48.94023,
+      "lng": 2.496627
+    },
+    {
+      "id": "Q54862490",
+      "name": "Théâtre Jean Arp",
+      "lat": 48.80294,
+      "lng": 2.26416
+    },
+    {
+      "id": "Q3527501",
+      "name": "Théâtre Le Temple",
+      "lat": 48.86835,
+      "lng": 2.366133
+    },
+    {
+      "id": "Q42296544",
+      "name": "Théâtre les Vedettes",
+      "lat": 48.871386,
+      "lng": 2.335919
+    },
+    {
+      "id": "Q61860481",
+      "name": "Théâtre Pierre Fresnay",
+      "lat": 48.99066,
+      "lng": 2.26139
+    },
+    {
+      "id": "Q61860623",
+      "name": "Théâtre Rutebeuf",
+      "lat": 48.901984,
+      "lng": 2.309298
+    },
+    {
+      "id": "Q61860713",
+      "name": "théâtre Victor-Hugo",
+      "lat": 48.803963,
+      "lng": 2.321729
+    },
+    {
+      "id": "Q42296559",
+      "name": "Tivoli",
+      "lat": 48.868385,
+      "lng": 2.365945
+    },
+    {
+      "id": "Q42296600",
+      "name": "Tolbiac 192",
+      "lat": 48.82597,
+      "lng": 2.349406
+    },
+    {
+      "id": "Q42296769",
+      "name": "Tourelles",
+      "lat": 48.87685,
+      "lng": 2.406436
+    },
+    {
+      "id": "Q42295272",
+      "name": "Trianon",
+      "lat": 48.827577,
+      "lng": 2.545857
+    },
+    {
+      "id": "Q86691866",
+      "name": "Trianon Cinéma",
+      "lat": 48.847279,
+      "lng": 2.437785
+    },
+    {
+      "id": "Q42296571",
+      "name": "Triomphe Palace",
+      "lat": 48.849052,
+      "lng": 2.393419
+    },
+    {
+      "id": "Q42296700",
+      "name": "UGC Biarritz",
+      "lat": 48.870356,
+      "lng": 2.302007
+    },
+    {
+      "id": "Q42296701",
+      "name": "UGC Champs-Élysées",
+      "lat": 48.870498,
+      "lng": 2.30402
+    },
+    {
+      "id": "Q3547185",
+      "name": "UGC Ciné Cité Bercy",
+      "lat": 48.8324,
+      "lng": 2.38553
+    },
+    {
+      "id": "Q61861005",
+      "name": "UGC Ciné Cité Créteil",
+      "lat": 48.781887,
+      "lng": 2.457188
+    },
+    {
+      "id": "Q61860731",
+      "name": "UGC Ciné Cité de Noisy-le-Grand",
+      "lat": 48.839804,
+      "lng": 2.547906
+    },
+    {
+      "id": "Q3547184",
+      "name": "UGC Ciné Cité La Défense",
+      "lat": 48.8913,
+      "lng": 2.23583
+    },
+    {
+      "id": "Q3547183",
+      "name": "UGC Ciné Cité Les Halles",
+      "lat": 48.8625,
+      "lng": 2.345
+    },
+    {
+      "id": "Q42296729",
+      "name": "UGC Ciné Cité Maillot",
+      "lat": 48.88067,
+      "lng": 2.26281
+    },
+    {
+      "id": "Q42296757",
+      "name": "UGC Ciné Cité Paris 19",
+      "lat": 48.898826,
+      "lng": 2.377292
+    },
+    {
+      "id": "Q61861009",
+      "name": "UGC Ciné Cité Rosny",
+      "lat": 48.88068,
+      "lng": 2.48051
+    },
+    {
+      "id": "Q42296713",
+      "name": "UGC Convention",
+      "lat": 48.836927,
+      "lng": 2.297045
+    },
+    {
+      "id": "Q42296677",
+      "name": "UGC Danton",
+      "lat": 48.852333,
+      "lng": 2.339881
+    },
+    {
+      "id": "Q3547189",
+      "name": "UGC George-V",
+      "lat": 48.873056,
+      "lng": 2.298333
+    },
+    {
+      "id": "Q42296601",
+      "name": "UGC Gobelins",
+      "lat": 48.833024,
+      "lng": 2.354177
+    },
+    {
+      "id": "Q42296579",
+      "name": "UGC Lyon Bastille",
+      "lat": 48.847386,
+      "lng": 2.371713
+    },
+    {
+      "id": "Q42296678",
+      "name": "UGC Montparnasse",
+      "lat": 48.843411,
+      "lng": 2.325332
+    },
+    {
+      "id": "Q3547190",
+      "name": "UGC Normandie",
+      "lat": 48.872369,
+      "lng": 2.300308
+    },
+    {
+      "id": "Q42296680",
+      "name": "UGC Odéon",
+      "lat": 48.852164,
+      "lng": 2.340151
+    },
+    {
+      "id": "Q42296545",
+      "name": "UGC Opéra",
+      "lat": 48.871191,
+      "lng": 2.335507
+    },
+    {
+      "id": "Q42296702",
+      "name": "UGC Triomphe",
+      "lat": 48.87171,
+      "lng": 2.303294
+    },
+    {
+      "id": "Q42296622",
+      "name": "Univers Alésia",
+      "lat": 48.828083,
+      "lng": 2.329062
+    },
+    {
+      "id": "Q42296623",
+      "name": "Vanves Palace",
+      "lat": 48.834598,
+      "lng": 2.320052
+    },
+    {
+      "id": "Q42296649",
+      "name": "Vendôme Opéra",
+      "lat": 48.867983,
+      "lng": 2.333479
+    },
+    {
+      "id": "Q42296602",
+      "name": "Vézelay",
+      "lat": 48.826346,
+      "lng": 2.350383
+    },
+    {
+      "id": "Q42296721",
+      "name": "Victor Hugo Pathé",
+      "lat": 48.867702,
+      "lng": 2.281493
+    },
+    {
+      "id": "Q42296640",
+      "name": "Victoria Châtelet",
+      "lat": 48.85782,
+      "lng": 2.346272
+    },
+    {
+      "id": "Q42296572",
+      "name": "Voltaire Gaumont",
+      "lat": 48.857543,
+      "lng": 2.379164
+    },
+    {
+      "id": "Q42295238",
+      "name": "Vox",
+      "lat": 48.644697,
+      "lng": 1.823326
+    },
+    {
+      "id": "Q42296715",
+      "name": "Zola",
+      "lat": 48.846607,
+      "lng": 2.287754
+    }
+  ]
 }

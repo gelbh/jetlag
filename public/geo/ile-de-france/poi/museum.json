@@ -1,5 +1,2412 @@
 {
   "category": "museum",
-  "source": "none",
-  "places": []
+  "source": "wikidata",
+  "bbox": {
+    "south": 48.1101,
+    "west": 1.4363,
+    "north": 49.2515,
+    "east": 3.569
+  },
+  "places": [
+    {
+      "id": "Q135877162",
+      "name": "Abbots palace - Museum Jacquemart-André",
+      "lat": 49.148181,
+      "lng": 2.685856
+    },
+    {
+      "id": "Q3051109",
+      "name": "Adam Mickiewicz Museum",
+      "lat": 48.85125,
+      "lng": 2.355694
+    },
+    {
+      "id": "Q122878464",
+      "name": "Albarelle",
+      "lat": 48.711903,
+      "lng": 2.174488
+    },
+    {
+      "id": "Q13674616",
+      "name": "American Center for Art and Culture",
+      "lat": 48.863107,
+      "lng": 2.294819
+    },
+    {
+      "id": "Q105623297",
+      "name": "Ancienne manufacture royale de Porcelaine",
+      "lat": 48.82418,
+      "lng": 2.21649
+    },
+    {
+      "id": "Q2072717",
+      "name": "appartement du roi",
+      "lat": 48.804722,
+      "lng": 2.120472
+    },
+    {
+      "id": "Q860166",
+      "name": "Arab World Institute",
+      "lat": 48.848903,
+      "lng": 2.357041
+    },
+    {
+      "id": "Q3005760",
+      "name": "Archaeological Crypt of the Paris Notre-Dame",
+      "lat": 48.853611,
+      "lng": 2.3475
+    },
+    {
+      "id": "Q2860590",
+      "name": "Archéa",
+      "lat": 49.041058,
+      "lng": 2.506943
+    },
+    {
+      "id": "Q3075375",
+      "name": "Arp foundation",
+      "lat": 48.803569,
+      "lng": 2.244439
+    },
+    {
+      "id": "Q108911948",
+      "name": "Art 42",
+      "lat": 48.896503,
+      "lng": 2.31863
+    },
+    {
+      "id": "Q2023744",
+      "name": "Atelier de l'histoire",
+      "lat": 48.901721,
+      "lng": 2.211277
+    },
+    {
+      "id": "Q123987865",
+      "name": "Atelier-musée de l'imprimerie",
+      "lat": 48.298515,
+      "lng": 2.386706
+    },
+    {
+      "id": "Q112224724",
+      "name": "Ateliers-musée Chana Orloff",
+      "lat": 48.826099,
+      "lng": 2.332762
+    },
+    {
+      "id": "Q273593",
+      "name": "Beaux-Arts de Paris",
+      "lat": 48.856806,
+      "lng": 2.333278
+    },
+    {
+      "id": "Q2901422",
+      "name": "bibliothèque du cinéma François-Truffaut",
+      "lat": 48.861944,
+      "lng": 2.346944
+    },
+    {
+      "id": "Q134435353",
+      "name": "bibliothèque Smith-Lesouëf",
+      "lat": 48.836228,
+      "lng": 2.486612
+    },
+    {
+      "id": "Q2717848",
+      "name": "Bibliothèque-musée de l'Opéra",
+      "lat": 48.871944,
+      "lng": 2.331111
+    },
+    {
+      "id": "Q549143",
+      "name": "BnF Museum",
+      "lat": 48.8678,
+      "lng": 2.3384
+    },
+    {
+      "id": "Q108740128",
+      "name": "Bourse de Commerce - Pinault Collection",
+      "lat": 48.862819,
+      "lng": 2.342834
+    },
+    {
+      "id": "Q60058273",
+      "name": "Brancusi's Studio",
+      "lat": 48.861417,
+      "lng": 2.352007
+    },
+    {
+      "id": "Q3330663",
+      "name": "Capucins Municipal Museum",
+      "lat": 48.812,
+      "lng": 3.08509
+    },
+    {
+      "id": "Q3330130",
+      "name": "Caserne Guynemer",
+      "lat": 48.880674,
+      "lng": 2.18621
+    },
+    {
+      "id": "Q67383618",
+      "name": "Castillo/Corrales",
+      "lat": 48.872913,
+      "lng": 2.382131
+    },
+    {
+      "id": "Q28924",
+      "name": "Catacombs of Paris",
+      "lat": 48.83397,
+      "lng": 2.33245
+    },
+    {
+      "id": "Q23639858",
+      "name": "Centre d'art Jacques-Henri-Lartigue - Musée d’art et d’histoire Louis-Senlecq",
+      "lat": 49.112548,
+      "lng": 2.215991
+    },
+    {
+      "id": "Q58836709",
+      "name": "Centre international du vitrail",
+      "lat": 48.44852,
+      "lng": 1.48599
+    },
+    {
+      "id": "Q120692864",
+      "name": "Centre Pompidou Francilien",
+      "lat": 48.72975,
+      "lng": 2.293089
+    },
+    {
+      "id": "Q3329211",
+      "name": "Chalet d'Ivan Tourgueniev et pavillon Viardot",
+      "lat": 48.8665,
+      "lng": 2.1474
+    },
+    {
+      "id": "Q1665255",
+      "name": "Château de By",
+      "lat": 48.39612,
+      "lng": 2.783248
+    },
+    {
+      "id": "Q2968829",
+      "name": "château de Chamarande",
+      "lat": 48.512778,
+      "lng": 2.220833
+    },
+    {
+      "id": "Q684846",
+      "name": "Château de Malmaison",
+      "lat": 48.8708,
+      "lng": 2.166848
+    },
+    {
+      "id": "Q1190649",
+      "name": "Château de Monte-Cristo",
+      "lat": 48.885556,
+      "lng": 2.103333
+    },
+    {
+      "id": "Q2970121",
+      "name": "Château de Nemours",
+      "lat": 48.265556,
+      "lng": 2.696944
+    },
+    {
+      "id": "Q648534",
+      "name": "Château de Rambouillet",
+      "lat": 48.645556,
+      "lng": 1.817778
+    },
+    {
+      "id": "Q131561076",
+      "name": "Château-Musée de Nemours",
+      "lat": 48.265556,
+      "lng": 2.697222
+    },
+    {
+      "id": "Q138026701",
+      "name": "Chimiothèque historique du Muséum national d'histoire naturelle",
+      "lat": 48.841084,
+      "lng": 2.357296
+    },
+    {
+      "id": "Q106809029",
+      "name": "Chinese Museum",
+      "lat": 48.4,
+      "lng": 2.701
+    },
+    {
+      "id": "Q81844982",
+      "name": "cinémathèque Afrique",
+      "lat": 48.837267,
+      "lng": 2.382667
+    },
+    {
+      "id": "Q174274",
+      "name": "Cinémathèque Française",
+      "lat": 48.836944,
+      "lng": 2.3825
+    },
+    {
+      "id": "Q2973240",
+      "name": "Cinémathèque Robert-Lynen",
+      "lat": 48.883194,
+      "lng": 2.311667
+    },
+    {
+      "id": "Q537515",
+      "name": "Cité de l'architecture et du patrimoine",
+      "lat": 48.862822,
+      "lng": 2.288369
+    },
+    {
+      "id": "Q2974758",
+      "name": "Cité de l'économie et de la monnaie",
+      "lat": 48.882185,
+      "lng": 2.31034
+    },
+    {
+      "id": "Q135471713",
+      "name": "Cité de l'Histoire",
+      "lat": 48.891586,
+      "lng": 2.236559
+    },
+    {
+      "id": "Q111713330",
+      "name": "Cité de la musique",
+      "lat": 48.889722,
+      "lng": 2.393889
+    },
+    {
+      "id": "Q1094338",
+      "name": "Cité des Sciences et de l'Industrie",
+      "lat": 48.895556,
+      "lng": 2.388056
+    },
+    {
+      "id": "Q1094332",
+      "name": "Cité nationale de l'histoire de l'immigration",
+      "lat": 48.835278,
+      "lng": 2.409444
+    },
+    {
+      "id": "Q2860521",
+      "name": "CNC French Film Archives",
+      "lat": 48.806,
+      "lng": 2.03528
+    },
+    {
+      "id": "Q1236032",
+      "name": "Condé Museum",
+      "lat": 49.193944,
+      "lng": 2.485278
+    },
+    {
+      "id": "Q3221643",
+      "name": "Conservatoire de l'agriculture-Le Compa",
+      "lat": 48.4471,
+      "lng": 1.47654
+    },
+    {
+      "id": "Q2994467",
+      "name": "Conservatoire de patrimoine de Citroën",
+      "lat": 48.966,
+      "lng": 2.4957
+    },
+    {
+      "id": "Q2994510",
+      "name": "Conservatoire des meules et pavés du bassin d'Épernon",
+      "lat": 48.603975,
+      "lng": 1.673945
+    },
+    {
+      "id": "Q20971166",
+      "name": "Crypte des Missions étrangères de Paris",
+      "lat": 48.851805,
+      "lng": 2.323414
+    },
+    {
+      "id": "Q973216",
+      "name": "Dalí Paris",
+      "lat": 48.886528,
+      "lng": 2.339722
+    },
+    {
+      "id": "Q96589744",
+      "name": "Dalpayrat House",
+      "lat": 48.784037,
+      "lng": 2.31754
+    },
+    {
+      "id": "Q2192677",
+      "name": "Disneyland Railroad",
+      "lat": 48.870895,
+      "lng": 2.779249
+    },
+    {
+      "id": "Q3578591",
+      "name": "écomusée - Ferme du Coulevrain",
+      "lat": 48.5741,
+      "lng": 2.58262
+    },
+    {
+      "id": "Q23639828",
+      "name": "Ecomusée de Fresnes",
+      "lat": 48.75525,
+      "lng": 2.326389
+    },
+    {
+      "id": "Q134310923",
+      "name": "Écomusée de la Cartoucherie française",
+      "lat": 49.094195,
+      "lng": 2.544966
+    },
+    {
+      "id": "Q3330653",
+      "name": "Étampes municipal museum",
+      "lat": 48.4345,
+      "lng": 2.16144
+    },
+    {
+      "id": "Q1782606",
+      "name": "Eugène-Delacroix National Museum",
+      "lat": 48.8546,
+      "lng": 2.3354
+    },
+    {
+      "id": "Q3062141",
+      "name": "Exploradôme",
+      "lat": 48.793145,
+      "lng": 2.393114
+    },
+    {
+      "id": "Q3072152",
+      "name": "Filmothèque du Quartier Latin",
+      "lat": 48.8496,
+      "lng": 2.3429
+    },
+    {
+      "id": "Q1284688",
+      "name": "Fondation Cartier pour l'art contemporain",
+      "lat": 48.863056,
+      "lng": 2.336944
+    },
+    {
+      "id": "Q3075435",
+      "name": "Fondation Dosne-Thiers",
+      "lat": 48.878611,
+      "lng": 2.3375
+    },
+    {
+      "id": "Q5464986",
+      "name": "Fondation Jean Dubuffet",
+      "lat": 48.694167,
+      "lng": 2.5475
+    },
+    {
+      "id": "Q16038744",
+      "name": "Fondation Jérôme Seydoux-Pathé",
+      "lat": 48.834177,
+      "lng": 2.354912
+    },
+    {
+      "id": "Q1435661",
+      "name": "Fondation Le Corbusier",
+      "lat": 48.851911,
+      "lng": 2.265248
+    },
+    {
+      "id": "Q27962062",
+      "name": "Franco-prussian war museum in Loigny-la-Bataille",
+      "lat": 48.121778,
+      "lng": 1.732528
+    },
+    {
+      "id": "Q3330577",
+      "name": "French Museum of Photography",
+      "lat": 48.76,
+      "lng": 2.23
+    },
+    {
+      "id": "Q3094630",
+      "name": "galerie d'entomologie du Muséum national d'histoire naturelle",
+      "lat": 48.841822,
+      "lng": 2.358783
+    },
+    {
+      "id": "Q16638401",
+      "name": "Galerie de Botanique",
+      "lat": 48.8424,
+      "lng": 2.36
+    },
+    {
+      "id": "Q1457391",
+      "name": "Galerie de Paléontologie et d'Anatomie comparée",
+      "lat": 48.841086,
+      "lng": 2.356012
+    },
+    {
+      "id": "Q1817455",
+      "name": "Galerie des Batailles",
+      "lat": 48.804444,
+      "lng": 2.120833
+    },
+    {
+      "id": "Q5518450",
+      "name": "Galerie Louise Leiris",
+      "lat": 48.877778,
+      "lng": 2.310833
+    },
+    {
+      "id": "Q2742485",
+      "name": "Galerie Maeght",
+      "lat": 48.856758,
+      "lng": 2.326873
+    },
+    {
+      "id": "Q656296",
+      "name": "Galerie nationale du Jeu de Paume",
+      "lat": 48.865833,
+      "lng": 2.323889
+    },
+    {
+      "id": "Q112724435",
+      "name": "Gare de la Porte Maillot",
+      "lat": 48.877396,
+      "lng": 2.278267
+    },
+    {
+      "id": "Q112725819",
+      "name": "Gare du Jardin d'Acclimatation",
+      "lat": 48.87803,
+      "lng": 2.268878
+    },
+    {
+      "id": "Q108761407",
+      "name": "Giacometti Institute",
+      "lat": 48.836193,
+      "lng": 2.330979
+    },
+    {
+      "id": "Q860994",
+      "name": "Guimet Museum",
+      "lat": 48.865278,
+      "lng": 2.293889
+    },
+    {
+      "id": "Q3126070",
+      "name": "Halle Saint-Pierre",
+      "lat": 48.884722,
+      "lng": 2.344444
+    },
+    {
+      "id": "Q60964146",
+      "name": "Henri Cartier-Bresson Foundation",
+      "lat": 48.863022,
+      "lng": 2.360208
+    },
+    {
+      "id": "Q26700130",
+      "name": "Historial Charles de Gaulle",
+      "lat": 48.856944,
+      "lng": 2.312778
+    },
+    {
+      "id": "Q22985993",
+      "name": "House of Jean-Jacques Rousseau",
+      "lat": 48.98694,
+      "lng": 2.32139
+    },
+    {
+      "id": "Q3279453",
+      "name": "house of Léon and Jeanne Blum",
+      "lat": 48.7691,
+      "lng": 2.1681
+    },
+    {
+      "id": "Q3330355",
+      "name": "Hurepoix Museum",
+      "lat": 48.712,
+      "lng": 2.24275
+    },
+    {
+      "id": "Q1665109",
+      "name": "Institut national de l'audiovisuel",
+      "lat": 48.83653,
+      "lng": 2.53268
+    },
+    {
+      "id": "Q2180254",
+      "name": "Institut Néerlandais",
+      "lat": 48.8613,
+      "lng": 2.3197
+    },
+    {
+      "id": "Q927844",
+      "name": "Institut Tessin",
+      "lat": 48.858056,
+      "lng": 2.362222
+    },
+    {
+      "id": "Q3330611",
+      "name": "International Museum of Naive Art",
+      "lat": 48.814722,
+      "lng": 1.8325
+    },
+    {
+      "id": "Q110516493",
+      "name": "jardin de sculptures de la faisanderie de Sénart",
+      "lat": 48.6567,
+      "lng": 2.4937
+    },
+    {
+      "id": "Q2359079",
+      "name": "Jardin-musée Antoine Bourdelle d'Égreville",
+      "lat": 48.183807,
+      "lng": 2.859471
+    },
+    {
+      "id": "Q3278803",
+      "name": "Jean Cocteau House",
+      "lat": 48.4024,
+      "lng": 2.46459
+    },
+    {
+      "id": "Q13651333",
+      "name": "Jewish Art Museum",
+      "lat": 48.890278,
+      "lng": 2.340556
+    },
+    {
+      "id": "Q16534945",
+      "name": "king's cabinet",
+      "lat": 48.815694,
+      "lng": 2.109722
+    },
+    {
+      "id": "Q113005800",
+      "name": "L/OBLIQUE",
+      "lat": 48.817792,
+      "lng": 2.335132
+    },
+    {
+      "id": "Q856640",
+      "name": "La contemporaine",
+      "lat": 48.901721,
+      "lng": 2.211277
+    },
+    {
+      "id": "Q131923940",
+      "name": "La Graineterie",
+      "lat": 48.926,
+      "lng": 2.1892
+    },
+    {
+      "id": "Q134347159",
+      "name": "La Maison Élysée",
+      "lat": 48.870839,
+      "lng": 2.317007
+    },
+    {
+      "id": "Q17353174",
+      "name": "Lafayette Anticipations – Galeries Lafayette Corporate Foundation",
+      "lat": 48.859219,
+      "lng": 2.354798
+    },
+    {
+      "id": "Q2349676",
+      "name": "Le Cyclop",
+      "lat": 48.414972,
+      "lng": 2.456903
+    },
+    {
+      "id": "Q135285065",
+      "name": "Le musée de l’histoire de Sartrouville",
+      "lat": 48.935884,
+      "lng": 2.166558
+    },
+    {
+      "id": "Q3225673",
+      "name": "Le Plateau",
+      "lat": 48.8777,
+      "lng": 2.38576
+    },
+    {
+      "id": "Q108781876",
+      "name": "Les Caves du Louvre",
+      "lat": 48.860922,
+      "lng": 2.342608
+    },
+    {
+      "id": "Q19675",
+      "name": "Louvre Museum",
+      "lat": 48.861111,
+      "lng": 2.335833
+    },
+    {
+      "id": "Q1411180",
+      "name": "Luxembourg Museum",
+      "lat": 48.848611,
+      "lng": 2.334028
+    },
+    {
+      "id": "Q3280136",
+      "name": "MABA",
+      "lat": 48.836144,
+      "lng": 2.486986
+    },
+    {
+      "id": "Q131693663",
+      "name": "MACS MTO",
+      "lat": 48.883296,
+      "lng": 2.156761
+    },
+    {
+      "id": "Q6737052",
+      "name": "Maison d'Auguste Comte",
+      "lat": 48.851028,
+      "lng": 2.339333
+    },
+    {
+      "id": "Q2588025",
+      "name": "Maison d'Émile Zola à Médan",
+      "lat": 48.955683,
+      "lng": 1.995648
+    },
+    {
+      "id": "Q110929540",
+      "name": "Maison d'enfance de Jean Racine",
+      "lat": 49.174813,
+      "lng": 3.126858
+    },
+    {
+      "id": "Q547789",
+      "name": "Maison de Balzac",
+      "lat": 48.855278,
+      "lng": 2.280833
+    },
+    {
+      "id": "Q123164135",
+      "name": "maison de Banlieue et de l'Architecture",
+      "lat": 48.711671,
+      "lng": 2.393389
+    },
+    {
+      "id": "Q22923740",
+      "name": "maison de Fer (Poissy)",
+      "lat": 48.926333,
+      "lng": 2.032167
+    },
+    {
+      "id": "Q105595518",
+      "name": "Maison de l'air",
+      "lat": 48.871606,
+      "lng": 2.385022
+    },
+    {
+      "id": "Q54862333",
+      "name": "Maison de l'architecture en Île-de-France",
+      "lat": 48.875279,
+      "lng": 2.36036
+    },
+    {
+      "id": "Q6737061",
+      "name": "maison de la photographie Robert Doisneau",
+      "lat": 48.81409,
+      "lng": 2.34755
+    },
+    {
+      "id": "Q58868579",
+      "name": "Maison de Loo",
+      "lat": 48.876694,
+      "lng": 2.30775
+    },
+    {
+      "id": "Q3330504",
+      "name": "Maison de Mallarmé",
+      "lat": 48.4312,
+      "lng": 2.74665
+    },
+    {
+      "id": "Q1230290",
+      "name": "Maison de Maurice Ravel",
+      "lat": 48.776167,
+      "lng": 1.805361
+    },
+    {
+      "id": "Q2599177",
+      "name": "Maison de Victor Hugo",
+      "lat": 48.854722,
+      "lng": 2.366111
+    },
+    {
+      "id": "Q139714026",
+      "name": "Maison de Victor Schoelcher",
+      "lat": 48.924461,
+      "lng": 2.192361
+    },
+    {
+      "id": "Q136130430",
+      "name": "Maison du Pain",
+      "lat": 49.126436,
+      "lng": 1.891538
+    },
+    {
+      "id": "Q3280045",
+      "name": "Maison du Peuple",
+      "lat": 48.9013,
+      "lng": 2.3147
+    },
+    {
+      "id": "Q56718003",
+      "name": "Maison Elsa Triolet-Aragon",
+      "lat": 48.5685,
+      "lng": 1.926
+    },
+    {
+      "id": "Q3100297",
+      "name": "Maison européenne de la photographie",
+      "lat": 48.855153,
+      "lng": 2.358922
+    },
+    {
+      "id": "Q1640215",
+      "name": "maison Fournaise",
+      "lat": 48.8896,
+      "lng": 2.1633
+    },
+    {
+      "id": "Q59680518",
+      "name": "Maison Gainsbourg",
+      "lat": 48.85712,
+      "lng": 2.331608
+    },
+    {
+      "id": "Q118868954",
+      "name": "maison impressionniste",
+      "lat": 48.945599,
+      "lng": 2.257407
+    },
+    {
+      "id": "Q22922427",
+      "name": "Maison Louis Braille",
+      "lat": 48.8945,
+      "lng": 2.792
+    },
+    {
+      "id": "Q122863757",
+      "name": "maison Poincaré",
+      "lat": 48.844722,
+      "lng": 2.343889
+    },
+    {
+      "id": "Q653307",
+      "name": "Manufacture nationale de Sèvres",
+      "lat": 48.828611,
+      "lng": 2.2225
+    },
+    {
+      "id": "Q6795562",
+      "name": "Maxim's Art Nouveau \"Collection 1900\"",
+      "lat": 48.8675,
+      "lng": 2.322222
+    },
+    {
+      "id": "Q479218",
+      "name": "Mémorial de la Shoah",
+      "lat": 48.854846,
+      "lng": 2.356196
+    },
+    {
+      "id": "Q85854201",
+      "name": "Mémorial de la Shoah à Drancy",
+      "lat": 48.918796,
+      "lng": 2.451975
+    },
+    {
+      "id": "Q16335499",
+      "name": "Moulin de Claude François",
+      "lat": 48.4543,
+      "lng": 2.47962
+    },
+    {
+      "id": "Q24931083",
+      "name": "Mundolingua",
+      "lat": 48.85019,
+      "lng": 2.33465
+    },
+    {
+      "id": "Q23599965",
+      "name": "municipal museum of Crecy-la-Chapelle",
+      "lat": 48.858133,
+      "lng": 2.908442
+    },
+    {
+      "id": "Q134559817",
+      "name": "Mus’X",
+      "lat": 48.712,
+      "lng": 2.2099
+    },
+    {
+      "id": "Q23599751",
+      "name": "Musée Adrien Mentienne",
+      "lat": 48.835219,
+      "lng": 2.519554
+    },
+    {
+      "id": "Q3329038",
+      "name": "Musée Adzak",
+      "lat": 48.830278,
+      "lng": 2.314167
+    },
+    {
+      "id": "Q20971130",
+      "name": "Musée aéronautique et spatial Safran",
+      "lat": 48.606582,
+      "lng": 2.670364
+    },
+    {
+      "id": "Q3330509",
+      "name": "Musée Albert-Kahn",
+      "lat": 48.841667,
+      "lng": 2.227778
+    },
+    {
+      "id": "Q23599848",
+      "name": "Musée Alfred-Bonno",
+      "lat": 48.87784,
+      "lng": 2.59114
+    },
+    {
+      "id": "Q2420675",
+      "name": "Musée Archéologique Départemental du Val-d'Oise",
+      "lat": 49.1086,
+      "lng": 1.84944
+    },
+    {
+      "id": "Q2090916",
+      "name": "Musée arménien de France",
+      "lat": 48.871667,
+      "lng": 2.281389
+    },
+    {
+      "id": "Q2992085",
+      "name": "Musée Baccarat",
+      "lat": 48.867778,
+      "lng": 2.293611
+    },
+    {
+      "id": "Q3056566",
+      "name": "Musée Bible et Terre Sainte",
+      "lat": 48.8482,
+      "lng": 2.3301
+    },
+    {
+      "id": "Q3329050",
+      "name": "Musée Blanche Hoschedé-Monet",
+      "lat": 49.095,
+      "lng": 1.48494
+    },
+    {
+      "id": "Q2383302",
+      "name": "musée Boleslas Biegas",
+      "lat": 48.8512,
+      "lng": 2.35565
+    },
+    {
+      "id": "Q82748",
+      "name": "Musée Bossuet",
+      "lat": 48.960608,
+      "lng": 2.87626
+    },
+    {
+      "id": "Q3329101",
+      "name": "Musée Bouilhet-Christofle",
+      "lat": 48.867778,
+      "lng": 2.3225
+    },
+    {
+      "id": "Q2715373",
+      "name": "Musée Bourdelle",
+      "lat": 48.843056,
+      "lng": 2.318333
+    },
+    {
+      "id": "Q29969684",
+      "name": "Musée Camille Claudel",
+      "lat": 48.494028,
+      "lng": 3.501778
+    },
+    {
+      "id": "Q640447",
+      "name": "Musée Carnavalet",
+      "lat": 48.857375,
+      "lng": 2.362745
+    },
+    {
+      "id": "Q1667022",
+      "name": "Musée Cernuschi",
+      "lat": 48.87963,
+      "lng": 2.312495
+    },
+    {
+      "id": "Q114506808",
+      "name": "Musée Charles X",
+      "lat": 48.859744,
+      "lng": 2.338256
+    },
+    {
+      "id": "Q19387976",
+      "name": "Musée Claude-Debussy",
+      "lat": 48.896864,
+      "lng": 2.092681
+    },
+    {
+      "id": "Q3329119",
+      "name": "Musée Clemenceau",
+      "lat": 48.859167,
+      "lng": 2.285083
+    },
+    {
+      "id": "Q1572452",
+      "name": "Musée Cognacq-Jay",
+      "lat": 48.858194,
+      "lng": 2.361389
+    },
+    {
+      "id": "Q3329526",
+      "name": "Musée colombophile militaire du Mont-Valérien",
+      "lat": 48.87191,
+      "lng": 2.21606
+    },
+    {
+      "id": "Q589336",
+      "name": "Musée Curie",
+      "lat": 48.844167,
+      "lng": 2.343611
+    },
+    {
+      "id": "Q3329532",
+      "name": "Musée d'Argenteuil",
+      "lat": 48.9439,
+      "lng": 2.25667
+    },
+    {
+      "id": "Q3329594",
+      "name": "musée d'Art contemporain du Val-de-Marne",
+      "lat": 48.792778,
+      "lng": 2.387222
+    },
+    {
+      "id": "Q3329318",
+      "name": "Musée d'Art Dentaire Pierre Fauchard",
+      "lat": 48.868556,
+      "lng": 2.278889
+    },
+    {
+      "id": "Q3329603",
+      "name": "Musée d'art et d'archéologie de Senlis",
+      "lat": 49.2064,
+      "lng": 2.58691
+    },
+    {
+      "id": "Q88645654",
+      "name": "musée d'art et d'histoire de l'hôpital Sainte-Anne",
+      "lat": 48.830264,
+      "lng": 2.340376
+    },
+    {
+      "id": "Q3329618",
+      "name": "musée d'art et d'histoire de Meudon",
+      "lat": 48.8061,
+      "lng": 2.23472
+    },
+    {
+      "id": "Q107269421",
+      "name": "Musée d'Art et d'Histoire de Poissy",
+      "lat": 48.9302,
+      "lng": 2.038
+    },
+    {
+      "id": "Q3329627",
+      "name": "Musée d'art et d'histoire de Saint-Denis",
+      "lat": 48.932222,
+      "lng": 2.356389
+    },
+    {
+      "id": "Q977732",
+      "name": "Musée d'Art et d'Histoire du Judaïsme",
+      "lat": 48.861111,
+      "lng": 2.355278
+    },
+    {
+      "id": "Q1955692",
+      "name": "Musée d'Art et d'Histoire Pissarro - Pontoise",
+      "lat": 49.04823,
+      "lng": 2.09995
+    },
+    {
+      "id": "Q857276",
+      "name": "Musée d'art moderne de Paris",
+      "lat": 48.8643,
+      "lng": 2.2978
+    },
+    {
+      "id": "Q1579504",
+      "name": "Musée d'Ennery",
+      "lat": 48.871667,
+      "lng": 2.281389
+    },
+    {
+      "id": "Q3062726",
+      "name": "Musée d'ethnographie du Trocadéro",
+      "lat": 48.862778,
+      "lng": 2.288611
+    },
+    {
+      "id": "Q134309680",
+      "name": "Musée d’histoire et de société de Gonesse",
+      "lat": 48.985653,
+      "lng": 2.44736
+    },
+    {
+      "id": "Q3329678",
+      "name": "Musée d'Histoire locale de Rueil-Malmaison",
+      "lat": 48.8777,
+      "lng": 2.18164
+    },
+    {
+      "id": "Q28033642",
+      "name": "Musée d'histoire urbaine et sociale de Suresnes",
+      "lat": 48.868111,
+      "lng": 2.221417
+    },
+    {
+      "id": "Q23402",
+      "name": "Musée d'Orsay",
+      "lat": 48.859972,
+      "lng": 2.326527
+    },
+    {
+      "id": "Q2023566",
+      "name": "musée Dapper",
+      "lat": 48.871671,
+      "lng": 2.288151
+    },
+    {
+      "id": "Q105988788",
+      "name": "Musée Daubigny",
+      "lat": 49.071334,
+      "lng": 2.171419
+    },
+    {
+      "id": "Q1124095",
+      "name": "Musée de Cluny",
+      "lat": 48.850556,
+      "lng": 2.343333
+    },
+    {
+      "id": "Q36362855",
+      "name": "Musée de Dourdan",
+      "lat": 48.52987,
+      "lng": 2.01133
+    },
+    {
+      "id": "Q11284697",
+      "name": "Musée de l'absinthe",
+      "lat": 49.07175,
+      "lng": 2.167917
+    },
+    {
+      "id": "Q1189955",
+      "name": "Musée de l'Air",
+      "lat": 48.947147,
+      "lng": 2.434914
+    },
+    {
+      "id": "Q23727088",
+      "name": "Musée de l'archerie et du Valois",
+      "lat": 49.23672,
+      "lng": 2.88335
+    },
+    {
+      "id": "Q1996069",
+      "name": "Musée de l'Armée",
+      "lat": 48.856944,
+      "lng": 2.312778
+    },
+    {
+      "id": "Q1998638",
+      "name": "Musée de l'Assistance publique - Hôpitaux de Paris",
+      "lat": 48.850556,
+      "lng": 2.351944
+    },
+    {
+      "id": "Q88640485",
+      "name": "musée de l'Ecole nationale supérieure des beaux-arts",
+      "lat": 48.845748,
+      "lng": 2.33167
+    },
+    {
+      "id": "Q3329860",
+      "name": "Musée de l'Éventail",
+      "lat": 48.869444,
+      "lng": 2.354722
+    },
+    {
+      "id": "Q3329787",
+      "name": "Musée de l'Histoire de France",
+      "lat": 48.8044,
+      "lng": 2.12197
+    },
+    {
+      "id": "Q3329788",
+      "name": "Musée de l'Histoire vivante",
+      "lat": 48.865994,
+      "lng": 2.471828
+    },
+    {
+      "id": "Q3329795",
+      "name": "Musée de l'Holographie",
+      "lat": 48.861944,
+      "lng": 2.346944
+    },
+    {
+      "id": "Q670268",
+      "name": "Musée de l'Homme",
+      "lat": 48.86218,
+      "lng": 2.28741
+    },
+    {
+      "id": "Q23600382",
+      "name": "Musée de l'Hôtel-Dieu",
+      "lat": 48.989861,
+      "lng": 1.719139
+    },
+    {
+      "id": "Q136503849",
+      "name": "Musée de l'Illusion",
+      "lat": 48.863307,
+      "lng": 2.349979
+    },
+    {
+      "id": "Q3329798",
+      "name": "musée de l'Optométrie",
+      "lat": 48.6911,
+      "lng": 2.15761
+    },
+    {
+      "id": "Q726781",
+      "name": "Musée de l'Orangerie",
+      "lat": 48.863845,
+      "lng": 2.322538
+    },
+    {
+      "id": "Q2920606",
+      "name": "Musée de l'ordre de la Libération",
+      "lat": 48.85572,
+      "lng": 2.311344
+    },
+    {
+      "id": "Q3329849",
+      "name": "Musée de l'outil",
+      "lat": 48.7547,
+      "lng": 2.21736
+    },
+    {
+      "id": "Q3329993",
+      "name": "Musée de la batellerie",
+      "lat": 48.9925,
+      "lng": 2.09556
+    },
+    {
+      "id": "Q114068397",
+      "name": "Musée de la BnF",
+      "lat": 48.867377,
+      "lng": 2.338459
+    },
+    {
+      "id": "Q3330001",
+      "name": "Musée de la boxe",
+      "lat": 48.9789,
+      "lng": 2.24218
+    },
+    {
+      "id": "Q1128657",
+      "name": "Musée de la Chasse et de la Nature",
+      "lat": 48.861111,
+      "lng": 2.358611
+    },
+    {
+      "id": "Q2449709",
+      "name": "Musée de la Contrefaçon",
+      "lat": 48.870444,
+      "lng": 2.276944
+    },
+    {
+      "id": "Q123984762",
+      "name": "Musée de la Dentelle de Chantilly",
+      "lat": 49.193931,
+      "lng": 2.46675
+    },
+    {
+      "id": "Q125844960",
+      "name": "Musée de la Fondation de Coubertin",
+      "lat": 48.700981,
+      "lng": 2.059919
+    },
+    {
+      "id": "Q2597719",
+      "name": "Musée de la Franc-Maçonnerie",
+      "lat": 48.874722,
+      "lng": 2.343056
+    },
+    {
+      "id": "Q611062",
+      "name": "Musée de la Grande Guerre du Pays de Meaux",
+      "lat": 48.971389,
+      "lng": 2.904167
+    },
+    {
+      "id": "Q113489551",
+      "name": "musée de la Grenouillère",
+      "lat": 48.87745,
+      "lng": 2.152
+    },
+    {
+      "id": "Q3329915",
+      "name": "Musée de la Légion d'honneur",
+      "lat": 48.860556,
+      "lng": 2.324444
+    },
+    {
+      "id": "Q85854194",
+      "name": "Musée de la Libération de Paris – musée du Général-Leclerc – musée Jean-Moulin",
+      "lat": 48.834167,
+      "lng": 2.331667
+    },
+    {
+      "id": "Q3329918",
+      "name": "Musée de la Magie",
+      "lat": 48.853111,
+      "lng": 2.361167
+    },
+    {
+      "id": "Q3055599",
+      "name": "Musée de la mode et du textile",
+      "lat": 48.863056,
+      "lng": 2.333333
+    },
+    {
+      "id": "Q3329933",
+      "name": "Musée de la Monnaie de Paris",
+      "lat": 48.856667,
+      "lng": 2.339167
+    },
+    {
+      "id": "Q1094302",
+      "name": "Musée de la musique",
+      "lat": 48.88972,
+      "lng": 2.39389
+    },
+    {
+      "id": "Q3329932",
+      "name": "Musée de la nacre et de la tabletterie",
+      "lat": 49.238413,
+      "lng": 2.138085
+    },
+    {
+      "id": "Q2445818",
+      "name": "Musée de La Poste",
+      "lat": 48.8412,
+      "lng": 2.31626
+    },
+    {
+      "id": "Q3329956",
+      "name": "Musée de la Publicité",
+      "lat": 48.86306,
+      "lng": 2.33333
+    },
+    {
+      "id": "Q3329963",
+      "name": "Musée de la Résistance nationale",
+      "lat": 48.8073,
+      "lng": 2.5253
+    },
+    {
+      "id": "Q124623008",
+      "name": "Musée de la Rose",
+      "lat": 48.678767,
+      "lng": 2.666333
+    },
+    {
+      "id": "Q2796641",
+      "name": "Musée de la sculpture en plein air",
+      "lat": 48.846667,
+      "lng": 2.361667
+    },
+    {
+      "id": "Q3329972",
+      "name": "Musée de la Serrure",
+      "lat": 48.8591,
+      "lng": 2.3619
+    },
+    {
+      "id": "Q111982460",
+      "name": "Musée de la Société des Cendres",
+      "lat": 48.857798,
+      "lng": 2.359989
+    },
+    {
+      "id": "Q3330088",
+      "name": "Musée de la Vénerie (Senlis)",
+      "lat": 49.2073,
+      "lng": 2.5837
+    },
+    {
+      "id": "Q2714932",
+      "name": "Musée de la Vie romantique",
+      "lat": 48.881119,
+      "lng": 2.33352
+    },
+    {
+      "id": "Q3330084",
+      "name": "Musée de la Ville de Saint Quentin en Yvelines (SQY)",
+      "lat": 48.7832,
+      "lng": 2.04249
+    },
+    {
+      "id": "Q120046089",
+      "name": "Musee de mécanique naturelle",
+      "lat": 49.0773,
+      "lng": 1.52981
+    },
+    {
+      "id": "Q23600488",
+      "name": "Musée de Melun",
+      "lat": 48.536611,
+      "lng": 2.658972
+    },
+    {
+      "id": "Q3330098",
+      "name": "Musée de Minéralogie",
+      "lat": 48.8456,
+      "lng": 2.3396
+    },
+    {
+      "id": "Q2919066",
+      "name": "Musée de Montmartre",
+      "lat": 48.8877,
+      "lng": 2.3406
+    },
+    {
+      "id": "Q3329734",
+      "name": "Musée de Nogent-sur-Marne",
+      "lat": 48.8403,
+      "lng": 2.48442
+    },
+    {
+      "id": "Q742488",
+      "name": "Musée de Notre-Dame de Paris",
+      "lat": 48.853333,
+      "lng": 2.350139
+    },
+    {
+      "id": "Q3330518",
+      "name": "Musée de préhistoire d'Ile-de-France",
+      "lat": 48.2603,
+      "lng": 2.71391
+    },
+    {
+      "id": "Q23600664",
+      "name": "Musée de Provins et du Provinois",
+      "lat": 48.56154,
+      "lng": 3.29073
+    },
+    {
+      "id": "Q3329749",
+      "name": "Musée de Radio France",
+      "lat": 48.8525,
+      "lng": 2.278333
+    },
+    {
+      "id": "Q23639850",
+      "name": "musée de Saint-Maur-des-Fossés",
+      "lat": 48.79296,
+      "lng": 2.51452
+    },
+    {
+      "id": "Q23640589",
+      "name": "Musée de Sainville",
+      "lat": 48.415464,
+      "lng": 1.879296
+    },
+    {
+      "id": "Q3329126",
+      "name": "Musée Delta Athis Paray Aviation",
+      "lat": 48.7162,
+      "lng": 2.37142
+    },
+    {
+      "id": "Q3330528",
+      "name": "Musée départemental de la Seine-et-Marne",
+      "lat": 48.9081,
+      "lng": 3.18198
+    },
+    {
+      "id": "Q3330506",
+      "name": "Musée départemental Maurice-Denis",
+      "lat": 48.8927,
+      "lng": 2.0872
+    },
+    {
+      "id": "Q3330124",
+      "name": "musée des années trente",
+      "lat": 48.836111,
+      "lng": 2.239167
+    },
+    {
+      "id": "Q1319378",
+      "name": "Musée des Arts Décoratifs",
+      "lat": 48.863034,
+      "lng": 2.333716
+    },
+    {
+      "id": "Q1538826",
+      "name": "Musée des Arts et Métiers",
+      "lat": 48.866111,
+      "lng": 2.355278
+    },
+    {
+      "id": "Q3330182",
+      "name": "musée des automates (Neuilly-sur-Seine )",
+      "lat": 48.8795,
+      "lng": 2.25301
+    },
+    {
+      "id": "Q2391572",
+      "name": "Musée des Avelines",
+      "lat": 48.8425,
+      "lng": 2.2085
+    },
+    {
+      "id": "Q3329051",
+      "name": "Musée des beaux-arts André Malraux",
+      "lat": 48.7485,
+      "lng": 2.26908
+    },
+    {
+      "id": "Q3330199",
+      "name": "Musée des Beaux-Arts de Chartres",
+      "lat": 48.448742,
+      "lng": 1.488072
+    },
+    {
+      "id": "Q59546080",
+      "name": "Musée des Beaux-Arts de la ville de Paris",
+      "lat": 48.866053,
+      "lng": 2.314552
+    },
+    {
+      "id": "Q642825",
+      "name": "Musée des Collections Historiques de la Préfecture de Police",
+      "lat": 48.8495,
+      "lng": 2.3482
+    },
+    {
+      "id": "Q3330248",
+      "name": "musée des impressionnismes Giverny",
+      "lat": 49.0763,
+      "lng": 1.53128
+    },
+    {
+      "id": "Q3329319",
+      "name": "Musée des Lunettes et Lorgnettes Pierre Marly",
+      "lat": 48.867778,
+      "lng": 2.326111
+    },
+    {
+      "id": "Q3330138",
+      "name": "Musée des Matériaux du Centre de Recherche sur les Monuments Historiques",
+      "lat": 48.8625,
+      "lng": 2.2875
+    },
+    {
+      "id": "Q111874022",
+      "name": "musée des minéraux de Sorbonne Université",
+      "lat": 48.847467,
+      "lng": 2.354641
+    },
+    {
+      "id": "Q1889428",
+      "name": "Musée des monuments français",
+      "lat": 48.863333,
+      "lng": 2.289722
+    },
+    {
+      "id": "Q105687130",
+      "name": "Musée des moulages",
+      "lat": 48.872333,
+      "lng": 2.368083
+    },
+    {
+      "id": "Q3330523",
+      "name": "Musée des Peintres de Barbizon",
+      "lat": 48.4462,
+      "lng": 2.6026
+    },
+    {
+      "id": "Q2915606",
+      "name": "Musée des Plans-Reliefs",
+      "lat": 48.856459,
+      "lng": 2.313239
+    },
+    {
+      "id": "Q3330295",
+      "name": "Musée des tramways à vapeur et des chemins de fer secondaires français",
+      "lat": 49.090483,
+      "lng": 2.200986
+    },
+    {
+      "id": "Q16964726",
+      "name": "Musée des Transports de Pithiviers",
+      "lat": 48.175,
+      "lng": 2.2436
+    },
+    {
+      "id": "Q139847437",
+      "name": "Musée des transports urbains parisiens",
+      "lat": 48.895943,
+      "lng": 2.349669
+    },
+    {
+      "id": "Q3330300",
+      "name": "Musée des transports urbains, interurbains et ruraux",
+      "lat": 48.8772,
+      "lng": 2.60281
+    },
+    {
+      "id": "Q31203332",
+      "name": "musée des travaux publics de Courbevoie",
+      "lat": 48.898177,
+      "lng": 2.257985
+    },
+    {
+      "id": "Q48746193",
+      "name": "Musée du 11 Conti",
+      "lat": 48.8566,
+      "lng": 2.339
+    },
+    {
+      "id": "Q6402206",
+      "name": "Musée du Barreau de Paris",
+      "lat": 48.864028,
+      "lng": 2.345139
+    },
+    {
+      "id": "Q3330333",
+      "name": "musée du Chocolat",
+      "lat": 48.8703,
+      "lng": 2.35008
+    },
+    {
+      "id": "Q6943609",
+      "name": "Musée du Cinéma – Henri Langlois",
+      "lat": 48.863056,
+      "lng": 2.289444
+    },
+    {
+      "id": "Q17154171",
+      "name": "musée du cinéma Jean Delannoy",
+      "lat": 48.935433,
+      "lng": 1.438781
+    },
+    {
+      "id": "Q3329858",
+      "name": "Musée du Domaine départemental de Sceaux",
+      "lat": 48.7744,
+      "lng": 2.3
+    },
+    {
+      "id": "Q3330353",
+      "name": "Musée du Fumeur",
+      "lat": 48.858611,
+      "lng": 2.382222
+    },
+    {
+      "id": "Q64549730",
+      "name": "Musée du Grand Siècle",
+      "lat": 48.8396,
+      "lng": 2.22064
+    },
+    {
+      "id": "Q3330439",
+      "name": "Musée du jouet de Poissy",
+      "lat": 48.928444,
+      "lng": 2.037917
+    },
+    {
+      "id": "Q4820646",
+      "name": "Musée du Parfum",
+      "lat": 48.871759,
+      "lng": 2.329276
+    },
+    {
+      "id": "Q167863",
+      "name": "Musée du quai Branly",
+      "lat": 48.860833,
+      "lng": 2.2975
+    },
+    {
+      "id": "Q3330482",
+      "name": "Musée du service de santé des armées",
+      "lat": 48.8408,
+      "lng": 2.34105
+    },
+    {
+      "id": "Q6943613",
+      "name": "Musée du Service des Objets Trouvés",
+      "lat": 48.833333,
+      "lng": 2.298889
+    },
+    {
+      "id": "Q3330393",
+      "name": "musée du Travail",
+      "lat": 48.8984,
+      "lng": 2.56355
+    },
+    {
+      "id": "Q117211564",
+      "name": "Musée du Trésor de l’Hôtel-Dieu",
+      "lat": 49.04617,
+      "lng": 3.40425
+    },
+    {
+      "id": "Q3330397",
+      "name": "Musée du Vexin français",
+      "lat": 49.0866,
+      "lng": 1.89596
+    },
+    {
+      "id": "Q2561076",
+      "name": "Musée du Vin",
+      "lat": 48.857581,
+      "lng": 2.284627
+    },
+    {
+      "id": "Q122878433",
+      "name": "musée du Vivant",
+      "lat": 48.847806,
+      "lng": 1.939722
+    },
+    {
+      "id": "Q23599717",
+      "name": "musée Dunoyer de Segonzac",
+      "lat": 48.688925,
+      "lng": 2.530019
+    },
+    {
+      "id": "Q3055415",
+      "name": "Musée Édith Piaf",
+      "lat": 48.86617,
+      "lng": 2.38172
+    },
+    {
+      "id": "Q4460124",
+      "name": "Musée Edouard Branly",
+      "lat": 48.848889,
+      "lng": 2.329444
+    },
+    {
+      "id": "Q23641285",
+      "name": "Musée Émile-Jean",
+      "lat": 48.82664,
+      "lng": 2.5428
+    },
+    {
+      "id": "Q3330549",
+      "name": "musée en herbe",
+      "lat": 48.865069,
+      "lng": 2.341858
+    },
+    {
+      "id": "Q119417954",
+      "name": "musée Eugène-Carrière",
+      "lat": 48.864239,
+      "lng": 2.579248
+    },
+    {
+      "id": "Q30356366",
+      "name": "Musée Fournaise de Chatou",
+      "lat": 48.88947,
+      "lng": 2.1631
+    },
+    {
+      "id": "Q1631711",
+      "name": "Musée Fragonard d'Alfort",
+      "lat": 48.812681,
+      "lng": 2.4229
+    },
+    {
+      "id": "Q1530976",
+      "name": "Musée Français de la Carte à Jouer",
+      "lat": 48.82278,
+      "lng": 2.27333
+    },
+    {
+      "id": "Q3329170",
+      "name": "Musée Gatien-Bonnet",
+      "lat": 48.87983,
+      "lng": 2.70527
+    },
+    {
+      "id": "Q1265070",
+      "name": "Musée Grévin",
+      "lat": 48.87183,
+      "lng": 2.3421
+    },
+    {
+      "id": "Q6943568",
+      "name": "Musée Grévin – Forum des Halles",
+      "lat": 48.861944,
+      "lng": 2.346944
+    },
+    {
+      "id": "Q2296362",
+      "name": "Musée Gustave Moreau",
+      "lat": 48.878,
+      "lng": 2.33436
+    },
+    {
+      "id": "Q2415229",
+      "name": "Musée Henri Chapu",
+      "lat": 48.5347,
+      "lng": 2.63536
+    },
+    {
+      "id": "Q109716686",
+      "name": "Musée Hippolyte Henry",
+      "lat": 48.7087,
+      "lng": 2.8639
+    },
+    {
+      "id": "Q1165526",
+      "name": "Musée Jacquemart-André",
+      "lat": 48.87543,
+      "lng": 2.31051
+    },
+    {
+      "id": "Q3329221",
+      "name": "Musée Jean de La Fontaine",
+      "lat": 49.04675,
+      "lng": 3.399994
+    },
+    {
+      "id": "Q22248948",
+      "name": "musée Jean-Cousin de Sens",
+      "lat": 48.1958,
+      "lng": 3.280891
+    },
+    {
+      "id": "Q3329216",
+      "name": "musée Jean-Jacques-Rousseau",
+      "lat": 48.9869,
+      "lng": 2.32139
+    },
+    {
+      "id": "Q136608072",
+      "name": "Musée Josèphe Jacquiot",
+      "lat": 48.706194,
+      "lng": 2.456389
+    },
+    {
+      "id": "Q3329245",
+      "name": "Musée Lambinet",
+      "lat": 48.808757,
+      "lng": 2.130103
+    },
+    {
+      "id": "Q3329250",
+      "name": "musée Louis-Vuitton",
+      "lat": 48.9135,
+      "lng": 2.28604
+    },
+    {
+      "id": "Q946883",
+      "name": "musée Maillol",
+      "lat": 48.854778,
+      "lng": 2.324889
+    },
+    {
+      "id": "Q1327886",
+      "name": "Musée Marmottan Monet",
+      "lat": 48.85928,
+      "lng": 2.267383
+    },
+    {
+      "id": "Q3329289",
+      "name": "Musée Moissan",
+      "lat": 48.843611,
+      "lng": 2.336389
+    },
+    {
+      "id": "Q23599912",
+      "name": "Musée municipal d'art et d'histoire de Colombes",
+      "lat": 48.923292,
+      "lng": 2.252295
+    },
+    {
+      "id": "Q3330076",
+      "name": "Musée municipal de la toile de Jouy",
+      "lat": 48.769,
+      "lng": 2.1518
+    },
+    {
+      "id": "Q23600534",
+      "name": "musée municipal de Moret-sur-Loing",
+      "lat": 48.373638,
+      "lng": 2.815046
+    },
+    {
+      "id": "Q23596459",
+      "name": "Musée municipal de Pithiviers",
+      "lat": 48.172319,
+      "lng": 2.255369
+    },
+    {
+      "id": "Q23640566",
+      "name": "musée municipal de Saint-Ouen",
+      "lat": 48.915848,
+      "lng": 2.330639
+    },
+    {
+      "id": "Q3329327",
+      "name": "Musée municipal Robert Dubois-Corneau",
+      "lat": 48.7002,
+      "lng": 2.50038
+    },
+    {
+      "id": "Q23600018",
+      "name": "musée napoléonien d'art et d'histoire militaires",
+      "lat": 48.406893,
+      "lng": 2.698781
+    },
+    {
+      "id": "Q1895953",
+      "name": "Musée National d'Art Moderne",
+      "lat": 48.860638,
+      "lng": 2.352277
+    },
+    {
+      "id": "Q106448129",
+      "name": "Musée national de la Marine",
+      "lat": 48.862,
+      "lng": 2.2875
+    },
+    {
+      "id": "Q15731380",
+      "name": "Musée national de Malmaison et Bois-Préau",
+      "lat": 48.873334,
+      "lng": 2.1689
+    },
+    {
+      "id": "Q141053039",
+      "name": "Musée national des châteaux de Versailles et de Trianon",
+      "lat": 48.8044,
+      "lng": 2.12197
+    },
+    {
+      "id": "Q3330720",
+      "name": "musée national des Travaux publics",
+      "lat": 48.863,
+      "lng": 2.29189
+    },
+    {
+      "id": "Q17560765",
+      "name": "Musée national du Château de Fontainebleau",
+      "lat": 48.40222,
+      "lng": 2.70056
+    },
+    {
+      "id": "Q1955698",
+      "name": "Musée national Jean-Jacques Henner",
+      "lat": 48.883031,
+      "lng": 2.3077
+    },
+    {
+      "id": "Q1954498",
+      "name": "Musée Nissim de Camondo",
+      "lat": 48.878889,
+      "lng": 2.312778
+    },
+    {
+      "id": "Q134489286",
+      "name": "musée Novera Ahmed",
+      "lat": 49.08027,
+      "lng": 1.631167
+    },
+    {
+      "id": "Q2255375",
+      "name": "Musée Pasteur",
+      "lat": 48.84028,
+      "lng": 2.31139
+    },
+    {
+      "id": "Q3329304",
+      "name": "Musée Paul Delouvrier",
+      "lat": 48.6234,
+      "lng": 2.42889
+    },
+    {
+      "id": "Q3329303",
+      "name": "musée Paul-Belmondo",
+      "lat": 48.847492,
+      "lng": 2.232883
+    },
+    {
+      "id": "Q743206",
+      "name": "Musée Picasso",
+      "lat": 48.859731,
+      "lng": 2.362439
+    },
+    {
+      "id": "Q3418414",
+      "name": "Musée Rambolitrain",
+      "lat": 48.645978,
+      "lng": 1.824069
+    },
+    {
+      "id": "Q86663464",
+      "name": "Musée Raymond Devos",
+      "lat": 48.70631,
+      "lng": 2.07598
+    },
+    {
+      "id": "Q3329325",
+      "name": "Musée Renault",
+      "lat": 48.8453,
+      "lng": 2.22988
+    },
+    {
+      "id": "Q650519",
+      "name": "Musée Rodin",
+      "lat": 48.855356,
+      "lng": 2.315819
+    },
+    {
+      "id": "Q3329330",
+      "name": "Musée Roybet Fould",
+      "lat": 48.9006,
+      "lng": 2.27111
+    },
+    {
+      "id": "Q3330804",
+      "name": "Musée social",
+      "lat": 48.858068,
+      "lng": 2.321866
+    },
+    {
+      "id": "Q56309109",
+      "name": "musée spécial de l'École française",
+      "lat": 48.804806,
+      "lng": 2.120333
+    },
+    {
+      "id": "Q3329360",
+      "name": "musée Tattegrain",
+      "lat": 48.867361,
+      "lng": 2.274722
+    },
+    {
+      "id": "Q3329361",
+      "name": "Musée Tavet-Delacour",
+      "lat": 49.0508,
+      "lng": 2.09972
+    },
+    {
+      "id": "Q3329379",
+      "name": "Musée Valentin Haüy",
+      "lat": 48.847778,
+      "lng": 2.314167
+    },
+    {
+      "id": "Q23600423",
+      "name": "musée Victor Aubert",
+      "lat": 48.908246,
+      "lng": 1.847178
+    },
+    {
+      "id": "Q3330821",
+      "name": "Musée vivant du chemin de fer",
+      "lat": 48.5123,
+      "lng": 3.25522
+    },
+    {
+      "id": "Q136504458",
+      "name": "Musée vivant du fromage",
+      "lat": 48.851928,
+      "lng": 2.356105
+    },
+    {
+      "id": "Q141757319",
+      "name": "musée William-Thornley",
+      "lat": 49.066184,
+      "lng": 2.061478
+    },
+    {
+      "id": "Q43688220",
+      "name": "Musée Yves Saint Laurent Paris",
+      "lat": 48.865619,
+      "lng": 2.299603
+    },
+    {
+      "id": "Q2613771",
+      "name": "Musée Zadkine",
+      "lat": 48.843056,
+      "lng": 2.334167
+    },
+    {
+      "id": "Q3329018",
+      "name": "Musée-Galerie de la Seita",
+      "lat": 48.861389,
+      "lng": 2.309167
+    },
+    {
+      "id": "Q3329030",
+      "name": "Musée-librairie du compagnonnage",
+      "lat": 48.852222,
+      "lng": 2.335
+    },
+    {
+      "id": "Q3329020",
+      "name": "Musée-Placard d'Erik Satie",
+      "lat": 48.887694,
+      "lng": 2.341167
+    },
+    {
+      "id": "Q23600219",
+      "name": "Musée-promenade de Marly-le-Roi",
+      "lat": 48.8589,
+      "lng": 2.10548
+    },
+    {
+      "id": "Q3329751",
+      "name": "Musées de Sens",
+      "lat": 48.1975,
+      "lng": 3.28413
+    },
+    {
+      "id": "Q838691",
+      "name": "Muséum national d'histoire naturelle",
+      "lat": 48.842222,
+      "lng": 2.356111
+    },
+    {
+      "id": "Q2655828",
+      "name": "Museum of French History",
+      "lat": 48.85964,
+      "lng": 2.359593
+    },
+    {
+      "id": "Q3330111",
+      "name": "Museum of National Archives",
+      "lat": 48.8596,
+      "lng": 2.35959
+    },
+    {
+      "id": "Q3329671",
+      "name": "Museum of the History of Medicine, Paris",
+      "lat": 48.851111,
+      "lng": 2.341111
+    },
+    {
+      "id": "Q2342844",
+      "name": "National Archaeological Museum",
+      "lat": 48.897778,
+      "lng": 2.095556
+    },
+    {
+      "id": "Q23057803",
+      "name": "National Gendarmerie Museum",
+      "lat": 48.5454,
+      "lng": 2.6529
+    },
+    {
+      "id": "Q1587628",
+      "name": "National Museum of Ceramics",
+      "lat": 48.828869,
+      "lng": 2.224925
+    },
+    {
+      "id": "Q3330694",
+      "name": "National Museum of Port-Royal-des-Champs",
+      "lat": 48.7442,
+      "lng": 2.01611
+    },
+    {
+      "id": "Q30538871",
+      "name": "National Museum of the Renaissance",
+      "lat": 49.0175,
+      "lng": 2.378333
+    },
+    {
+      "id": "Q2972490",
+      "name": "Oise-Aisne American Cemetery",
+      "lat": 49.202222,
+      "lng": 3.548333
+    },
+    {
+      "id": "Q201428",
+      "name": "Palace of Fontainebleau",
+      "lat": 48.402222,
+      "lng": 2.700556
+    },
+    {
+      "id": "Q2946",
+      "name": "Palace of Versailles",
+      "lat": 48.804722,
+      "lng": 2.120278
+    },
+    {
+      "id": "Q614450",
+      "name": "Palais de la Découverte",
+      "lat": 48.866111,
+      "lng": 2.310833
+    },
+    {
+      "id": "Q1229917",
+      "name": "Palais de la Légion d'Honneur",
+      "lat": 48.860361,
+      "lng": 2.324444
+    },
+    {
+      "id": "Q1535247",
+      "name": "palais de Tokyo",
+      "lat": 48.86408,
+      "lng": 2.29713
+    },
+    {
+      "id": "Q30271661",
+      "name": "Palais Galliera",
+      "lat": 48.865556,
+      "lng": 2.296667
+    },
+    {
+      "id": "Q7131845",
+      "name": "Panthéon Bouddhique",
+      "lat": 48.866389,
+      "lng": 2.294444
+    },
+    {
+      "id": "Q3364646",
+      "name": "Parc océanique Cousteau",
+      "lat": 48.8629,
+      "lng": 2.34343
+    },
+    {
+      "id": "Q2654419",
+      "name": "Paris Sewer Museum",
+      "lat": 48.862611,
+      "lng": 2.302528
+    },
+    {
+      "id": "Q96605856",
+      "name": "Paul Gaudin Museum",
+      "lat": 48.88391,
+      "lng": 2.23202
+    },
+    {
+      "id": "Q3329026",
+      "name": "Paul Landowski museum",
+      "lat": 48.836,
+      "lng": 2.239469
+    },
+    {
+      "id": "Q2000339",
+      "name": "Pavillon de l'Arsenal",
+      "lat": 48.850556,
+      "lng": 2.362222
+    },
+    {
+      "id": "Q899223",
+      "name": "Pavillons de Bercy",
+      "lat": 48.833056,
+      "lng": 2.388889
+    },
+    {
+      "id": "Q12505361",
+      "name": "Petit Musée de l'Argenterie",
+      "lat": 48.845,
+      "lng": 2.380556
+    },
+    {
+      "id": "Q105597304",
+      "name": "Petit Musée de la table",
+      "lat": 48.849779,
+      "lng": 2.35506
+    },
+    {
+      "id": "Q820892",
+      "name": "Petit Palais",
+      "lat": 48.866028,
+      "lng": 2.314556
+    },
+    {
+      "id": "Q2357520",
+      "name": "Polish Library in Paris",
+      "lat": 48.8513,
+      "lng": 2.3557
+    },
+    {
+      "id": "Q22976023",
+      "name": "Propriété Dufet-Bourdelle",
+      "lat": 48.184,
+      "lng": 2.8596
+    },
+    {
+      "id": "Q135646157",
+      "name": "Quai de la Photo",
+      "lat": 48.836656,
+      "lng": 2.375426
+    },
+    {
+      "id": "Q123205560",
+      "name": "RATP heritage collection",
+      "lat": 48.7437,
+      "lng": 2.44139
+    },
+    {
+      "id": "Q3442712",
+      "name": "Rosny-Rail",
+      "lat": 48.870551,
+      "lng": 2.485448
+    },
+    {
+      "id": "Q841839",
+      "name": "Royal Abbey of Our Lady of Chaalis",
+      "lat": 49.1475,
+      "lng": 2.686111
+    },
+    {
+      "id": "Q3330662",
+      "name": "Saint-Germain-en-Laye Civic Museum",
+      "lat": 48.794403,
+      "lng": 2.127681
+    },
+    {
+      "id": "Q130381680",
+      "name": "Saint-Piat chapel of the Notre-Dame de Chartres cathedral",
+      "lat": 48.44828,
+      "lng": 1.4886
+    },
+    {
+      "id": "Q3469923",
+      "name": "Salle des Traditions de la Garde Républicaine",
+      "lat": 48.851389,
+      "lng": 2.363889
+    },
+    {
+      "id": "Q7405672",
+      "name": "Salon Frédéric Chopin",
+      "lat": 48.851348,
+      "lng": 2.355668
+    },
+    {
+      "id": "Q122878457",
+      "name": "Sciences ACO",
+      "lat": 48.699216,
+      "lng": 2.172404
+    },
+    {
+      "id": "Q16335727",
+      "name": "Senlis Spahis Museum",
+      "lat": 49.2081,
+      "lng": 2.5875
+    },
+    {
+      "id": "Q767164",
+      "name": "Sèvres - Cité de la céramique",
+      "lat": 48.8286,
+      "lng": 2.22306
+    },
+    {
+      "id": "Q3513665",
+      "name": "Tacot des Lacs",
+      "lat": 48.3139,
+      "lng": 2.70753
+    },
+    {
+      "id": "Q7700501",
+      "name": "Tenniseum",
+      "lat": 48.8472,
+      "lng": 2.25028
+    },
+    {
+      "id": "Q3279402",
+      "name": "The Jean Monnet House",
+      "lat": 48.7707,
+      "lng": 1.85177
+    },
+    {
+      "id": "Q3330824",
+      "name": "The Living Museum of the Horse",
+      "lat": 49.19362,
+      "lng": 2.47946
+    },
+    {
+      "id": "Q3527406",
+      "name": "Théâtre-Musée des Capucines",
+      "lat": 48.8699,
+      "lng": 2.32917
+    },
+    {
+      "id": "Q3537173",
+      "name": "Tramway de Pithiviers à Toury",
+      "lat": 48.1748,
+      "lng": 2.24352
+    },
+    {
+      "id": "Q56365927",
+      "name": "Treasury of Islamic Heritage",
+      "lat": 48.860395,
+      "lng": 2.337599
+    },
+    {
+      "id": "Q122053167",
+      "name": "UNIVEM",
+      "lat": 48.788062,
+      "lng": 2.103562
+    },
+    {
+      "id": "Q2509432",
+      "name": "Vallée-aux-Loups",
+      "lat": 48.77268,
+      "lng": 2.264409
+    },
+    {
+      "id": "Q139846285",
+      "name": "Villa Belleville",
+      "lat": 48.871403,
+      "lng": 2.380549
+    },
+    {
+      "id": "Q3558853",
+      "name": "Villa des Brillants",
+      "lat": 48.8143,
+      "lng": 2.25276
+    },
+    {
+      "id": "Q3278824",
+      "name": "Villa La Roche",
+      "lat": 48.8519,
+      "lng": 2.2653
+    },
+    {
+      "id": "Q105599156",
+      "name": "Villa Vassilieff",
+      "lat": 48.84343,
+      "lng": 2.320842
+    }
+  ]
 }

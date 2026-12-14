@@ -1,5 +1,5832 @@
 {
   "category": "rail_station",
-  "source": "none",
-  "places": []
+  "source": "wikidata",
+  "bbox": {
+    "south": 48.1101,
+    "west": 1.4363,
+    "north": 49.2515,
+    "east": 3.569
+  },
+  "places": [
+    {
+      "id": "Q306256",
+      "name": "Abbesses",
+      "lat": 48.884444,
+      "lng": 2.338611
+    },
+    {
+      "id": "Q106410293",
+      "name": "Ablis",
+      "lat": 48.51942,
+      "lng": 1.83768
+    },
+    {
+      "id": "Q3095585",
+      "name": "Achères - Chêne Feuillu",
+      "lat": 48.94938,
+      "lng": 2.076641
+    },
+    {
+      "id": "Q2133862",
+      "name": "Achères - Grand-Cormier",
+      "lat": 48.955,
+      "lng": 2.092222
+    },
+    {
+      "id": "Q126193066",
+      "name": "Aérofret station",
+      "lat": 48.990139,
+      "lng": 2.520056
+    },
+    {
+      "id": "Q742238",
+      "name": "Aéroport Charles de Gaulle 1",
+      "lat": 49.01,
+      "lng": 2.5605
+    },
+    {
+      "id": "Q800424",
+      "name": "Aéroport Charles de Gaulle 2 TGV",
+      "lat": 49.003652,
+      "lng": 2.570892
+    },
+    {
+      "id": "Q65225812",
+      "name": "Aéroport Charles-de-Gaulle Terminal 2",
+      "lat": 49.004703,
+      "lng": 2.570239
+    },
+    {
+      "id": "Q65225815",
+      "name": "Aéroport Charles-de-Gaulle Terminal 4",
+      "lat": 49.01,
+      "lng": 2.570556
+    },
+    {
+      "id": "Q21294263",
+      "name": "Aéroport d'Orly",
+      "lat": 48.728753,
+      "lng": 2.36237
+    },
+    {
+      "id": "Q766186",
+      "name": "Aimé Césaire",
+      "lat": 48.908317,
+      "lng": 2.37802
+    },
+    {
+      "id": "Q450976",
+      "name": "Alésia",
+      "lat": 48.828399,
+      "lng": 2.326746
+    },
+    {
+      "id": "Q1577219",
+      "name": "Alexandre Dumas",
+      "lat": 48.85583,
+      "lng": 2.39472
+    },
+    {
+      "id": "Q2838933",
+      "name": "Allée de la Tour - Rendez-Vous railway station",
+      "lat": 48.897301,
+      "lng": 2.506521
+    },
+    {
+      "id": "Q85979951",
+      "name": "Allée Royale",
+      "lat": 48.814517,
+      "lng": 2.078605
+    },
+    {
+      "id": "Q108112779",
+      "name": "Allonnes-Boisville",
+      "lat": 48.322334,
+      "lng": 1.668701
+    },
+    {
+      "id": "Q1768692",
+      "name": "Alma - Marceau",
+      "lat": 48.86497,
+      "lng": 2.30064
+    },
+    {
+      "id": "Q487505",
+      "name": "Anatole France",
+      "lat": 48.89194,
+      "lng": 2.28556
+    },
+    {
+      "id": "Q72573709",
+      "name": "Ancien bâtiment de la gare de Choisy-le-Roi",
+      "lat": 48.76566,
+      "lng": 2.41079
+    },
+    {
+      "id": "Q88718998",
+      "name": "ancien bâtiment de la gare de Villiers-sur-Marne",
+      "lat": 48.823457,
+      "lng": 2.542723
+    },
+    {
+      "id": "Q86691763",
+      "name": "Ancien bâtiment de la gare de Vincennes",
+      "lat": 48.84732,
+      "lng": 2.43355
+    },
+    {
+      "id": "Q96613457",
+      "name": "Ancienne gare Bas-Meudon",
+      "lat": 48.81921,
+      "lng": 2.23936
+    },
+    {
+      "id": "Q2845866",
+      "name": "Ancienne gare de Gennevilliers",
+      "lat": 48.938625,
+      "lng": 2.304933
+    },
+    {
+      "id": "Q28922840",
+      "name": "Ancienne gare de Saint-Ouen-sur-Seine",
+      "lat": 48.909864,
+      "lng": 2.342247
+    },
+    {
+      "id": "Q96604950",
+      "name": "Ancienne gare Pont de Sèvres",
+      "lat": 48.828395,
+      "lng": 2.2255
+    },
+    {
+      "id": "Q111911701",
+      "name": "Antony",
+      "lat": 48.7549,
+      "lng": 2.30103
+    },
+    {
+      "id": "Q65225808",
+      "name": "Antonypole - Wissous Centre",
+      "lat": 48.735556,
+      "lng": 2.309444
+    },
+    {
+      "id": "Q612971",
+      "name": "Anvers",
+      "lat": 48.88278,
+      "lng": 2.34472
+    },
+    {
+      "id": "Q19828947",
+      "name": "Arcueil - Cachan",
+      "lat": 48.7975,
+      "lng": 2.32823
+    },
+    {
+      "id": "Q645400",
+      "name": "Argentine",
+      "lat": 48.875533,
+      "lng": 2.289322
+    },
+    {
+      "id": "Q108990983",
+      "name": "Aristide Briand",
+      "lat": 48.869769,
+      "lng": 2.449683
+    },
+    {
+      "id": "Q652778",
+      "name": "Arpajon",
+      "lat": 48.58601,
+      "lng": 2.24114
+    },
+    {
+      "id": "Q120758185",
+      "name": "Artonges",
+      "lat": 48.926597,
+      "lng": 3.542344
+    },
+    {
+      "id": "Q713944",
+      "name": "Arts et Métiers",
+      "lat": 48.86528,
+      "lng": 2.35694
+    },
+    {
+      "id": "Q740744",
+      "name": "Assemblée nationale",
+      "lat": 48.860556,
+      "lng": 2.321111
+    },
+    {
+      "id": "Q800416",
+      "name": "Auber",
+      "lat": 48.873,
+      "lng": 2.329
+    },
+    {
+      "id": "Q2688009",
+      "name": "Aubergenville-Élisabethville",
+      "lat": 48.972116,
+      "lng": 1.848142
+    },
+    {
+      "id": "Q758464",
+      "name": "Aubervilliers – Pantin – Quatre Chemins",
+      "lat": 48.90389,
+      "lng": 2.39222
+    },
+    {
+      "id": "Q39281462",
+      "name": "Aulnay",
+      "lat": 48.9514,
+      "lng": 2.4882
+    },
+    {
+      "id": "Q113835959",
+      "name": "Auneau-Ville",
+      "lat": 48.45944,
+      "lng": 1.769199
+    },
+    {
+      "id": "Q2416280",
+      "name": "Avenue du Président Kennedy",
+      "lat": 48.85323,
+      "lng": 2.28017
+    },
+    {
+      "id": "Q790593",
+      "name": "Avenue Émile Zola",
+      "lat": 48.847013,
+      "lng": 2.295319
+    },
+    {
+      "id": "Q2266818",
+      "name": "Avenue Henri Martin",
+      "lat": 48.86417,
+      "lng": 2.27194
+    },
+    {
+      "id": "Q517844",
+      "name": "Avron",
+      "lat": 48.85148,
+      "lng": 2.39818
+    },
+    {
+      "id": "Q1958487",
+      "name": "Bagneux",
+      "lat": 48.793056,
+      "lng": 2.321111
+    },
+    {
+      "id": "Q2879106",
+      "name": "Bagneux–Lucie Aubrac",
+      "lat": 48.8027,
+      "lng": 2.31736
+    },
+    {
+      "id": "Q804647",
+      "name": "Balard",
+      "lat": 48.8364,
+      "lng": 2.27838
+    },
+    {
+      "id": "Q2317284",
+      "name": "Ballancourt",
+      "lat": 48.53194,
+      "lng": 2.37083
+    },
+    {
+      "id": "Q3501980",
+      "name": "Barbara",
+      "lat": 48.8092,
+      "lng": 2.31767
+    },
+    {
+      "id": "Q807893",
+      "name": "Barbès - Rochechouart",
+      "lat": 48.883621,
+      "lng": 2.349737
+    },
+    {
+      "id": "Q810151",
+      "name": "Basilique de Saint-Denis",
+      "lat": 48.938056,
+      "lng": 2.360833
+    },
+    {
+      "id": "Q508256",
+      "name": "Bastille",
+      "lat": 48.852842,
+      "lng": 2.369181
+    },
+    {
+      "id": "Q108112580",
+      "name": "Beaulieu-Le Coudray",
+      "lat": 48.425833,
+      "lng": 1.515
+    },
+    {
+      "id": "Q2455851",
+      "name": "Bécon-les-Bruyères",
+      "lat": 48.905464,
+      "lng": 2.268806
+    },
+    {
+      "id": "Q131343811",
+      "name": "Bel-Air",
+      "lat": 48.8407,
+      "lng": 2.4062
+    },
+    {
+      "id": "Q815061",
+      "name": "Bel-Air",
+      "lat": 48.84135,
+      "lng": 2.40093
+    },
+    {
+      "id": "Q815946",
+      "name": "Belleville",
+      "lat": 48.87222,
+      "lng": 2.37778
+    },
+    {
+      "id": "Q1019487",
+      "name": "Bérault",
+      "lat": 48.845334,
+      "lng": 2.429238
+    },
+    {
+      "id": "Q818853",
+      "name": "Bercy",
+      "lat": 48.83972,
+      "lng": 2.38028
+    },
+    {
+      "id": "Q106947065",
+      "name": "Bézu-Saint-Germain",
+      "lat": 49.08513,
+      "lng": 3.3982
+    },
+    {
+      "id": "Q571159",
+      "name": "Bibliothèque François Mitterrand",
+      "lat": 48.82983,
+      "lng": 2.3767
+    },
+    {
+      "id": "Q2856214",
+      "name": "Bibliothèque François Mitterrand Station",
+      "lat": 48.82981,
+      "lng": 2.37682
+    },
+    {
+      "id": "Q761518",
+      "name": "Billancourt",
+      "lat": 48.83194,
+      "lng": 2.23806
+    },
+    {
+      "id": "Q1783899",
+      "name": "Bir-Hakeim",
+      "lat": 48.85388,
+      "lng": 2.28939
+    },
+    {
+      "id": "Q3098177",
+      "name": "Blanc-Mesnil Station",
+      "lat": 48.932222,
+      "lng": 2.476111
+    },
+    {
+      "id": "Q881406",
+      "name": "Blanche",
+      "lat": 48.88361,
+      "lng": 2.33361
+    },
+    {
+      "id": "Q31190681",
+      "name": "Bobigny - La Folie",
+      "lat": 48.898611,
+      "lng": 2.436944
+    },
+    {
+      "id": "Q593257",
+      "name": "Bobigny – Pablo Picasso",
+      "lat": 48.906897,
+      "lng": 2.449222
+    },
+    {
+      "id": "Q888758",
+      "name": "Bobigny – Pantin – Raymond Queneau",
+      "lat": 48.89528,
+      "lng": 2.42472
+    },
+    {
+      "id": "Q523954",
+      "name": "Boigneville",
+      "lat": 48.34194,
+      "lng": 2.37889
+    },
+    {
+      "id": "Q65225817",
+      "name": "Bois-Colombes",
+      "lat": 48.915008,
+      "lng": 2.272119
+    },
+    {
+      "id": "Q891105",
+      "name": "Boissière",
+      "lat": 48.866944,
+      "lng": 2.29
+    },
+    {
+      "id": "Q2063001",
+      "name": "Boissise-le-Roi",
+      "lat": 48.52917,
+      "lng": 2.57306
+    },
+    {
+      "id": "Q1927835",
+      "name": "Boissy-Saint-Léger",
+      "lat": 48.7525,
+      "lng": 2.504722
+    },
+    {
+      "id": "Q891362",
+      "name": "Bolivar",
+      "lat": 48.880556,
+      "lng": 2.375
+    },
+    {
+      "id": "Q61084135",
+      "name": "Bondy",
+      "lat": 48.8938,
+      "lng": 2.4803
+    },
+    {
+      "id": "Q2802702",
+      "name": "Bondy (Paris RER)",
+      "lat": 48.89389,
+      "lng": 2.47889
+    },
+    {
+      "id": "Q892720",
+      "name": "Bonne Nouvelle",
+      "lat": 48.87054,
+      "lng": 2.34872
+    },
+    {
+      "id": "Q106409811",
+      "name": "Bonnelles",
+      "lat": 48.62377,
+      "lng": 2.01995
+    },
+    {
+      "id": "Q1826419",
+      "name": "Bonnières",
+      "lat": 49.038745,
+      "lng": 1.581472
+    },
+    {
+      "id": "Q894930",
+      "name": "Botzaris",
+      "lat": 48.879444,
+      "lng": 2.388056
+    },
+    {
+      "id": "Q894984",
+      "name": "Boucicaut",
+      "lat": 48.841087,
+      "lng": 2.287789
+    },
+    {
+      "id": "Q2422009",
+      "name": "Boulainvilliers",
+      "lat": 48.85639,
+      "lng": 2.275
+    },
+    {
+      "id": "Q106409694",
+      "name": "Boullay-les-Troux",
+      "lat": 48.66785,
+      "lng": 2.05043
+    },
+    {
+      "id": "Q426440",
+      "name": "Boulogne – Jean Jaurès",
+      "lat": 48.842222,
+      "lng": 2.238889
+    },
+    {
+      "id": "Q895108",
+      "name": "Boulogne – Pont de Saint-Cloud",
+      "lat": 48.840683,
+      "lng": 2.228331
+    },
+    {
+      "id": "Q2202902",
+      "name": "Bouray (Paris RER)",
+      "lat": 48.533311,
+      "lng": 2.290508
+    },
+    {
+      "id": "Q895259",
+      "name": "Bourse",
+      "lat": 48.868847,
+      "lng": 2.34137
+    },
+    {
+      "id": "Q2576523",
+      "name": "Boussy-Saint-Antoine",
+      "lat": 48.68056,
+      "lng": 2.53333
+    },
+    {
+      "id": "Q123498101",
+      "name": "Boynes",
+      "lat": 48.116111,
+      "lng": 2.358056
+    },
+    {
+      "id": "Q3098180",
+      "name": "Bras de Fer - Évry - Génopole",
+      "lat": 48.62306,
+      "lng": 2.45056
+    },
+    {
+      "id": "Q31837429",
+      "name": "Bray-sur-Seine",
+      "lat": 48.41749,
+      "lng": 3.23557
+    },
+    {
+      "id": "Q777553",
+      "name": "Bréguet – Sabin",
+      "lat": 48.85675,
+      "lng": 2.37054
+    },
+    {
+      "id": "Q2209526",
+      "name": "Brétigny (Paris RER)",
+      "lat": 48.606389,
+      "lng": 2.301667
+    },
+    {
+      "id": "Q2413575",
+      "name": "Breuillet - Bruyères-le-Châtel",
+      "lat": 48.577222,
+      "lng": 2.191389
+    },
+    {
+      "id": "Q3096081",
+      "name": "Bréval",
+      "lat": 48.943321,
+      "lng": 1.541562
+    },
+    {
+      "id": "Q923435",
+      "name": "Brochant",
+      "lat": 48.890833,
+      "lng": 2.319722
+    },
+    {
+      "id": "Q65225578",
+      "name": "Bruneseau - Masséna",
+      "lat": 48.824216,
+      "lng": 2.383112
+    },
+    {
+      "id": "Q2796693",
+      "name": "Brunoy railway station",
+      "lat": 48.69889,
+      "lng": 2.50667
+    },
+    {
+      "id": "Q60176208",
+      "name": "Bry - Villiers - Champigny",
+      "lat": 48.8233,
+      "lng": 2.527871
+    },
+    {
+      "id": "Q2798552",
+      "name": "Bry-sur-Marne",
+      "lat": 48.84444,
+      "lng": 2.52611
+    },
+    {
+      "id": "Q18745100",
+      "name": "Bry-Villiers-Champigny",
+      "lat": 48.824,
+      "lng": 2.52621
+    },
+    {
+      "id": "Q3096090",
+      "name": "Bueil",
+      "lat": 48.925328,
+      "lng": 1.44352
+    },
+    {
+      "id": "Q3096100",
+      "name": "Bures-sur-Yvette Station",
+      "lat": 48.695797,
+      "lng": 2.16305
+    },
+    {
+      "id": "Q2181033",
+      "name": "Bussy-Saint-Georges",
+      "lat": 48.836389,
+      "lng": 2.709444
+    },
+    {
+      "id": "Q1018164",
+      "name": "Buttes Chaumont",
+      "lat": 48.878611,
+      "lng": 2.381667
+    },
+    {
+      "id": "Q1018331",
+      "name": "Buzenval",
+      "lat": 48.851757,
+      "lng": 2.401347
+    },
+    {
+      "id": "Q1025135",
+      "name": "Cadet",
+      "lat": 48.875978,
+      "lng": 2.344489
+    },
+    {
+      "id": "Q1028368",
+      "name": "Cambronne",
+      "lat": 48.84751,
+      "lng": 2.30295
+    },
+    {
+      "id": "Q683208",
+      "name": "Campo Formio",
+      "lat": 48.835,
+      "lng": 2.35806
+    },
+    {
+      "id": "Q3364241",
+      "name": "Car park PR",
+      "lat": 49.008967,
+      "lng": 2.544817
+    },
+    {
+      "id": "Q3364240",
+      "name": "Car park PX",
+      "lat": 49.010114,
+      "lng": 2.570606
+    },
+    {
+      "id": "Q607342",
+      "name": "Cardinal Lemoine",
+      "lat": 48.846618,
+      "lng": 2.351655
+    },
+    {
+      "id": "Q1044915",
+      "name": "Carrefour Pleyel",
+      "lat": 48.919539,
+      "lng": 2.343127
+    },
+    {
+      "id": "Q65225822",
+      "name": "CEA Saint-Aubin",
+      "lat": 48.72986,
+      "lng": 2.161801
+    },
+    {
+      "id": "Q938430",
+      "name": "Censier – Daubenton",
+      "lat": 48.84083,
+      "lng": 2.35167
+    },
+    {
+      "id": "Q3096168",
+      "name": "Cernay Val d’Oise",
+      "lat": 48.985,
+      "lng": 2.257222
+    },
+    {
+      "id": "Q3096176",
+      "name": "Chamarande (Paris RER)",
+      "lat": 48.51434,
+      "lng": 2.21565
+    },
+    {
+      "id": "Q800620",
+      "name": "Champ de Mars–Tour Eiffel",
+      "lat": 48.85667,
+      "lng": 2.28973
+    },
+    {
+      "id": "Q2520631",
+      "name": "Champigny",
+      "lat": 48.806944,
+      "lng": 2.509722
+    },
+    {
+      "id": "Q19406860",
+      "name": "Champigny Centre",
+      "lat": 48.8161,
+      "lng": 2.50216
+    },
+    {
+      "id": "Q1061527",
+      "name": "Champs-Élysées - Clemenceau",
+      "lat": 48.867411,
+      "lng": 2.313959
+    },
+    {
+      "id": "Q927829",
+      "name": "Chardon Lagache",
+      "lat": 48.84542,
+      "lng": 2.26717
+    },
+    {
+      "id": "Q1063134",
+      "name": "Charenton – Écoles",
+      "lat": 48.82139,
+      "lng": 2.41361
+    },
+    {
+      "id": "Q107565198",
+      "name": "Charles de Gaulle–Étoile",
+      "lat": 48.873933,
+      "lng": 2.2949
+    },
+    {
+      "id": "Q632881",
+      "name": "Charles Michels",
+      "lat": 48.84667,
+      "lng": 2.28694
+    },
+    {
+      "id": "Q2467665",
+      "name": "Charles-de-Gaulle - Étoile",
+      "lat": 48.873611,
+      "lng": 2.295
+    },
+    {
+      "id": "Q948012",
+      "name": "Charonne",
+      "lat": 48.855,
+      "lng": 2.38444
+    },
+    {
+      "id": "Q2087872",
+      "name": "Chartres station",
+      "lat": 48.448313,
+      "lng": 1.481126
+    },
+    {
+      "id": "Q1090753",
+      "name": "Château d'Eau",
+      "lat": 48.872589,
+      "lng": 2.35547
+    },
+    {
+      "id": "Q585752",
+      "name": "Château de Vincennes",
+      "lat": 48.844536,
+      "lng": 2.43951
+    },
+    {
+      "id": "Q957172",
+      "name": "Château Rouge",
+      "lat": 48.887176,
+      "lng": 2.349827
+    },
+    {
+      "id": "Q1090315",
+      "name": "Château-Landon",
+      "lat": 48.87833,
+      "lng": 2.36194
+    },
+    {
+      "id": "Q2127195",
+      "name": "Château-Thierry railway station",
+      "lat": 49.037957,
+      "lng": 3.409492
+    },
+    {
+      "id": "Q106947237",
+      "name": "Château-Thierry-les-Chesneaux",
+      "lat": 49.05106,
+      "lng": 3.40302
+    },
+    {
+      "id": "Q601484",
+      "name": "Châtelet",
+      "lat": 48.85852,
+      "lng": 2.347119
+    },
+    {
+      "id": "Q1090894",
+      "name": "Châtillon - Montrouge",
+      "lat": 48.81076,
+      "lng": 2.30161
+    },
+    {
+      "id": "Q2415549",
+      "name": "Chatou – Croissy",
+      "lat": 48.885278,
+      "lng": 2.156111
+    },
+    {
+      "id": "Q951466",
+      "name": "Chaussée d'Antin – La Fayette",
+      "lat": 48.87278,
+      "lng": 2.33361
+    },
+    {
+      "id": "Q2868815",
+      "name": "Chaville-Vélizy",
+      "lat": 48.799444,
+      "lng": 2.183333
+    },
+    {
+      "id": "Q30050795",
+      "name": "Chelles",
+      "lat": 48.874317,
+      "lng": 2.585808
+    },
+    {
+      "id": "Q2560132",
+      "name": "Chemin d'Antony",
+      "lat": 48.74778,
+      "lng": 2.3125
+    },
+    {
+      "id": "Q524191",
+      "name": "Chemin Vert",
+      "lat": 48.85667,
+      "lng": 2.36806
+    },
+    {
+      "id": "Q937680",
+      "name": "Chevaleret",
+      "lat": 48.83495,
+      "lng": 2.36806
+    },
+    {
+      "id": "Q25478754",
+      "name": "Chevilly-Larue",
+      "lat": 48.759167,
+      "lng": 2.366389
+    },
+    {
+      "id": "Q2330216",
+      "name": "Chilly-Mazarin",
+      "lat": 48.700556,
+      "lng": 2.307222
+    },
+    {
+      "id": "Q2438332",
+      "name": "Choisy-le-Roi",
+      "lat": 48.76417,
+      "lng": 2.41111
+    },
+    {
+      "id": "Q1094294",
+      "name": "Cité",
+      "lat": 48.855294,
+      "lng": 2.34755
+    },
+    {
+      "id": "Q22248250",
+      "name": "Clichy - Montfermeil",
+      "lat": 48.904425,
+      "lng": 2.556567
+    },
+    {
+      "id": "Q1103432",
+      "name": "Cluny – La Sorbonne",
+      "lat": 48.85105,
+      "lng": 2.344273
+    },
+    {
+      "id": "Q106947151",
+      "name": "Coincy",
+      "lat": 49.15794,
+      "lng": 3.41946
+    },
+    {
+      "id": "Q65225830",
+      "name": "Colombes",
+      "lat": 48.923478,
+      "lng": 2.259511
+    },
+    {
+      "id": "Q1110656",
+      "name": "Colonel Fabien",
+      "lat": 48.87795,
+      "lng": 2.370265
+    },
+    {
+      "id": "Q120756842",
+      "name": "Coltainville",
+      "lat": 48.489403,
+      "lng": 1.582539
+    },
+    {
+      "id": "Q608305",
+      "name": "Commerce",
+      "lat": 48.844668,
+      "lng": 2.293769
+    },
+    {
+      "id": "Q970075",
+      "name": "Concorde",
+      "lat": 48.866183,
+      "lng": 2.3233
+    },
+    {
+      "id": "Q630642",
+      "name": "Convention",
+      "lat": 48.8375,
+      "lng": 2.296667
+    },
+    {
+      "id": "Q2489748",
+      "name": "Corbeil-Essonnes",
+      "lat": 48.61389,
+      "lng": 2.47333
+    },
+    {
+      "id": "Q120303",
+      "name": "Corentin Cariou",
+      "lat": 48.894444,
+      "lng": 2.381667
+    },
+    {
+      "id": "Q1132595",
+      "name": "Corentin Celton",
+      "lat": 48.826944,
+      "lng": 2.278889
+    },
+    {
+      "id": "Q950314",
+      "name": "Corvisart",
+      "lat": 48.829866,
+      "lng": 2.350505
+    },
+    {
+      "id": "Q16040626",
+      "name": "Coteaux Beauclair",
+      "lat": 48.88224,
+      "lng": 2.46735
+    },
+    {
+      "id": "Q1137613",
+      "name": "Cour Saint-Émilion",
+      "lat": 48.83355,
+      "lng": 2.38596
+    },
+    {
+      "id": "Q764920",
+      "name": "Courcelle-sur-Yvette Station",
+      "lat": 48.700833,
+      "lng": 2.098889
+    },
+    {
+      "id": "Q646583",
+      "name": "Courcelles",
+      "lat": 48.879167,
+      "lng": 2.304167
+    },
+    {
+      "id": "Q1137705",
+      "name": "Couronnes",
+      "lat": 48.869274,
+      "lng": 2.380155
+    },
+    {
+      "id": "Q1142525",
+      "name": "Créteil - L'Échat",
+      "lat": 48.796534,
+      "lng": 2.449393
+    },
+    {
+      "id": "Q1845408",
+      "name": "Créteil – Préfecture",
+      "lat": 48.779772,
+      "lng": 2.459317
+    },
+    {
+      "id": "Q592367",
+      "name": "Créteil – Université",
+      "lat": 48.789839,
+      "lng": 2.450616
+    },
+    {
+      "id": "Q2000447",
+      "name": "Créteil-Pompadour (Paris RER)",
+      "lat": 48.7717,
+      "lng": 2.43528
+    },
+    {
+      "id": "Q746288",
+      "name": "Crimée",
+      "lat": 48.89082,
+      "lng": 2.37734
+    },
+    {
+      "id": "Q1140796",
+      "name": "Croix de Chavaux",
+      "lat": 48.858055,
+      "lng": 2.435764
+    },
+    {
+      "id": "Q1165108",
+      "name": "Danube",
+      "lat": 48.882,
+      "lng": 2.393067
+    },
+    {
+      "id": "Q1172977",
+      "name": "Daumesnil",
+      "lat": 48.83961,
+      "lng": 2.3958
+    },
+    {
+      "id": "Q1187054",
+      "name": "Denfert-Rochereau",
+      "lat": 48.833592,
+      "lng": 2.331893
+    },
+    {
+      "id": "Q2398073",
+      "name": "Dourdan",
+      "lat": 48.53358,
+      "lng": 2.00971
+    },
+    {
+      "id": "Q31190670",
+      "name": "Drancy - Bobigny",
+      "lat": 48.915914,
+      "lng": 2.426364
+    },
+    {
+      "id": "Q2380502",
+      "name": "Drancy Station",
+      "lat": 48.9325,
+      "lng": 2.454722
+    },
+    {
+      "id": "Q602615",
+      "name": "Dugommier",
+      "lat": 48.83905,
+      "lng": 2.389964
+    },
+    {
+      "id": "Q1266508",
+      "name": "Dupleix",
+      "lat": 48.850392,
+      "lng": 2.293611
+    },
+    {
+      "id": "Q1267446",
+      "name": "Duroc",
+      "lat": 48.846944,
+      "lng": 2.316389
+    },
+    {
+      "id": "Q273476",
+      "name": "École Militaire",
+      "lat": 48.855,
+      "lng": 2.30667
+    },
+    {
+      "id": "Q273645",
+      "name": "École Vétérinaire de Maisons-Alfort",
+      "lat": 48.815,
+      "lng": 2.42167
+    },
+    {
+      "id": "Q1284106",
+      "name": "Edgar Quinet",
+      "lat": 48.84028,
+      "lng": 2.32667
+    },
+    {
+      "id": "Q274534",
+      "name": "Église d'Auteuil",
+      "lat": 48.847169,
+      "lng": 2.26902
+    },
+    {
+      "id": "Q274526",
+      "name": "Église de Pantin",
+      "lat": 48.89361,
+      "lng": 2.41278
+    },
+    {
+      "id": "Q2855466",
+      "name": "Émerainville – Pontault-Combault (Paris RER)",
+      "lat": 48.80611,
+      "lng": 2.61806
+    },
+    {
+      "id": "Q3095875",
+      "name": "Épinay-sur-Orge",
+      "lat": 48.669167,
+      "lng": 2.331667
+    },
+    {
+      "id": "Q3095880",
+      "name": "Épinay-sur-Seine",
+      "lat": 48.954213,
+      "lng": 2.30228
+    },
+    {
+      "id": "Q1928937",
+      "name": "Épône - Mézières",
+      "lat": 48.963225,
+      "lng": 1.808686
+    },
+    {
+      "id": "Q1368326",
+      "name": "Esplanade de La Défense",
+      "lat": 48.887843,
+      "lng": 2.250442
+    },
+    {
+      "id": "Q289916",
+      "name": "Étienne Marcel",
+      "lat": 48.863495,
+      "lng": 2.34867
+    },
+    {
+      "id": "Q20726458",
+      "name": "Étigny-Véron station",
+      "lat": 48.137518,
+      "lng": 3.290274
+    },
+    {
+      "id": "Q2296325",
+      "name": "Étréchy (Paris RER)",
+      "lat": 48.49366,
+      "lng": 2.19457
+    },
+    {
+      "id": "Q766618",
+      "name": "Europe",
+      "lat": 48.87889,
+      "lng": 2.3225
+    },
+    {
+      "id": "Q970844",
+      "name": "Exelmans",
+      "lat": 48.842941,
+      "lng": 2.260037
+    },
+    {
+      "id": "Q337855",
+      "name": "Faidherbe – Chaligny",
+      "lat": 48.850326,
+      "lng": 2.384191
+    },
+    {
+      "id": "Q120756806",
+      "name": "Fains-la-Folie station",
+      "lat": 48.22375,
+      "lng": 1.647694
+    },
+    {
+      "id": "Q568013",
+      "name": "Falguière",
+      "lat": 48.844444,
+      "lng": 2.318056
+    },
+    {
+      "id": "Q1479476",
+      "name": "Félix Faure",
+      "lat": 48.842659,
+      "lng": 2.29174
+    },
+    {
+      "id": "Q1414178",
+      "name": "Filles du Calvaire",
+      "lat": 48.864072,
+      "lng": 2.366122
+    },
+    {
+      "id": "Q591952",
+      "name": "Fontaine-Michalon Station",
+      "lat": 48.743611,
+      "lng": 2.296667
+    },
+    {
+      "id": "Q2263481",
+      "name": "Fontainebleau–Avon railway station",
+      "lat": 48.416111,
+      "lng": 2.726944
+    },
+    {
+      "id": "Q2443290",
+      "name": "Fontenay-aux-Roses",
+      "lat": 48.7875,
+      "lng": 2.291667
+    },
+    {
+      "id": "Q1923411",
+      "name": "Fontenay-sous-Bois",
+      "lat": 48.843611,
+      "lng": 2.463889
+    },
+    {
+      "id": "Q115117751",
+      "name": "Former Gare de Champlan",
+      "lat": 48.715556,
+      "lng": 2.275
+    },
+    {
+      "id": "Q1438901",
+      "name": "Fort d'Aubervilliers",
+      "lat": 48.91417,
+      "lng": 2.40361
+    },
+    {
+      "id": "Q19829153",
+      "name": "Fort d'Issy - Vanves - Clamart",
+      "lat": 48.8141,
+      "lng": 2.2734
+    },
+    {
+      "id": "Q1445234",
+      "name": "Franklin D. Roosevelt",
+      "lat": 48.869305,
+      "lng": 2.308309
+    },
+    {
+      "id": "Q2402419",
+      "name": "Freinville – Sevran railway station",
+      "lat": 48.926726,
+      "lng": 2.519049
+    },
+    {
+      "id": "Q1185683",
+      "name": "Front Populaire",
+      "lat": 48.906944,
+      "lng": 2.365833
+    },
+    {
+      "id": "Q645691",
+      "name": "Gabriel Péri",
+      "lat": 48.91639,
+      "lng": 2.29417
+    },
+    {
+      "id": "Q377782",
+      "name": "Gaîté",
+      "lat": 48.83889,
+      "lng": 2.3225
+    },
+    {
+      "id": "Q915581",
+      "name": "Gallieni",
+      "lat": 48.865,
+      "lng": 2.41666
+    },
+    {
+      "id": "Q946826",
+      "name": "Gambetta",
+      "lat": 48.86472,
+      "lng": 2.39833
+    },
+    {
+      "id": "Q1867611",
+      "name": "gare d'Ablon",
+      "lat": 48.72528,
+      "lng": 2.41917
+    },
+    {
+      "id": "Q2014875",
+      "name": "Gare d'Achères – Ville",
+      "lat": 48.97,
+      "lng": 2.0775
+    },
+    {
+      "id": "Q2759280",
+      "name": "Gare d'Andrésy",
+      "lat": 48.974771,
+      "lng": 2.04903
+    },
+    {
+      "id": "Q3095639",
+      "name": "Gare d'Angerville",
+      "lat": 48.311389,
+      "lng": 2.003889
+    },
+    {
+      "id": "Q2341704",
+      "name": "Gare d'Antony",
+      "lat": 48.754444,
+      "lng": 2.300833
+    },
+    {
+      "id": "Q1892192",
+      "name": "gare d'Arcueil - Cachan",
+      "lat": 48.798333,
+      "lng": 2.327778
+    },
+    {
+      "id": "Q3095674",
+      "name": "gare d'Argenteuil",
+      "lat": 48.946944,
+      "lng": 2.257222
+    },
+    {
+      "id": "Q2683482",
+      "name": "Gare d'Asnières-sur-Seine",
+      "lat": 48.905833,
+      "lng": 2.283333
+    },
+    {
+      "id": "Q2199402",
+      "name": "gare d'Athis-Mons",
+      "lat": 48.71222,
+      "lng": 2.40306
+    },
+    {
+      "id": "Q3095703",
+      "name": "Gare d'Aulnay-sous-Bois",
+      "lat": 48.931944,
+      "lng": 2.494444
+    },
+    {
+      "id": "Q3095696",
+      "name": "Gare d'Auneau",
+      "lat": 48.446136,
+      "lng": 1.77988
+    },
+    {
+      "id": "Q734017",
+      "name": "Gare d'Austerlitz",
+      "lat": 48.842222,
+      "lng": 2.365833
+    },
+    {
+      "id": "Q1865785",
+      "name": "Gare d'Auvers-sur-Oise",
+      "lat": 49.070508,
+      "lng": 2.175323
+    },
+    {
+      "id": "Q3095871",
+      "name": "Gare d'Écouen - Ézanville",
+      "lat": 49.022778,
+      "lng": 2.363056
+    },
+    {
+      "id": "Q2733637",
+      "name": "gare d'Égly",
+      "lat": 48.58252,
+      "lng": 2.22258
+    },
+    {
+      "id": "Q107649264",
+      "name": "Gare d'Engenville",
+      "lat": 48.236389,
+      "lng": 2.237778
+    },
+    {
+      "id": "Q3095740",
+      "name": "Gare d'Enghien-les-Bains",
+      "lat": 48.973056,
+      "lng": 2.306667
+    },
+    {
+      "id": "Q3095869",
+      "name": "Gare d'Épernon",
+      "lat": 48.605236,
+      "lng": 1.681551
+    },
+    {
+      "id": "Q2106165",
+      "name": "Gare d'Épinay-Villetaneuse",
+      "lat": 48.958333,
+      "lng": 2.328333
+    },
+    {
+      "id": "Q2752323",
+      "name": "Gare d'Épluches",
+      "lat": 49.054518,
+      "lng": 2.122222
+    },
+    {
+      "id": "Q667435",
+      "name": "Gare d'Éragny - Neuville",
+      "lat": 49.018217,
+      "lng": 2.090765
+    },
+    {
+      "id": "Q2683164",
+      "name": "Gare d'Ermont - Eaubonne",
+      "lat": 48.980556,
+      "lng": 2.271667
+    },
+    {
+      "id": "Q1968530",
+      "name": "Gare d'Ermont-Halte",
+      "lat": 48.989722,
+      "lng": 2.263333
+    },
+    {
+      "id": "Q3095747",
+      "name": "Gare d'Esbly",
+      "lat": 48.90318,
+      "lng": 2.810675
+    },
+    {
+      "id": "Q2007719",
+      "name": "Gare d'Esches",
+      "lat": 49.204167,
+      "lng": 2.170556
+    },
+    {
+      "id": "Q2182178",
+      "name": "gare d'Essonnes - Robinson",
+      "lat": 48.606111,
+      "lng": 2.463611
+    },
+    {
+      "id": "Q3095749",
+      "name": "Gare d'Esternay",
+      "lat": 48.730968,
+      "lng": 3.561819
+    },
+    {
+      "id": "Q2530992",
+      "name": "Gare d'Étampes",
+      "lat": 48.436944,
+      "lng": 2.159444
+    },
+    {
+      "id": "Q2144093",
+      "name": "Gare d'Évry-Courcouronnes Centre",
+      "lat": 48.62556,
+      "lng": 2.42889
+    },
+    {
+      "id": "Q2612260",
+      "name": "gare d'Évry-Val-de-Seine",
+      "lat": 48.63444,
+      "lng": 2.45194
+    },
+    {
+      "id": "Q16507931",
+      "name": "Gare d'Herbeauvilliers",
+      "lat": 48.2874,
+      "lng": 2.47673
+    },
+    {
+      "id": "Q2697336",
+      "name": "Gare d'Herblay",
+      "lat": 48.990344,
+      "lng": 2.16188
+    },
+    {
+      "id": "Q2360752",
+      "name": "Gare d'Héricy",
+      "lat": 48.442642,
+      "lng": 2.76071
+    },
+    {
+      "id": "Q3095767",
+      "name": "Gare d'Hermé",
+      "lat": 48.4845,
+      "lng": 3.34754
+    },
+    {
+      "id": "Q3095782",
+      "name": "gare d'Igny",
+      "lat": 48.74,
+      "lng": 2.230833
+    },
+    {
+      "id": "Q1987750",
+      "name": "Gare d'Isles - Armentières - Congis",
+      "lat": 48.998242,
+      "lng": 3.007634
+    },
+    {
+      "id": "Q732449",
+      "name": "Gare d'Issou - Porcheville",
+      "lat": 48.979278,
+      "lng": 1.784548
+    },
+    {
+      "id": "Q2041479",
+      "name": "gare d'Orangis - Bois de l'Épine",
+      "lat": 48.63611,
+      "lng": 2.4075
+    },
+    {
+      "id": "Q1934115",
+      "name": "Gare d'Ormoy-Villers",
+      "lat": 49.200149,
+      "lng": 2.837398
+    },
+    {
+      "id": "Q2580779",
+      "name": "Gare d'Orry-la-Ville-Coye",
+      "lat": 49.138,
+      "lng": 2.49
+    },
+    {
+      "id": "Q3095835",
+      "name": "Gare d'Osny",
+      "lat": 49.063049,
+      "lng": 2.057586
+    },
+    {
+      "id": "Q3095845",
+      "name": "Gare d'Ozouer-le-Voulgis",
+      "lat": 48.6669,
+      "lng": 2.781
+    },
+    {
+      "id": "Q1890901",
+      "name": "Gare d'Us",
+      "lat": 49.099658,
+      "lng": 1.970516
+    },
+    {
+      "id": "Q2197589",
+      "name": "Gare de Bagneaux-sur-Loing",
+      "lat": 48.229444,
+      "lng": 2.704167
+    },
+    {
+      "id": "Q3095932",
+      "name": "Gare de Beaumont - Boësses",
+      "lat": 48.1429,
+      "lng": 2.46937
+    },
+    {
+      "id": "Q116673396",
+      "name": "Gare de Beauvilliers",
+      "lat": 48.2951,
+      "lng": 1.651
+    },
+    {
+      "id": "Q1881882",
+      "name": "Gare de Bellevue",
+      "lat": 48.818937,
+      "lng": 2.22984
+    },
+    {
+      "id": "Q3095959",
+      "name": "Gare de Belloy – Saint-Martin",
+      "lat": 49.097778,
+      "lng": 2.360833
+    },
+    {
+      "id": "Q21426977",
+      "name": "Gare de Bercy-Ceinture",
+      "lat": 48.83202,
+      "lng": 2.39705
+    },
+    {
+      "id": "Q1916191",
+      "name": "Gare de Bessancourt",
+      "lat": 49.035833,
+      "lng": 2.209722
+    },
+    {
+      "id": "Q1999027",
+      "name": "Gare de Beynes",
+      "lat": 48.859386,
+      "lng": 1.875582
+    },
+    {
+      "id": "Q2115505",
+      "name": "gare de Bièvres",
+      "lat": 48.751111,
+      "lng": 2.215278
+    },
+    {
+      "id": "Q2191350",
+      "name": "Gare de Bobigny",
+      "lat": 48.91048,
+      "lng": 2.430285
+    },
+    {
+      "id": "Q2519406",
+      "name": "Gare de Bois-Colombes",
+      "lat": 48.913778,
+      "lng": 2.272217
+    },
+    {
+      "id": "Q2363324",
+      "name": "Gare de Bois-le-Roi",
+      "lat": 48.475556,
+      "lng": 2.691944
+    },
+    {
+      "id": "Q2386157",
+      "name": "Gare de Boisseaux",
+      "lat": 48.256593,
+      "lng": 1.972924
+    },
+    {
+      "id": "Q2787050",
+      "name": "Gare de Boissy-l'Aillerie",
+      "lat": 49.075821,
+      "lng": 2.024965
+    },
+    {
+      "id": "Q1946881",
+      "name": "Gare de Boran-sur-Oise",
+      "lat": 49.166983,
+      "lng": 2.362595
+    },
+    {
+      "id": "Q3096031",
+      "name": "Gare de Bornel-Belle-Église",
+      "lat": 49.1947,
+      "lng": 2.2072
+    },
+    {
+      "id": "Q2035148",
+      "name": "Gare de Bouffémont - Moisselles",
+      "lat": 49.045278,
+      "lng": 2.322778
+    },
+    {
+      "id": "Q3096034",
+      "name": "Gare de Bougival",
+      "lat": 48.85423,
+      "lng": 2.13212
+    },
+    {
+      "id": "Q1962846",
+      "name": "Gare de Bourg-la-Reine",
+      "lat": 48.78,
+      "lng": 2.311944
+    },
+    {
+      "id": "Q3096042",
+      "name": "Gare de Bourron-Marlotte–Grez",
+      "lat": 48.3325,
+      "lng": 2.691944
+    },
+    {
+      "id": "Q3096048",
+      "name": "Gare de Boutigny",
+      "lat": 48.43472,
+      "lng": 2.37611
+    },
+    {
+      "id": "Q2467699",
+      "name": "Gare de Breuillet - Village",
+      "lat": 48.564444,
+      "lng": 2.171111
+    },
+    {
+      "id": "Q2006647",
+      "name": "Gare de Bruyères-sur-Oise",
+      "lat": 49.155241,
+      "lng": 2.326231
+    },
+    {
+      "id": "Q2531979",
+      "name": "gare de Buno - Gironville",
+      "lat": 48.37056,
+      "lng": 2.38694
+    },
+    {
+      "id": "Q377811",
+      "name": "Gare de Cergy – Préfecture",
+      "lat": 49.036111,
+      "lng": 2.080278
+    },
+    {
+      "id": "Q1617169",
+      "name": "Gare de Cergy – Saint-Christophe",
+      "lat": 49.049444,
+      "lng": 2.034167
+    },
+    {
+      "id": "Q723572",
+      "name": "Gare de Cergy-le-Haut",
+      "lat": 49.048333,
+      "lng": 2.011667
+    },
+    {
+      "id": "Q3096167",
+      "name": "Gare de Cesson",
+      "lat": 48.56528,
+      "lng": 2.59417
+    },
+    {
+      "id": "Q3126233",
+      "name": "Gare de Chalmaison - Everly",
+      "lat": 48.4775,
+      "lng": 3.26215
+    },
+    {
+      "id": "Q2650336",
+      "name": "Gare de Chambly",
+      "lat": 49.163611,
+      "lng": 2.240556
+    },
+    {
+      "id": "Q2323276",
+      "name": "Gare de Champagne-sur-Oise",
+      "lat": 49.135833,
+      "lng": 2.242222
+    },
+    {
+      "id": "Q1925713",
+      "name": "Gare de Champagne-sur-Seine",
+      "lat": 48.406708,
+      "lng": 2.799249
+    },
+    {
+      "id": "Q2048187",
+      "name": "Gare de Champbenoist-Poigny",
+      "lat": 48.545607,
+      "lng": 3.287331
+    },
+    {
+      "id": "Q2623301",
+      "name": "Gare de Champigny-sur-Yonne",
+      "lat": 48.323926,
+      "lng": 3.130695
+    },
+    {
+      "id": "Q2267427",
+      "name": "Gare de Changis - Saint-Jean",
+      "lat": 48.959191,
+      "lng": 3.025327
+    },
+    {
+      "id": "Q1864282",
+      "name": "Gare de Chanteloup-les-Vignes",
+      "lat": 48.970388,
+      "lng": 2.027566
+    },
+    {
+      "id": "Q800617",
+      "name": "Gare de Chantilly-Gouvieux",
+      "lat": 49.187222,
+      "lng": 2.459722
+    },
+    {
+      "id": "Q2761375",
+      "name": "Gare de Chaponval",
+      "lat": 49.069349,
+      "lng": 2.141785
+    },
+    {
+      "id": "Q21512207",
+      "name": "Gare de Charonne-Marchandises",
+      "lat": 48.8498,
+      "lng": 2.41
+    },
+    {
+      "id": "Q2424001",
+      "name": "Gare de Chars",
+      "lat": 49.16266,
+      "lng": 1.936865
+    },
+    {
+      "id": "Q2099787",
+      "name": "Gare de Chartrettes",
+      "lat": 48.487093,
+      "lng": 2.695123
+    },
+    {
+      "id": "Q1983004",
+      "name": "Gare de Château-Gaillard",
+      "lat": 48.141417,
+      "lng": 1.912544
+    },
+    {
+      "id": "Q800627",
+      "name": "Gare de Châtelet – Les Halles",
+      "lat": 48.861389,
+      "lng": 2.346667
+    },
+    {
+      "id": "Q2193360",
+      "name": "Gare de Chaville-Rive-Droite",
+      "lat": 48.8121,
+      "lng": 2.18783
+    },
+    {
+      "id": "Q3096214",
+      "name": "gare de Chaville-Rive-Gauche",
+      "lat": 48.804754,
+      "lng": 2.188535
+    },
+    {
+      "id": "Q2602800",
+      "name": "Gare de Chelles-Gournay",
+      "lat": 48.87417,
+      "lng": 2.5825
+    },
+    {
+      "id": "Q21619439",
+      "name": "Gare de Chennevières-sur-Marne-Grande-Ceinture",
+      "lat": 48.795681,
+      "lng": 2.525987
+    },
+    {
+      "id": "Q2259679",
+      "name": "Gare de Chézy-sur-Marne",
+      "lat": 48.991712,
+      "lng": 3.363916
+    },
+    {
+      "id": "Q2145141",
+      "name": "Gare de Cité Universitaire",
+      "lat": 48.82056,
+      "lng": 2.33889
+    },
+    {
+      "id": "Q590808",
+      "name": "Gare de Clamart",
+      "lat": 48.813758,
+      "lng": 2.273003
+    },
+    {
+      "id": "Q2533437",
+      "name": "Gare de Clichy-Levallois",
+      "lat": 48.8968,
+      "lng": 2.2982
+    },
+    {
+      "id": "Q2455021",
+      "name": "Gare de Coignières",
+      "lat": 48.743641,
+      "lng": 1.920867
+    },
+    {
+      "id": "Q2696932",
+      "name": "Gare de Colombes",
+      "lat": 48.923476,
+      "lng": 2.259512
+    },
+    {
+      "id": "Q2348110",
+      "name": "gare de Combs-la-Ville - Quincy",
+      "lat": 48.66722,
+      "lng": 2.54778
+    },
+    {
+      "id": "Q681418",
+      "name": "Gare de Compans",
+      "lat": 48.99152,
+      "lng": 2.66522
+    },
+    {
+      "id": "Q2532157",
+      "name": "Gare de Conflans-Fin-d'Oise",
+      "lat": 48.990556,
+      "lng": 2.073611
+    },
+    {
+      "id": "Q1961242",
+      "name": "Gare de Conflans-Sainte-Honorine",
+      "lat": 48.9969,
+      "lng": 2.098366
+    },
+    {
+      "id": "Q2403653",
+      "name": "Gare de Cormeilles-en-Parisis",
+      "lat": 48.96843,
+      "lng": 2.19337
+    },
+    {
+      "id": "Q3096302",
+      "name": "Gare de Coulommiers",
+      "lat": 48.807701,
+      "lng": 3.081554
+    },
+    {
+      "id": "Q3096304",
+      "name": "Gare de Courbevoie",
+      "lat": 48.898412,
+      "lng": 2.248528
+    },
+    {
+      "id": "Q3096338",
+      "name": "Gare de Crépy-en-Valois",
+      "lat": 49.231029,
+      "lng": 2.88653
+    },
+    {
+      "id": "Q3096332",
+      "name": "Gare de Crézancy",
+      "lat": 49.0496,
+      "lng": 3.51617
+    },
+    {
+      "id": "Q3096328",
+      "name": "Gare de Crouy-sur-Ourcq",
+      "lat": 49.09171,
+      "lng": 3.062802
+    },
+    {
+      "id": "Q1923376",
+      "name": "Gare de Dammartin - Juilly - Saint-Mard",
+      "lat": 49.032124,
+      "lng": 2.6991
+    },
+    {
+      "id": "Q800660",
+      "name": "gare de Denfert-Rochereau",
+      "lat": 48.833333,
+      "lng": 2.332778
+    },
+    {
+      "id": "Q2060285",
+      "name": "Gare de Deuil - Montmagny",
+      "lat": 48.9758,
+      "lng": 2.3377
+    },
+    {
+      "id": "Q974916",
+      "name": "Gare de Domont",
+      "lat": 49.032778,
+      "lng": 2.3375
+    },
+    {
+      "id": "Q2255980",
+      "name": "Gare de Dordives",
+      "lat": 48.148056,
+      "lng": 2.763056
+    },
+    {
+      "id": "Q3096399",
+      "name": "Gare de Dourdan-la-Forêt",
+      "lat": 48.535556,
+      "lng": 1.995278
+    },
+    {
+      "id": "Q2187977",
+      "name": "Gare de Faremoutiers - Pommeuse",
+      "lat": 48.808536,
+      "lng": 2.993183
+    },
+    {
+      "id": "Q1810022",
+      "name": "Gare de Fontaine-le-Port",
+      "lat": 48.487168,
+      "lng": 2.751248
+    },
+    {
+      "id": "Q2433863",
+      "name": "Gare de Fontenay-le-Fleury",
+      "lat": 48.807379,
+      "lng": 2.040702
+    },
+    {
+      "id": "Q3096481",
+      "name": "Gare de Franconville – Le Plessis-Bouchard",
+      "lat": 48.99333,
+      "lng": 2.23472
+    },
+    {
+      "id": "Q678175",
+      "name": "Gare de Frépillon",
+      "lat": 49.046389,
+      "lng": 2.196944
+    },
+    {
+      "id": "Q2187463",
+      "name": "Gare de Gagny",
+      "lat": 48.88333,
+      "lng": 2.52611
+    },
+    {
+      "id": "Q2317468",
+      "name": "Gare de Garancières - La Queue",
+      "lat": 48.810566,
+      "lng": 1.764721
+    },
+    {
+      "id": "Q615554",
+      "name": "Gare de Garches - Marnes-la-Coquette",
+      "lat": 48.83822,
+      "lng": 2.18713
+    },
+    {
+      "id": "Q1877088",
+      "name": "Gare de Gargenville",
+      "lat": 48.983028,
+      "lng": 1.808918
+    },
+    {
+      "id": "Q2231528",
+      "name": "Gare de Gazeran",
+      "lat": 48.625848,
+      "lng": 1.771799
+    },
+    {
+      "id": "Q2804825",
+      "name": "Gare de Grand Bourg",
+      "lat": 48.64806,
+      "lng": 2.43556
+    },
+    {
+      "id": "Q3096579",
+      "name": "Gare de Grenelle-marchandises",
+      "lat": 48.838085,
+      "lng": 2.272496
+    },
+    {
+      "id": "Q3096584",
+      "name": "Gare de Grigny-Centre",
+      "lat": 48.65333,
+      "lng": 2.39556
+    },
+    {
+      "id": "Q1875656",
+      "name": "Gare de Groslay",
+      "lat": 48.9846,
+      "lng": 2.3536
+    },
+    {
+      "id": "Q2466859",
+      "name": "Gare de Guérard - La Celle-sur-Morin",
+      "lat": 48.81049,
+      "lng": 2.954645
+    },
+    {
+      "id": "Q2795225",
+      "name": "Gare de Guillerval",
+      "lat": 48.374737,
+      "lng": 2.059962
+    },
+    {
+      "id": "Q2583814",
+      "name": "Gare de Houdan",
+      "lat": 48.795919,
+      "lng": 1.602771
+    },
+    {
+      "id": "Q2468330",
+      "name": "Gare de Houilles – Carrières-sur-Seine",
+      "lat": 48.920556,
+      "lng": 2.184444
+    },
+    {
+      "id": "Q800968",
+      "name": "Gare de Javel",
+      "lat": 48.8465,
+      "lng": 2.27717
+    },
+    {
+      "id": "Q3096665",
+      "name": "Gare de Jouy",
+      "lat": 48.510179,
+      "lng": 1.557526
+    },
+    {
+      "id": "Q628695",
+      "name": "Gare de Juvisy",
+      "lat": 48.689167,
+      "lng": 2.382778
+    },
+    {
+      "id": "Q2014665",
+      "name": "Gare de Juziers",
+      "lat": 48.992215,
+      "lng": 1.845783
+    },
+    {
+      "id": "Q800418",
+      "name": "Gare de l'Avenue Foch",
+      "lat": 48.8706,
+      "lng": 2.2753
+    },
+    {
+      "id": "Q1494172",
+      "name": "Gare de l'Est",
+      "lat": 48.876061,
+      "lng": 2.357919
+    },
+    {
+      "id": "Q2276249",
+      "name": "Gare de L'Étang-la-Ville",
+      "lat": 48.868056,
+      "lng": 2.076389
+    },
+    {
+      "id": "Q2461991",
+      "name": "Gare de L'Isle-Adam – Parmain",
+      "lat": 49.114444,
+      "lng": 2.209722
+    },
+    {
+      "id": "Q2161509",
+      "name": "Gare de La Barre - Ormesson",
+      "lat": 48.966389,
+      "lng": 2.316389
+    },
+    {
+      "id": "Q1847150",
+      "name": "Gare de La Celle-Saint-Cloud",
+      "lat": 48.842656,
+      "lng": 2.138169
+    },
+    {
+      "id": "Q16507981",
+      "name": "Gare de La Chapelle-la-Reine",
+      "lat": 48.3219,
+      "lng": 2.56716
+    },
+    {
+      "id": "Q2893718",
+      "name": "Gare de La Croix de Berny",
+      "lat": 48.761944,
+      "lng": 2.304167
+    },
+    {
+      "id": "Q3096783",
+      "name": "Gare de La Ferté-Milon",
+      "lat": 49.179611,
+      "lng": 3.120749
+    },
+    {
+      "id": "Q1956946",
+      "name": "Gare de La Ferté-sous-Jouarre",
+      "lat": 48.950897,
+      "lng": 3.125222
+    },
+    {
+      "id": "Q2784246",
+      "name": "Gare de La Frette - Montigny",
+      "lat": 48.980243,
+      "lng": 2.180018
+    },
+    {
+      "id": "Q21099770",
+      "name": "Gare de la Glacière-Gentilly",
+      "lat": 48.821859,
+      "lng": 2.348133
+    },
+    {
+      "id": "Q2211647",
+      "name": "Gare de La Grande-Paroisse",
+      "lat": 48.378817,
+      "lng": 2.897009
+    },
+    {
+      "id": "Q2427487",
+      "name": "Gare de La Hacquinière",
+      "lat": 48.695,
+      "lng": 2.1525
+    },
+    {
+      "id": "Q112876686",
+      "name": "Gare de La Houssaye - Crèvecœur",
+      "lat": 48.753333,
+      "lng": 2.882778
+    },
+    {
+      "id": "Q1854741",
+      "name": "Gare de La Norville - Saint-Germain-lès-Arpajon",
+      "lat": 48.59164,
+      "lng": 2.26726
+    },
+    {
+      "id": "Q2260256",
+      "name": "Gare de La Plaine-Stade de France",
+      "lat": 48.9175,
+      "lng": 2.361667
+    },
+    {
+      "id": "Q3098139",
+      "name": "Gare de la Porte de Clichy",
+      "lat": 48.8941,
+      "lng": 2.315
+    },
+    {
+      "id": "Q112724435",
+      "name": "Gare de la Porte Maillot",
+      "lat": 48.877396,
+      "lng": 2.278267
+    },
+    {
+      "id": "Q22248480",
+      "name": "Gare de La Rapée",
+      "lat": 48.830306,
+      "lng": 2.389387
+    },
+    {
+      "id": "Q2621138",
+      "name": "Gare de La Verrière",
+      "lat": 48.755603,
+      "lng": 1.943636
+    },
+    {
+      "id": "Q2594740",
+      "name": "Gare de La Villette-Saint-Prest",
+      "lat": 48.482594,
+      "lng": 1.523516
+    },
+    {
+      "id": "Q2447714",
+      "name": "Gare de Lagny - Thorigny",
+      "lat": 48.8821,
+      "lng": 2.704251
+    },
+    {
+      "id": "Q2669080",
+      "name": "Gare de Lavilletertre",
+      "lat": 49.202599,
+      "lng": 1.920611
+    },
+    {
+      "id": "Q2787973",
+      "name": "Gare de Liancourt-Saint-Pierre",
+      "lat": 49.220685,
+      "lng": 1.905515
+    },
+    {
+      "id": "Q2700782",
+      "name": "Gare de Livry-sur-Seine",
+      "lat": 48.510284,
+      "lng": 2.679048
+    },
+    {
+      "id": "Q2002635",
+      "name": "Gare de Lizy-sur-Ourcq",
+      "lat": 49.021742,
+      "lng": 3.031614
+    },
+    {
+      "id": "Q2187157",
+      "name": "Gare de Longueville",
+      "lat": 48.513542,
+      "lng": 3.250005
+    },
+    {
+      "id": "Q2351194",
+      "name": "Gare de Louveciennes",
+      "lat": 48.861138,
+      "lng": 2.123235
+    },
+    {
+      "id": "Q20113",
+      "name": "Gare de Lozère",
+      "lat": 48.705833,
+      "lng": 2.211389
+    },
+    {
+      "id": "Q2355420",
+      "name": "Gare de Luzarches",
+      "lat": 49.117222,
+      "lng": 2.420556
+    },
+    {
+      "id": "Q2153668",
+      "name": "Gare de Maisons-Laffitte",
+      "lat": 48.945833,
+      "lng": 2.144167
+    },
+    {
+      "id": "Q2148825",
+      "name": "gare de Maisse",
+      "lat": 48.39306,
+      "lng": 2.39278
+    },
+    {
+      "id": "Q96483432",
+      "name": "Gare de Mandres-les-Roses",
+      "lat": 48.709354,
+      "lng": 2.557039
+    },
+    {
+      "id": "Q2504021",
+      "name": "Gare de Mantes-la-Jolie",
+      "lat": 48.989824,
+      "lng": 1.703325
+    },
+    {
+      "id": "Q2284960",
+      "name": "Gare de Marchezais - Broué",
+      "lat": 48.768439,
+      "lng": 1.51349
+    },
+    {
+      "id": "Q2434089",
+      "name": "Gare de Mareil-Marly",
+      "lat": 48.881143,
+      "lng": 2.07942
+    },
+    {
+      "id": "Q2546484",
+      "name": "Gare de Mareil-sur-Mauldre",
+      "lat": 48.893718,
+      "lng": 1.87164
+    },
+    {
+      "id": "Q2321640",
+      "name": "Gare de Mareuil-sur-Ourcq",
+      "lat": 49.135531,
+      "lng": 3.075258
+    },
+    {
+      "id": "Q3040113",
+      "name": "Gare de Marles-en-Brie",
+      "lat": 48.734488,
+      "lng": 2.868273
+    },
+    {
+      "id": "Q801170",
+      "name": "Gare de Massy TGV",
+      "lat": 48.726111,
+      "lng": 2.261667
+    },
+    {
+      "id": "Q801166",
+      "name": "Gare de Massy-Palaiseau",
+      "lat": 48.724722,
+      "lng": 2.258333
+    },
+    {
+      "id": "Q1820997",
+      "name": "Gare de Massy-Verrières",
+      "lat": 48.734722,
+      "lng": 2.273333
+    },
+    {
+      "id": "Q2018357",
+      "name": "Gare de Maule",
+      "lat": 48.909204,
+      "lng": 1.857175
+    },
+    {
+      "id": "Q3097005",
+      "name": "Gare de Maurecourt",
+      "lat": 48.987175,
+      "lng": 2.059871
+    },
+    {
+      "id": "Q3097012",
+      "name": "Gare de Meaux",
+      "lat": 48.958001,
+      "lng": 2.873707
+    },
+    {
+      "id": "Q2499090",
+      "name": "Gare de Melun",
+      "lat": 48.52722,
+      "lng": 2.65444
+    },
+    {
+      "id": "Q2176143",
+      "name": "gare de Mennecy",
+      "lat": 48.57083,
+      "lng": 2.43278
+    },
+    {
+      "id": "Q2333521",
+      "name": "Gare de Mériel",
+      "lat": 49.077778,
+      "lng": 2.205556
+    },
+    {
+      "id": "Q3097150",
+      "name": "Gare de Méru",
+      "lat": 49.231944,
+      "lng": 2.132778
+    },
+    {
+      "id": "Q3097157",
+      "name": "Gare de Méry-sur-Oise",
+      "lat": 49.057778,
+      "lng": 2.190833
+    },
+    {
+      "id": "Q2848177",
+      "name": "Gare de Meudon",
+      "lat": 48.814915,
+      "lng": 2.240945
+    },
+    {
+      "id": "Q788394",
+      "name": "Gare de Meudon-Val-Fleury",
+      "lat": 48.807778,
+      "lng": 2.241111
+    },
+    {
+      "id": "Q3097036",
+      "name": "Gare de Meulan - Hardricourt",
+      "lat": 49.005548,
+      "lng": 1.901985
+    },
+    {
+      "id": "Q3097152",
+      "name": "Gare de Mézy-Moulins",
+      "lat": 49.0667,
+      "lng": 3.50606
+    },
+    {
+      "id": "Q2285712",
+      "name": "Gare de Mitry – Claye",
+      "lat": 48.976,
+      "lng": 2.642
+    },
+    {
+      "id": "Q2428557",
+      "name": "Gare de Monnerville",
+      "lat": 48.348485,
+      "lng": 2.032111
+    },
+    {
+      "id": "Q2115710",
+      "name": "Gare de Montataire",
+      "lat": 49.2511,
+      "lng": 2.436
+    },
+    {
+      "id": "Q2117756",
+      "name": "Gare de Montereau",
+      "lat": 48.379444,
+      "lng": 2.943056
+    },
+    {
+      "id": "Q2260519",
+      "name": "Gare de Montfort-l'Amaury - Méré",
+      "lat": 48.802596,
+      "lng": 1.815497
+    },
+    {
+      "id": "Q2603846",
+      "name": "Gare de Montgeroult - Courcelles",
+      "lat": 49.080668,
+      "lng": 2.003197
+    },
+    {
+      "id": "Q727864",
+      "name": "Gare de Montigny – Beauchamp",
+      "lat": 49.007222,
+      "lng": 2.1975
+    },
+    {
+      "id": "Q3097084",
+      "name": "Gare de Montigny-sur-Loing",
+      "lat": 48.336389,
+      "lng": 2.738611
+    },
+    {
+      "id": "Q16508052",
+      "name": "Gare de Montmorency",
+      "lat": 48.9935,
+      "lng": 2.31994
+    },
+    {
+      "id": "Q1960286",
+      "name": "Gare de Montreuil",
+      "lat": 48.80652,
+      "lng": 2.15107
+    },
+    {
+      "id": "Q2833743",
+      "name": "Gare de Montsoult - Maffliers",
+      "lat": 49.066111,
+      "lng": 2.322778
+    },
+    {
+      "id": "Q1869093",
+      "name": "Gare de Moret-Veneux-les-Sablons",
+      "lat": 48.378333,
+      "lng": 2.799444
+    },
+    {
+      "id": "Q2003189",
+      "name": "Gare de Mormant",
+      "lat": 48.613678,
+      "lng": 2.888908
+    },
+    {
+      "id": "Q2252245",
+      "name": "Gare de Mortcerf",
+      "lat": 48.789134,
+      "lng": 2.907506
+    },
+    {
+      "id": "Q1926543",
+      "name": "Gare de Nangis",
+      "lat": 48.561427,
+      "lng": 3.012705
+    },
+    {
+      "id": "Q2414148",
+      "name": "Gare de Nanterre – Université",
+      "lat": 48.901389,
+      "lng": 2.214722
+    },
+    {
+      "id": "Q3097167",
+      "name": "Gare de Nanterre-La Folie",
+      "lat": 48.897541,
+      "lng": 2.225157
+    },
+    {
+      "id": "Q2363439",
+      "name": "Gare de Nanteuil - Saâcy",
+      "lat": 48.973964,
+      "lng": 3.220028
+    },
+    {
+      "id": "Q1927198",
+      "name": "Gare de Nanteuil-le-Haudouin",
+      "lat": 49.142803,
+      "lng": 2.794387
+    },
+    {
+      "id": "Q963843",
+      "name": "Gare de Nemours–Saint-Pierre",
+      "lat": 48.2675,
+      "lng": 2.685556
+    },
+    {
+      "id": "Q2464404",
+      "name": "Gare de Neuville – Université",
+      "lat": 49.013889,
+      "lng": 2.078333
+    },
+    {
+      "id": "Q16508029",
+      "name": "Gare de Nogent - Vincennes",
+      "lat": 48.836667,
+      "lng": 2.471111
+    },
+    {
+      "id": "Q2207054",
+      "name": "Gare de Nogent-l'Artaud - Charly",
+      "lat": 48.968726,
+      "lng": 3.32215
+    },
+    {
+      "id": "Q2424780",
+      "name": "Gare de Nogent-sur-Seine",
+      "lat": 48.497987,
+      "lng": 3.493825
+    },
+    {
+      "id": "Q2572856",
+      "name": "Gare de Nointel - Mours",
+      "lat": 49.1325,
+      "lng": 2.280556
+    },
+    {
+      "id": "Q3003051",
+      "name": "Gare de Noisy-le-Roi",
+      "lat": 48.841334,
+      "lng": 2.0619
+    },
+    {
+      "id": "Q2596452",
+      "name": "Gare de Palaiseau",
+      "lat": 48.7175,
+      "lng": 2.246389
+    },
+    {
+      "id": "Q2109088",
+      "name": "Gare de Palaiseau-Villebon",
+      "lat": 48.7075,
+      "lng": 2.236944
+    },
+    {
+      "id": "Q107000687",
+      "name": "Gare de Paris-Batignolles",
+      "lat": 48.891111,
+      "lng": 2.308889
+    },
+    {
+      "id": "Q757180",
+      "name": "Gare de Paris-Est",
+      "lat": 48.876944,
+      "lng": 2.359167
+    },
+    {
+      "id": "Q919548",
+      "name": "Gare de Persan-Beaumont",
+      "lat": 49.148056,
+      "lng": 2.279444
+    },
+    {
+      "id": "Q2260729",
+      "name": "Gare de Pierrefitte - Stains",
+      "lat": 48.96361,
+      "lng": 2.37194
+    },
+    {
+      "id": "Q2632063",
+      "name": "Gare de Pierrelaye",
+      "lat": 49.01944,
+      "lng": 2.15333
+    },
+    {
+      "id": "Q3097274",
+      "name": "Gare de Pithiviers",
+      "lat": 48.173577,
+      "lng": 2.241767
+    },
+    {
+      "id": "Q2096833",
+      "name": "Gare de Plaisir - Grignon",
+      "lat": 48.83183,
+      "lng": 1.943338
+    },
+    {
+      "id": "Q3097278",
+      "name": "Gare de Plaisir - Les Clayes",
+      "lat": 48.830796,
+      "lng": 1.960008
+    },
+    {
+      "id": "Q3097289",
+      "name": "Gare de Poissy-Grande-Ceinture",
+      "lat": 48.927115,
+      "lng": 2.051554
+    },
+    {
+      "id": "Q2298114",
+      "name": "Gare de Pont Cardinet",
+      "lat": 48.8878,
+      "lng": 2.3141
+    },
+    {
+      "id": "Q2410901",
+      "name": "Gare de Pont-Petit",
+      "lat": 49.06037,
+      "lng": 2.130561
+    },
+    {
+      "id": "Q3097308",
+      "name": "Gare de Pont-sur-Yonne",
+      "lat": 48.286328,
+      "lng": 3.201752
+    },
+    {
+      "id": "Q3097318",
+      "name": "Gare de Ponthierry - Pringy",
+      "lat": 48.535,
+      "lng": 2.54444
+    },
+    {
+      "id": "Q2135753",
+      "name": "Gare de Pontoise",
+      "lat": 49.046,
+      "lng": 2.095
+    },
+    {
+      "id": "Q2893595",
+      "name": "gare de Porchefontaine",
+      "lat": 48.796688,
+      "lng": 2.153103
+    },
+    {
+      "id": "Q2291298",
+      "name": "Gare de Port-Royal",
+      "lat": 48.839444,
+      "lng": 2.337222
+    },
+    {
+      "id": "Q2247293",
+      "name": "Gare de Précy-sur-Oise",
+      "lat": 49.203427,
+      "lng": 2.376789
+    },
+    {
+      "id": "Q2457762",
+      "name": "Gare de Presles-Courcelles",
+      "lat": 49.113611,
+      "lng": 2.287778
+    },
+    {
+      "id": "Q3097352",
+      "name": "Gare de Puiseaux",
+      "lat": 48.205764,
+      "lng": 2.460487
+    },
+    {
+      "id": "Q2346162",
+      "name": "Gare de Puteaux",
+      "lat": 48.883478,
+      "lng": 2.233728
+    },
+    {
+      "id": "Q2176163",
+      "name": "Gare de Rambouillet",
+      "lat": 48.643713,
+      "lng": 1.831495
+    },
+    {
+      "id": "Q946610",
+      "name": "Gare de Rosny-sur-Seine",
+      "lat": 48.997231,
+      "lng": 1.630822
+    },
+    {
+      "id": "Q2530265",
+      "name": "gare de Saint-Chéron",
+      "lat": 48.549444,
+      "lng": 2.122778
+    },
+    {
+      "id": "Q615052",
+      "name": "Gare de Saint-Cloud",
+      "lat": 48.845833,
+      "lng": 2.216667
+    },
+    {
+      "id": "Q2134724",
+      "name": "gare de Saint-Cyr",
+      "lat": 48.799002,
+      "lng": 2.073562
+    },
+    {
+      "id": "Q3097507",
+      "name": "Gare de Saint-Cyr-Grande-Ceinture",
+      "lat": 48.802496,
+      "lng": 2.076931
+    },
+    {
+      "id": "Q2950826",
+      "name": "Gare de Saint-Denis",
+      "lat": 48.935,
+      "lng": 2.345278
+    },
+    {
+      "id": "Q3097540",
+      "name": "Gare de Saint-Germain-en-Laye Grande-Ceinture",
+      "lat": 48.903056,
+      "lng": 2.073056
+    },
+    {
+      "id": "Q3097533",
+      "name": "Gare de Saint-Germain-en-Laye-Bel-Air",
+      "lat": 48.895541,
+      "lng": 2.070343
+    },
+    {
+      "id": "Q2659445",
+      "name": "Gare de Saint-Leu-d'Esserent",
+      "lat": 49.214245,
+      "lng": 2.418005
+    },
+    {
+      "id": "Q2688445",
+      "name": "Gare de Saint-Leu-la-Forêt",
+      "lat": 49.015556,
+      "lng": 2.2425
+    },
+    {
+      "id": "Q3097570",
+      "name": "Gare de Saint-Mammès",
+      "lat": 48.382344,
+      "lng": 2.815728
+    },
+    {
+      "id": "Q88211333",
+      "name": "Gare de Saint-Mandé",
+      "lat": 48.84398,
+      "lng": 2.4196
+    },
+    {
+      "id": "Q2177022",
+      "name": "Gare de Saint-Nom-la-Bretèche – Forêt de Marly",
+      "lat": 48.867778,
+      "lng": 2.051111
+    },
+    {
+      "id": "Q2785995",
+      "name": "Gare de Saint-Ouen-l'Aumône",
+      "lat": 49.045,
+      "lng": 2.106
+    },
+    {
+      "id": "Q3097589",
+      "name": "Gare de Saint-Ouen-l'Aumône – Liesse",
+      "lat": 49.034167,
+      "lng": 2.127778
+    },
+    {
+      "id": "Q3097591",
+      "name": "Gare de Saint-Ouen-l'Aumône – Quartier de l'Église",
+      "lat": 49.04,
+      "lng": 2.103611
+    },
+    {
+      "id": "Q2545316",
+      "name": "Gare de Saint-Piat",
+      "lat": 48.542917,
+      "lng": 1.590347
+    },
+    {
+      "id": "Q3097620",
+      "name": "Gare de Saint-Quentin-en-Yvelines",
+      "lat": 48.787222,
+      "lng": 2.044444
+    },
+    {
+      "id": "Q1990635",
+      "name": "Gare de Saint-Rémy-lès-Chevreuse",
+      "lat": 48.7025,
+      "lng": 2.069722
+    },
+    {
+      "id": "Q2885010",
+      "name": "Gare de Sainte-Colombe-Septveilles",
+      "lat": 48.529421,
+      "lng": 3.255702
+    },
+    {
+      "id": "Q2387680",
+      "name": "Gare de Sannois",
+      "lat": 48.970444,
+      "lng": 2.263997
+    },
+    {
+      "id": "Q110665257",
+      "name": "Gare de Santeuil",
+      "lat": 48.391743,
+      "lng": 1.731134
+    },
+    {
+      "id": "Q2627008",
+      "name": "Gare de Santeuil - Le Perchay",
+      "lat": 49.12402,
+      "lng": 1.949058
+    },
+    {
+      "id": "Q2135513",
+      "name": "Gare de Sarcelles-Saint-Brice",
+      "lat": 48.995721,
+      "lng": 2.368653
+    },
+    {
+      "id": "Q2549086",
+      "name": "Gare de Sartrouville",
+      "lat": 48.9375,
+      "lng": 2.157222
+    },
+    {
+      "id": "Q2424302",
+      "name": "gare de Savigny-le-Temple - Nandy",
+      "lat": 48.59667,
+      "lng": 2.58333
+    },
+    {
+      "id": "Q2151156",
+      "name": "Gare de Seugy",
+      "lat": 49.118889,
+      "lng": 2.398889
+    },
+    {
+      "id": "Q927440",
+      "name": "Gare de Sevran – Livry",
+      "lat": 48.936111,
+      "lng": 2.534167
+    },
+    {
+      "id": "Q2344785",
+      "name": "Gare de Sèvres – Ville-d'Avray",
+      "lat": 48.827778,
+      "lng": 2.201389
+    },
+    {
+      "id": "Q2206901",
+      "name": "gare de Sèvres-Rive-Gauche",
+      "lat": 48.821371,
+      "lng": 2.214755
+    },
+    {
+      "id": "Q2010209",
+      "name": "Gare de Souppes–Château-Landon",
+      "lat": 48.181944,
+      "lng": 2.734722
+    },
+    {
+      "id": "Q3097794",
+      "name": "gare de Suresnes-Longchamp",
+      "lat": 48.8681,
+      "lng": 2.22142
+    },
+    {
+      "id": "Q2424785",
+      "name": "Gare de Suresnes-Mont-Valérien",
+      "lat": 48.871709,
+      "lng": 2.221062
+    },
+    {
+      "id": "Q2628605",
+      "name": "Gare de Survilliers - Fosses",
+      "lat": 49.09957,
+      "lng": 2.525889
+    },
+    {
+      "id": "Q3097822",
+      "name": "Gare de Tacoignières - Richebourg",
+      "lat": 48.829538,
+      "lng": 1.66894
+    },
+    {
+      "id": "Q774921",
+      "name": "Gare de Taverny",
+      "lat": 49.025278,
+      "lng": 2.221389
+    },
+    {
+      "id": "Q2029143",
+      "name": "Gare de Thieux - Nantouillet",
+      "lat": 49.008338,
+      "lng": 2.68039
+    },
+    {
+      "id": "Q2163344",
+      "name": "Gare de Thomery",
+      "lat": 48.394167,
+      "lng": 2.763611
+    },
+    {
+      "id": "Q2209315",
+      "name": "Gare de Thun-le-Paradis",
+      "lat": 49.006723,
+      "lng": 1.919215
+    },
+    {
+      "id": "Q2229470",
+      "name": "Gare de Tournan",
+      "lat": 48.73917,
+      "lng": 2.75944
+    },
+    {
+      "id": "Q2905467",
+      "name": "Gare de Toury",
+      "lat": 48.193489,
+      "lng": 1.939791
+    },
+    {
+      "id": "Q366902",
+      "name": "Gare de Trappes",
+      "lat": 48.775028,
+      "lng": 2.006665
+    },
+    {
+      "id": "Q13427283",
+      "name": "Gare de Trilport",
+      "lat": 48.960231,
+      "lng": 2.949463
+    },
+    {
+      "id": "Q2504670",
+      "name": "Gare de Vaires-Torcy",
+      "lat": 48.875239,
+      "lng": 2.639245
+    },
+    {
+      "id": "Q374739",
+      "name": "Gare de Valmondois",
+      "lat": 49.091667,
+      "lng": 2.201944
+    },
+    {
+      "id": "Q2782616",
+      "name": "Gare de Vanves-Malakoff",
+      "lat": 48.818056,
+      "lng": 2.291667
+    },
+    {
+      "id": "Q3097938",
+      "name": "Gare de Vauboyen",
+      "lat": 48.758889,
+      "lng": 2.192222
+    },
+    {
+      "id": "Q2031137",
+      "name": "Gare de Vaucelles",
+      "lat": 49.021389,
+      "lng": 2.230556
+    },
+    {
+      "id": "Q2248860",
+      "name": "Gare de Vaucresson",
+      "lat": 48.836853,
+      "lng": 2.152473
+    },
+    {
+      "id": "Q3097940",
+      "name": "Gare de Vaumoise",
+      "lat": 49.233853,
+      "lng": 2.98841
+    },
+    {
+      "id": "Q785399",
+      "name": "Gare de Vaux-sur-Seine",
+      "lat": 49.007082,
+      "lng": 1.963461
+    },
+    {
+      "id": "Q1931521",
+      "name": "Gare de Verneuil-l'Étang",
+      "lat": 48.644565,
+      "lng": 2.824805
+    },
+    {
+      "id": "Q2288767",
+      "name": "Gare de Vernon",
+      "lat": 49.091203,
+      "lng": 1.478422
+    },
+    {
+      "id": "Q2697657",
+      "name": "Gare de Vernou-sur-Seine",
+      "lat": 48.386529,
+      "lng": 2.842344
+    },
+    {
+      "id": "Q2905866",
+      "name": "Gare de Vernouillet - Verneuil",
+      "lat": 48.981654,
+      "lng": 1.982978
+    },
+    {
+      "id": "Q2422473",
+      "name": "Gare de Versailles-Chantiers",
+      "lat": 48.795278,
+      "lng": 2.135278
+    },
+    {
+      "id": "Q2175215",
+      "name": "Gare de Versailles-Rive-Droite",
+      "lat": 48.809722,
+      "lng": 2.134722
+    },
+    {
+      "id": "Q3097978",
+      "name": "Gare de Viarmes",
+      "lat": 49.116944,
+      "lng": 2.368333
+    },
+    {
+      "id": "Q2703407",
+      "name": "gare de Vigneux-sur-Seine",
+      "lat": 48.708333,
+      "lng": 2.414444
+    },
+    {
+      "id": "Q2366861",
+      "name": "Gare de Villaines",
+      "lat": 49.079444,
+      "lng": 2.350833
+    },
+    {
+      "id": "Q3097990",
+      "name": "Gare de Villebon-État",
+      "lat": 48.6977,
+      "lng": 2.23532
+    },
+    {
+      "id": "Q2157274",
+      "name": "Gare de Villeneuve-la-Guyard",
+      "lat": 48.342592,
+      "lng": 3.071841
+    },
+    {
+      "id": "Q2044848",
+      "name": "Gare de Villeneuve-le-Roi",
+      "lat": 48.73944,
+      "lng": 2.42639
+    },
+    {
+      "id": "Q2293848",
+      "name": "gare de Villeneuve-Saint-Georges",
+      "lat": 48.73,
+      "lng": 2.44583
+    },
+    {
+      "id": "Q2004898",
+      "name": "Gare de Villeparisis – Mitry-le-Neuf",
+      "lat": 48.952778,
+      "lng": 2.602222
+    },
+    {
+      "id": "Q2619128",
+      "name": "Gare de Villepinte",
+      "lat": 48.962778,
+      "lng": 2.512222
+    },
+    {
+      "id": "Q2123084",
+      "name": "Gare de Villepreux - Les Clayes",
+      "lat": 48.823849,
+      "lng": 1.992902
+    },
+    {
+      "id": "Q2234195",
+      "name": "Gare de Villers-Cotterêts",
+      "lat": 49.250107,
+      "lng": 3.093957
+    },
+    {
+      "id": "Q3098010",
+      "name": "Gare de Villetaneuse-Université",
+      "lat": 48.9595,
+      "lng": 2.34183
+    },
+    {
+      "id": "Q3098017",
+      "name": "Gare de Villiers - Neauphle - Pontchartrain",
+      "lat": 48.815407,
+      "lng": 1.87731
+    },
+    {
+      "id": "Q2092521",
+      "name": "gare de Viry-Châtillon",
+      "lat": 48.67611,
+      "lng": 2.38639
+    },
+    {
+      "id": "Q2155896",
+      "name": "Gare de Voves",
+      "lat": 48.274413,
+      "lng": 1.620911
+    },
+    {
+      "id": "Q669621",
+      "name": "Gare de Vulaines-sur-Seine - Samoreau",
+      "lat": 48.430553,
+      "lng": 2.753022
+    },
+    {
+      "id": "Q3098083",
+      "name": "Gare de Wissous",
+      "lat": 48.741285,
+      "lng": 2.330883
+    },
+    {
+      "id": "Q3098098",
+      "name": "Gare de Yèbles - Guignes",
+      "lat": 48.6402,
+      "lng": 2.78609
+    },
+    {
+      "id": "Q16024718",
+      "name": "Gare des abattoirs de Vaugirard",
+      "lat": 48.8303,
+      "lng": 2.3002
+    },
+    {
+      "id": "Q2118852",
+      "name": "Gare des Baconnets",
+      "lat": 48.739444,
+      "lng": 2.287222
+    },
+    {
+      "id": "Q2780619",
+      "name": "Gare des Carbonnets",
+      "lat": 48.9122,
+      "lng": 2.2733
+    },
+    {
+      "id": "Q2249999",
+      "name": "Gare des Essarts-le-Roi",
+      "lat": 48.721766,
+      "lng": 1.890244
+    },
+    {
+      "id": "Q2271585",
+      "name": "Gare des Mureaux",
+      "lat": 48.992484,
+      "lng": 1.913143
+    },
+    {
+      "id": "Q2607914",
+      "name": "Gare des Yvris-Noisy-le-Grand",
+      "lat": 48.82306,
+      "lng": 2.57944
+    },
+    {
+      "id": "Q16508091",
+      "name": "Gare du boulevard Ornano",
+      "lat": 48.8976,
+      "lng": 2.3441
+    },
+    {
+      "id": "Q60853741",
+      "name": "Gare du boulevard Victor-Hugo",
+      "lat": 48.906837,
+      "lng": 2.324298
+    },
+    {
+      "id": "Q2678956",
+      "name": "Gare du Bourget",
+      "lat": 48.930833,
+      "lng": 2.426111
+    },
+    {
+      "id": "Q1816092",
+      "name": "Gare du Champ de courses d'Enghien",
+      "lat": 48.979722,
+      "lng": 2.291667
+    },
+    {
+      "id": "Q2633041",
+      "name": "Gare du Coudray-Montceaux",
+      "lat": 48.56611,
+      "lng": 2.49222
+    },
+    {
+      "id": "Q2355230",
+      "name": "Gare du Gros Noyer – Saint-Prix",
+      "lat": 48.996944,
+      "lng": 2.258611
+    },
+    {
+      "id": "Q2196786",
+      "name": "Gare du Guichet",
+      "lat": 48.704722,
+      "lng": 2.191389
+    },
+    {
+      "id": "Q112725819",
+      "name": "Gare du Jardin d'Acclimatation",
+      "lat": 48.87803,
+      "lng": 2.268878
+    },
+    {
+      "id": "Q1772325",
+      "name": "Gare du Luxembourg",
+      "lat": 48.846667,
+      "lng": 2.340278
+    },
+    {
+      "id": "Q2672917",
+      "name": "Gare du Mée",
+      "lat": 48.54007,
+      "lng": 2.62341
+    },
+    {
+      "id": "Q745942",
+      "name": "Gare du Nord",
+      "lat": 48.881111,
+      "lng": 2.355278
+    },
+    {
+      "id": "Q3098223",
+      "name": "Gare du Perray",
+      "lat": 48.693182,
+      "lng": 1.856196
+    },
+    {
+      "id": "Q88236826",
+      "name": "Gare du Plant-Champigny",
+      "lat": 48.82021,
+      "lng": 2.50717
+    },
+    {
+      "id": "Q2398897",
+      "name": "Gare du Plessis-Belleville",
+      "lat": 49.096269,
+      "lng": 2.744864
+    },
+    {
+      "id": "Q2353069",
+      "name": "Gare du Plessis-Chenet",
+      "lat": 48.57361,
+      "lng": 2.47917
+    },
+    {
+      "id": "Q2200121",
+      "name": "Gare du Pont du Garigliano",
+      "lat": 48.83938,
+      "lng": 2.27067
+    },
+    {
+      "id": "Q3035039",
+      "name": "Gare du Stade",
+      "lat": 48.931431,
+      "lng": 2.260668
+    },
+    {
+      "id": "Q2498496",
+      "name": "Gare du Val d'Argenteuil",
+      "lat": 48.950385,
+      "lng": 2.231329
+    },
+    {
+      "id": "Q2699008",
+      "name": "Gare du Val d'Or",
+      "lat": 48.856931,
+      "lng": 2.216653
+    },
+    {
+      "id": "Q2453871",
+      "name": "gare du Vert-Galant",
+      "lat": 48.944167,
+      "lng": 2.566944
+    },
+    {
+      "id": "Q96605529",
+      "name": "gare embarcadère de Sceaux",
+      "lat": 48.77811,
+      "lng": 2.29617
+    },
+    {
+      "id": "Q76283622",
+      "name": "Gare frigorifique de Paris-Ivry",
+      "lat": 48.831122,
+      "lng": 2.378998
+    },
+    {
+      "id": "Q21856015",
+      "name": "Gare Les Coteaux",
+      "lat": 48.857312,
+      "lng": 2.220556
+    },
+    {
+      "id": "Q631114",
+      "name": "Gare Montparnasse",
+      "lat": 48.839333,
+      "lng": 2.318289
+    },
+    {
+      "id": "Q3095535",
+      "name": "Gare Rosa-Parks",
+      "lat": 48.896466,
+      "lng": 2.3741
+    },
+    {
+      "id": "Q747506",
+      "name": "Gare Saint-Lazare",
+      "lat": 48.876944,
+      "lng": 2.324444
+    },
+    {
+      "id": "Q3098343",
+      "name": "Gargan railway station",
+      "lat": 48.908307,
+      "lng": 2.51707
+    },
+    {
+      "id": "Q2003691",
+      "name": "Garges – Sarcelles",
+      "lat": 48.97611,
+      "lng": 2.39
+    },
+    {
+      "id": "Q586851",
+      "name": "Garibaldi metro station",
+      "lat": 48.906389,
+      "lng": 2.331944
+    },
+    {
+      "id": "Q2305273",
+      "name": "Gennevilliers",
+      "lat": 48.93333,
+      "lng": 2.3075
+    },
+    {
+      "id": "Q3096532",
+      "name": "Gentilly",
+      "lat": 48.815556,
+      "lng": 2.340556
+    },
+    {
+      "id": "Q690975",
+      "name": "George V",
+      "lat": 48.871983,
+      "lng": 2.300463
+    },
+    {
+      "id": "Q2276723",
+      "name": "Gif-sur-Yvette Station",
+      "lat": 48.698333,
+      "lng": 2.1375
+    },
+    {
+      "id": "Q1529016",
+      "name": "Glacière",
+      "lat": 48.83113,
+      "lng": 2.34348
+    },
+    {
+      "id": "Q1536969",
+      "name": "Goncourt",
+      "lat": 48.86989,
+      "lng": 2.37108
+    },
+    {
+      "id": "Q3096567",
+      "name": "Goussainville",
+      "lat": 49.02361,
+      "lng": 2.46306
+    },
+    {
+      "id": "Q25396695",
+      "name": "Grand Pêchers",
+      "lat": 48.85794,
+      "lng": 2.46579
+    },
+    {
+      "id": "Q3096569",
+      "name": "Grandpuits",
+      "lat": 48.5893,
+      "lng": 2.96999
+    },
+    {
+      "id": "Q3096570",
+      "name": "Grandpuits-Bagneux",
+      "lat": 48.5748,
+      "lng": 2.95115
+    },
+    {
+      "id": "Q1543053",
+      "name": "Grands Boulevards",
+      "lat": 48.87143,
+      "lng": 2.34349
+    },
+    {
+      "id": "Q2188934",
+      "name": "Gretz-Armainvilliers Station",
+      "lat": 48.74528,
+      "lng": 2.72833
+    },
+    {
+      "id": "Q738879",
+      "name": "Guy Môquet",
+      "lat": 48.892222,
+      "lng": 2.327222
+    },
+    {
+      "id": "Q65225719",
+      "name": "Guyancourt",
+      "lat": 48.760833,
+      "lng": 2.072222
+    },
+    {
+      "id": "Q2260089",
+      "name": "Halte de Fontainebleau-Forêt",
+      "lat": 48.447771,
+      "lng": 2.729555
+    },
+    {
+      "id": "Q800898",
+      "name": "Haussmann – Saint-Lazare",
+      "lat": 48.875,
+      "lng": 2.328611
+    },
+    {
+      "id": "Q1511406",
+      "name": "Havre – Caumartin",
+      "lat": 48.87368,
+      "lng": 2.32732
+    },
+    {
+      "id": "Q1591802",
+      "name": "Haxo",
+      "lat": 48.878611,
+      "lng": 2.401667
+    },
+    {
+      "id": "Q585712",
+      "name": "Hoche",
+      "lat": 48.89139,
+      "lng": 2.40306
+    },
+    {
+      "id": "Q25478742",
+      "name": "Hôpital Bicêtre",
+      "lat": 48.809722,
+      "lng": 2.349722
+    },
+    {
+      "id": "Q968939",
+      "name": "Hôtel de Ville",
+      "lat": 48.85759,
+      "lng": 2.351585
+    },
+    {
+      "id": "Q1237945",
+      "name": "Iéna",
+      "lat": 48.86467,
+      "lng": 2.29378
+    },
+    {
+      "id": "Q1528456",
+      "name": "Invalides",
+      "lat": 48.86083,
+      "lng": 2.31472
+    },
+    {
+      "id": "Q2208443",
+      "name": "Invalides",
+      "lat": 48.862826,
+      "lng": 2.313837
+    },
+    {
+      "id": "Q3095806",
+      "name": "Issy",
+      "lat": 48.819722,
+      "lng": 2.258889
+    },
+    {
+      "id": "Q3065321",
+      "name": "Issy – Val de Seine",
+      "lat": 48.829444,
+      "lng": 2.262778
+    },
+    {
+      "id": "Q19829177",
+      "name": "Issy RER",
+      "lat": 48.8211,
+      "lng": 2.25994
+    },
+    {
+      "id": "Q65225503",
+      "name": "Ivry Port - Mandela",
+      "lat": 48.821062,
+      "lng": 2.39508
+    },
+    {
+      "id": "Q65225500",
+      "name": "Ivry-Gambetta",
+      "lat": 48.81454,
+      "lng": 2.40218
+    },
+    {
+      "id": "Q3095813",
+      "name": "Ivry-sur-Seine",
+      "lat": 48.81417,
+      "lng": 2.39111
+    },
+    {
+      "id": "Q1677923",
+      "name": "Jacques Bonsergent",
+      "lat": 48.87111,
+      "lng": 2.36056
+    },
+    {
+      "id": "Q120756849",
+      "name": "Janville",
+      "lat": 48.206342,
+      "lng": 1.874619
+    },
+    {
+      "id": "Q1683797",
+      "name": "Jasmin",
+      "lat": 48.85167,
+      "lng": 2.26778
+    },
+    {
+      "id": "Q568195",
+      "name": "Jaurès",
+      "lat": 48.88278,
+      "lng": 2.37083
+    },
+    {
+      "id": "Q1511378",
+      "name": "Javel – André Citroën",
+      "lat": 48.84611,
+      "lng": 2.27861
+    },
+    {
+      "id": "Q2785024",
+      "name": "Joinville-le-Pont",
+      "lat": 48.821111,
+      "lng": 2.463889
+    },
+    {
+      "id": "Q1517347",
+      "name": "Jourdain",
+      "lat": 48.875,
+      "lng": 2.39083
+    },
+    {
+      "id": "Q3096667",
+      "name": "Jouy-en-Josas",
+      "lat": 48.764722,
+      "lng": 2.163333
+    },
+    {
+      "id": "Q617430",
+      "name": "Jules Joffrin",
+      "lat": 48.8925,
+      "lng": 2.344722
+    },
+    {
+      "id": "Q1463644",
+      "name": "Jussieu",
+      "lat": 48.846052,
+      "lng": 2.355738
+    },
+    {
+      "id": "Q254308",
+      "name": "Kléber",
+      "lat": 48.87083,
+      "lng": 2.29306
+    },
+    {
+      "id": "Q3201360",
+      "name": "L'Abbaye railway station",
+      "lat": 48.922265,
+      "lng": 2.516808
+    },
+    {
+      "id": "Q85979902",
+      "name": "L'Étang - Les Sablons",
+      "lat": 48.87209,
+      "lng": 2.068519
+    },
+    {
+      "id": "Q25478746",
+      "name": "L'Haÿ-les-Roses",
+      "lat": 48.775278,
+      "lng": 2.354167
+    },
+    {
+      "id": "Q3096762",
+      "name": "La Borne Blanche",
+      "lat": 49.12694,
+      "lng": 2.50556
+    },
+    {
+      "id": "Q1577103",
+      "name": "La Chapelle",
+      "lat": 48.88444,
+      "lng": 2.36
+    },
+    {
+      "id": "Q1320288",
+      "name": "La Courneuve - 8 Mai 1945",
+      "lat": 48.92056,
+      "lng": 2.41056
+    },
+    {
+      "id": "Q120769327",
+      "name": "La Courneuve - Dugny railway station",
+      "lat": 48.943733,
+      "lng": 2.411144
+    },
+    {
+      "id": "Q75880160",
+      "name": "La Courneuve - Six Routes",
+      "lat": 48.929289,
+      "lng": 2.384497
+    },
+    {
+      "id": "Q2875299",
+      "name": "La Courneuve – Aubervilliers Station",
+      "lat": 48.923889,
+      "lng": 2.384444
+    },
+    {
+      "id": "Q140277",
+      "name": "La Défense",
+      "lat": 48.891934,
+      "lng": 2.237883
+    },
+    {
+      "id": "Q16040556",
+      "name": "La Dhuys",
+      "lat": 48.877454,
+      "lng": 2.465118
+    },
+    {
+      "id": "Q2325002",
+      "name": "La Ferté-Alais Station",
+      "lat": 48.485,
+      "lng": 2.35194
+    },
+    {
+      "id": "Q780625",
+      "name": "La Fourche",
+      "lat": 48.886944,
+      "lng": 2.325833
+    },
+    {
+      "id": "Q2399131",
+      "name": "La Garenne-Colombes",
+      "lat": 48.909477,
+      "lng": 2.23987
+    },
+    {
+      "id": "Q3098130",
+      "name": "la Madeleine",
+      "lat": 48.8722,
+      "lng": 2.326
+    },
+    {
+      "id": "Q1415143",
+      "name": "La Motte-Picquet – Grenelle",
+      "lat": 48.84898,
+      "lng": 2.2982
+    },
+    {
+      "id": "Q168170",
+      "name": "La Muette",
+      "lat": 48.857719,
+      "lng": 2.273719
+    },
+    {
+      "id": "Q1514082",
+      "name": "La Tour-Maubourg",
+      "lat": 48.8575,
+      "lng": 2.31028
+    },
+    {
+      "id": "Q2411555",
+      "name": "La Varenne – Chennevières (Paris RER)",
+      "lat": 48.795,
+      "lng": 2.512778
+    },
+    {
+      "id": "Q3096821",
+      "name": "Labrosse",
+      "lat": 48.249006,
+      "lng": 2.408165
+    },
+    {
+      "id": "Q980380",
+      "name": "Lamarck – Caulaincourt",
+      "lat": 48.889722,
+      "lng": 2.338611
+    },
+    {
+      "id": "Q782121",
+      "name": "Laplace (Paris - RER)",
+      "lat": 48.8075,
+      "lng": 2.333333
+    },
+    {
+      "id": "Q1822085",
+      "name": "Lardy (Paris RER)",
+      "lat": 48.518056,
+      "lng": 2.250833
+    },
+    {
+      "id": "Q1572249",
+      "name": "Laumière",
+      "lat": 48.885,
+      "lng": 2.37861
+    },
+    {
+      "id": "Q39279937",
+      "name": "Le Blanc-Mesnil",
+      "lat": 48.9457,
+      "lng": 2.4632
+    },
+    {
+      "id": "Q61039296",
+      "name": "Le Bourget - Aéroport",
+      "lat": 48.946667,
+      "lng": 2.436111
+    },
+    {
+      "id": "Q33052682",
+      "name": "Le Bourget RER",
+      "lat": 48.93043,
+      "lng": 2.422318
+    },
+    {
+      "id": "Q2393856",
+      "name": "Le Chénay-Gagny station",
+      "lat": 48.877151,
+      "lng": 2.552848
+    },
+    {
+      "id": "Q930284",
+      "name": "Le Kremlin-Bicêtre",
+      "lat": 48.81,
+      "lng": 2.362
+    },
+    {
+      "id": "Q61082805",
+      "name": "Le Mesnil-Amelot",
+      "lat": 49.025556,
+      "lng": 2.595833
+    },
+    {
+      "id": "Q1962078",
+      "name": "Le Parc de Saint-Maur (Paris RER)",
+      "lat": 48.805278,
+      "lng": 2.485833
+    },
+    {
+      "id": "Q1784008",
+      "name": "Le Peletier",
+      "lat": 48.874722,
+      "lng": 2.339444
+    },
+    {
+      "id": "Q2121460",
+      "name": "Le Raincy – Villemomble – Montfermeil",
+      "lat": 48.8889,
+      "lng": 2.5125
+    },
+    {
+      "id": "Q801557",
+      "name": "Le Vert de Maisons",
+      "lat": 48.7883,
+      "lng": 2.43219
+    },
+    {
+      "id": "Q2543194",
+      "name": "Le Vésinet – Centre",
+      "lat": 48.89,
+      "lng": 2.134167
+    },
+    {
+      "id": "Q2334089",
+      "name": "Le Vésinet – Le Pecq",
+      "lat": 48.898056,
+      "lng": 2.121944
+    },
+    {
+      "id": "Q3096932",
+      "name": "Léchelle",
+      "lat": 48.5803,
+      "lng": 3.38378
+    },
+    {
+      "id": "Q680787",
+      "name": "Ledru-Rollin",
+      "lat": 48.851333,
+      "lng": 2.37611
+    },
+    {
+      "id": "Q962861",
+      "name": "Les Agnettes",
+      "lat": 48.92318,
+      "lng": 2.28644
+    },
+    {
+      "id": "Q3098149",
+      "name": "Les Ardoines",
+      "lat": 48.7825,
+      "lng": 2.40944
+    },
+    {
+      "id": "Q2318807",
+      "name": "Les Boullereaux – Champigny (Paris RER)",
+      "lat": 48.82472,
+      "lng": 2.51167
+    },
+    {
+      "id": "Q3098151",
+      "name": "Les Clairières de Verneuil",
+      "lat": 48.992585,
+      "lng": 1.955474
+    },
+    {
+      "id": "Q3231772",
+      "name": "Les Coquetiers railway station",
+      "lat": 48.892481,
+      "lng": 2.499212
+    },
+    {
+      "id": "Q733618",
+      "name": "Les Courtilles",
+      "lat": 48.930606,
+      "lng": 2.283788
+    },
+    {
+      "id": "Q1783617",
+      "name": "Les Gobelins",
+      "lat": 48.83583,
+      "lng": 2.3525
+    },
+    {
+      "id": "Q2089423",
+      "name": "Les Grésillons",
+      "lat": 48.92,
+      "lng": 2.31417
+    },
+    {
+      "id": "Q1576810",
+      "name": "Les Halles",
+      "lat": 48.862195,
+      "lng": 2.345836
+    },
+    {
+      "id": "Q96483495",
+      "name": "Les Marchandises d'Ablon-sur-Seine",
+      "lat": 48.726622,
+      "lng": 2.420646
+    },
+    {
+      "id": "Q126899410",
+      "name": "Les Moulineaux",
+      "lat": 48.82159,
+      "lng": 2.2523
+    },
+    {
+      "id": "Q3234509",
+      "name": "Les Pavillons-sous-Bois railway station",
+      "lat": 48.902764,
+      "lng": 2.512038
+    },
+    {
+      "id": "Q85979895",
+      "name": "Les Portes de Saint-Cyr",
+      "lat": 48.807379,
+      "lng": 2.077486
+    },
+    {
+      "id": "Q61082770",
+      "name": "Les Rigollots",
+      "lat": 48.849637,
+      "lng": 2.456348
+    },
+    {
+      "id": "Q649160",
+      "name": "Les Sablons",
+      "lat": 48.880902,
+      "lng": 2.272539
+    },
+    {
+      "id": "Q2204334",
+      "name": "Les Saules",
+      "lat": 48.745482,
+      "lng": 2.417598
+    },
+    {
+      "id": "Q2382862",
+      "name": "Les Vallées",
+      "lat": 48.913489,
+      "lng": 2.257937
+    },
+    {
+      "id": "Q1725892",
+      "name": "Liberté",
+      "lat": 48.82583,
+      "lng": 2.40694
+    },
+    {
+      "id": "Q1866688",
+      "name": "Liège",
+      "lat": 48.879722,
+      "lng": 2.326944
+    },
+    {
+      "id": "Q2588017",
+      "name": "Lieusaint - Moissy",
+      "lat": 48.628366,
+      "lng": 2.569535
+    },
+    {
+      "id": "Q3096885",
+      "name": "Limay",
+      "lat": 48.984305,
+      "lng": 1.747002
+    },
+    {
+      "id": "Q132368921",
+      "name": "Limeil-Brévannes",
+      "lat": 48.740278,
+      "lng": 2.484722
+    },
+    {
+      "id": "Q106409717",
+      "name": "Limours-État",
+      "lat": 48.64348,
+      "lng": 2.06295
+    },
+    {
+      "id": "Q1861503",
+      "name": "Lognes",
+      "lat": 48.83889,
+      "lng": 2.63389
+    },
+    {
+      "id": "Q1537255",
+      "name": "Louis Blanc",
+      "lat": 48.88111,
+      "lng": 2.36472
+    },
+    {
+      "id": "Q1785287",
+      "name": "Louise Michel",
+      "lat": 48.888748,
+      "lng": 2.287841
+    },
+    {
+      "id": "Q1651903",
+      "name": "Lourmel",
+      "lat": 48.83861,
+      "lng": 2.28167
+    },
+    {
+      "id": "Q1461794",
+      "name": "Louvre - Rivoli",
+      "lat": 48.860538,
+      "lng": 2.341
+    },
+    {
+      "id": "Q2716584",
+      "name": "Louvres",
+      "lat": 49.04917,
+      "lng": 2.50194
+    },
+    {
+      "id": "Q2145386",
+      "name": "Lucé railway station",
+      "lat": 48.436846,
+      "lng": 1.453049
+    },
+    {
+      "id": "Q3268715",
+      "name": "Lycée Henri Sellier railway station",
+      "lat": 48.916,
+      "lng": 2.515085
+    },
+    {
+      "id": "Q974510",
+      "name": "Mabillon",
+      "lat": 48.85278,
+      "lng": 2.33528
+    },
+    {
+      "id": "Q1417199",
+      "name": "Madeleine",
+      "lat": 48.869722,
+      "lng": 2.324444
+    },
+    {
+      "id": "Q608428",
+      "name": "Magenta railway station",
+      "lat": 48.88,
+      "lng": 2.358056
+    },
+    {
+      "id": "Q665887",
+      "name": "Maintenon",
+      "lat": 48.585459,
+      "lng": 1.592284
+    },
+    {
+      "id": "Q1612093",
+      "name": "Mairie d'Aubervilliers",
+      "lat": 48.9138,
+      "lng": 2.38065
+    },
+    {
+      "id": "Q1885858",
+      "name": "Mairie d'Issy",
+      "lat": 48.824167,
+      "lng": 2.273333
+    },
+    {
+      "id": "Q1783997",
+      "name": "Mairie d'Ivry",
+      "lat": 48.81099,
+      "lng": 2.38397
+    },
+    {
+      "id": "Q1885852",
+      "name": "Mairie de Clichy",
+      "lat": 48.90389,
+      "lng": 2.30528
+    },
+    {
+      "id": "Q668351",
+      "name": "Mairie de Montreuil",
+      "lat": 48.86222,
+      "lng": 2.44194
+    },
+    {
+      "id": "Q2270685",
+      "name": "Mairie de Montrouge",
+      "lat": 48.818065,
+      "lng": 2.319537
+    },
+    {
+      "id": "Q1885854",
+      "name": "Mairie de Saint-Ouen",
+      "lat": 48.91167,
+      "lng": 2.33361
+    },
+    {
+      "id": "Q683544",
+      "name": "Mairie des Lilas",
+      "lat": 48.87972,
+      "lng": 2.41611
+    },
+    {
+      "id": "Q1576642",
+      "name": "Maison Blanche",
+      "lat": 48.82222,
+      "lng": 2.35861
+    },
+    {
+      "id": "Q3096963",
+      "name": "Maisons-Alfort – Alfortville",
+      "lat": 48.80194,
+      "lng": 2.42639
+    },
+    {
+      "id": "Q766906",
+      "name": "Maisons-Alfort – Les Juilliottes",
+      "lat": 48.8025,
+      "lng": 2.44639
+    },
+    {
+      "id": "Q1405224",
+      "name": "Maisons-Alfort – Stade",
+      "lat": 48.80861,
+      "lng": 2.43583
+    },
+    {
+      "id": "Q1886721",
+      "name": "Malakoff – Plateau de Vanves",
+      "lat": 48.82278,
+      "lng": 2.29833
+    },
+    {
+      "id": "Q1731762",
+      "name": "Malakoff – Rue Étienne Dolet",
+      "lat": 48.81472,
+      "lng": 2.29722
+    },
+    {
+      "id": "Q1784153",
+      "name": "Malesherbes",
+      "lat": 48.883034,
+      "lng": 2.308898
+    },
+    {
+      "id": "Q2615431",
+      "name": "Malesherbes",
+      "lat": 48.29333,
+      "lng": 2.40111
+    },
+    {
+      "id": "Q1881023",
+      "name": "Mantes-Station",
+      "lat": 48.983591,
+      "lng": 1.71532
+    },
+    {
+      "id": "Q631846",
+      "name": "Maraîchers",
+      "lat": 48.85278,
+      "lng": 2.40667
+    },
+    {
+      "id": "Q1892927",
+      "name": "Marcadet – Poissonniers",
+      "lat": 48.890877,
+      "lng": 2.349837
+    },
+    {
+      "id": "Q613123",
+      "name": "Marcel Sembat",
+      "lat": 48.83392,
+      "lng": 2.24474
+    },
+    {
+      "id": "Q926661",
+      "name": "Marly-le-Roi",
+      "lat": 48.871389,
+      "lng": 2.096667
+    },
+    {
+      "id": "Q801167",
+      "name": "Marne-la-Vallée—Chessy",
+      "lat": 48.869722,
+      "lng": 2.782778
+    },
+    {
+      "id": "Q1863955",
+      "name": "Marolles-en-Hurepoix (Paris RER)",
+      "lat": 48.565094,
+      "lng": 2.290736
+    },
+    {
+      "id": "Q1622759",
+      "name": "Marx Dormoy",
+      "lat": 48.890556,
+      "lng": 2.36
+    },
+    {
+      "id": "Q65225917",
+      "name": "Massy - Palaiseau",
+      "lat": 48.725,
+      "lng": 2.258611
+    },
+    {
+      "id": "Q65225920",
+      "name": "Massy Opéra",
+      "lat": 48.731667,
+      "lng": 2.290833
+    },
+    {
+      "id": "Q1789145",
+      "name": "Maubert - Mutualité",
+      "lat": 48.850186,
+      "lng": 2.348109
+    },
+    {
+      "id": "Q3097013",
+      "name": "Melz",
+      "lat": 48.4924,
+      "lng": 3.41551
+    },
+    {
+      "id": "Q119911",
+      "name": "Ménilmontant",
+      "lat": 48.866211,
+      "lng": 2.383626
+    },
+    {
+      "id": "Q123498082",
+      "name": "Méréville",
+      "lat": 48.318889,
+      "lng": 2.103611
+    },
+    {
+      "id": "Q27819318",
+      "name": "Messageries de la gare Saint-Lazare",
+      "lat": 48.880644,
+      "lng": 2.322748
+    },
+    {
+      "id": "Q616619",
+      "name": "Michel Bizot",
+      "lat": 48.83707,
+      "lng": 2.40246
+    },
+    {
+      "id": "Q995228",
+      "name": "Michel-Ange – Auteuil",
+      "lat": 48.84795,
+      "lng": 2.26413
+    },
+    {
+      "id": "Q1228836",
+      "name": "Michel-Ange – Molitor",
+      "lat": 48.845162,
+      "lng": 2.261683
+    },
+    {
+      "id": "Q517739",
+      "name": "Mirabeau",
+      "lat": 48.84674,
+      "lng": 2.27171
+    },
+    {
+      "id": "Q1578045",
+      "name": "Miromesnil",
+      "lat": 48.8737,
+      "lng": 2.31451
+    },
+    {
+      "id": "Q1717241",
+      "name": "Monceau",
+      "lat": 48.88,
+      "lng": 2.308333
+    },
+    {
+      "id": "Q999159",
+      "name": "Montgallet",
+      "lat": 48.84421,
+      "lng": 2.3903
+    },
+    {
+      "id": "Q2435703",
+      "name": "Montgeron - Crosne railway station",
+      "lat": 48.70806,
+      "lng": 2.46222
+    },
+    {
+      "id": "Q764465",
+      "name": "Montparnasse – Bienvenüe",
+      "lat": 48.843043,
+      "lng": 2.322635
+    },
+    {
+      "id": "Q16040484",
+      "name": "Montreuil - Hôpital",
+      "lat": 48.8783,
+      "lng": 2.45456
+    },
+    {
+      "id": "Q3097121",
+      "name": "Moulin-Galant",
+      "lat": 48.58611,
+      "lng": 2.47333
+    },
+    {
+      "id": "Q283177",
+      "name": "Mouroux station",
+      "lat": 48.813811,
+      "lng": 3.042664
+    },
+    {
+      "id": "Q1406323",
+      "name": "Mouton-Duvernet",
+      "lat": 48.83132,
+      "lng": 2.329427
+    },
+    {
+      "id": "Q15260427",
+      "name": "Musée d'Orsay",
+      "lat": 48.860556,
+      "lng": 2.325556
+    },
+    {
+      "id": "Q581559",
+      "name": "Nanterre – Ville",
+      "lat": 48.895099,
+      "lng": 2.195589
+    },
+    {
+      "id": "Q31190668",
+      "name": "Nanterre La Boule",
+      "lat": 48.887667,
+      "lng": 2.201581
+    },
+    {
+      "id": "Q61084138",
+      "name": "Nanterre La Folie",
+      "lat": 48.898112,
+      "lng": 2.226189
+    },
+    {
+      "id": "Q2556326",
+      "name": "Nanterre-Préfecture",
+      "lat": 48.895556,
+      "lng": 2.223056
+    },
+    {
+      "id": "Q1418711",
+      "name": "Nation",
+      "lat": 48.84827,
+      "lng": 2.39583
+    },
+    {
+      "id": "Q661846",
+      "name": "Nationale",
+      "lat": 48.83306,
+      "lng": 2.3625
+    },
+    {
+      "id": "Q18785562",
+      "name": "Nesle-la-Reposte",
+      "lat": 48.6243,
+      "lng": 3.55762
+    },
+    {
+      "id": "Q384902",
+      "name": "Neuilly – Porte Maillot",
+      "lat": 48.877778,
+      "lng": 2.284167
+    },
+    {
+      "id": "Q65225625",
+      "name": "Neuilly-Fauvettes",
+      "lat": 48.870205,
+      "lng": 2.529537
+    },
+    {
+      "id": "Q65225628",
+      "name": "Neuilly-Hôpitaux",
+      "lat": 48.864085,
+      "lng": 2.547125
+    },
+    {
+      "id": "Q2373182",
+      "name": "Neuilly-Plaisance",
+      "lat": 48.85333,
+      "lng": 2.51361
+    },
+    {
+      "id": "Q3097239",
+      "name": "Nézel - Aulnay",
+      "lat": 48.93879,
+      "lng": 1.840687
+    },
+    {
+      "id": "Q61084132",
+      "name": "Nogent - Le Perreux",
+      "lat": 48.8382,
+      "lng": 2.4948
+    },
+    {
+      "id": "Q592514",
+      "name": "Nogent – Le Perreux (Paris RER)",
+      "lat": 48.83861,
+      "lng": 2.49417
+    },
+    {
+      "id": "Q2329670",
+      "name": "Nogent-sur-Marne",
+      "lat": 48.835151,
+      "lng": 2.471766
+    },
+    {
+      "id": "Q2179716",
+      "name": "Noisiel",
+      "lat": 48.84333,
+      "lng": 2.61667
+    },
+    {
+      "id": "Q1881833",
+      "name": "Noisy - Champs",
+      "lat": 48.8425,
+      "lng": 2.57806
+    },
+    {
+      "id": "Q1841795",
+      "name": "Noisy-le-Grand – Mont d'Est",
+      "lat": 48.84074,
+      "lng": 2.55178
+    },
+    {
+      "id": "Q2144965",
+      "name": "Noisy-le-Sec",
+      "lat": 48.896111,
+      "lng": 2.458889
+    },
+    {
+      "id": "Q575604",
+      "name": "Notre-Dame-de-Lorette",
+      "lat": 48.876111,
+      "lng": 2.338611
+    },
+    {
+      "id": "Q1970325",
+      "name": "Notre-Dame-des-Champs",
+      "lat": 48.844444,
+      "lng": 2.328889
+    },
+    {
+      "id": "Q2602083",
+      "name": "Noues",
+      "lat": 49.03222,
+      "lng": 2.47667
+    },
+    {
+      "id": "Q96604957",
+      "name": "nouvelle gare de Clamart",
+      "lat": 48.813774,
+      "lng": 2.273054
+    },
+    {
+      "id": "Q1578030",
+      "name": "Oberkampf",
+      "lat": 48.86444,
+      "lng": 2.36889
+    },
+    {
+      "id": "Q1511318",
+      "name": "Odéon",
+      "lat": 48.852249,
+      "lng": 2.338558
+    },
+    {
+      "id": "Q1673779",
+      "name": "Olympiades",
+      "lat": 48.8269,
+      "lng": 2.36623
+    },
+    {
+      "id": "Q1392037",
+      "name": "Opéra",
+      "lat": 48.87083,
+      "lng": 2.33222
+    },
+    {
+      "id": "Q3095827",
+      "name": "Orgerus-Béhoust station",
+      "lat": 48.826733,
+      "lng": 1.702926
+    },
+    {
+      "id": "Q1616822",
+      "name": "Orly 1, 2, 3",
+      "lat": 48.729632,
+      "lng": 2.36009
+    },
+    {
+      "id": "Q1616841",
+      "name": "Orly 4",
+      "lat": 48.729027,
+      "lng": 2.369972
+    },
+    {
+      "id": "Q2125977",
+      "name": "Orly-Ville",
+      "lat": 48.74167,
+      "lng": 2.40278
+    },
+    {
+      "id": "Q106403090",
+      "name": "Orsay-État railway station",
+      "lat": 48.69391,
+      "lng": 2.1923
+    },
+    {
+      "id": "Q1889954",
+      "name": "Orsay-Ville Station",
+      "lat": 48.6975,
+      "lng": 2.181667
+    },
+    {
+      "id": "Q1495676",
+      "name": "Ourcq",
+      "lat": 48.88667,
+      "lng": 2.38556
+    },
+    {
+      "id": "Q2727575",
+      "name": "Ozoir-la-Ferrière Station",
+      "lat": 48.77056,
+      "lng": 2.69028
+    },
+    {
+      "id": "Q1467113",
+      "name": "Palais Royal - Musée du Louvre",
+      "lat": 48.862847,
+      "lng": 2.335817
+    },
+    {
+      "id": "Q389716",
+      "name": "Pantin",
+      "lat": 48.897778,
+      "lng": 2.4
+    },
+    {
+      "id": "Q117041736",
+      "name": "Paray-Douaville",
+      "lat": 48.47716,
+      "lng": 1.85074
+    },
+    {
+      "id": "Q3010543",
+      "name": "Parc de Sceaux Station",
+      "lat": 48.770278,
+      "lng": 2.31
+    },
+    {
+      "id": "Q2048659",
+      "name": "Parc des Expositions",
+      "lat": 48.973611,
+      "lng": 2.514444
+    },
+    {
+      "id": "Q85980053",
+      "name": "Parc du Château",
+      "lat": 48.670593,
+      "lng": 2.347202
+    },
+    {
+      "id": "Q261320",
+      "name": "Paris-Bercy-Bourgogne-Pays-d'Auvergne railway station",
+      "lat": 48.839039,
+      "lng": 2.383081
+    },
+    {
+      "id": "Q747541",
+      "name": "Paris-Gare-de-Lyon",
+      "lat": 48.844722,
+      "lng": 2.373611
+    },
+    {
+      "id": "Q120758491",
+      "name": "Paris-La Villette-Hébert",
+      "lat": 48.895206,
+      "lng": 2.370958
+    },
+    {
+      "id": "Q120758487",
+      "name": "Paris-Vaugirard",
+      "lat": 48.837531,
+      "lng": 2.316172
+    },
+    {
+      "id": "Q1970334",
+      "name": "Parmentier",
+      "lat": 48.86528,
+      "lng": 2.37444
+    },
+    {
+      "id": "Q1576609",
+      "name": "Passy",
+      "lat": 48.857445,
+      "lng": 2.285779
+    },
+    {
+      "id": "Q1578103",
+      "name": "Pasteur",
+      "lat": 48.842778,
+      "lng": 2.312778
+    },
+    {
+      "id": "Q1576190",
+      "name": "Pelleport",
+      "lat": 48.86861,
+      "lng": 2.40167
+    },
+    {
+      "id": "Q176582",
+      "name": "Père Lachaise",
+      "lat": 48.86306,
+      "lng": 2.3875
+    },
+    {
+      "id": "Q670081",
+      "name": "Pereire",
+      "lat": 48.88472,
+      "lng": 2.29917
+    },
+    {
+      "id": "Q1961971",
+      "name": "Pereire – Levallois",
+      "lat": 48.88528,
+      "lng": 2.29778
+    },
+    {
+      "id": "Q1684455",
+      "name": "Pernety",
+      "lat": 48.83417,
+      "lng": 2.31833
+    },
+    {
+      "id": "Q2050729",
+      "name": "Petit Jouy - Les Loges",
+      "lat": 48.770833,
+      "lng": 2.146667
+    },
+    {
+      "id": "Q1785459",
+      "name": "Philippe Auguste",
+      "lat": 48.858265,
+      "lng": 2.390277
+    },
+    {
+      "id": "Q589686",
+      "name": "Picpus",
+      "lat": 48.84508,
+      "lng": 2.4011
+    },
+    {
+      "id": "Q1784003",
+      "name": "Pierre et Marie Curie",
+      "lat": 48.81528,
+      "lng": 2.37778
+    },
+    {
+      "id": "Q338898",
+      "name": "Pigalle",
+      "lat": 48.882222,
+      "lng": 2.3375
+    },
+    {
+      "id": "Q1537246",
+      "name": "Place d'Italie",
+      "lat": 48.83139,
+      "lng": 2.35556
+    },
+    {
+      "id": "Q610012",
+      "name": "Place de Clichy",
+      "lat": 48.883889,
+      "lng": 2.3275
+    },
+    {
+      "id": "Q1789135",
+      "name": "Place des Fêtes",
+      "lat": 48.87667,
+      "lng": 2.39333
+    },
+    {
+      "id": "Q177476",
+      "name": "Place Monge",
+      "lat": 48.84361,
+      "lng": 2.35222
+    },
+    {
+      "id": "Q1344485",
+      "name": "Plaisance",
+      "lat": 48.83139,
+      "lng": 2.31361
+    },
+    {
+      "id": "Q935233",
+      "name": "Pointe du Lac",
+      "lat": 48.768786,
+      "lng": 2.464811
+    },
+    {
+      "id": "Q764106",
+      "name": "Poissonnière",
+      "lat": 48.87694,
+      "lng": 2.34833
+    },
+    {
+      "id": "Q85980831",
+      "name": "Poissy",
+      "lat": 48.932651,
+      "lng": 2.043871
+    },
+    {
+      "id": "Q85980919",
+      "name": "Poissy Gambetta",
+      "lat": 48.927726,
+      "lng": 2.049802
+    },
+    {
+      "id": "Q2394458",
+      "name": "Poissy station",
+      "lat": 48.933,
+      "lng": 2.04
+    },
+    {
+      "id": "Q85980968",
+      "name": "Poissy ZAC",
+      "lat": 48.939174,
+      "lng": 2.054905
+    },
+    {
+      "id": "Q61082679",
+      "name": "Polytechnique",
+      "lat": 48.715556,
+      "lng": 2.201111
+    },
+    {
+      "id": "Q3396323",
+      "name": "Pont Cardinet",
+      "lat": 48.888584,
+      "lng": 2.315385
+    },
+    {
+      "id": "Q76467149",
+      "name": "Pont de Bondy",
+      "lat": 48.9049,
+      "lng": 2.4705
+    },
+    {
+      "id": "Q1858826",
+      "name": "Pont de l'Alma",
+      "lat": 48.86253,
+      "lng": 2.3
+    },
+    {
+      "id": "Q1969462",
+      "name": "Pont de Levallois – Bécon",
+      "lat": 48.897314,
+      "lng": 2.280786
+    },
+    {
+      "id": "Q1344555",
+      "name": "Pont de Neuilly",
+      "lat": 48.884509,
+      "lng": 2.259892
+    },
+    {
+      "id": "Q1858099",
+      "name": "Pont de Rungis – Aéroport d'Orly",
+      "lat": 48.74778,
+      "lng": 2.37167
+    },
+    {
+      "id": "Q96604946",
+      "name": "Pont de Saint-Cloud",
+      "lat": 48.841791,
+      "lng": 2.221655
+    },
+    {
+      "id": "Q1969904",
+      "name": "Pont de Sèvres",
+      "lat": 48.82944,
+      "lng": 2.23083
+    },
+    {
+      "id": "Q282600",
+      "name": "Pont Marie",
+      "lat": 48.85306,
+      "lng": 2.3575
+    },
+    {
+      "id": "Q1458421",
+      "name": "Pont Neuf",
+      "lat": 48.858578,
+      "lng": 2.34222
+    },
+    {
+      "id": "Q941204",
+      "name": "Port de Gennevilliers",
+      "lat": 48.938,
+      "lng": 2.27828
+    },
+    {
+      "id": "Q1578078",
+      "name": "Porte d'Auteuil",
+      "lat": 48.84806,
+      "lng": 2.25889
+    },
+    {
+      "id": "Q1783630",
+      "name": "Porte d'Italie",
+      "lat": 48.819151,
+      "lng": 2.359818
+    },
+    {
+      "id": "Q1784015",
+      "name": "Porte d'Ivry",
+      "lat": 48.8216,
+      "lng": 2.36934
+    },
+    {
+      "id": "Q119971",
+      "name": "Porte d'Orléans",
+      "lat": 48.822601,
+      "lng": 2.324806
+    },
+    {
+      "id": "Q1459245",
+      "name": "Porte Dauphine",
+      "lat": 48.871389,
+      "lng": 2.276667
+    },
+    {
+      "id": "Q1672055",
+      "name": "Porte de Bagnolet",
+      "lat": 48.86444,
+      "lng": 2.40722
+    },
+    {
+      "id": "Q167371",
+      "name": "Porte de Champerret",
+      "lat": 48.88583,
+      "lng": 2.29361
+    },
+    {
+      "id": "Q1666283",
+      "name": "Porte de Charenton",
+      "lat": 48.83222,
+      "lng": 2.39904
+    },
+    {
+      "id": "Q953454",
+      "name": "Porte de Choisy",
+      "lat": 48.819935,
+      "lng": 2.364416
+    },
+    {
+      "id": "Q1969959",
+      "name": "Porte de Clichy",
+      "lat": 48.89389,
+      "lng": 2.31333
+    },
+    {
+      "id": "Q1969480",
+      "name": "Porte de Clignancourt",
+      "lat": 48.897287,
+      "lng": 2.344779
+    },
+    {
+      "id": "Q382659",
+      "name": "Porte de la Chapelle",
+      "lat": 48.897222,
+      "lng": 2.359167
+    },
+    {
+      "id": "Q571446",
+      "name": "Porte de la Villette",
+      "lat": 48.8974,
+      "lng": 2.38559
+    },
+    {
+      "id": "Q968336",
+      "name": "Porte de Montreuil",
+      "lat": 48.85361,
+      "lng": 2.41222
+    },
+    {
+      "id": "Q1785048",
+      "name": "Porte de Pantin",
+      "lat": 48.888657,
+      "lng": 2.392677
+    },
+    {
+      "id": "Q1451224",
+      "name": "Porte de Saint-Cloud",
+      "lat": 48.83806,
+      "lng": 2.25667
+    },
+    {
+      "id": "Q181669",
+      "name": "Porte de Saint-Ouen",
+      "lat": 48.896667,
+      "lng": 2.328611
+    },
+    {
+      "id": "Q1547535",
+      "name": "Porte de Vanves",
+      "lat": 48.82794,
+      "lng": 2.30588
+    },
+    {
+      "id": "Q1969289",
+      "name": "Porte de Versailles",
+      "lat": 48.832222,
+      "lng": 2.287778
+    },
+    {
+      "id": "Q1576928",
+      "name": "Porte de Vincennes",
+      "lat": 48.847266,
+      "lng": 2.408884
+    },
+    {
+      "id": "Q76233926",
+      "name": "Porte de Vincennes (tramway d'Île-de-France)",
+      "lat": 48.84737,
+      "lng": 2.40983
+    },
+    {
+      "id": "Q606164",
+      "name": "Porte des Lilas",
+      "lat": 48.87694,
+      "lng": 2.40667
+    },
+    {
+      "id": "Q946441",
+      "name": "Porte Dorée",
+      "lat": 48.83528,
+      "lng": 2.40583
+    },
+    {
+      "id": "Q1344536",
+      "name": "Porte Maillot",
+      "lat": 48.877965,
+      "lng": 2.281836
+    },
+    {
+      "id": "Q583914",
+      "name": "Porte Molitor",
+      "lat": 48.84298,
+      "lng": 2.25634
+    },
+    {
+      "id": "Q751245",
+      "name": "Pré Saint-Gervais",
+      "lat": 48.88028,
+      "lng": 2.39889
+    },
+    {
+      "id": "Q2164276",
+      "name": "Provins station",
+      "lat": 48.555594,
+      "lng": 3.302978
+    },
+    {
+      "id": "Q1501462",
+      "name": "Pyramides",
+      "lat": 48.865833,
+      "lng": 2.334722
+    },
+    {
+      "id": "Q1969303",
+      "name": "Pyrénées",
+      "lat": 48.87388,
+      "lng": 2.38525
+    },
+    {
+      "id": "Q1969659",
+      "name": "Quai de la Gare",
+      "lat": 48.83694,
+      "lng": 2.37306
+    },
+    {
+      "id": "Q1969501",
+      "name": "Quai de la Rapée",
+      "lat": 48.84639,
+      "lng": 2.36556
+    },
+    {
+      "id": "Q945229",
+      "name": "Quatre-Septembre",
+      "lat": 48.86972,
+      "lng": 2.33667
+    },
+    {
+      "id": "Q120756850",
+      "name": "railway station Orgères",
+      "lat": 48.145744,
+      "lng": 1.679214
+    },
+    {
+      "id": "Q646376",
+      "name": "Rambuteau",
+      "lat": 48.86178,
+      "lng": 2.35381
+    },
+    {
+      "id": "Q1969938",
+      "name": "Ranelagh",
+      "lat": 48.85472,
+      "lng": 2.26944
+    },
+    {
+      "id": "Q1578058",
+      "name": "Raspail",
+      "lat": 48.838964,
+      "lng": 2.330583
+    },
+    {
+      "id": "Q669850",
+      "name": "Réaumur – Sébastopol",
+      "lat": 48.866312,
+      "lng": 2.352035
+    },
+    {
+      "id": "Q1969677",
+      "name": "Rennes",
+      "lat": 48.848056,
+      "lng": 2.327778
+    },
+    {
+      "id": "Q1341849",
+      "name": "République",
+      "lat": 48.8675,
+      "lng": 2.36333
+    },
+    {
+      "id": "Q647271",
+      "name": "Reuilly - Diderot",
+      "lat": 48.847238,
+      "lng": 2.386118
+    },
+    {
+      "id": "Q1789070",
+      "name": "Richard-Lenoir",
+      "lat": 48.85972,
+      "lng": 2.37194
+    },
+    {
+      "id": "Q1412692",
+      "name": "Richelieu – Drouot",
+      "lat": 48.87194,
+      "lng": 2.33861
+    },
+    {
+      "id": "Q1772478",
+      "name": "Riquet",
+      "lat": 48.88778,
+      "lng": 2.37333
+    },
+    {
+      "id": "Q527543",
+      "name": "Ris-Orangis",
+      "lat": 48.65917,
+      "lng": 2.41444
+    },
+    {
+      "id": "Q1784141",
+      "name": "Robespierre",
+      "lat": 48.855683,
+      "lng": 2.423678
+    },
+    {
+      "id": "Q2326583",
+      "name": "Robinson",
+      "lat": 48.78,
+      "lng": 2.281111
+    },
+    {
+      "id": "Q106410031",
+      "name": "Rochefort-en-Yvelines railway station",
+      "lat": 48.58829,
+      "lng": 1.98511
+    },
+    {
+      "id": "Q3097436",
+      "name": "Roissy-en-Brie Station",
+      "lat": 48.79556,
+      "lng": 2.65
+    },
+    {
+      "id": "Q16040875",
+      "name": "Romainville - Carnot",
+      "lat": 48.88317,
+      "lng": 2.44052
+    },
+    {
+      "id": "Q567806",
+      "name": "Rome",
+      "lat": 48.8825,
+      "lng": 2.32194
+    },
+    {
+      "id": "Q16041052",
+      "name": "Rosny-Bois-Perrier",
+      "lat": 48.88242,
+      "lng": 2.48083
+    },
+    {
+      "id": "Q2657885",
+      "name": "Rosny-Bois-Perrier station",
+      "lat": 48.8825,
+      "lng": 2.48083
+    },
+    {
+      "id": "Q2940664",
+      "name": "Rosny-sous-Bois station",
+      "lat": 48.87028,
+      "lng": 2.48583
+    },
+    {
+      "id": "Q771548",
+      "name": "Rue de la Pompe",
+      "lat": 48.864006,
+      "lng": 2.278086
+    },
+    {
+      "id": "Q1969472",
+      "name": "Rue des Boulets",
+      "lat": 48.85167,
+      "lng": 2.39
+    },
+    {
+      "id": "Q954566",
+      "name": "Rue du Bac",
+      "lat": 48.855556,
+      "lng": 2.325556
+    },
+    {
+      "id": "Q1315757",
+      "name": "Rue Saint-Maur",
+      "lat": 48.864334,
+      "lng": 2.379481
+    },
+    {
+      "id": "Q65225995",
+      "name": "Rueil",
+      "lat": 48.891863,
+      "lng": 2.169205
+    },
+    {
+      "id": "Q31190669",
+      "name": "Rueil – Suresnes Mont-Valérien",
+      "lat": 48.8721,
+      "lng": 2.2021
+    },
+    {
+      "id": "Q640806",
+      "name": "Rueil-Malmaison",
+      "lat": 48.887222,
+      "lng": 2.171389
+    },
+    {
+      "id": "Q2784751",
+      "name": "Rungis - La Fraternelle",
+      "lat": 48.74028,
+      "lng": 2.3525
+    },
+    {
+      "id": "Q99709927",
+      "name": "Rungis MIN",
+      "lat": 48.750556,
+      "lng": 2.360278
+    },
+    {
+      "id": "Q1450538",
+      "name": "Saint-Ambroise",
+      "lat": 48.86139,
+      "lng": 2.37389
+    },
+    {
+      "id": "Q106410278",
+      "name": "Saint-Arnoult-en-Yvelines",
+      "lat": 48.57105,
+      "lng": 1.93339
+    },
+    {
+      "id": "Q649273",
+      "name": "Saint-Augustin",
+      "lat": 48.87417,
+      "lng": 2.32194
+    },
+    {
+      "id": "Q61083329",
+      "name": "Saint-Cloud",
+      "lat": 48.8437,
+      "lng": 2.2171
+    },
+    {
+      "id": "Q1969873",
+      "name": "Saint-Denis – Porte de Paris",
+      "lat": 48.93,
+      "lng": 2.3575
+    },
+    {
+      "id": "Q1783803",
+      "name": "Saint-Denis – Université",
+      "lat": 48.945833,
+      "lng": 2.363611
+    },
+    {
+      "id": "Q3462074",
+      "name": "Saint-Denis Pleyel",
+      "lat": 48.9176,
+      "lng": 2.34667
+    },
+    {
+      "id": "Q1576198",
+      "name": "Saint-Fargeau",
+      "lat": 48.87194,
+      "lng": 2.40444
+    },
+    {
+      "id": "Q1849897",
+      "name": "Saint-Fargeau railway station",
+      "lat": 48.56444,
+      "lng": 2.5425
+    },
+    {
+      "id": "Q1392295",
+      "name": "Saint-François-Xavier",
+      "lat": 48.85194,
+      "lng": 2.31444
+    },
+    {
+      "id": "Q1937499",
+      "name": "Saint-Georges",
+      "lat": 48.878333,
+      "lng": 2.3375
+    },
+    {
+      "id": "Q781873",
+      "name": "Saint-Germain-des-Prés",
+      "lat": 48.853613,
+      "lng": 2.33372
+    },
+    {
+      "id": "Q2582793",
+      "name": "Saint-Germain-en-Laye station",
+      "lat": 48.898056,
+      "lng": 2.095
+    },
+    {
+      "id": "Q3097544",
+      "name": "Saint-Gratien",
+      "lat": 48.963826,
+      "lng": 2.28514
+    },
+    {
+      "id": "Q1999538",
+      "name": "Saint-Jacques",
+      "lat": 48.83278,
+      "lng": 2.33694
+    },
+    {
+      "id": "Q1519529",
+      "name": "Saint-Lazare",
+      "lat": 48.875556,
+      "lng": 2.326111
+    },
+    {
+      "id": "Q1784678",
+      "name": "Saint-Mandé",
+      "lat": 48.846298,
+      "lng": 2.418673
+    },
+    {
+      "id": "Q587093",
+      "name": "Saint-Marcel",
+      "lat": 48.83778,
+      "lng": 2.36028
+    },
+    {
+      "id": "Q2210314",
+      "name": "Saint-Martin-d'Étampes",
+      "lat": 48.4275,
+      "lng": 2.145
+    },
+    {
+      "id": "Q19860553",
+      "name": "Saint-Maur - Créteil",
+      "lat": 48.8069,
+      "lng": 2.47277
+    },
+    {
+      "id": "Q738781",
+      "name": "Saint-Maur – Créteil",
+      "lat": 48.806389,
+      "lng": 2.471944
+    },
+    {
+      "id": "Q1598555",
+      "name": "Saint-Michel",
+      "lat": 48.853288,
+      "lng": 2.343468
+    },
+    {
+      "id": "Q2239928",
+      "name": "Saint-Michel-sur-Orge (Paris RER)",
+      "lat": 48.635606,
+      "lng": 2.306626
+    },
+    {
+      "id": "Q801394",
+      "name": "Saint-Michel–Notre-Dame",
+      "lat": 48.853611,
+      "lng": 2.344167
+    },
+    {
+      "id": "Q2544311",
+      "name": "Saint-Ouen",
+      "lat": 48.90556,
+      "lng": 2.32222
+    },
+    {
+      "id": "Q60846000",
+      "name": "Saint-Ouen-Garibaldi",
+      "lat": 48.9075,
+      "lng": 2.3318
+    },
+    {
+      "id": "Q1535005",
+      "name": "Saint-Paul",
+      "lat": 48.855144,
+      "lng": 2.360653
+    },
+    {
+      "id": "Q1784247",
+      "name": "Saint-Philippe du Roule",
+      "lat": 48.87233,
+      "lng": 2.31008
+    },
+    {
+      "id": "Q763411",
+      "name": "Saint-Placide",
+      "lat": 48.846806,
+      "lng": 2.326957
+    },
+    {
+      "id": "Q550042",
+      "name": "Saint-Sébastien – Froissart",
+      "lat": 48.86028,
+      "lng": 2.36722
+    },
+    {
+      "id": "Q1783894",
+      "name": "Saint-Sulpice",
+      "lat": 48.850805,
+      "lng": 2.330868
+    },
+    {
+      "id": "Q2339300",
+      "name": "Sainte-Geneviève-des-Bois (Paris RER)",
+      "lat": 48.653056,
+      "lng": 2.313333
+    },
+    {
+      "id": "Q3097682",
+      "name": "Sartrouville-Val Notre-Dame",
+      "lat": 48.94,
+      "lng": 2.19426
+    },
+    {
+      "id": "Q1822636",
+      "name": "Satellite S3",
+      "lat": 49.00436,
+      "lng": 2.58493
+    },
+    {
+      "id": "Q16041088",
+      "name": "Satellite S4",
+      "lat": 49.00461,
+      "lng": 2.58975
+    },
+    {
+      "id": "Q65225721",
+      "name": "Satory",
+      "lat": 48.787222,
+      "lng": 2.104444
+    },
+    {
+      "id": "Q2683824",
+      "name": "Savigny-sur-Orge",
+      "lat": 48.676111,
+      "lng": 2.352222
+    },
+    {
+      "id": "Q3097701",
+      "name": "Sceaux",
+      "lat": 48.781111,
+      "lng": 2.2975
+    },
+    {
+      "id": "Q1511392",
+      "name": "Ségur",
+      "lat": 48.84701,
+      "lng": 2.30749
+    },
+    {
+      "id": "Q2545246",
+      "name": "Sens railway station",
+      "lat": 48.197845,
+      "lng": 3.267616
+    },
+    {
+      "id": "Q1783889",
+      "name": "Sentier",
+      "lat": 48.867569,
+      "lng": 2.346387
+    },
+    {
+      "id": "Q16040585",
+      "name": "Serge Gainsbourg",
+      "lat": 48.881361,
+      "lng": 2.427431
+    },
+    {
+      "id": "Q2390290",
+      "name": "Sermaise",
+      "lat": 48.5375,
+      "lng": 2.075
+    },
+    {
+      "id": "Q39144423",
+      "name": "Sevran - Beaudottes",
+      "lat": 48.947167,
+      "lng": 2.525543
+    },
+    {
+      "id": "Q39076525",
+      "name": "Sevran - Livry",
+      "lat": 48.9354,
+      "lng": 2.5348
+    },
+    {
+      "id": "Q3097731",
+      "name": "Sevran – Beaudottes station",
+      "lat": 48.947723,
+      "lng": 2.524707
+    },
+    {
+      "id": "Q1969443",
+      "name": "Sèvres – Lecourbe",
+      "lat": 48.84556,
+      "lng": 2.30944
+    },
+    {
+      "id": "Q1578089",
+      "name": "Sèvres–Babylone",
+      "lat": 48.851389,
+      "lng": 2.326667
+    },
+    {
+      "id": "Q163879",
+      "name": "Simplon",
+      "lat": 48.894633,
+      "lng": 2.347091
+    },
+    {
+      "id": "Q1368640",
+      "name": "Solférino",
+      "lat": 48.858333,
+      "lng": 2.323333
+    },
+    {
+      "id": "Q65225999",
+      "name": "Stade de France",
+      "lat": 48.918072,
+      "lng": 2.36345
+    },
+    {
+      "id": "Q2678290",
+      "name": "Stade de France – Saint-Denis",
+      "lat": 48.9175,
+      "lng": 2.35028
+    },
+    {
+      "id": "Q30741025",
+      "name": "Stains-Grande-Ceinture",
+      "lat": 48.959253,
+      "lng": 2.377917
+    },
+    {
+      "id": "Q1418821",
+      "name": "Stalingrad",
+      "lat": 48.884295,
+      "lng": 2.365967
+    },
+    {
+      "id": "Q1403165",
+      "name": "Strasbourg – Saint-Denis",
+      "lat": 48.8692,
+      "lng": 2.354097
+    },
+    {
+      "id": "Q2218079",
+      "name": "Sucy – Bonneuil (Paris RER)",
+      "lat": 48.770833,
+      "lng": 2.5075
+    },
+    {
+      "id": "Q257465",
+      "name": "Sully – Morland",
+      "lat": 48.85139,
+      "lng": 2.36167
+    },
+    {
+      "id": "Q1263417",
+      "name": "Télégraphe",
+      "lat": 48.87528,
+      "lng": 2.39833
+    },
+    {
+      "id": "Q1660212",
+      "name": "Temple",
+      "lat": 48.866488,
+      "lng": 2.360595
+    },
+    {
+      "id": "Q3518403",
+      "name": "Terminal 1 (CDGVAL station)",
+      "lat": 49.013278,
+      "lng": 2.541967
+    },
+    {
+      "id": "Q107491526",
+      "name": "Terminal 2",
+      "lat": 49.00471,
+      "lng": 2.57164
+    },
+    {
+      "id": "Q3518404",
+      "name": "Terminal 2E",
+      "lat": 49.002847,
+      "lng": 2.578017
+    },
+    {
+      "id": "Q107491569",
+      "name": "Terminal 3 - Roissypole",
+      "lat": 49.01002,
+      "lng": 2.56126
+    },
+    {
+      "id": "Q635744",
+      "name": "Ternes",
+      "lat": 48.877778,
+      "lng": 2.298611
+    },
+    {
+      "id": "Q50724143",
+      "name": "Thiais - Orly",
+      "lat": 48.7475,
+      "lng": 2.373056
+    },
+    {
+      "id": "Q1576648",
+      "name": "Tolbiac",
+      "lat": 48.826403,
+      "lng": 2.357216
+    },
+    {
+      "id": "Q2186119",
+      "name": "Torcy",
+      "lat": 48.839444,
+      "lng": 2.654722
+    },
+    {
+      "id": "Q120758301",
+      "name": "Trappes-Marchandises",
+      "lat": 48.769958,
+      "lng": 1.992061
+    },
+    {
+      "id": "Q61039668",
+      "name": "Triangle de Gonesse",
+      "lat": 48.978414,
+      "lng": 2.475833
+    },
+    {
+      "id": "Q581028",
+      "name": "Triel-sur-Seine railway station",
+      "lat": 48.981099,
+      "lng": 2.005958
+    },
+    {
+      "id": "Q1316395",
+      "name": "Trinité – d'Estienne d'Orves",
+      "lat": 48.87633,
+      "lng": 2.33264
+    },
+    {
+      "id": "Q1272925",
+      "name": "Trocadéro",
+      "lat": 48.863301,
+      "lng": 2.287061
+    },
+    {
+      "id": "Q666009",
+      "name": "Tuileries",
+      "lat": 48.864497,
+      "lng": 2.330314
+    },
+    {
+      "id": "Q65225634",
+      "name": "Université Paris-Saclay",
+      "lat": 48.711944,
+      "lng": 2.173889
+    },
+    {
+      "id": "Q2488410",
+      "name": "Val d'Europe",
+      "lat": 48.856111,
+      "lng": 2.774444
+    },
+    {
+      "id": "Q2506909",
+      "name": "Val de Fontenay",
+      "lat": 48.85417,
+      "lng": 2.48889
+    },
+    {
+      "id": "Q61084127",
+      "name": "Val de Fontenay",
+      "lat": 48.8556,
+      "lng": 2.48967
+    },
+    {
+      "id": "Q1511414",
+      "name": "Vaneau",
+      "lat": 48.84889,
+      "lng": 2.32139
+    },
+    {
+      "id": "Q614636",
+      "name": "Varenne",
+      "lat": 48.85611,
+      "lng": 2.31472
+    },
+    {
+      "id": "Q769848",
+      "name": "Vaugirard",
+      "lat": 48.839722,
+      "lng": 2.301389
+    },
+    {
+      "id": "Q954301",
+      "name": "Vavin",
+      "lat": 48.842004,
+      "lng": 2.329003
+    },
+    {
+      "id": "Q65226013",
+      "name": "Versailles Chantiers",
+      "lat": 48.794722,
+      "lng": 2.136667
+    },
+    {
+      "id": "Q2626462",
+      "name": "Versailles Château–Rive-Gauche",
+      "lat": 48.8,
+      "lng": 2.129167
+    },
+    {
+      "id": "Q1459231",
+      "name": "Victor Hugo",
+      "lat": 48.869722,
+      "lng": 2.285
+    },
+    {
+      "id": "Q2048752",
+      "name": "Villabé",
+      "lat": 48.59306,
+      "lng": 2.46083
+    },
+    {
+      "id": "Q16041258",
+      "name": "Villejuif - Gustave Roussy",
+      "lat": 48.793061,
+      "lng": 2.349371
+    },
+    {
+      "id": "Q1267664",
+      "name": "Villejuif - Louis Aragon",
+      "lat": 48.787175,
+      "lng": 2.367564
+    },
+    {
+      "id": "Q476557",
+      "name": "Villejuif – Léo Lagrange",
+      "lat": 48.80361,
+      "lng": 2.36389
+    },
+    {
+      "id": "Q961089",
+      "name": "Villejuif – Paul Vaillant-Couturier",
+      "lat": 48.79583,
+      "lng": 2.36806
+    },
+    {
+      "id": "Q65225725",
+      "name": "Villemomble",
+      "lat": 48.88232,
+      "lng": 2.507163
+    },
+    {
+      "id": "Q2072158",
+      "name": "Villeneuve-Triage",
+      "lat": 48.74639,
+      "lng": 2.43778
+    },
+    {
+      "id": "Q931578",
+      "name": "Villennes-sur-Seine",
+      "lat": 48.939466,
+      "lng": 1.999602
+    },
+    {
+      "id": "Q1511335",
+      "name": "Villiers",
+      "lat": 48.88111,
+      "lng": 2.31472
+    },
+    {
+      "id": "Q3098018",
+      "name": "Villiers-le-Bel - Gonesse - Arnouville",
+      "lat": 48.99361,
+      "lng": 2.41639
+    },
+    {
+      "id": "Q1859401",
+      "name": "Villiers-sur-Marne - Le Plessis-Trévise station",
+      "lat": 48.82306,
+      "lng": 2.54222
+    },
+    {
+      "id": "Q2562042",
+      "name": "Vincennes",
+      "lat": 48.84722,
+      "lng": 2.43333
+    },
+    {
+      "id": "Q2490771",
+      "name": "Viroflay-Rive-Droite station",
+      "lat": 48.80549,
+      "lng": 2.1683
+    },
+    {
+      "id": "Q3098020",
+      "name": "Viroflay-Rive-Gauche station",
+      "lat": 48.800677,
+      "lng": 2.171446
+    },
+    {
+      "id": "Q18745537",
+      "name": "Vitry Centre",
+      "lat": 48.789922,
+      "lng": 2.387219
+    },
+    {
+      "id": "Q3098030",
+      "name": "Vitry-sur-Seine",
+      "lat": 48.80056,
+      "lng": 2.40222
+    },
+    {
+      "id": "Q238902",
+      "name": "Volontaires",
+      "lat": 48.841389,
+      "lng": 2.3075
+    },
+    {
+      "id": "Q1789126",
+      "name": "Voltaire",
+      "lat": 48.85806,
+      "lng": 2.38028
+    },
+    {
+      "id": "Q3098041",
+      "name": "Vosves",
+      "lat": 48.515,
+      "lng": 2.59889
+    },
+    {
+      "id": "Q944564",
+      "name": "Wagram",
+      "lat": 48.88417,
+      "lng": 2.30361
+    },
+    {
+      "id": "Q2652954",
+      "name": "Yerres railway station",
+      "lat": 48.70639,
+      "lng": 2.48361
+    }
+  ]
 }

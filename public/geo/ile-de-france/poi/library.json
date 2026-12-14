@@ -1,5 +1,858 @@
 {
   "category": "library",
-  "source": "none",
-  "places": []
+  "source": "wikidata",
+  "bbox": {
+    "south": 48.1101,
+    "west": 1.4363,
+    "north": 49.2515,
+    "east": 3.569
+  },
+  "places": [
+    {
+      "id": "Q1316546",
+      "name": "Alliance Israélite Universelle",
+      "lat": 48.851334,
+      "lng": 2.309947
+    },
+    {
+      "id": "Q17511676",
+      "name": "American Library in Paris",
+      "lat": 48.8589,
+      "lng": 2.299
+    },
+    {
+      "id": "Q109848669",
+      "name": "Andrée Chedid Library",
+      "lat": 48.849814,
+      "lng": 2.286097
+    },
+    {
+      "id": "Q860166",
+      "name": "Arab World Institute",
+      "lat": 48.848903,
+      "lng": 2.357041
+    },
+    {
+      "id": "Q138498577",
+      "name": "Aragon Media Library",
+      "lat": 48.762433,
+      "lng": 2.414617
+    },
+    {
+      "id": "Q182542",
+      "name": "Archives nationales",
+      "lat": 48.9475,
+      "lng": 2.3641
+    },
+    {
+      "id": "Q134823072",
+      "name": "Astrolabe (Melun)",
+      "lat": 48.537001,
+      "lng": 2.654828
+    },
+    {
+      "id": "Q22249845",
+      "name": "Barrois l'aîné",
+      "lat": 48.85691,
+      "lng": 2.33648
+    },
+    {
+      "id": "Q105647061",
+      "name": "Bibliothèque André-Malraux",
+      "lat": 48.84792,
+      "lng": 2.327466
+    },
+    {
+      "id": "Q115053764",
+      "name": "Bibliothèque Andrée-Chedid",
+      "lat": 48.85,
+      "lng": 2.286389
+    },
+    {
+      "id": "Q137160647",
+      "name": "Bibliothèque Assia Djebar",
+      "lat": 48.8493,
+      "lng": 2.4121
+    },
+    {
+      "id": "Q108923742",
+      "name": "Bibliothèque byzantine",
+      "lat": 48.846311,
+      "lng": 2.350897
+    },
+    {
+      "id": "Q141901141",
+      "name": "Bibliothèque Caroli",
+      "lat": 48.848128,
+      "lng": 2.381936
+    },
+    {
+      "id": "Q2901330",
+      "name": "bibliothèque centrale de l'Institut national de la statistique et des études économiques",
+      "lat": 48.824444,
+      "lng": 2.303056
+    },
+    {
+      "id": "Q136308876",
+      "name": "bibliothèque Charcot",
+      "lat": 48.835446,
+      "lng": 2.364278
+    },
+    {
+      "id": "Q112649162",
+      "name": "Bibliothèque Charlotte-Delbo",
+      "lat": 48.866544,
+      "lng": 2.340484
+    },
+    {
+      "id": "Q141899233",
+      "name": "Bibliothèque Clignancourt",
+      "lat": 48.89964,
+      "lng": 2.346672
+    },
+    {
+      "id": "Q101071794",
+      "name": "bibliothèque d'Istina",
+      "lat": 48.83272,
+      "lng": 2.345273
+    },
+    {
+      "id": "Q141900963",
+      "name": "Bibliothèque de Biologie-Chimie-Physique recherche",
+      "lat": 48.848183,
+      "lng": 2.355322
+    },
+    {
+      "id": "Q141901057",
+      "name": "Bibliothèque de Géosciences et environnement",
+      "lat": 48.847025,
+      "lng": 2.35648
+    },
+    {
+      "id": "Q135993377",
+      "name": "bibliothèque de l'Académie nationale de médecine",
+      "lat": 48.856261,
+      "lng": 2.334333
+    },
+    {
+      "id": "Q2256147",
+      "name": "Bibliothèque de l'Arsenal",
+      "lat": 48.850278,
+      "lng": 2.363528
+    },
+    {
+      "id": "Q2901367",
+      "name": "Bibliothèque de l'Assemblée Nationale",
+      "lat": 48.861944,
+      "lng": 2.318611
+    },
+    {
+      "id": "Q22343062",
+      "name": "Bibliothèque de l'École nationale supérieure des Arts décoratifs",
+      "lat": 48.84278,
+      "lng": 2.345
+    },
+    {
+      "id": "Q2901369",
+      "name": "Bibliothèque de l'Hôtel de Ville",
+      "lat": 48.8564,
+      "lng": 2.35222
+    },
+    {
+      "id": "Q18571193",
+      "name": "Bibliothèque de l'Institut de France",
+      "lat": 48.857318,
+      "lng": 2.336912
+    },
+    {
+      "id": "Q126422028",
+      "name": "bibliothèque de l'université Paris-Nanterre",
+      "lat": 48.902446,
+      "lng": 2.212216
+    },
+    {
+      "id": "Q2901374",
+      "name": "Bibliothèque de la Cité de l'Architecture et du Patrimoine",
+      "lat": 48.8632,
+      "lng": 2.28956
+    },
+    {
+      "id": "Q105476201",
+      "name": "Bibliothèque de Wissous",
+      "lat": 48.735265,
+      "lng": 2.328593
+    },
+    {
+      "id": "Q2901387",
+      "name": "Bibliothèque des Arts décoratifs",
+      "lat": 48.863389,
+      "lng": 2.3322
+    },
+    {
+      "id": "Q123860900",
+      "name": "bibliothèque des licences de Sorbonne université",
+      "lat": 48.847137,
+      "lng": 2.35767
+    },
+    {
+      "id": "Q2901397",
+      "name": "bibliothèque des littératures policières",
+      "lat": 48.846667,
+      "lng": 2.350833
+    },
+    {
+      "id": "Q2901422",
+      "name": "bibliothèque du cinéma François-Truffaut",
+      "lat": 48.861944,
+      "lng": 2.346944
+    },
+    {
+      "id": "Q141222624",
+      "name": "Bibliothèque du Conservatoire national des arts et métiers",
+      "lat": 48.866783,
+      "lng": 2.355417
+    },
+    {
+      "id": "Q112823621",
+      "name": "Bibliothèque du Palais du Luxembourg",
+      "lat": 48.84854,
+      "lng": 2.337306
+    },
+    {
+      "id": "Q62064974",
+      "name": "Bibliothèque du protestantisme français",
+      "lat": 48.853965,
+      "lng": 2.32955
+    },
+    {
+      "id": "Q2901417",
+      "name": "Bibliothèque du Saulchoir",
+      "lat": 48.832917,
+      "lng": 2.344722
+    },
+    {
+      "id": "Q96612910",
+      "name": "bibliothèque Flora Tristan",
+      "lat": 48.890775,
+      "lng": 2.198084
+    },
+    {
+      "id": "Q112655578",
+      "name": "Bibliothèque Georges-Brassens",
+      "lat": 48.833735,
+      "lng": 2.325799
+    },
+    {
+      "id": "Q2901430",
+      "name": "Bibliothèque Germaine-Tillion",
+      "lat": 48.861944,
+      "lng": 2.284444
+    },
+    {
+      "id": "Q126683772",
+      "name": "Bibliothèque Gernet-Glotz",
+      "lat": 48.866875,
+      "lng": 2.339781
+    },
+    {
+      "id": "Q112655769",
+      "name": "Bibliothèque Glacière – Marina-Tsvetaïeva",
+      "lat": 48.827374,
+      "lng": 2.341897
+    },
+    {
+      "id": "Q2901443",
+      "name": "Bibliothèque historique de la Ville de Paris",
+      "lat": 48.8569,
+      "lng": 2.3619
+    },
+    {
+      "id": "Q60692213",
+      "name": "Bibliothèque hospitalière Tenon-Meyniel",
+      "lat": 48.866281,
+      "lng": 2.401863
+    },
+    {
+      "id": "Q2901440",
+      "name": "Bibliothèque interuniversitaire des langues orientales",
+      "lat": 48.857778,
+      "lng": 2.332222
+    },
+    {
+      "id": "Q112659050",
+      "name": "Bibliothèque Isle-Saint-Louis",
+      "lat": 48.851532,
+      "lng": 2.357249
+    },
+    {
+      "id": "Q122944961",
+      "name": "bibliothèque Italie",
+      "lat": 48.830962,
+      "lng": 2.357129
+    },
+    {
+      "id": "Q20670712",
+      "name": "Bibliothèque Kandinsky",
+      "lat": 48.8603,
+      "lng": 2.352
+    },
+    {
+      "id": "Q2405306",
+      "name": "Bibliothèque littéraire Jacques-Doucet",
+      "lat": 48.846667,
+      "lng": 2.346667
+    },
+    {
+      "id": "Q64052359",
+      "name": "Bibliothèque Lucien Deiss",
+      "lat": 48.77027,
+      "lng": 2.35372
+    },
+    {
+      "id": "Q123138519",
+      "name": "bibliothèque Malesherbes",
+      "lat": 48.883771,
+      "lng": 2.309595
+    },
+    {
+      "id": "Q2901309",
+      "name": "Bibliothèque Marguerite-Durand",
+      "lat": 48.8267,
+      "lng": 2.3663
+    },
+    {
+      "id": "Q51780589",
+      "name": "Bibliothèque Mathématique Jacques Hadamard",
+      "lat": 48.700358,
+      "lng": 2.178415
+    },
+    {
+      "id": "Q774570",
+      "name": "Bibliothèque Mazarine",
+      "lat": 48.857222,
+      "lng": 2.336944
+    },
+    {
+      "id": "Q1769851",
+      "name": "Bibliothèque Medem",
+      "lat": 48.870686,
+      "lng": 2.358961
+    },
+    {
+      "id": "Q141899573",
+      "name": "Bibliothèque Michelet",
+      "lat": 48.842618,
+      "lng": 2.335981
+    },
+    {
+      "id": "Q111395871",
+      "name": "Bibliothèque Mines Paristech",
+      "lat": 48.845672,
+      "lng": 2.339615
+    },
+    {
+      "id": "Q59749242",
+      "name": "Bibliothèque municipale de Chartres",
+      "lat": 48.445398,
+      "lng": 1.483271
+    },
+    {
+      "id": "Q18599890",
+      "name": "Bibliothèque Municipale de Saint-Germain-en-Laye",
+      "lat": 48.89655,
+      "lng": 2.09723
+    },
+    {
+      "id": "Q2901457",
+      "name": "Bibliothèque municipale de Versailles",
+      "lat": 48.8029,
+      "lng": 2.12093
+    },
+    {
+      "id": "Q193563",
+      "name": "Bibliothèque nationale de France",
+      "lat": 48.833611,
+      "lng": 2.375833
+    },
+    {
+      "id": "Q22980322",
+      "name": "Bibliothèque Octavio-Paz",
+      "lat": 48.866122,
+      "lng": 2.299301
+    },
+    {
+      "id": "Q134176893",
+      "name": "bibliothèque Parmentier",
+      "lat": 48.860173,
+      "lng": 2.379042
+    },
+    {
+      "id": "Q2901290",
+      "name": "Bibliothèque Paul Marmottan",
+      "lat": 48.8432,
+      "lng": 2.24644
+    },
+    {
+      "id": "Q123937338",
+      "name": "bibliothèque Serpente",
+      "lat": 48.852784,
+      "lng": 2.341503
+    },
+    {
+      "id": "Q134435353",
+      "name": "bibliothèque Smith-Lesouëf",
+      "lat": 48.836228,
+      "lng": 2.486612
+    },
+    {
+      "id": "Q112662684",
+      "name": "Bibliothèque Thiers",
+      "lat": 48.878446,
+      "lng": 2.33712
+    },
+    {
+      "id": "Q52663335",
+      "name": "bibliothèque Ulm-Jourdan",
+      "lat": 48.822862,
+      "lng": 2.330679
+    },
+    {
+      "id": "Q2901548",
+      "name": "Bibliothèque universitaire des langues et civilisations",
+      "lat": 48.829167,
+      "lng": 2.379722
+    },
+    {
+      "id": "Q132201939",
+      "name": "Bibliothèque universitaire Edgar Morin",
+      "lat": 48.957117,
+      "lng": 2.341924
+    },
+    {
+      "id": "Q138266358",
+      "name": "Bibliothèque universitaire Jean-Claude Colliard",
+      "lat": 48.836921,
+      "lng": 2.345575
+    },
+    {
+      "id": "Q112662411",
+      "name": "Bibliothèque Vaugirard",
+      "lat": 48.841759,
+      "lng": 2.299329
+    },
+    {
+      "id": "Q2717848",
+      "name": "Bibliothèque-musée de l'Opéra",
+      "lat": 48.871944,
+      "lng": 2.331111
+    },
+    {
+      "id": "Q2901562",
+      "name": "Bibliothèques des Amis de l'Instruction",
+      "lat": 48.858501,
+      "lng": 2.364982
+    },
+    {
+      "id": "Q42172266",
+      "name": "Buffon Library",
+      "lat": 48.842536,
+      "lng": 2.361906
+    },
+    {
+      "id": "Q111469305",
+      "name": "Central Library",
+      "lat": 48.842641,
+      "lng": 2.355882
+    },
+    {
+      "id": "Q2946087",
+      "name": "Centre Technique du Livre de l'Enseignement Supérieur",
+      "lat": 48.832633,
+      "lng": 2.737945
+    },
+    {
+      "id": "Q116692284",
+      "name": "Centre Vivant-Denon",
+      "lat": 48.860247,
+      "lng": 2.33844
+    },
+    {
+      "id": "Q31062853",
+      "name": "Château des Violettes",
+      "lat": 48.89845,
+      "lng": 2.255706
+    },
+    {
+      "id": "Q81844982",
+      "name": "cinémathèque Afrique",
+      "lat": 48.837267,
+      "lng": 2.382667
+    },
+    {
+      "id": "Q174274",
+      "name": "Cinémathèque Française",
+      "lat": 48.836944,
+      "lng": 2.3825
+    },
+    {
+      "id": "Q2973240",
+      "name": "Cinémathèque Robert-Lynen",
+      "lat": 48.883194,
+      "lng": 2.311667
+    },
+    {
+      "id": "Q202660",
+      "name": "Collège de France",
+      "lat": 48.849167,
+      "lng": 2.345556
+    },
+    {
+      "id": "Q2901279",
+      "name": "Cujas Library",
+      "lat": 48.846944,
+      "lng": 2.345
+    },
+    {
+      "id": "Q42346825",
+      "name": "École Nationale des Chartes' library",
+      "lat": 48.866715,
+      "lng": 2.337534
+    },
+    {
+      "id": "Q3072152",
+      "name": "Filmothèque du Quartier Latin",
+      "lat": 48.8496,
+      "lng": 2.3429
+    },
+    {
+      "id": "Q3075435",
+      "name": "Fondation Dosne-Thiers",
+      "lat": 48.878611,
+      "lng": 2.3375
+    },
+    {
+      "id": "Q16038744",
+      "name": "Fondation Jérôme Seydoux-Pathé",
+      "lat": 48.834177,
+      "lng": 2.354912
+    },
+    {
+      "id": "Q2901277",
+      "name": "Forney Library",
+      "lat": 48.8534,
+      "lng": 2.35908
+    },
+    {
+      "id": "Q98969262",
+      "name": "France-Asia Research Institute",
+      "lat": 48.85193,
+      "lng": 2.321297
+    },
+    {
+      "id": "Q28739317",
+      "name": "German Center for Art History, Library",
+      "lat": 48.86617,
+      "lng": 2.34102
+    },
+    {
+      "id": "Q105079565",
+      "name": "Humathèque Condorcet",
+      "lat": 48.909611,
+      "lng": 2.366852
+    },
+    {
+      "id": "Q1665109",
+      "name": "Institut national de l'audiovisuel",
+      "lat": 48.83653,
+      "lng": 2.53268
+    },
+    {
+      "id": "Q2901447",
+      "name": "Interuniversity scientific library of Jussieu",
+      "lat": 48.846944,
+      "lng": 2.356389
+    },
+    {
+      "id": "Q3203491",
+      "name": "L'Heure joyeuse",
+      "lat": 48.852083,
+      "lng": 2.345
+    },
+    {
+      "id": "Q113005800",
+      "name": "L/OBLIQUE",
+      "lat": 48.817792,
+      "lng": 2.335132
+    },
+    {
+      "id": "Q856640",
+      "name": "La contemporaine",
+      "lat": 48.901721,
+      "lng": 2.211277
+    },
+    {
+      "id": "Q138302554",
+      "name": "Le Fanzinarium",
+      "lat": 48.854638,
+      "lng": 2.400781
+    },
+    {
+      "id": "Q130224788",
+      "name": "Library Alain-Peyrefitte",
+      "lat": 48.567659,
+      "lng": 3.298686
+    },
+    {
+      "id": "Q2901264",
+      "name": "Library Božidar Kantušer",
+      "lat": 48.8854,
+      "lng": 2.3909
+    },
+    {
+      "id": "Q16532548",
+      "name": "Library of the National Institute of History of Art",
+      "lat": 48.867473,
+      "lng": 2.338251
+    },
+    {
+      "id": "Q16508905",
+      "name": "Library of the Quai Branly Museum",
+      "lat": 48.8608,
+      "lng": 2.2975
+    },
+    {
+      "id": "Q120495010",
+      "name": "Lumen Learning Center",
+      "lat": 48.7121,
+      "lng": 2.169533
+    },
+    {
+      "id": "Q109517960",
+      "name": "Maison du Jardinage",
+      "lat": 48.835612,
+      "lng": 2.382261
+    },
+    {
+      "id": "Q122883968",
+      "name": "médiathèque d'Issy-les-Moulineaux",
+      "lat": 48.82598,
+      "lng": 2.27024
+    },
+    {
+      "id": "Q134583011",
+      "name": "Médiathèque de Chantilly",
+      "lat": 49.193498,
+      "lng": 2.466951
+    },
+    {
+      "id": "Q97365497",
+      "name": "Médiathèque de la Canopée",
+      "lat": 48.8589,
+      "lng": 2.3468
+    },
+    {
+      "id": "Q124369027",
+      "name": "médiathèque de Saint-Marcel",
+      "lat": 49.09849,
+      "lng": 1.44997
+    },
+    {
+      "id": "Q28493755",
+      "name": "Médiathèque du patrimoine et de la photographie",
+      "lat": 48.821661,
+      "lng": 2.404937
+    },
+    {
+      "id": "Q118111589",
+      "name": "médiathèque du Trapèze",
+      "lat": 48.827682,
+      "lng": 2.237083
+    },
+    {
+      "id": "Q75829198",
+      "name": "Médiathèque Françoise-Sagan",
+      "lat": 48.875625,
+      "lng": 2.353767
+    },
+    {
+      "id": "Q72583715",
+      "name": "médiathèque Germaine-Tillion",
+      "lat": 48.7995,
+      "lng": 2.4889
+    },
+    {
+      "id": "Q112655802",
+      "name": "Médiathèque Hélène-Berr",
+      "lat": 48.842548,
+      "lng": 2.397414
+    },
+    {
+      "id": "Q134311208",
+      "name": "Médiathèque intercommunale de Survilliers",
+      "lat": 49.10122,
+      "lng": 2.543582
+    },
+    {
+      "id": "Q131738035",
+      "name": "médiathèque James Baldwin",
+      "lat": 48.876568,
+      "lng": 2.39562
+    },
+    {
+      "id": "Q21559898",
+      "name": "médiathèque Jean-Christophe Rufin",
+      "lat": 48.19534,
+      "lng": 3.29054
+    },
+    {
+      "id": "Q3332597",
+      "name": "médiathèque Jean-Pierre-Melville",
+      "lat": 48.826722,
+      "lng": 2.366284
+    },
+    {
+      "id": "Q74661112",
+      "name": "Médiathèque Louis-Aragon",
+      "lat": 48.85107,
+      "lng": 2.47585
+    },
+    {
+      "id": "Q109888498",
+      "name": "Médiathèque Marguerite-Duras",
+      "lat": 48.859894,
+      "lng": 2.403059
+    },
+    {
+      "id": "Q110100570",
+      "name": "Médiathèque Marguerite-Yourcenar",
+      "lat": 48.836904,
+      "lng": 2.303616
+    },
+    {
+      "id": "Q3332613",
+      "name": "Médiathèque musicale de Paris",
+      "lat": 48.861944,
+      "lng": 2.346944
+    },
+    {
+      "id": "Q3208624",
+      "name": "Médiathèque Musicale Mahler",
+      "lat": 48.8786,
+      "lng": 2.3139
+    },
+    {
+      "id": "Q108699753",
+      "name": "Médiathèque-Hector Berlioz",
+      "lat": 48.888889,
+      "lng": 2.390833
+    },
+    {
+      "id": "Q54965407",
+      "name": "Mohammed Arkoun Library",
+      "lat": 48.842458,
+      "lng": 2.34975
+    },
+    {
+      "id": "Q105710474",
+      "name": "Musset Library",
+      "lat": 48.842191,
+      "lng": 2.263223
+    },
+    {
+      "id": "Q52619589",
+      "name": "Nubar Library",
+      "lat": 48.858056,
+      "lng": 2.286667
+    },
+    {
+      "id": "Q125700810",
+      "name": "Orsay University Library",
+      "lat": 48.70277,
+      "lng": 2.17774
+    },
+    {
+      "id": "Q3088573",
+      "name": "Osmothèque",
+      "lat": 48.816727,
+      "lng": 2.141894
+    },
+    {
+      "id": "Q2000339",
+      "name": "Pavillon de l'Arsenal",
+      "lat": 48.850556,
+      "lng": 2.362222
+    },
+    {
+      "id": "Q3211502",
+      "name": "Petite bibliothèque ronde",
+      "lat": 48.786078,
+      "lng": 2.247064
+    },
+    {
+      "id": "Q2357520",
+      "name": "Polish Library in Paris",
+      "lat": 48.8513,
+      "lng": 2.3557
+    },
+    {
+      "id": "Q2901506",
+      "name": "Public Information Library",
+      "lat": 48.83157,
+      "lng": 2.38853
+    },
+    {
+      "id": "Q284001",
+      "name": "Saint-Germain-des-Prés Library",
+      "lat": 48.8556,
+      "lng": 2.3325
+    },
+    {
+      "id": "Q2901315",
+      "name": "Sainte-Barbe Library",
+      "lat": 48.847507,
+      "lng": 2.3466
+    },
+    {
+      "id": "Q517249",
+      "name": "Sainte-Geneviève Library",
+      "lat": 48.847083,
+      "lng": 2.345833
+    },
+    {
+      "id": "Q2680466",
+      "name": "Sciences Po Bibliothèque",
+      "lat": 48.854167,
+      "lng": 2.328333
+    },
+    {
+      "id": "Q2901379",
+      "name": "Sorbonne Library",
+      "lat": 48.848611,
+      "lng": 2.343333
+    },
+    {
+      "id": "Q127805430",
+      "name": "Sorbonne Nouvelle Library",
+      "lat": 48.84506,
+      "lng": 2.39648
+    },
+    {
+      "id": "Q20669866",
+      "name": "Théâtrothèque Gaston Baty",
+      "lat": 48.845122,
+      "lng": 2.396516
+    },
+    {
+      "id": "Q4465808",
+      "name": "Turgenev Library",
+      "lat": 48.8376,
+      "lng": 2.3494
+    },
+    {
+      "id": "Q104033931",
+      "name": "Vaclav Havel Library",
+      "lat": 48.888997,
+      "lng": 2.363108
+    }
+  ]
 }

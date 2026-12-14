@@ -1,5 +1,102 @@
 {
   "category": "amusement_park",
-  "source": "none",
-  "places": []
+  "source": "wikidata",
+  "bbox": {
+    "south": 48.1101,
+    "west": 1.4363,
+    "north": 49.2515,
+    "east": 3.569
+  },
+  "places": [
+    {
+      "id": "Q764906",
+      "name": "Disney Adventure World",
+      "lat": 48.867222,
+      "lng": 2.778889
+    },
+    {
+      "id": "Q206521",
+      "name": "Disneyland Paris",
+      "lat": 48.868719,
+      "lng": 2.7818
+    },
+    {
+      "id": "Q2313567",
+      "name": "Disneyland Park",
+      "lat": 48.872608,
+      "lng": 2.776747
+    },
+    {
+      "id": "Q113348371",
+      "name": "Fête des Tuileries",
+      "lat": 48.864596,
+      "lng": 2.328471
+    },
+    {
+      "id": "Q111488302",
+      "name": "foire de la Saint-Georges",
+      "lat": 48.17328,
+      "lng": 2.253367
+    },
+    {
+      "id": "Q3090513",
+      "name": "Jardin d'Acclimatation",
+      "lat": 48.8775,
+      "lng": 2.263056
+    },
+    {
+      "id": "Q3210673",
+      "name": "La Mer de sable",
+      "lat": 49.145389,
+      "lng": 2.67635
+    },
+    {
+      "id": "Q3267421",
+      "name": "Luna Park",
+      "lat": 48.8795,
+      "lng": 2.28344
+    },
+    {
+      "id": "Q3815007",
+      "name": "Magic-City",
+      "lat": 48.861667,
+      "lng": 2.304167
+    },
+    {
+      "id": "Q377592",
+      "name": "Parc Astérix",
+      "lat": 49.135278,
+      "lng": 2.571667
+    },
+    {
+      "id": "Q3364646",
+      "name": "Parc océanique Cousteau",
+      "lat": 48.8629,
+      "lng": 2.34343
+    },
+    {
+      "id": "Q60609198",
+      "name": "Playmobil FunPark Fresnes",
+      "lat": 48.755192,
+      "lng": 2.330481
+    },
+    {
+      "id": "Q18214522",
+      "name": "Théâtre de Poséidon",
+      "lat": 49.133077,
+      "lng": 2.570546
+    },
+    {
+      "id": "Q3542633",
+      "name": "Ty' Bamboo",
+      "lat": 48.5175,
+      "lng": 2.62389
+    },
+    {
+      "id": "Q48750896",
+      "name": "Winnoland",
+      "lat": 48.592222,
+      "lng": 2.515556
+    }
+  ]
 }
