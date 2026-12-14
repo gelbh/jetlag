@@ -37,9 +37,9 @@ export function ChatPanel({
       style={{ flex: 1, minHeight: 0, height: "100%" }}
     >
       <AdminRegion title="Chat" scroll={false} empty={ready ? undefined : "No session chat."}>
-        {ready && sessionId && senderUid ? (
-          <AdminRegionPad>
-            <Stack gap={0} style={{ flex: 1, minHeight: 0, height: "100%" }}>
+        {sessionId && senderUid ? (
+          <AdminRegionPad fill>
+            <Stack gap={0} style={{ flex: 1, minHeight: 0 }}>
               <ChatPanelBody
                 messages={messages}
                 pendingQuestions={pendingQuestions}
