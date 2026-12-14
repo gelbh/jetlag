@@ -36,5 +36,6 @@ describe("ChatPanel", () => {
 
     expect(screen.getByRole("heading", { level: 2, name: "Chat" })).toBeInTheDocument();
     expect(screen.getByText("No session chat.")).toBeInTheDocument();
+    expect(screen.queryByRole("radiogroup", { name: "Chat tabs" })).not.toBeInTheDocument();
   });
 });

@@ -174,19 +174,17 @@ export function AdminMonitorRail({
             </Tabs.Panel>
 
             <Tabs.Panel value="chat">
-              <ScrollArea h="100%">
-                <Box p="sm">
-                  <ChatPanel
-                    messages={controller.chatMessages}
-                    pendingQuestions={controller.pendingQuestions}
-                    sessionRules={sessionRules}
-                    sessionId={controller.sessionId}
-                    senderUid={controller.uid}
-                    senderRole={chatDisplayRole}
-                    isHider={chatDisplayRole === "hider"}
-                  />
-                </Box>
-              </ScrollArea>
+              <Box p="sm" h="100%">
+                <ChatPanel
+                  messages={controller.chatMessages}
+                  pendingQuestions={controller.pendingQuestions}
+                  sessionRules={sessionRules}
+                  sessionId={controller.sessionId ?? null}
+                  senderUid={controller.uid ?? null}
+                  senderRole={chatDisplayRole}
+                  isHider={chatDisplayRole === "hider"}
+                />
+              </Box>
             </Tabs.Panel>
 
             <Tabs.Panel value="sync">
