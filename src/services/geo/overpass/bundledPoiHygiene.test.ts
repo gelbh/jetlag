@@ -212,6 +212,18 @@ describe("bundledPoiHygiene", () => {
         "park",
       ),
     ).toBe(true);
+    expect(
+      isEligibleBundledPoi(
+        { id: "Q3162488", name: "jardin de la Gare-de-Charonne", lat: 48.85, lng: 2.4 },
+        "park",
+      ),
+    ).toBe(true);
+    expect(
+      isEligibleBundledPoi(
+        { id: "Q3162507", name: "jardin de la gare de Reuilly", lat: 48.84, lng: 2.39 },
+        "park",
+      ),
+    ).toBe(true);
   });
 
   it("keeps distant rail stations that share a name", () => {

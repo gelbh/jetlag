@@ -43,7 +43,6 @@ const PARK_EXCLUSIONS: readonly RegExp[] = [
   /\bcountry club\b/,
   /\bcemetery\b/,
   /\bbeach\b/,
-  /\bgare\b/,
   THEATER_VENUE_NAME,
 ];
 
