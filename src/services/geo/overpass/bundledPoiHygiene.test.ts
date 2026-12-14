@@ -87,6 +87,21 @@ describe("bundledPoiHygiene", () => {
     expect(reject("Tompkins Square Park")).toBe(true);
     expect(reject("Phoenix Park")).toBe(true);
     expect(reject("Gantry Plaza State Park")).toBe(true);
+    expect(reject("Aquarium de Paris")).toBe(false);
+  });
+
+  it("rejects known closed museum QIDs", () => {
+    expect(
+      isEligibleBundledPoi(
+        {
+          id: "Q3062726",
+          name: "Musée d'ethnographie du Trocadéro",
+          lat: 48.862778,
+          lng: 2.288611,
+        },
+        "museum",
+      ),
+    ).toBe(false);
   });
 
   it("rejects hospital clinics and keeps major hospitals", () => {

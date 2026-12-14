@@ -10,7 +10,9 @@ export interface BundledPoiPlaceLike {
   lng: number;
 }
 
-const DEDUPE_PROXIMITY_METERS = 150;
+export const BUNDLED_POI_DEDUPE_PROXIMITY_METERS = 150;
+
+const REJECTED_BUNDLED_POI_QIDS = new Set(["Q3062726"]);
 
 const TYPO_FIXES: readonly [RegExp, string][] = [[/\bsqaure\b/g, "square"]];
 
@@ -44,6 +46,7 @@ const PARK_EXCLUSIONS: readonly RegExp[] = [
   /\bcemetery\b/,
   /\bbeach\b/,
   THEATER_VENUE_NAME,
+  /\baquarium\b/,
 ];
 
 const HOSPITAL_EXCLUSIONS: readonly RegExp[] = [/\bclinic\b/, /\bdental\b/, /\bveterinar/];
@@ -142,6 +145,10 @@ function isEligibleMuseum(name: string): boolean {
 }
 
 export function isEligibleBundledPoi(place: BundledPoiPlaceLike, category: string): boolean {
+  if (REJECTED_BUNDLED_POI_QIDS.has(place.id)) {
+    return false;
+  }
+
   const name = collapsePoiPlaceName(place.name);
 
   // Museums often keep "Former …" in the title of an active venue.
@@ -176,7 +183,7 @@ function preferenceRank(id: string): number {
 }
 
 function withinProximity(a: BundledPoiPlaceLike, b: BundledPoiPlaceLike): boolean {
-  return haversineMeters([a.lat, a.lng], [b.lat, b.lng]) <= DEDUPE_PROXIMITY_METERS;
+  return haversineMeters([a.lat, a.lng], [b.lat, b.lng]) <= BUNDLED_POI_DEDUPE_PROXIMITY_METERS;
 }
 
 function tokensSubset(candidate: string, existing: string): boolean {
