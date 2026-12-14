@@ -1,6 +1,6 @@
 import { stopCursorCloudAgent } from "./cursorCloudAgentStop.mjs";
 import { fixCaseCodeHistoryIsTerminal, readFixCase, transitionFixCase } from "./fixCase.mjs";
-import { extractCursorBranchPrUrl } from "./fixCaseDedupe.mjs";
+import { extractCursorBranchPrUrl, fetchGithubPullState, usablePrUrl } from "./fixCaseDedupe.mjs";
 import {
   attachSupportNotice,
   deliverAttachedSupportNotice,
@@ -58,6 +58,11 @@ function includeInCodePoll(incident) {
     return false;
   }
   return CODE_FOLLOWUP_PHASES.has(fixCase.phase) && Boolean(nonEmpty(fixCase.codeAgentId));
+}
+
+function includeInStoredPrRecheck(incident) {
+  const fixCase = readFixCase(incident);
+  return fixCase.phase === "code_pr_open" && Boolean(usablePrUrl(fixCase.prUrl));
 }
 
 function codeRunAnchorMs(incident, fixCase) {
@@ -146,29 +151,21 @@ function resolveRunTransaction(db, deps) {
   return null;
 }
 
-async function commitFixCaseCodeOutcome({
+async function commitIncidentFixCase({
   db,
   incidentId,
   deps,
   writeIncident,
-  incident,
-  fixCase,
-  agentId,
-  runId,
-  buildNext,
+  seedIncident,
+  apply,
+  staleReason,
 }) {
-  const apply = (currentIncident) => {
-    if (!samePolledCodeRun(currentIncident, agentId, runId)) {
-      return null;
-    }
-    return buildNext(readFixCase(currentIncident));
-  };
   const runTransaction = resolveRunTransaction(db, deps);
   const explicitWrite = typeof deps.writeIncident === "function";
   if (typeof runTransaction !== "function") {
-    const stored = apply({ ...incident, fixCase });
+    const stored = apply(seedIncident);
     if (!stored) {
-      return { ok: false, reason: "stale_run" };
+      return { ok: false, reason: staleReason };
     }
     await writeIncident({ fixCase: stored, updatedAt: stored.updatedAt });
     return { ok: true, stored };
@@ -176,10 +173,10 @@ async function commitFixCaseCodeOutcome({
   const ref = db.collection("incidents").doc(incidentId);
   const committed = await runTransaction(async (transaction) => {
     const snap = await transaction.get(ref);
-    const fresh = snap?.exists ? (snap.data() ?? {}) : { fixCase };
+    const fresh = snap?.exists ? (snap.data() ?? {}) : seedIncident;
     const stored = apply(fresh);
     if (!stored) {
-      return { ok: false, reason: "stale_run" };
+      return { ok: false, reason: staleReason };
     }
     const patch = { fixCase: stored, updatedAt: stored.updatedAt };
     if (!explicitWrite) {
@@ -191,6 +188,33 @@ async function commitFixCaseCodeOutcome({
     await writeIncident(committed.patch);
   }
   return committed;
+}
+
+async function commitFixCaseCodeOutcome({
+  db,
+  incidentId,
+  deps,
+  writeIncident,
+  incident,
+  fixCase,
+  agentId,
+  runId,
+  buildNext,
+}) {
+  return commitIncidentFixCase({
+    db,
+    incidentId,
+    deps,
+    writeIncident,
+    seedIncident: { ...incident, fixCase },
+    staleReason: "stale_run",
+    apply: (currentIncident) => {
+      if (!samePolledCodeRun(currentIncident, agentId, runId)) {
+        return null;
+      }
+      return buildNext(readFixCase(currentIncident));
+    },
+  });
 }
 
 async function commitOrphanReconcile({
@@ -298,6 +322,140 @@ async function writeBlockedCodeRun({
 function noticeOn(fixCase, noticeId) {
   const effects = Array.isArray(fixCase?.pendingEffects) ? fixCase.pendingEffects : [];
   return effects.find((item) => item?.id === noticeId);
+}
+
+async function commitStoredPrRecheck({
+  db,
+  incidentId,
+  deps,
+  writeIncident,
+  incident,
+  prUrl,
+  buildNext,
+}) {
+  return commitIncidentFixCase({
+    db,
+    incidentId,
+    deps,
+    writeIncident,
+    seedIncident: incident,
+    staleReason: "stale_pr",
+    apply: (currentIncident) => {
+      const current = readFixCase(currentIncident);
+      if (current.phase !== "code_pr_open" || usablePrUrl(current.prUrl) !== prUrl) {
+        return null;
+      }
+      return buildNext(current);
+    },
+  });
+}
+
+async function writeStoredPullOutcome({
+  db,
+  incidentId,
+  deps,
+  incident,
+  prUrl,
+  phase,
+  blockReason,
+  text,
+  writeIncident,
+  appendSupportMessage,
+  now,
+}) {
+  const updatedAt = now().toISOString();
+  const noticeId = supportNoticeId(deps.generateId);
+  const eventType = phase === "already_fixed" ? "already_fixed" : "blocked";
+  const committed = await commitStoredPrRecheck({
+    db,
+    incidentId,
+    deps,
+    writeIncident,
+    incident,
+    prUrl,
+    buildNext: (current) => {
+      const moved = transitionFixCase(current, { type: eventType });
+      const next = {
+        ...(moved.ok ? moved.next : { ...current, phase }),
+        prUrl,
+        updatedAt,
+        ...(blockReason ? { blockReason } : {}),
+      };
+      return attachSupportNotice(next, { id: noticeId, text, kind: "status" }).fixCase;
+    },
+  });
+  if (!committed?.ok) {
+    return { handled: false, phase: "code_pr_open", reason: committed?.reason ?? "stale_pr" };
+  }
+  await deliverAttachedSupportNotice({
+    db,
+    incidentId,
+    deps,
+    effect: noticeOn(committed.stored, noticeId),
+    fixCase: committed.stored,
+    appendSupportMessage,
+    writeIncident,
+    now,
+  });
+  return {
+    handled: true,
+    phase,
+    prUrl,
+    ...(blockReason ? { reason: blockReason } : {}),
+  };
+}
+
+async function recheckOpenFixCasePull(db, incidentId, incident, deps) {
+  const fixCase = readFixCase(incident);
+  const prUrl = usablePrUrl(fixCase.prUrl);
+  const now = deps.now ?? (() => new Date());
+  const writeIncident =
+    deps.writeIncident ??
+    (async (patch) => {
+      await db.collection("incidents").doc(incidentId).set(patch, { merge: true });
+    });
+  const appendSupportMessage =
+    deps.appendSupportMessage ??
+    ((message) => appendSupportThreadMessage(db, incidentId, message, deps.generateId));
+  const pull = await fetchGithubPullState({
+    prUrl,
+    githubToken: deps.githubToken,
+    fetch: deps.fetch,
+  });
+  if (pull.state === "merged") {
+    return writeStoredPullOutcome({
+      db,
+      incidentId,
+      deps,
+      incident,
+      prUrl,
+      phase: "already_fixed",
+      text: `A fix for this incident is already merged. ${prUrl}`,
+      writeIncident,
+      appendSupportMessage,
+      now,
+    });
+  }
+  if (pull.state === "closed") {
+    return writeStoredPullOutcome({
+      db,
+      incidentId,
+      deps,
+      incident,
+      prUrl,
+      phase: "blocked",
+      blockReason: "pr_closed_unmerged",
+      text: `The pull request for this fix was closed without merging. ${prUrl}`,
+      writeIncident,
+      appendSupportMessage,
+      now,
+    });
+  }
+  return {
+    handled: false,
+    phase: "code_pr_open",
+    reason: pull.state === "open" ? "pr_still_open" : "pr_recheck_unavailable",
+  };
 }
 
 /**
@@ -434,7 +592,7 @@ export async function finalizeFixCaseCodeRunIfReady(db, incidentId, incident, de
 }
 
 async function listDefaultCodePollIncidents(db) {
-  const phases = ["code_running", ...CODE_FOLLOWUP_PHASES];
+  const phases = ["code_running", ...CODE_FOLLOWUP_PHASES, "code_pr_open"];
   const seen = new Set();
   const rows = [];
   for (const phase of phases) {
@@ -448,7 +606,7 @@ async function listDefaultCodePollIncidents(db) {
         continue;
       }
       const data = doc.data() ?? {};
-      if (!includeInCodePoll(data)) {
+      if (!includeInCodePoll(data) && !includeInStoredPrRecheck(data)) {
         continue;
       }
       seen.add(doc.id);
@@ -688,7 +846,9 @@ export async function pollFixCaseCodeRuns(db, deps = {}) {
   const results = [];
   for (const entry of incidents) {
     try {
-      const result = await finalizeFixCaseCodeRunIfReady(db, entry.id, entry.data, deps);
+      const result = includeInStoredPrRecheck(entry.data)
+        ? await recheckOpenFixCasePull(db, entry.id, entry.data, deps)
+        : await finalizeFixCaseCodeRunIfReady(db, entry.id, entry.data, deps);
       results.push({ incidentId: entry.id, ...result });
     } catch (error) {
       results.push({
