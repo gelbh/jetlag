@@ -555,3 +555,94 @@ describe("discovery proposal writers", () => {
     });
   });
 });
+
+describe("one-key degrade", () => {
+  it("writes an MDB-only proposal with degraded.transitland when the Transitland key is missing", async () => {
+    const calls = [];
+    await withOutputRoot(async (root) => {
+      const { proposal } = await runDiscovery(
+        ["--bbox", QUERY_BBOX, "--metro-id", "public-metro", "--label", "Public Metro"],
+        {
+          root,
+          env: { MOBILITY_DATABASE_ACCESS_TOKEN: "mdb-token" },
+          queriedAt: "2026-12-14T00:00:00.000Z",
+          stdout() {},
+          fetchImpl(url) {
+            const href = String(url);
+            calls.push(href);
+            if (href.includes("transit.land")) {
+              throw new Error("transitland should be skipped");
+            }
+            if (href.includes("api.mobilitydatabase.org")) {
+              return jsonResponse(readFixture("mdb-gtfs-feeds.json"));
+            }
+            return headResponse(1024);
+          },
+        },
+      );
+
+      assert.deepEqual(proposal.degraded, { transitland: true, mobilityDatabase: false });
+      assert.equal(
+        calls.some((href) => href.includes("transit.land")),
+        false,
+      );
+      assert.ok(calls.some((href) => href.includes("api.mobilitydatabase.org")));
+      assert.ok(proposal.candidates.length > 0);
+      for (const candidate of proposal.candidates) {
+        assert.equal(candidate.transitlandOnestopId, null);
+        assert.ok(candidate.mdbId);
+      }
+      assert.equal(proposal.candidates[0].mdbId, "1001");
+    });
+  });
+
+  it("writes a Transitland-only proposal with failed license and unknown download when the MDB token is missing", async () => {
+    const calls = [];
+    await withOutputRoot(async (root) => {
+      const { proposal, scorecard } = await runDiscovery(
+        ["--bbox", QUERY_BBOX, "--metro-id", "public-metro", "--label", "Public Metro"],
+        {
+          root,
+          env: { TRANSITLAND_API_KEY: "tl-key" },
+          queriedAt: "2026-12-14T00:00:00.000Z",
+          stdout() {},
+          fetchImpl(url) {
+            const href = String(url);
+            calls.push(href);
+            if (href.includes("mobilitydatabase.org")) {
+              throw new Error("mobility database should be skipped");
+            }
+            const spec = new URL(href).searchParams.get("spec");
+            if (spec === "gtfs-rt") return jsonResponse({ feeds: [] });
+            return jsonResponse({
+              feeds: [
+                {
+                  onestop_id: "f-gcpv-publicmetro",
+                  spec: "gtfs",
+                  name: "Public Metro",
+                },
+              ],
+            });
+          },
+        },
+      );
+
+      assert.deepEqual(proposal.degraded, { transitland: false, mobilityDatabase: true });
+      assert.equal(
+        calls.some((href) => href.includes("mobilitydatabase.org")),
+        false,
+      );
+      assert.ok(calls.some((href) => href.includes("transit.land")));
+      const selected = proposal.candidates.find((candidate) => candidate.rank === 0);
+      assert.ok(selected);
+      assert.equal(selected.transitlandOnestopId, "f-gcpv-publicmetro");
+      assert.equal(selected.mdbId, null);
+      assert.equal(selected.gates.license, false);
+      assert.equal(selected.downloadUrl, null);
+      assert.equal(selected.gates.size, null);
+      assert.match(scorecard, /license fail/);
+      assert.match(scorecard, /size unknown/);
+      assert.match(scorecard, /degraded transitland=false mobilityDatabase=true/);
+    });
+  });
+});

@@ -435,10 +435,15 @@ async function loadDiscoveryFixtures(dir = DEFAULT_FIXTURES_DIR) {
   return { transitlandFeeds, mdbFeeds, crosswalk };
 }
 
-function requiredEnv(env, name) {
-  const value = env?.[name]?.trim() ?? "";
-  if (!value) throw new Error(`${name} is required`);
-  return value;
+function trimmedEnv(env, name) {
+  return env?.[name]?.trim() ?? "";
+}
+
+function liveDegradedFlags(env) {
+  return {
+    transitland: !trimmedEnv(env, "TRANSITLAND_API_KEY"),
+    mobilityDatabase: !trimmedEnv(env, "MOBILITY_DATABASE_ACCESS_TOKEN"),
+  };
 }
 
 export async function discoverFeedCandidates({
@@ -459,11 +464,17 @@ export async function discoverFeedCandidates({
     mdbFeeds = loaded.mdbFeeds;
     walk = walk ?? loaded.crosswalk;
   } else {
-    const apiKey = requiredEnv(env, "TRANSITLAND_API_KEY");
-    const token = requiredEnv(env, "MOBILITY_DATABASE_ACCESS_TOKEN");
+    const flags = liveDegradedFlags(env);
+    if (flags.transitland && flags.mobilityDatabase) {
+      throw new Error("TRANSITLAND_API_KEY or MOBILITY_DATABASE_ACCESS_TOKEN is required");
+    }
     [transitlandFeeds, mdbFeeds] = await Promise.all([
-      fetchTransitlandFeeds(bbox, apiKey, fetchImpl),
-      fetchMdbFeeds(bbox, token, fetchImpl),
+      flags.transitland
+        ? { feeds: [] }
+        : fetchTransitlandFeeds(bbox, trimmedEnv(env, "TRANSITLAND_API_KEY"), fetchImpl),
+      flags.mobilityDatabase
+        ? []
+        : fetchMdbFeeds(bbox, trimmedEnv(env, "MOBILITY_DATABASE_ACCESS_TOKEN"), fetchImpl),
     ]);
     walk = walk ?? [];
   }
@@ -788,15 +799,19 @@ export async function runDiscovery(argv, options = {}) {
   }
   if (!args.metroId) throw new Error("--metro-id is required");
   const bbox = parseBbox(args.bbox);
+  const env = options.env ?? process.env;
   const fetchImpl = options.fetchImpl ?? globalThis.fetch;
   const candidates = await discoverFeedCandidates({
     bbox,
     fixturesOnly: args.fixturesOnly,
     fixturesDir: args.fixturesDir ?? options.fixturesDir,
-    env: options.env ?? process.env,
+    env,
     fetchImpl,
     crosswalk: options.crosswalk ?? null,
   });
+  const degraded =
+    options.degraded ??
+    (args.fixturesOnly ? { transitland: false, mobilityDatabase: false } : liveDegradedFlags(env));
   const { proposal, scorecard } = await writeDiscoveryProposal({
     root: options.root ?? ROOT,
     metroId: args.metroId,
@@ -808,7 +823,7 @@ export async function runDiscovery(argv, options = {}) {
     radiusKm: args.radiusKm,
     queriedAt: options.queriedAt,
     fetchImpl,
-    degraded: options.degraded,
+    degraded,
     catalogPath: options.catalogPath,
     catalogSource: options.catalogSource,
   });
