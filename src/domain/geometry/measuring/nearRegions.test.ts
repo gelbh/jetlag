@@ -462,11 +462,11 @@ describe("buildMultiPlaceNearRegion hybrid disk dispatch", () => {
       return {
         ...actual,
         unionDiskSpecs: (...args: Parameters<typeof actual.unionDiskSpecs>) => {
-          unionSpy(...args);
+          unionSpy(...(args as never[]));
           return actual.unionDiskSpecs(...args);
         },
         unionDiskSpecsWithYield: (...args: Parameters<typeof actual.unionDiskSpecsWithYield>) => {
-          unionYieldSpy(...args);
+          unionYieldSpy(...(args as never[]));
           return actual.unionDiskSpecsWithYield(...args);
         },
       };

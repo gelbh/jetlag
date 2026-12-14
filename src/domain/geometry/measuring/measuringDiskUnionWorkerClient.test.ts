@@ -163,7 +163,7 @@ describe("measuringDiskUnionWorkerClient", () => {
 
     const pendingA = workerClient.unionMeasuringDisksNearRegion(places, 800, gameArea);
     const pendingB = workerClient.unionMeasuringDisksNearRegion(places, 800, gameArea);
-    let pendingC: Promise<typeof sampleFeature | null> | undefined;
+    let pendingC: ReturnType<typeof workerClient.unionMeasuringDisksNearRegion> | undefined;
     // Warn runs in A's catch before dispose queues B, so C starts first.
     warn.mockImplementation(() => {
       if (pendingC) {
