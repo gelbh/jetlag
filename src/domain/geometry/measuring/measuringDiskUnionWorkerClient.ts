@@ -13,39 +13,54 @@ type MeasuringDiskUnionWorkerApi = {
 
 const WORKER_FAILURE_MESSAGE = "[geometry] measuring disk union worker failed; returning null";
 
+type PendingReject = {
+  generation: number;
+  reject: (error: Error) => void;
+};
+
 let worker: Worker | null = null;
 let workerApi: Remote<MeasuringDiskUnionWorkerApi> | null = null;
-const pendingRejects = new Set<(error: Error) => void>();
+let workerGeneration = 0;
+const pendingRejects = new Set<PendingReject>();
 
-function rejectPendingRequests(error: Error): void {
-  for (const reject of pendingRejects) {
-    reject(error);
+function rejectPendingRequests(generation: number, error: Error): void {
+  for (const pending of pendingRejects) {
+    if (pending.generation !== generation) {
+      continue;
+    }
+    pending.reject(error);
+    pendingRejects.delete(pending);
   }
-  pendingRejects.clear();
 }
 
-function disposeWorker(error?: Error): void {
-  rejectPendingRequests(error ?? new Error(WORKER_FAILURE_MESSAGE));
+function disposeWorker(generation: number, error?: Error): void {
+  rejectPendingRequests(generation, error ?? new Error(WORKER_FAILURE_MESSAGE));
+  if (generation !== workerGeneration) {
+    return;
+  }
   worker?.terminate();
   worker = null;
   workerApi = null;
 }
 
-function getWorkerApi(): Remote<MeasuringDiskUnionWorkerApi> {
+function getWorkerApi(): { api: Remote<MeasuringDiskUnionWorkerApi>; generation: number } {
   if (!workerApi) {
-    worker = new Worker(new URL("./measuringDiskUnion.worker.ts", import.meta.url), {
+    const generation = workerGeneration + 1;
+    const nextWorker = new Worker(new URL("./measuringDiskUnion.worker.ts", import.meta.url), {
       type: "module",
     });
-    worker.onerror = () => {
-      disposeWorker();
+    workerGeneration = generation;
+    nextWorker.onerror = () => {
+      disposeWorker(generation);
     };
-    worker.onmessageerror = () => {
-      disposeWorker();
+    nextWorker.onmessageerror = () => {
+      disposeWorker(generation);
     };
-    workerApi = wrap<MeasuringDiskUnionWorkerApi>(worker);
+    worker = nextWorker;
+    workerApi = wrap<MeasuringDiskUnionWorkerApi>(nextWorker);
   }
 
-  return workerApi;
+  return { api: workerApi, generation: workerGeneration };
 }
 
 export async function unionMeasuringDisksNearRegion(
@@ -53,22 +68,22 @@ export async function unionMeasuringDisksNearRegion(
   distanceMeters: number,
   gameArea: GameArea,
 ): Promise<Feature<Polygon | MultiPolygon> | null> {
+  let generation: number | undefined;
   let releasePending: (() => void) | undefined;
 
   try {
-    const api = getWorkerApi();
+    const obtained = getWorkerApi();
+    generation = obtained.generation;
     const pendingFailure = new Promise<never>((_, reject) => {
-      const rejectPending = (error: Error) => {
-        reject(error);
-      };
-      pendingRejects.add(rejectPending);
+      const pending = { generation: obtained.generation, reject };
+      pendingRejects.add(pending);
       releasePending = () => {
-        pendingRejects.delete(rejectPending);
+        pendingRejects.delete(pending);
       };
     });
 
     return await Promise.race([
-      api.unionDisksNearRegion({
+      obtained.api.unionDisksNearRegion({
         places: [...places],
         distanceMeters,
         gameArea,
@@ -77,7 +92,9 @@ export async function unionMeasuringDisksNearRegion(
     ]);
   } catch (error) {
     console.warn(WORKER_FAILURE_MESSAGE, error);
-    disposeWorker(error instanceof Error ? error : new Error(WORKER_FAILURE_MESSAGE));
+    if (generation !== undefined) {
+      disposeWorker(generation, error instanceof Error ? error : new Error(WORKER_FAILURE_MESSAGE));
+    }
     return null;
   } finally {
     releasePending?.();
@@ -85,5 +102,5 @@ export async function unionMeasuringDisksNearRegion(
 }
 
 export function resetMeasuringDiskUnionWorkerForTests(): void {
-  disposeWorker();
+  disposeWorker(workerGeneration);
 }

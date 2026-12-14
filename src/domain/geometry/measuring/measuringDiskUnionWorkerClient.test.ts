@@ -144,6 +144,55 @@ describe("measuringDiskUnionWorkerClient", () => {
     warn.mockRestore();
   });
 
+  it("does not dispose a replacement worker when a sibling catch runs late", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    let rejectA: ((error: Error) => void) | undefined;
+    let calls = 0;
+    unionDisksNearRegion.mockImplementation(() => {
+      calls += 1;
+      if (calls === 1) {
+        return new Promise<typeof sampleFeature | null>((_, reject) => {
+          rejectA = reject;
+        });
+      }
+      if (calls === 2) {
+        return new Promise<typeof sampleFeature | null>(() => {});
+      }
+      return Promise.resolve(sampleFeature);
+    });
+
+    const pendingA = workerClient.unionMeasuringDisksNearRegion(places, 800, gameArea);
+    const pendingB = workerClient.unionMeasuringDisksNearRegion(places, 800, gameArea);
+    let pendingC: Promise<typeof sampleFeature | null> | undefined;
+    // Warn runs in A's catch before dispose queues B, so C starts first.
+    warn.mockImplementation(() => {
+      if (pendingC) {
+        return;
+      }
+      queueMicrotask(() => {
+        pendingC = workerClient.unionMeasuringDisksNearRegion(places, 800, gameArea);
+      });
+    });
+
+    rejectA?.(new Error("A failed"));
+
+    await expect(pendingA).resolves.toBeNull();
+    await expect(pendingB).resolves.toBeNull();
+    expect(pendingC).toEqual(expect.any(Promise));
+    await expect(pendingC).resolves.toEqual(
+      expect.objectContaining({
+        geometry: expect.objectContaining({ type: "Polygon" }),
+      }),
+    );
+
+    const again = await workerClient.unionMeasuringDisksNearRegion(places, 800, gameArea);
+
+    expect(again?.geometry.type).toBe("Polygon");
+    expect(constructed).toBe(2);
+    expect(terminateSpy).toHaveBeenCalledTimes(1);
+    warn.mockRestore();
+  });
+
   it("returns null and warns when the worker errors mid-request", async () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     unionDisksNearRegion.mockImplementation(() => new Promise(() => {}));
