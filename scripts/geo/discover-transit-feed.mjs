@@ -175,14 +175,39 @@ function tagMdbSourceId(feed) {
   return String(raw);
 }
 
+/** Canonicalize numeric Mobility Database ids to `mdb-<n>`; leave other ids intact. */
+export function normalizeMdbId(raw) {
+  if (raw == null) return null;
+  const s = String(raw).trim();
+  if (s === "") return null;
+  const bare = s.startsWith("mdb-") ? s.slice(4) : s;
+  if (/^\d+$/.test(bare)) return `mdb-${bare}`;
+  return s.startsWith("mdb-") ? s : s;
+}
+
+function mdbIdVariants(raw) {
+  const s = String(raw).trim();
+  const variants = new Set([s]);
+  const normalized = normalizeMdbId(s);
+  if (normalized) variants.add(normalized);
+  if (normalized?.startsWith("mdb-") && /^\d+$/.test(normalized.slice(4))) {
+    variants.add(normalized.slice(4));
+  }
+  if (/^\d+$/.test(s)) variants.add(`mdb-${s}`);
+  return variants;
+}
+
 function resolveMdbId(feed, walk) {
   if (feed?.mdb_source_id != null && String(feed.mdb_source_id) !== "") {
-    return String(feed.mdb_source_id);
+    return normalizeMdbId(feed.mdb_source_id) ?? String(feed.mdb_source_id);
   }
   const fromTag = tagMdbSourceId(feed);
-  if (fromTag) return fromTag;
+  if (fromTag) return normalizeMdbId(fromTag) ?? fromTag;
   const onestop = tlOnestop(feed);
-  if (onestop && walk.has(onestop)) return walk.get(onestop);
+  if (onestop && walk.has(onestop)) {
+    const mapped = walk.get(onestop);
+    return normalizeMdbId(mapped) ?? mapped;
+  }
   return null;
 }
 
@@ -254,7 +279,8 @@ function authenticationTypeOf(mdb) {
 
 function toCandidate(tl, mdb) {
   const onestop = tl ? tlOnestop(tl) : null;
-  const mdbId = mdb?.id != null && String(mdb.id) !== "" ? String(mdb.id) : null;
+  const mdbId =
+    mdb?.id != null && String(mdb.id) !== "" ? (normalizeMdbId(mdb.id) ?? String(mdb.id)) : null;
   const downloadUrl = downloadUrlOf(tl, mdb);
   return {
     spec: tl ? feedSpec(tl) : "gtfs",
@@ -308,21 +334,29 @@ export function joinFeedCandidates({ transitlandFeeds, mdbFeeds, crosswalk } = {
   const walk = crosswalkMap(crosswalk);
   const staticFeeds = tl.filter((feed) => feedSpec(feed) !== "gtfs-rt");
   const rtFeeds = tl.filter((feed) => feedSpec(feed) === "gtfs-rt");
-  const mdbById = new Map(
-    mdb.filter((feed) => feed?.id != null).map((feed) => [String(feed.id), feed]),
-  );
+  const mdbById = new Map();
+  for (const feed of mdb) {
+    if (feed?.id == null) continue;
+    for (const key of mdbIdVariants(feed.id)) {
+      mdbById.set(key, feed);
+    }
+  }
   const usedMdb = new Set();
   const candidates = [];
 
   for (const feed of staticFeeds) {
     const mdbId = resolveMdbId(feed, walk);
     const matched = mdbId != null ? mdbById.get(mdbId) : undefined;
-    if (matched) usedMdb.add(String(matched.id));
+    if (matched) {
+      for (const key of mdbIdVariants(matched.id)) usedMdb.add(key);
+    }
     candidates.push(toCandidate(feed, matched));
   }
 
   for (const feed of mdb) {
-    if (feed?.id == null || usedMdb.has(String(feed.id))) continue;
+    if (feed?.id == null) continue;
+    const already = [...mdbIdVariants(feed.id)].some((key) => usedMdb.has(key));
+    if (already) continue;
     candidates.push(toCandidate(null, feed));
   }
 
@@ -645,32 +679,39 @@ function buildTransitMetroDraft({ metroId, label, bbox, radiusKm, candidate }) {
 
 function sourceFileName(url, metroId, mdbId) {
   // rebuild caches under `.cache/gtfs-rebuild/<metroId>/<name>`; avoid bare `latest.zip`.
+  const normalizedMdb = normalizeMdbId(mdbId);
   try {
     const pathname = new URL(url).pathname;
     const base = path.posix.basename(pathname);
     if (base && base !== "." && base !== "latest.zip") return base;
-    if (mdbId) return `mdb-${mdbId}-latest.zip`;
+    if (normalizedMdb) return `${normalizedMdb}-latest.zip`;
     if (base === "latest.zip") return `${metroId}-latest.zip`;
     if (base) return base;
   } catch (error) {
     if (!(error instanceof TypeError)) throw error;
   }
-  return mdbId ? `mdb-${mdbId}.zip` : `${metroId}.zip`;
+  return normalizedMdb ? `${normalizedMdb}.zip` : `${metroId}.zip`;
 }
 
 function feedOnestopIdOf(candidate, metroId) {
   if (candidate?.transitlandOnestopId) return candidate.transitlandOnestopId;
-  if (candidate?.mdbId) return String(candidate.mdbId);
+  if (candidate?.mdbId) return normalizeMdbId(candidate.mdbId) ?? String(candidate.mdbId);
   return metroId;
 }
 
 function draftNote(candidate) {
   const license = candidate?.licenseUrl ? `License: ${candidate.licenseUrl}.` : "License: missing.";
   const authType = candidate?.authenticationType;
-  const open = authType == null || Number(authType) === 0;
-  const auth = open
-    ? "Auth reminder: confirm terms if authenticationType is not 0; do not embed secrets."
-    : `Auth reminder: authenticationType ${authType} needs confirmation; do not embed secrets.`;
+  let auth;
+  if (authType == null || authType === "") {
+    auth =
+      "Auth reminder: authenticationType unknown; confirm before promote; do not embed secrets.";
+  } else if (Number(authType) === 0) {
+    auth =
+      "Auth reminder: authenticationType 0; still confirm provider terms; do not embed secrets.";
+  } else {
+    auth = `Auth reminder: authenticationType ${authType} needs confirmation; do not embed secrets.`;
+  }
   const info = candidate?.authenticationInfoUrl
     ? ` Authentication info: ${candidate.authenticationInfoUrl}.`
     : "";

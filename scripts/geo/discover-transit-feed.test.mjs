@@ -146,11 +146,11 @@ describe("discover feed join and rank", () => {
     assert.equal(paired.rank, 0);
     assert.equal(paired.transitlandOnestopId, "f-gcpv-publicmetro");
     assert.equal(paired.transitlandRtOnestopId, "f-gcpv-publicmetro-rt");
-    assert.equal(paired.mdbId, "1001");
+    assert.equal(paired.mdbId, "mdb-1001");
     assert.equal(paired.downloadUrl, "https://files.mobilitydatabase.org/mdb-1001/latest.zip");
     assert.equal(paired.gates.auth, true);
 
-    const distractor = ranked.find((candidate) => candidate.mdbId === "1002");
+    const distractor = ranked.find((candidate) => candidate.mdbId === "mdb-1002");
     assert.ok(distractor);
     assert.equal(distractor.authenticationType, 2);
     assert.equal(distractor.gates.auth, false);
@@ -211,7 +211,28 @@ describe("discover feed join and rank", () => {
       crosswalk: [],
     });
     assert.equal(joined[0].transitlandOnestopId, "f-tagged");
-    assert.equal(joined[0].mdbId, "42");
+    assert.equal(joined[0].mdbId, "mdb-42");
+  });
+
+  it("joins Atlas numeric external_id to MDB ids that already use the mdb- prefix", () => {
+    const joined = joinFeedCandidates({
+      transitlandFeeds: {
+        feeds: [{ onestop_id: "f-prefixed", spec: "gtfs" }],
+      },
+      mdbFeeds: [
+        {
+          id: "mdb-1001",
+          status: "active",
+          official: true,
+          source_info: { authentication_type: 0, license_url: "https://example.com/license" },
+          latest_dataset: { hosted_url: "https://files.mobilitydatabase.org/mdb-1001/latest.zip" },
+        },
+      ],
+      crosswalk: [{ onestop_id: "f-prefixed", mdb_source_id: "1001" }],
+    });
+    assert.equal(joined[0].transitlandOnestopId, "f-prefixed");
+    assert.equal(joined[0].mdbId, "mdb-1001");
+    assert.equal(joined[0].downloadUrl, "https://files.mobilitydatabase.org/mdb-1001/latest.zip");
   });
 
   it("parses Atlas mobility-database crosswalk CSV rows", () => {
@@ -233,8 +254,8 @@ describe("discover feed join and rank", () => {
     });
     assert.equal(called, false);
     assert.equal(ranked[0].transitlandOnestopId, "f-gcpv-publicmetro");
-    assert.equal(ranked[0].mdbId, "1001");
-    assert.equal(ranked.find((candidate) => candidate.mdbId === "1002").gates.auth, false);
+    assert.equal(ranked[0].mdbId, "mdb-1001");
+    assert.equal(ranked.find((candidate) => candidate.mdbId === "mdb-1002").gates.auth, false);
   });
 
   it("requests Transitland GTFS, GTFS-RT, MDB, and Atlas crosswalk by bbox", async () => {
@@ -336,7 +357,7 @@ describe("discover feed join and rank", () => {
     });
 
     assert.equal(ranked[0].transitlandOnestopId, "f-gcpv-publicmetro");
-    assert.equal(ranked[0].mdbId, "1001");
+    assert.equal(ranked[0].mdbId, "mdb-1001");
     assert.equal(ranked[0].transitlandRtOnestopId, "f-gcpv-publicmetro-rt");
     assert.equal(ranked[0].downloadUrl, "https://files.mobilitydatabase.org/mdb-1001/latest.zip");
   });
@@ -440,7 +461,7 @@ describe("discovery proposal writers", () => {
       assert.equal(proposal.selectedRank, 0);
       assert.deepEqual(proposal.degraded, { transitland: false, mobilityDatabase: false });
       assert.equal(proposal.candidates[0].transitlandOnestopId, "f-gcpv-publicmetro");
-      assert.equal(proposal.candidates[0].mdbId, "1001");
+      assert.equal(proposal.candidates[0].mdbId, "mdb-1001");
       assert.equal(proposal.candidates[0].estimatedBytes, 1024);
       assert.equal(proposal.candidates[0].gates.license, true);
       assert.equal(proposal.candidates[0].gates.auth, true);
@@ -627,7 +648,7 @@ describe("discovery proposal writers", () => {
               rank: 0,
               transitlandOnestopId: null,
               transitlandRtOnestopId: null,
-              mdbId: "1002",
+              mdbId: "mdb-1002",
               provider: "Private Shuttle",
               status: "inactive",
               licenseUrl: "https://example.com/private-license",
@@ -644,7 +665,7 @@ describe("discovery proposal writers", () => {
         cacheFile(root, "shuttle", "draft-metro-sources.mjs.snippet"),
         "utf8",
       );
-      assert.match(sourcesSnippet, /feedOnestopId:\s*"1002"/);
+      assert.match(sourcesSnippet, /feedOnestopId:\s*"mdb-1002"/);
       assert.match(sourcesSnippet, /https:\/\/example\.com\/private-license/);
       assert.match(sourcesSnippet, /https:\/\/example\.com\/private-auth/);
       assert.match(sourcesSnippet, /auth/i);
@@ -688,7 +709,7 @@ describe("one-key degrade", () => {
         assert.equal(candidate.transitlandOnestopId, null);
         assert.ok(candidate.mdbId);
       }
-      assert.equal(proposal.candidates[0].mdbId, "1001");
+      assert.equal(proposal.candidates[0].mdbId, "mdb-1001");
     });
   });
 
