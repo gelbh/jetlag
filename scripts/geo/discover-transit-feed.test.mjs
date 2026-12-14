@@ -20,6 +20,19 @@ import {
 const FIXTURE_DIR = new URL("./fixtures/discover-transit/", import.meta.url);
 const QUERY_BBOX = "-0.5,51.3,0.3,51.7";
 
+function urlHostname(href) {
+  try {
+    return new URL(String(href)).hostname;
+  } catch {
+    return "";
+  }
+}
+
+function isMobilityDatabaseHost(href) {
+  const host = urlHostname(href);
+  return host === "api.mobilitydatabase.org" || host === "mobilitydatabase.org";
+}
+
 function readFixture(name) {
   return JSON.parse(readFileSync(new URL(name, FIXTURE_DIR), "utf8"));
 }
@@ -308,7 +321,7 @@ describe("discover feed join and rank", () => {
       ),
     );
 
-    const mdbCall = calls.find((call) => call.url.includes("mobilitydatabase.org"));
+    const mdbCall = calls.find((call) => isMobilityDatabaseHost(call.url));
     assert.ok(mdbCall);
     const mdbUrl = new URL(mdbCall.url);
     assert.equal(mdbUrl.origin + mdbUrl.pathname, "https://api.mobilitydatabase.org/v1/gtfs_feeds");
@@ -340,7 +353,7 @@ describe("discover feed join and rank", () => {
             : tl.feeds.filter((feed) => feed.spec !== "gtfs-rt");
         return jsonResponse({ feeds });
       }
-      if (href.includes("mobilitydatabase.org")) {
+      if (isMobilityDatabaseHost(href)) {
         return jsonResponse(mdb);
       }
       throw new Error(`unexpected fetch ${href}`);
@@ -687,10 +700,13 @@ describe("one-key degrade", () => {
           fetchImpl(url) {
             const href = String(url);
             calls.push(href);
-            if (href.includes("transit.land")) {
+            if (
+              urlHostname(href) === "transit.land" ||
+              urlHostname(href).endsWith(".transit.land")
+            ) {
               throw new Error("transitland should be skipped");
             }
-            if (href.includes("api.mobilitydatabase.org")) {
+            if (isMobilityDatabaseHost(href)) {
               return jsonResponse(readFixture("mdb-gtfs-feeds.json"));
             }
             return headResponse(1024);
@@ -700,10 +716,13 @@ describe("one-key degrade", () => {
 
       assert.deepEqual(proposal.degraded, { transitland: true, mobilityDatabase: false });
       assert.equal(
-        calls.some((href) => href.includes("transit.land")),
+        calls.some(
+          (href) =>
+            urlHostname(href) === "transit.land" || urlHostname(href).endsWith(".transit.land"),
+        ),
         false,
       );
-      assert.ok(calls.some((href) => href.includes("api.mobilitydatabase.org")));
+      assert.ok(calls.some((href) => isMobilityDatabaseHost(href)));
       assert.ok(proposal.candidates.length > 0);
       for (const candidate of proposal.candidates) {
         assert.equal(candidate.transitlandOnestopId, null);
@@ -726,7 +745,7 @@ describe("one-key degrade", () => {
           fetchImpl(url) {
             const href = String(url);
             calls.push(href);
-            if (href.includes("mobilitydatabase.org")) {
+            if (isMobilityDatabaseHost(href)) {
               throw new Error("mobility database should be skipped");
             }
             const spec = new URL(href).searchParams.get("spec");
@@ -746,10 +765,15 @@ describe("one-key degrade", () => {
 
       assert.deepEqual(proposal.degraded, { transitland: false, mobilityDatabase: true });
       assert.equal(
-        calls.some((href) => href.includes("mobilitydatabase.org")),
+        calls.some((href) => isMobilityDatabaseHost(href)),
         false,
       );
-      assert.ok(calls.some((href) => href.includes("transit.land")));
+      assert.ok(
+        calls.some(
+          (href) =>
+            urlHostname(href) === "transit.land" || urlHostname(href).endsWith(".transit.land"),
+        ),
+      );
       const selected = proposal.candidates.find((candidate) => candidate.rank === 0);
       assert.ok(selected);
       assert.equal(selected.transitlandOnestopId, "f-gcpv-publicmetro");
