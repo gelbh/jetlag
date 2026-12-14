@@ -1,5 +1,5 @@
 import { Box, Button, Group, Stack, Text } from "@mantine/core";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { type AdminSessionOp, adminListSessionOps } from "@/services/admin/adminSessionOps";
 import { AdminEmptyState } from "../shared/AdminEmptyState";
 import { DESK_HAIRLINE, DESK_RAISED_BUTTON } from "../shared/adminSurface";
@@ -49,9 +49,14 @@ export function AdminOpsHistory({ sessionId }: { sessionId: string }) {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [reloadToken, setReloadToken] = useState(0);
+  const loadedSessionIdRef = useRef(sessionId);
 
   useEffect(() => {
     let cancelled = false;
+    if (loadedSessionIdRef.current !== sessionId) {
+      loadedSessionIdRef.current = sessionId;
+      setOps([]);
+    }
     setLoading(true);
     setLoadError(null);
     adminListSessionOps(sessionId)
