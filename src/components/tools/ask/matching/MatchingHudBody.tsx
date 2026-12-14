@@ -123,7 +123,7 @@ export function MatchingHudBody({
   distanceMeters,
   featureCount,
   inPlayAreaFeatureCount,
-  nearestOutsidePlayArea,
+  nearestOutsidePlayArea: _nearestOutsidePlayArea,
   anchorOutsidePlayArea = false,
   nullAnswer,
   loading,
@@ -215,7 +215,7 @@ export function MatchingHudBody({
         !usesContainmentMatching && distanceMeters !== null && !nearestProvisional
           ? ` · ${formatDistance(distanceMeters, distanceUnit)} from you`
           : ""
-      }${nearestOutsidePlayArea ? " · outside play area" : ""}`
+      }`
     : null;
 
   const filterOptions: { value: GroupFilter; label: string }[] = [

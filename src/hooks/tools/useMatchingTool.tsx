@@ -700,12 +700,10 @@ export function useMatchingTool({
 
   const nearestFeatureSummary = matchingNearestFeatureName
     ? `${matchingNearestFeatureName}${
-        !usesContainmentMatching &&
-        matchingDistanceMeters !== null &&
-        !matchingNearestOutsidePlayArea
+        !usesContainmentMatching && matchingDistanceMeters !== null
           ? ` · ${formatDistance(matchingDistanceMeters, distanceUnit)}`
           : ""
-      }${matchingNearestOutsidePlayArea ? " (outside play area)" : ""}`
+      }`
     : null;
 
   const featureCountLabel =

@@ -103,6 +103,21 @@ export function buildResolveMatchingAnchorResult(
   const nearest = pickMatchingFeatureForAnchor(seekerPoint, features, categoryId);
 
   if (!nearest) {
+    if (!usesContainment) {
+      return {
+        features,
+        featureCount,
+        inPlayAreaFeatureCount,
+        nearestFeatureId: null,
+        nearestFeatureName: null,
+        nearestFeaturePoint: null,
+        distanceMeters: null,
+        nearestOutsidePlayArea: false,
+        nullAnswer: true,
+        error: null,
+      };
+    }
+
     return {
       features,
       featureCount,
@@ -125,7 +140,7 @@ export function buildResolveMatchingAnchorResult(
     nearestFeatureName: nearest.name,
     nearestFeaturePoint: nearest.point,
     distanceMeters: usesContainment ? null : nearest.distanceMeters,
-    nearestOutsidePlayArea: nearest.inPlayArea === false,
+    nearestOutsidePlayArea: false,
     nullAnswer: false,
     error: null,
   };

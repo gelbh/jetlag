@@ -20,6 +20,7 @@ import {
   matchingFeatureCountLabel,
   matchingNullAnswerMessage,
   parseMatchingFeatures,
+  pickMatchingFeatureForAnchor,
 } from "./index";
 
 const sampleGameArea: GameArea = {
@@ -942,6 +943,46 @@ describe("matching features", () => {
     );
 
     expect(nearest?.id).toBe("a");
+  });
+
+  it("picks in-play-area nearest and ignores closer outside features", () => {
+    const nearest = pickMatchingFeatureForAnchor(
+      [51.45, -0.16],
+      [
+        {
+          id: "outside-close",
+          name: "Outside",
+          point: [51.4501, -0.1601],
+          inPlayArea: false,
+        },
+        {
+          id: "inside-far",
+          name: "Inside",
+          point: [51.451, -0.162],
+          inPlayArea: true,
+        },
+      ],
+      "zoo",
+    );
+
+    expect(nearest?.id).toBe("inside-far");
+  });
+
+  it("returns null for distance pick when no in-play-area features exist", () => {
+    const nearest = pickMatchingFeatureForAnchor(
+      [51.45, -0.16],
+      [
+        {
+          id: "outside-only",
+          name: "Outside",
+          point: [51.4501, -0.1601],
+          inPlayArea: false,
+        },
+      ],
+      "zoo",
+    );
+
+    expect(nearest).toBeNull();
   });
 
   it("round-trips serialized feature lists", () => {

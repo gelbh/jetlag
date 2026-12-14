@@ -390,7 +390,8 @@ export function pickMatchingFeatureForAnchor(
     };
   }
 
-  return pickNearestMatchingFeature(anchor, features);
+  const eligible = features.filter((feature) => feature.inPlayArea === true);
+  return pickNearestMatchingFeature(anchor, eligible);
 }
 
 export async function findNearestMatchingFeature(
@@ -451,5 +452,5 @@ export async function findNearestMatchingFeature(
   }
 
   const features = await fetchMatchingFeaturesInArea(gameArea, categoryId, options);
-  return pickNearestMatchingFeature(anchor, features);
+  return pickMatchingFeatureForAnchor(anchor, features, categoryId);
 }
