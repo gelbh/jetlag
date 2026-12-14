@@ -17,7 +17,10 @@ import {
 } from "@/domain/questions";
 import type { SessionRulesInput } from "@/domain/session/rules";
 import { isAbortError } from "@/services/core/network/anySignal";
-import { overpassErrorMessage } from "@/services/core/overpass/overpassClient";
+import {
+  OverpassSplitBudgetExceededError,
+  overpassErrorMessage,
+} from "@/services/core/overpass/overpassClient";
 import { createLoadTask, type LoadTask } from "@/services/core/progress/loadTask";
 import { previewBasemapPois } from "@/services/geo/maplibre/previewBasemapPois";
 import { resolveCoastlineContextFromCache } from "@/services/geo/overpass/coastline";
@@ -347,7 +350,11 @@ export function useMeasuringAnchorLoaders({
           setMeasuringPlacesTotal(0);
           setMeasuringDistanceMeters(null);
           setMeasuringTargetPlaceName(null);
-          setMeasuringError(overpassErrorMessage(error, "Places in the play area didn't load."));
+          setMeasuringError(
+            error instanceof OverpassSplitBudgetExceededError
+              ? "Places in the play area didn't load. Try again or pick another category."
+              : overpassErrorMessage(error, "Places in the play area didn't load."),
+          );
         }
       }
       if (!enrichPending && requestId === placesRequestIdRef.current) {

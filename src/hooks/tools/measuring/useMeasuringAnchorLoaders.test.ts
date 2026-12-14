@@ -1,6 +1,10 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
 import type { Feature, LineString } from "geojson";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  OverpassSplitBudgetExceededError,
+  overpassErrorMessage,
+} from "@/services/core/overpass/overpassClient";
 import type { LoadTask } from "@/services/core/progress/loadTask";
 import { registerMapLibreMap } from "@/services/geo/maplibre/mapLibreMapRegistry";
 import { resolveCoastlineContextFromCache } from "@/services/geo/overpass/coastline";
@@ -688,5 +692,45 @@ describe("useMeasuringAnchorLoaders enrich send gate", () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+});
+
+const PLACES_BUDGET_MESSAGE =
+  "Places in the play area didn't load. Try again or pick another category.";
+
+describe("useMeasuringAnchorLoaders split budget", () => {
+  beforeEach(() => {
+    fetchMock.mockReset();
+  });
+
+  function renderLoaders() {
+    return renderHook(() => {
+      const draft = useMeasuringDraftState([]);
+      const loaders = useMeasuringAnchorLoaders({
+        active: true,
+        gameArea: dublinishArea as never,
+        setMapError: vi.fn(),
+        draft,
+      });
+      return { draft, loaders };
+    });
+  }
+
+  it("maps a split-budget failure to the Places message and clears loading", async () => {
+    fetchMock.mockRejectedValue(new OverpassSplitBudgetExceededError());
+    const { result } = renderLoaders();
+
+    await act(async () => {
+      await result.current.loaders.loadAllPlacesAt([53.34, -6.3], "park");
+    });
+
+    expect(result.current.draft.measuringLoading).toBe(false);
+    expect(result.current.draft.measuringError).toBe(PLACES_BUDGET_MESSAGE);
+  });
+
+  it("keeps the shared budget error message neutral", () => {
+    expect(overpassErrorMessage(new OverpassSplitBudgetExceededError())).not.toBe(
+      PLACES_BUDGET_MESSAGE,
+    );
   });
 });
