@@ -13,4 +13,18 @@ describe("SyncPanel", () => {
     expect(screen.getByText("synced")).toBeInTheDocument();
     expect(screen.getByText("2")).toBeInTheDocument();
   });
+
+  it("shows an offline status banner with queued write count", () => {
+    renderWithAppUi(
+      <SyncPanel
+        status="offline"
+        queuedWrites={3}
+        lastSyncError={null}
+        remoteUpdateNotice={null}
+      />,
+    );
+
+    expect(screen.getByRole("status")).toHaveTextContent("Offline · 3 queued");
+    expect(screen.getByText("3")).toBeInTheDocument();
+  });
 });
