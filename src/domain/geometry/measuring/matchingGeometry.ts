@@ -1,7 +1,10 @@
 import intersect from "@turf/intersect";
 import simplify from "@turf/simplify";
 import type { Feature, MultiPolygon, Polygon } from "geojson";
-import { matchingFeaturesToAdminDivisions } from "../../geo/matchingAdapters";
+import {
+  matchingFeaturesEligibleForNearest,
+  matchingFeaturesToAdminDivisions,
+} from "../../geo/matchingAdapters";
 import type { MatchingFeature } from "../../geo/types";
 import type { GameArea } from "../../map/annotations";
 import type { MatchingAnswer } from "../../questions/matchingQuestions";
@@ -96,15 +99,17 @@ export async function buildSameNearestRegion(
     return buildAdminDivisionBoundaryPreview(division, gameArea);
   }
 
-  if (features.length === 0) {
+  const sites = matchingFeaturesEligibleForNearest(features);
+
+  if (sites.length === 0) {
     return null;
   }
 
-  if (features.length === 1) {
+  if (sites.length === 1) {
     return gameAreaToPolygon(gameArea);
   }
 
-  return buildSameNearestRegionFromVoronoi(features, seekerFeatureId, gameArea);
+  return buildSameNearestRegionFromVoronoi(sites, seekerFeatureId, gameArea);
 }
 
 export async function buildMatchingEliminationRegion(

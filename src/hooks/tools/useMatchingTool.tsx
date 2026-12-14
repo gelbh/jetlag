@@ -15,7 +15,7 @@ import { isAbortError } from "@/services/core/network/anySignal";
 import { createLoadTask, type LoadTask } from "@/services/core/progress/loadTask";
 import { previewBasemapPois } from "@/services/geo/maplibre/previewBasemapPois";
 import { useMapStore } from "@/state/mapStore";
-import { type LatLngTuple } from "../../domain/geometry/gameArea/geometry";
+import { isPointInGameArea, type LatLngTuple } from "../../domain/geometry/gameArea/geometry";
 import { isActive } from "../../domain/map/annotations";
 import { poiPinsForCategory } from "../../domain/map/annotations/poiPinCategories";
 import { formatDistance } from "../../domain/map/distance";
@@ -376,7 +376,13 @@ export function useMatchingTool({
           mapStyle: useMapStore.getState().mapStyle,
           categoryIds: [categoryId],
           maxResults: 48,
-        }).map(poiCandidateToMatchingFeature);
+        }).map((candidate) => {
+          const feature = poiCandidateToMatchingFeature(candidate);
+          return {
+            ...feature,
+            inPlayArea: isPointInGameArea(feature.point, gameArea),
+          };
+        });
         if (tilePreview.length > 0) {
           applyResolveResult(
             requestId,
