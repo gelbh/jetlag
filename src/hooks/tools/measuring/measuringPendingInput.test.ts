@@ -3,7 +3,11 @@ import { describe, expect, it } from "vitest";
 import type { MeasuringPlace } from "@/domain/geo/types";
 import { MEASURING_ALL_PLACES_SOFT_CAP } from "@/domain/geometry/measuring/measuringPlaceBudget";
 import { measuringQuestionFor } from "@/domain/questions";
-import { buildMeasuringPendingInput } from "./measuringPendingInput";
+import {
+  buildMeasuringPendingInput,
+  MEASURING_PLACES_JSON_MAX_BYTES,
+  measuringPlacesJson,
+} from "./measuringPendingInput";
 
 const base = {
   seekerPoint: [51.5, -0.1] as [number, number],
@@ -100,6 +104,23 @@ describe("buildMeasuringPendingInput", () => {
     const stored = JSON.parse(metadata.measuringPlacesJson as string) as unknown[];
     expect(stored.length).toBeLessThanOrEqual(MEASURING_ALL_PLACES_SOFT_CAP);
     expect(stored.length).toBeGreaterThan(1);
+  });
+
+  it("keeps measuringPlacesJson under the Firestore string field budget for long names", () => {
+    const longName = "A".repeat(150);
+    const places = Array.from({ length: MEASURING_ALL_PLACES_SOFT_CAP }, (_, index) => ({
+      id: String(1_000_000_000 + index),
+      name: longName,
+      point: [51.5071234, -0.1275678] as [number, number],
+    }));
+
+    const json = measuringPlacesJson(places);
+    expect(new TextEncoder().encode(json).length).toBeLessThanOrEqual(
+      MEASURING_PLACES_JSON_MAX_BYTES,
+    );
+    const stored = JSON.parse(json) as { id: string; name: string }[];
+    expect(stored).toHaveLength(MEASURING_ALL_PLACES_SOFT_CAP);
+    expect(stored.every((place) => place.id.length > 0)).toBe(true);
   });
 
   it("keeps budget-locked pins in measuringPlacesJson when they exceed the soft cap", () => {

@@ -17,15 +17,42 @@ export function budgetedMeasuringPlaces(places: readonly MeasuringPlace[]): Meas
   return applyMeasuringPlaceBudget(places).places;
 }
 
+/** Soft ceiling under Firestore's 1,048,487-byte string field limit. */
+export const MEASURING_PLACES_JSON_MAX_BYTES = 900_000;
+
+const utf8ByteLength = (value: string): number => new TextEncoder().encode(value).length;
+
 export function measuringPlacesJson(places: readonly MeasuringPlace[]): string {
-  return JSON.stringify(
-    budgetedMeasuringPlaces(places).map((place) => ({
-      id: place.id,
-      name: place.name,
-      lat: place.point[0],
-      lng: place.point[1],
-    })),
-  );
+  const budgeted = budgetedMeasuringPlaces(places);
+  const encode = (maxNameLen: number | null): string =>
+    JSON.stringify(
+      budgeted.map((place) => ({
+        id: place.id,
+        name: maxNameLen === null ? place.name : place.name.slice(0, maxNameLen),
+        lat: place.point[0],
+        lng: place.point[1],
+      })),
+    );
+
+  const full = encode(null);
+  if (utf8ByteLength(full) <= MEASURING_PLACES_JSON_MAX_BYTES) {
+    return full;
+  }
+
+  let lo = 0;
+  let hi = budgeted.reduce((max, place) => Math.max(max, place.name.length), 0);
+  let best = encode(0);
+  while (lo <= hi) {
+    const mid = (lo + hi) >> 1;
+    const candidate = encode(mid);
+    if (utf8ByteLength(candidate) <= MEASURING_PLACES_JSON_MAX_BYTES) {
+      best = candidate;
+      lo = mid + 1;
+    } else {
+      hi = mid - 1;
+    }
+  }
+  return best;
 }
 
 export function buildMeasuringPendingInput(input: {
