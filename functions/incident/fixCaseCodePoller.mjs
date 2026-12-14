@@ -929,8 +929,10 @@ async function pollBudgetedCodeFamily(db, deps, { includeEffects }) {
       });
       budget.code.itemsUsed = slice.itemsUsed;
       if (page.rows.length === 0) {
+        if (applyPageCursor(cursors, key, page)) {
+          warnPollTruncation(key, page.nextCursor);
+        }
         exhausted.add(key);
-        cursors[key] = null;
         continue;
       }
       progress = true;

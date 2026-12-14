@@ -737,16 +737,32 @@ async function retryPendingFixCaseEnqueue(db, incidentId, incident, deps) {
  *   maxAgeMs?: number,
  * }}
  */
+function liveBudgetSlice(live, additionalCap) {
+  const remaining = Math.max(0, live.maxItems - live.itemsUsed);
+  const cap = Math.min(remaining, Math.max(0, additionalCap));
+  return {
+    maxItems: live.itemsUsed + cap,
+    itemsUsed: live.itemsUsed,
+    startedAt: live.startedAt,
+    maxMs: live.maxMs,
+  };
+}
+
 export async function pollSessionOpsRuns(db, deps) {
   const budget = ensureFixCasePollBudget(deps);
   const defaultActive = typeof deps.listActiveIncidents !== "function";
   const defaultPending = typeof deps.listPendingEnqueueIncidents !== "function";
   const cursors =
     deps.pollCursors ?? (defaultActive || defaultPending ? await readFixCasePollCursors(db) : null);
+  const liveMax = budget.live.maxItems;
+  const reservedPending =
+    liveMax <= 0 ? 0 : Math.min(liveMax, Math.max(1, Math.floor(liveMax / 2)));
+  const activeCap = Math.max(0, liveMax - reservedPending);
+  const activeSlice = liveBudgetSlice(budget.live, activeCap);
   const listActiveIncidents =
     deps.listActiveIncidents ??
     (async () =>
-      pageLiveQuery(db, deps, cursors, budget.live, {
+      pageLiveQuery(db, deps, cursors, activeSlice, {
         queryKey: "activeSupportRuns",
         whereField: "supportAgentRun.status",
         whereOp: "in",
@@ -755,6 +771,7 @@ export async function pollSessionOpsRuns(db, deps) {
       }));
 
   const incidents = await listActiveIncidents();
+  budget.live.itemsUsed = activeSlice.itemsUsed;
   /** @type {Array<object>} */
   const results = [];
   const seen = new Set();
@@ -773,10 +790,14 @@ export async function pollSessionOpsRuns(db, deps) {
     }
   }
 
+  const pendingSlice = liveBudgetSlice(
+    budget.live,
+    Math.max(0, budget.live.maxItems - budget.live.itemsUsed),
+  );
   const listPending =
     deps.listPendingEnqueueIncidents ??
     (async () =>
-      pageLiveQuery(db, deps, cursors, budget.live, {
+      pageLiveQuery(db, deps, cursors, pendingSlice, {
         queryKey: "pendingEnqueue",
         whereField: "fixCase.pendingEnqueue",
         whereOp: "==",
@@ -784,6 +805,7 @@ export async function pollSessionOpsRuns(db, deps) {
         orderField: "fixCase.updatedAt",
       }));
   const pending = await listPending();
+  budget.live.itemsUsed = pendingSlice.itemsUsed;
   for (const entry of pending) {
     if (seen.has(entry.id)) {
       continue;

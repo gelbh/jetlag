@@ -246,8 +246,84 @@ test("shared budget 50/50: CODE still receives its half when LIVE has more rows 
       return { status: "RUNNING" };
     },
   });
-  assert.equal(seen.live, 25);
+  assert.equal(seen.live, 13);
   assert.equal(seen.code, 25);
+});
+
+test("pendingEnqueue still pages when activeSupportRuns would fill the LIVE half", async () => {
+  const seed = {};
+  for (let index = 0; index < 40; index += 1) {
+    const at = stamp(index);
+    seed[`incidents/active-${index}`] = {
+      updatedAt: at,
+      supportAgentRun: {
+        status: "working",
+        agentId: `active-${index}`,
+        runId: `run-active-${index}`,
+      },
+    };
+  }
+  for (let index = 0; index < 10; index += 1) {
+    const at = stamp(100 + index);
+    seed[`incidents/pend-${index}`] = {
+      updatedAt: at,
+      supportAgentRun: { status: "queued", runId: `run-pend-${index}`, agentId: `pend-${index}` },
+      fixCase: {
+        pendingEnqueue: true,
+        pendingEnqueueRunId: `run-pend-${index}`,
+        phase: "live_done",
+        updatedAt: at,
+      },
+    };
+  }
+  const db = createPagingDb(seed);
+  const results = await pollSessionOpsRuns(db, {
+    apiKey: "k",
+    pollMaxItems: 50,
+    now: () => new Date("2026-01-01T00:10:00.000Z"),
+    getRun: async () => ({ status: "RUNNING" }),
+  });
+  const pendingHits = results.filter((row) => String(row.incidentId).startsWith("pend-"));
+  assert.ok(pendingHits.length >= 1, "expected at least one pendingEnqueue visit");
+  assert.ok(pendingHits.length <= 12);
+});
+
+test("CODE empty time-truncated page preserves family cursor", async () => {
+  const seed = {};
+  for (let index = 0; index < 5; index += 1) {
+    const at = stamp(index);
+    seed[`incidents/code-${index}`] = {
+      updatedAt: at,
+      fixCase: {
+        phase: "code_running",
+        updatedAt: at,
+        codeAgentId: `code-${index}`,
+        codeRunId: `run-code-${index}`,
+      },
+    };
+  }
+  const db = createPagingDb(seed);
+  db.documents.set("ops/fixCaseSchedulerCursors", {
+    codeFamilyRotate: 0,
+    "codePhase:code_running": { updatedAt: stamp(1), docId: "code-1" },
+  });
+  const start = Date.parse("2026-01-01T00:10:00.000Z");
+  let tick = 0;
+  await pollSessionOpsAndFixCaseCode(db, {
+    apiKey: "k",
+    pollMaxItems: 50,
+    pollMaxMs: 1,
+    now: () => {
+      tick += 1;
+      return new Date(start + (tick > 1 ? 5 : 0));
+    },
+    getRun: async () => ({ status: "RUNNING" }),
+  });
+  const stored = db.documents.get("ops/fixCaseSchedulerCursors");
+  assert.deepEqual(stored["codePhase:code_running"], {
+    updatedAt: stamp(1),
+    docId: "code-1",
+  });
 });
 
 test("CODE half round-robin gives orphan a turn when code_running alone exceeds the half", async () => {
