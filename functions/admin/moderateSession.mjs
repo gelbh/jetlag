@@ -3,6 +3,7 @@ import { HttpsError, onCall } from "firebase-functions/v2/https";
 import { enforceAppCheck } from "../lib/appCheck.mjs";
 import { posthogProjectApiKey, withFunctionsExceptionHandler } from "../lib/functionsException.mjs";
 import { requireAdminAuth } from "./adminAccess.mjs";
+import { appendAdminOp } from "./adminOpsLog.mjs";
 
 const FIRESTORE_BATCH_LIMIT = 500;
 
@@ -63,10 +64,7 @@ async function moderateSession(db, sessionId, action, adminUid) {
       endGameRequestedAt: FieldValue.delete(),
       endGameRequestedByUid: FieldValue.delete(),
     });
-    return;
-  }
-
-  if (action === "resetBoard") {
+  } else if (action === "resetBoard") {
     await softDeleteActiveAnnotations(db, sessionId, now);
     await cancelOpenPendingQuestions(db, sessionId);
     await sessionRef.update({
@@ -78,10 +76,7 @@ async function moderateSession(db, sessionId, action, adminUid) {
       endGameRequestedAt: FieldValue.delete(),
       endGameRequestedByUid: FieldValue.delete(),
     });
-    return;
-  }
-
-  if (action === "cleanupCode") {
+  } else if (action === "cleanupCode") {
     const code = typeof session.code === "string" ? session.code : null;
     await sessionRef.update({
       endedAt: now,
@@ -92,7 +87,15 @@ async function moderateSession(db, sessionId, action, adminUid) {
     if (code) {
       await db.collection("sessionCodes").doc(code).set({ status: "ended" }, { merge: true });
     }
+  } else {
+    return;
   }
+
+  await appendAdminOp(db, sessionId, {
+    kind: "moderate",
+    action,
+    byUid: adminUid,
+  });
 }
 
 export const adminModerateSession = onCall(

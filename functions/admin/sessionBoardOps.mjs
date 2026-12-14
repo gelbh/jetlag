@@ -4,6 +4,7 @@ import { enforceAppCheck } from "../lib/appCheck.mjs";
 import { posthogProjectApiKey, withFunctionsExceptionHandler } from "../lib/functionsException.mjs";
 import { haversineMeters } from "../session/castleSiege/haversine.mjs";
 import { requireAdminAuth } from "./adminAccess.mjs";
+import { appendAdminOp } from "./adminOpsLog.mjs";
 
 const VALID_ACTIONS = new Set([
   "listAnnotations",
@@ -288,25 +289,31 @@ export async function runSessionBoardOps(
     return listAnnotations(db, sessionId);
   }
 
+  let result;
   if (action === "softDeleteAnnotations" || action === "restoreAnnotations") {
-    return bulkSetAnnotationStatus(db, sessionId, action, annotationIds, adminUid);
-  }
-
-  if (!annotationId) {
+    result = await bulkSetAnnotationStatus(db, sessionId, action, annotationIds, adminUid);
+  } else if (!annotationId) {
     throw new HttpsError("invalid-argument", "annotationId is required.");
+  } else if (action === "softDeleteAnnotation") {
+    result = await softDeleteAnnotation(db, sessionId, annotationId, adminUid);
+  } else if (action === "restoreAnnotation") {
+    result = await restoreAnnotation(db, sessionId, annotationId, adminUid);
+  } else if (action === "recomputeThermometerFromHide") {
+    result = await recomputeThermometerFromHide(db, sessionId, annotationId, adminUid);
+  } else {
+    throw new HttpsError("invalid-argument", "Invalid board ops action.");
   }
 
-  if (action === "softDeleteAnnotation") {
-    return softDeleteAnnotation(db, sessionId, annotationId, adminUid);
-  }
-  if (action === "restoreAnnotation") {
-    return restoreAnnotation(db, sessionId, annotationId, adminUid);
-  }
-  if (action === "recomputeThermometerFromHide") {
-    return recomputeThermometerFromHide(db, sessionId, annotationId, adminUid);
-  }
-
-  throw new HttpsError("invalid-argument", "Invalid board ops action.");
+  const loggedIds = Array.isArray(result.annotationIds)
+    ? result.annotationIds
+    : [result.annotationId];
+  await appendAdminOp(db, sessionId, {
+    kind: "board",
+    action,
+    byUid: adminUid,
+    annotationIds: loggedIds,
+  });
+  return result;
 }
 
 export const adminSessionBoardOps = onCall(

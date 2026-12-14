@@ -3,6 +3,7 @@ import { HttpsError, onCall } from "firebase-functions/v2/https";
 import { enforceAppCheck } from "../lib/appCheck.mjs";
 import { posthogProjectApiKey, withFunctionsExceptionHandler } from "../lib/functionsException.mjs";
 import { requireAdminAuth } from "./adminAccess.mjs";
+import { appendAdminOp } from "./adminOpsLog.mjs";
 
 // Mirror of src/domain/session/opsNotice.ts (no shared TS/mjs module yet).
 export const SESSION_NOTICE_TEXT_MAX = 280;
@@ -112,6 +113,13 @@ export async function publishSessionNotice(db, sessionId, input, adminUid) {
     };
   });
 
+  await appendAdminOp(db, sessionId, {
+    kind: "notice",
+    action: "publish",
+    byUid: adminUid,
+    noticeId: result.noticeId,
+    summary: text,
+  });
   return result;
 }
 
