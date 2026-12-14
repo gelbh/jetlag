@@ -509,7 +509,6 @@ export function buildLocationNearRegion(
 
 export const MEASURING_DISK_WASM_MAX = 64;
 
-/** Sync multi-place disks via circle-union, then clip to the game area. */
 function buildMultiPlaceNearRegionSync(
   places: readonly LatLngTuple[],
   distanceMeters: number,
