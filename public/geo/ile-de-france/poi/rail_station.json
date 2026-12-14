@@ -15,12 +15,6 @@
       "lng": 2.338611
     },
     {
-      "id": "Q106410293",
-      "name": "Ablis",
-      "lat": 48.51942,
-      "lng": 1.83768
-    },
-    {
       "id": "Q3095585",
       "name": "Achères - Chêne Feuillu",
       "lat": 48.94938,
@@ -117,48 +111,6 @@
       "lng": 2.28556
     },
     {
-      "id": "Q72573709",
-      "name": "Ancien bâtiment de la gare de Choisy-le-Roi",
-      "lat": 48.76566,
-      "lng": 2.41079
-    },
-    {
-      "id": "Q88718998",
-      "name": "ancien bâtiment de la gare de Villiers-sur-Marne",
-      "lat": 48.823457,
-      "lng": 2.542723
-    },
-    {
-      "id": "Q86691763",
-      "name": "Ancien bâtiment de la gare de Vincennes",
-      "lat": 48.84732,
-      "lng": 2.43355
-    },
-    {
-      "id": "Q96613457",
-      "name": "Ancienne gare Bas-Meudon",
-      "lat": 48.81921,
-      "lng": 2.23936
-    },
-    {
-      "id": "Q2845866",
-      "name": "Ancienne gare de Gennevilliers",
-      "lat": 48.938625,
-      "lng": 2.304933
-    },
-    {
-      "id": "Q28922840",
-      "name": "Ancienne gare de Saint-Ouen-sur-Seine",
-      "lat": 48.909864,
-      "lng": 2.342247
-    },
-    {
-      "id": "Q96604950",
-      "name": "Ancienne gare Pont de Sèvres",
-      "lat": 48.828395,
-      "lng": 2.2255
-    },
-    {
       "id": "Q111911701",
       "name": "Antony",
       "lat": 48.7549,
@@ -241,12 +193,6 @@
       "name": "Aulnay",
       "lat": 48.9514,
       "lng": 2.4882
-    },
-    {
-      "id": "Q113835959",
-      "name": "Auneau-Ville",
-      "lat": 48.45944,
-      "lng": 1.769199
     },
     {
       "id": "Q2416280",
@@ -333,12 +279,6 @@
       "lng": 2.268806
     },
     {
-      "id": "Q131343811",
-      "name": "Bel-Air",
-      "lat": 48.8407,
-      "lng": 2.4062
-    },
-    {
       "id": "Q815061",
       "name": "Bel-Air",
       "lat": 48.84135,
@@ -361,12 +301,6 @@
       "name": "Bercy",
       "lat": 48.83972,
       "lng": 2.38028
-    },
-    {
-      "id": "Q106947065",
-      "name": "Bézu-Saint-Germain",
-      "lat": 49.08513,
-      "lng": 3.3982
     },
     {
       "id": "Q571159",
@@ -477,12 +411,6 @@
       "lng": 2.34872
     },
     {
-      "id": "Q106409811",
-      "name": "Bonnelles",
-      "lat": 48.62377,
-      "lng": 2.01995
-    },
-    {
       "id": "Q1826419",
       "name": "Bonnières",
       "lat": 49.038745,
@@ -505,12 +433,6 @@
       "name": "Boulainvilliers",
       "lat": 48.85639,
       "lng": 2.275
-    },
-    {
-      "id": "Q106409694",
-      "name": "Boullay-les-Troux",
-      "lat": 48.66785,
-      "lng": 2.05043
     },
     {
       "id": "Q426440",
@@ -543,22 +465,10 @@
       "lng": 2.53333
     },
     {
-      "id": "Q123498101",
-      "name": "Boynes",
-      "lat": 48.116111,
-      "lng": 2.358056
-    },
-    {
       "id": "Q3098180",
       "name": "Bras de Fer - Évry - Génopole",
       "lat": 48.62306,
       "lng": 2.45056
-    },
-    {
-      "id": "Q31837429",
-      "name": "Bray-sur-Seine",
-      "lat": 48.41749,
-      "lng": 3.23557
     },
     {
       "id": "Q777553",
@@ -813,12 +723,6 @@
       "lng": 3.409492
     },
     {
-      "id": "Q106947237",
-      "name": "Château-Thierry-les-Chesneaux",
-      "lat": 49.05106,
-      "lng": 3.40302
-    },
-    {
       "id": "Q601484",
       "name": "Châtelet",
       "lat": 48.85852,
@@ -907,12 +811,6 @@
       "name": "Cluny – La Sorbonne",
       "lat": 48.85105,
       "lng": 2.344273
-    },
-    {
-      "id": "Q106947151",
-      "name": "Coincy",
-      "lat": 49.15794,
-      "lng": 3.41946
     },
     {
       "id": "Q65225830",
@@ -1239,12 +1137,6 @@
       "lng": 2.463889
     },
     {
-      "id": "Q115117751",
-      "name": "Former Gare de Champlan",
-      "lat": 48.715556,
-      "lng": 2.275
-    },
-    {
       "id": "Q1438901",
       "name": "Fort d'Aubervilliers",
       "lat": 48.91417,
@@ -1455,12 +1347,6 @@
       "lng": 2.463611
     },
     {
-      "id": "Q3095749",
-      "name": "Gare d'Esternay",
-      "lat": 48.730968,
-      "lng": 3.561819
-    },
-    {
       "id": "Q2530992",
       "name": "Gare d'Étampes",
       "lat": 48.436944,
@@ -1479,12 +1365,6 @@
       "lng": 2.45194
     },
     {
-      "id": "Q16507931",
-      "name": "Gare d'Herbeauvilliers",
-      "lat": 48.2874,
-      "lng": 2.47673
-    },
-    {
       "id": "Q2697336",
       "name": "Gare d'Herblay",
       "lat": 48.990344,
@@ -1495,12 +1375,6 @@
       "name": "Gare d'Héricy",
       "lat": 48.442642,
       "lng": 2.76071
-    },
-    {
-      "id": "Q3095767",
-      "name": "Gare d'Hermé",
-      "lat": 48.4845,
-      "lng": 3.34754
     },
     {
       "id": "Q3095782",
@@ -1545,12 +1419,6 @@
       "lng": 2.057586
     },
     {
-      "id": "Q3095845",
-      "name": "Gare d'Ozouer-le-Voulgis",
-      "lat": 48.6669,
-      "lng": 2.781
-    },
-    {
       "id": "Q1890901",
       "name": "Gare d'Us",
       "lat": 49.099658,
@@ -1563,18 +1431,6 @@
       "lng": 2.704167
     },
     {
-      "id": "Q3095932",
-      "name": "Gare de Beaumont - Boësses",
-      "lat": 48.1429,
-      "lng": 2.46937
-    },
-    {
-      "id": "Q116673396",
-      "name": "Gare de Beauvilliers",
-      "lat": 48.2951,
-      "lng": 1.651
-    },
-    {
       "id": "Q1881882",
       "name": "Gare de Bellevue",
       "lat": 48.818937,
@@ -1585,12 +1441,6 @@
       "name": "Gare de Belloy – Saint-Martin",
       "lat": 49.097778,
       "lng": 2.360833
-    },
-    {
-      "id": "Q21426977",
-      "name": "Gare de Bercy-Ceinture",
-      "lat": 48.83202,
-      "lng": 2.39705
     },
     {
       "id": "Q1916191",
@@ -1725,12 +1575,6 @@
       "lng": 2.59417
     },
     {
-      "id": "Q3126233",
-      "name": "Gare de Chalmaison - Everly",
-      "lat": 48.4775,
-      "lng": 3.26215
-    },
-    {
       "id": "Q2650336",
       "name": "Gare de Chambly",
       "lat": 49.163611,
@@ -1785,12 +1629,6 @@
       "lng": 2.141785
     },
     {
-      "id": "Q21512207",
-      "name": "Gare de Charonne-Marchandises",
-      "lat": 48.8498,
-      "lng": 2.41
-    },
-    {
       "id": "Q2424001",
       "name": "Gare de Chars",
       "lat": 49.16266,
@@ -1831,12 +1669,6 @@
       "name": "Gare de Chelles-Gournay",
       "lat": 48.87417,
       "lng": 2.5825
-    },
-    {
-      "id": "Q21619439",
-      "name": "Gare de Chennevières-sur-Marne-Grande-Ceinture",
-      "lat": 48.795681,
-      "lng": 2.525987
     },
     {
       "id": "Q2259679",
@@ -1921,12 +1753,6 @@
       "name": "Gare de Crépy-en-Valois",
       "lat": 49.231029,
       "lng": 2.88653
-    },
-    {
-      "id": "Q3096332",
-      "name": "Gare de Crézancy",
-      "lat": 49.0496,
-      "lng": 3.51617
     },
     {
       "id": "Q3096328",
@@ -2035,12 +1861,6 @@
       "name": "Gare de Grand Bourg",
       "lat": 48.64806,
       "lng": 2.43556
-    },
-    {
-      "id": "Q3096579",
-      "name": "Gare de Grenelle-marchandises",
-      "lat": 48.838085,
-      "lng": 2.272496
     },
     {
       "id": "Q3096584",
@@ -2169,12 +1989,6 @@
       "lng": 2.180018
     },
     {
-      "id": "Q21099770",
-      "name": "Gare de la Glacière-Gentilly",
-      "lat": 48.821859,
-      "lng": 2.348133
-    },
-    {
       "id": "Q2211647",
       "name": "Gare de La Grande-Paroisse",
       "lat": 48.378817,
@@ -2185,12 +1999,6 @@
       "name": "Gare de La Hacquinière",
       "lat": 48.695,
       "lng": 2.1525
-    },
-    {
-      "id": "Q112876686",
-      "name": "Gare de La Houssaye - Crèvecœur",
-      "lat": 48.753333,
-      "lng": 2.882778
     },
     {
       "id": "Q1854741",
@@ -2215,12 +2023,6 @@
       "name": "Gare de la Porte Maillot",
       "lat": 48.877396,
       "lng": 2.278267
-    },
-    {
-      "id": "Q22248480",
-      "name": "Gare de La Rapée",
-      "lat": 48.830306,
-      "lng": 2.389387
     },
     {
       "id": "Q2621138",
@@ -2299,12 +2101,6 @@
       "name": "gare de Maisse",
       "lat": 48.39306,
       "lng": 2.39278
-    },
-    {
-      "id": "Q96483432",
-      "name": "Gare de Mandres-les-Roses",
-      "lat": 48.709354,
-      "lng": 2.557039
     },
     {
       "id": "Q2504021",
@@ -2427,12 +2223,6 @@
       "lng": 1.901985
     },
     {
-      "id": "Q3097152",
-      "name": "Gare de Mézy-Moulins",
-      "lat": 49.0667,
-      "lng": 3.50606
-    },
-    {
       "id": "Q2285712",
       "name": "Gare de Mitry – Claye",
       "lat": 48.976,
@@ -2479,12 +2269,6 @@
       "name": "Gare de Montigny-sur-Loing",
       "lat": 48.336389,
       "lng": 2.738611
-    },
-    {
-      "id": "Q16508052",
-      "name": "Gare de Montmorency",
-      "lat": 48.9935,
-      "lng": 2.31994
     },
     {
       "id": "Q1960286",
@@ -2557,12 +2341,6 @@
       "name": "Gare de Neuville – Université",
       "lat": 49.013889,
       "lng": 2.078333
-    },
-    {
-      "id": "Q16508029",
-      "name": "Gare de Nogent - Vincennes",
-      "lat": 48.836667,
-      "lng": 2.471111
     },
     {
       "id": "Q2207054",
@@ -2649,12 +2427,6 @@
       "lng": 1.960008
     },
     {
-      "id": "Q3097289",
-      "name": "Gare de Poissy-Grande-Ceinture",
-      "lat": 48.927115,
-      "lng": 2.051554
-    },
-    {
       "id": "Q2298114",
       "name": "Gare de Pont Cardinet",
       "lat": 48.8878,
@@ -2709,12 +2481,6 @@
       "lng": 2.287778
     },
     {
-      "id": "Q3097352",
-      "name": "Gare de Puiseaux",
-      "lat": 48.205764,
-      "lng": 2.460487
-    },
-    {
       "id": "Q2346162",
       "name": "Gare de Puteaux",
       "lat": 48.883478,
@@ -2751,12 +2517,6 @@
       "lng": 2.073562
     },
     {
-      "id": "Q3097507",
-      "name": "Gare de Saint-Cyr-Grande-Ceinture",
-      "lat": 48.802496,
-      "lng": 2.076931
-    },
-    {
       "id": "Q2950826",
       "name": "Gare de Saint-Denis",
       "lat": 48.935,
@@ -2791,12 +2551,6 @@
       "name": "Gare de Saint-Mammès",
       "lat": 48.382344,
       "lng": 2.815728
-    },
-    {
-      "id": "Q88211333",
-      "name": "Gare de Saint-Mandé",
-      "lat": 48.84398,
-      "lng": 2.4196
     },
     {
       "id": "Q2177022",
@@ -3087,12 +2841,6 @@
       "lng": 2.350833
     },
     {
-      "id": "Q3097990",
-      "name": "Gare de Villebon-État",
-      "lat": 48.6977,
-      "lng": 2.23532
-    },
-    {
       "id": "Q2157274",
       "name": "Gare de Villeneuve-la-Guyard",
       "lat": 48.342592,
@@ -3165,34 +2913,10 @@
       "lng": 2.753022
     },
     {
-      "id": "Q3098083",
-      "name": "Gare de Wissous",
-      "lat": 48.741285,
-      "lng": 2.330883
-    },
-    {
-      "id": "Q3098098",
-      "name": "Gare de Yèbles - Guignes",
-      "lat": 48.6402,
-      "lng": 2.78609
-    },
-    {
-      "id": "Q16024718",
-      "name": "Gare des abattoirs de Vaugirard",
-      "lat": 48.8303,
-      "lng": 2.3002
-    },
-    {
       "id": "Q2118852",
       "name": "Gare des Baconnets",
       "lat": 48.739444,
       "lng": 2.287222
-    },
-    {
-      "id": "Q2780619",
-      "name": "Gare des Carbonnets",
-      "lat": 48.9122,
-      "lng": 2.2733
     },
     {
       "id": "Q2249999",
@@ -3211,18 +2935,6 @@
       "name": "Gare des Yvris-Noisy-le-Grand",
       "lat": 48.82306,
       "lng": 2.57944
-    },
-    {
-      "id": "Q16508091",
-      "name": "Gare du boulevard Ornano",
-      "lat": 48.8976,
-      "lng": 2.3441
-    },
-    {
-      "id": "Q60853741",
-      "name": "Gare du boulevard Victor-Hugo",
-      "lat": 48.906837,
-      "lng": 2.324298
     },
     {
       "id": "Q2678956",
@@ -3285,12 +2997,6 @@
       "lng": 1.856196
     },
     {
-      "id": "Q88236826",
-      "name": "Gare du Plant-Champigny",
-      "lat": 48.82021,
-      "lng": 2.50717
-    },
-    {
       "id": "Q2398897",
       "name": "Gare du Plessis-Belleville",
       "lat": 49.096269,
@@ -3331,18 +3037,6 @@
       "name": "gare du Vert-Galant",
       "lat": 48.944167,
       "lng": 2.566944
-    },
-    {
-      "id": "Q96605529",
-      "name": "gare embarcadère de Sceaux",
-      "lat": 48.77811,
-      "lng": 2.29617
-    },
-    {
-      "id": "Q76283622",
-      "name": "Gare frigorifique de Paris-Ivry",
-      "lat": 48.831122,
-      "lng": 2.378998
     },
     {
       "id": "Q21856015",
@@ -3435,18 +3129,6 @@
       "lng": 2.46579
     },
     {
-      "id": "Q3096569",
-      "name": "Grandpuits",
-      "lat": 48.5893,
-      "lng": 2.96999
-    },
-    {
-      "id": "Q3096570",
-      "name": "Grandpuits-Bagneux",
-      "lat": 48.5748,
-      "lng": 2.95115
-    },
-    {
       "id": "Q1543053",
       "name": "Grands Boulevards",
       "lat": 48.87143,
@@ -3487,12 +3169,6 @@
       "name": "Havre – Caumartin",
       "lat": 48.87368,
       "lng": 2.32732
-    },
-    {
-      "id": "Q1591802",
-      "name": "Haxo",
-      "lat": 48.878611,
-      "lng": 2.401667
     },
     {
       "id": "Q585712",
@@ -3669,12 +3345,6 @@
       "lng": 2.41056
     },
     {
-      "id": "Q120769327",
-      "name": "La Courneuve - Dugny railway station",
-      "lat": 48.943733,
-      "lng": 2.411144
-    },
-    {
       "id": "Q75880160",
       "name": "La Courneuve - Six Routes",
       "lat": 48.929289,
@@ -3717,12 +3387,6 @@
       "lng": 2.23987
     },
     {
-      "id": "Q3098130",
-      "name": "la Madeleine",
-      "lat": 48.8722,
-      "lng": 2.326
-    },
-    {
       "id": "Q1415143",
       "name": "La Motte-Picquet – Grenelle",
       "lat": 48.84898,
@@ -3745,12 +3409,6 @@
       "name": "La Varenne – Chennevières (Paris RER)",
       "lat": 48.795,
       "lng": 2.512778
-    },
-    {
-      "id": "Q3096821",
-      "name": "Labrosse",
-      "lat": 48.249006,
-      "lng": 2.408165
     },
     {
       "id": "Q980380",
@@ -3921,12 +3579,6 @@
       "lng": 2.420646
     },
     {
-      "id": "Q126899410",
-      "name": "Les Moulineaux",
-      "lat": 48.82159,
-      "lng": 2.2523
-    },
-    {
       "id": "Q3234509",
       "name": "Les Pavillons-sous-Bois railway station",
       "lat": 48.902764,
@@ -3985,18 +3637,6 @@
       "name": "Limay",
       "lat": 48.984305,
       "lng": 1.747002
-    },
-    {
-      "id": "Q132368921",
-      "name": "Limeil-Brévannes",
-      "lat": 48.740278,
-      "lng": 2.484722
-    },
-    {
-      "id": "Q106409717",
-      "name": "Limours-État",
-      "lat": 48.64348,
-      "lng": 2.06295
     },
     {
       "id": "Q1861503",
@@ -4233,28 +3873,10 @@
       "lng": 2.348109
     },
     {
-      "id": "Q3097013",
-      "name": "Melz",
-      "lat": 48.4924,
-      "lng": 3.41551
-    },
-    {
       "id": "Q119911",
       "name": "Ménilmontant",
       "lat": 48.866211,
       "lng": 2.383626
-    },
-    {
-      "id": "Q123498082",
-      "name": "Méréville",
-      "lat": 48.318889,
-      "lng": 2.103611
-    },
-    {
-      "id": "Q27819318",
-      "name": "Messageries de la gare Saint-Lazare",
-      "lat": 48.880644,
-      "lng": 2.322748
     },
     {
       "id": "Q616619",
@@ -4365,22 +3987,16 @@
       "lng": 2.223056
     },
     {
-      "id": "Q1418711",
+      "id": "Q801232",
       "name": "Nation",
-      "lat": 48.84827,
-      "lng": 2.39583
+      "lat": 48.848361,
+      "lng": 2.395872
     },
     {
       "id": "Q661846",
       "name": "Nationale",
       "lat": 48.83306,
       "lng": 2.3625
-    },
-    {
-      "id": "Q18785562",
-      "name": "Nesle-la-Reposte",
-      "lat": 48.6243,
-      "lng": 3.55762
     },
     {
       "id": "Q384902",
@@ -4473,12 +4089,6 @@
       "lng": 2.47667
     },
     {
-      "id": "Q96604957",
-      "name": "nouvelle gare de Clamart",
-      "lat": 48.813774,
-      "lng": 2.273054
-    },
-    {
       "id": "Q1578030",
       "name": "Oberkampf",
       "lat": 48.86444,
@@ -4527,12 +4137,6 @@
       "lng": 2.40278
     },
     {
-      "id": "Q106403090",
-      "name": "Orsay-État railway station",
-      "lat": 48.69391,
-      "lng": 2.1923
-    },
-    {
       "id": "Q1889954",
       "name": "Orsay-Ville Station",
       "lat": 48.6975,
@@ -4561,12 +4165,6 @@
       "name": "Pantin",
       "lat": 48.897778,
       "lng": 2.4
-    },
-    {
-      "id": "Q117041736",
-      "name": "Paray-Douaville",
-      "lat": 48.47716,
-      "lng": 1.85074
     },
     {
       "id": "Q3010543",
@@ -4797,12 +4395,6 @@
       "lng": 2.37167
     },
     {
-      "id": "Q96604946",
-      "name": "Pont de Saint-Cloud",
-      "lat": 48.841791,
-      "lng": 2.221655
-    },
-    {
       "id": "Q1969904",
       "name": "Pont de Sèvres",
       "lat": 48.82944,
@@ -4819,12 +4411,6 @@
       "name": "Pont Neuf",
       "lat": 48.858578,
       "lng": 2.34222
-    },
-    {
-      "id": "Q941204",
-      "name": "Port de Gennevilliers",
-      "lat": 48.938,
-      "lng": 2.27828
     },
     {
       "id": "Q1578078",
@@ -4971,12 +4557,6 @@
       "lng": 2.281836
     },
     {
-      "id": "Q583914",
-      "name": "Porte Molitor",
-      "lat": 48.84298,
-      "lng": 2.25634
-    },
-    {
       "id": "Q751245",
       "name": "Pré Saint-Gervais",
       "lat": 48.88028,
@@ -5103,12 +4683,6 @@
       "lng": 2.281111
     },
     {
-      "id": "Q106410031",
-      "name": "Rochefort-en-Yvelines railway station",
-      "lat": 48.58829,
-      "lng": 1.98511
-    },
-    {
       "id": "Q3097436",
       "name": "Roissy-en-Brie Station",
       "lat": 48.79556,
@@ -5203,12 +4777,6 @@
       "name": "Saint-Ambroise",
       "lat": 48.86139,
       "lng": 2.37389
-    },
-    {
-      "id": "Q106410278",
-      "name": "Saint-Arnoult-en-Yvelines",
-      "lat": 48.57105,
-      "lng": 1.93339
     },
     {
       "id": "Q649273",
@@ -5347,12 +4915,6 @@
       "name": "Saint-Ouen",
       "lat": 48.90556,
       "lng": 2.32222
-    },
-    {
-      "id": "Q60846000",
-      "name": "Saint-Ouen-Garibaldi",
-      "lat": 48.9075,
-      "lng": 2.3318
     },
     {
       "id": "Q1535005",
@@ -5509,12 +5071,6 @@
       "name": "Stade de France – Saint-Denis",
       "lat": 48.9175,
       "lng": 2.35028
-    },
-    {
-      "id": "Q30741025",
-      "name": "Stains-Grande-Ceinture",
-      "lat": 48.959253,
-      "lng": 2.377917
     },
     {
       "id": "Q1418821",

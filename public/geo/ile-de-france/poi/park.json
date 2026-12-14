@@ -27,42 +27,6 @@
       "lng": 2.284216
     },
     {
-      "id": "Q141941350",
-      "name": "ancien parc de la maison Charvet",
-      "lat": 48.898962,
-      "lng": 2.102519
-    },
-    {
-      "id": "Q141941272",
-      "name": "ancien parc du château de Bailly",
-      "lat": 48.841795,
-      "lng": 2.079518
-    },
-    {
-      "id": "Q141941234",
-      "name": "ancien parc du château de Goussonville",
-      "lat": 48.920568,
-      "lng": 1.765806
-    },
-    {
-      "id": "Q141941326",
-      "name": "ancien parc du château de l'Aleu",
-      "lat": 48.570298,
-      "lng": 1.952448
-    },
-    {
-      "id": "Q96483772",
-      "name": "ancien parc du château de Limeil",
-      "lat": 48.74312,
-      "lng": 2.47609
-    },
-    {
-      "id": "Q96601831",
-      "name": "ancienne propriété de Camille Corot",
-      "lat": 48.822139,
-      "lng": 2.184472
-    },
-    {
       "id": "Q2859130",
       "name": "Aquaboulevard",
       "lat": 48.831363,
@@ -463,12 +427,6 @@
       "name": "Gardens of Vaux-le-Vicomte",
       "lat": 48.5638,
       "lng": 2.715
-    },
-    {
-      "id": "Q96605529",
-      "name": "gare embarcadère de Sceaux",
-      "lat": 48.77811,
-      "lng": 2.29617
     },
     {
       "id": "Q596875",
@@ -873,18 +831,6 @@
       "lng": 2.39194
     },
     {
-      "id": "Q3162507",
-      "name": "jardin de la gare de Reuilly",
-      "lat": 48.8421,
-      "lng": 2.38768
-    },
-    {
-      "id": "Q3162488",
-      "name": "jardin de la Gare-de-Charonne",
-      "lat": 48.8519,
-      "lng": 2.40961
-    },
-    {
       "id": "Q3162491",
       "name": "jardin de la Justice",
       "lat": 48.8708,
@@ -1039,12 +985,6 @@
       "name": "jardin de sculptures de la faisanderie de Sénart",
       "lat": 48.6567,
       "lng": 2.4937
-    },
-    {
-      "id": "Q3529959",
-      "name": "Jardin de Tivoli",
-      "lat": 48.87631,
-      "lng": 2.3287
     },
     {
       "id": "Q96278403",
@@ -1767,18 +1707,6 @@
       "lng": 2.16851
     },
     {
-      "id": "Q3267421",
-      "name": "Luna Park",
-      "lat": 48.8795,
-      "lng": 2.28344
-    },
-    {
-      "id": "Q3815007",
-      "name": "Magic-City",
-      "lat": 48.861667,
-      "lng": 2.304167
-    },
-    {
       "id": "Q3278177",
       "name": "mail de Bièvre",
       "lat": 48.8298,
@@ -1895,7 +1823,7 @@
     {
       "id": "Q3363796",
       "name": "Parc Bourdeau",
-      "lat": 48.755,
+      "lat": 48.75509,
       "lng": 2.3028
     },
     {
@@ -1927,18 +1855,6 @@
       "name": "Parc Clichy-Batignolles",
       "lat": 48.890833,
       "lng": 2.315278
-    },
-    {
-      "id": "Q3363969",
-      "name": "parc d'activités de Courtabœuf",
-      "lat": 48.6847,
-      "lng": 2.20306
-    },
-    {
-      "id": "Q3363966",
-      "name": "parc d'activités Paris-Nord 2",
-      "lat": 48.9824,
-      "lng": 2.51604
     },
     {
       "id": "Q123164725",
@@ -3219,12 +3135,6 @@
       "lng": 2.43012
     },
     {
-      "id": "Q138356968",
-      "name": "Parc International d'Entreprises de Val d'Europe",
-      "lat": 48.83956,
-      "lng": 2.799109
-    },
-    {
       "id": "Q65924665",
       "name": "parc Jacques Cartier",
       "lat": 48.89681,
@@ -3373,12 +3283,6 @@
       "name": "Parc Nelson-Mandela",
       "lat": 48.96297,
       "lng": 2.36031
-    },
-    {
-      "id": "Q3364646",
-      "name": "Parc océanique Cousteau",
-      "lat": 48.8629,
-      "lng": 2.34343
     },
     {
       "id": "Q19799735",
@@ -3709,12 +3613,6 @@
       "name": "Terrain Pêche-Mêle",
       "lat": 48.857782,
       "lng": 2.465531
-    },
-    {
-      "id": "Q18214522",
-      "name": "Théâtre de Poséidon",
-      "lat": 49.133077,
-      "lng": 2.570546
     },
     {
       "id": "Q3364361",

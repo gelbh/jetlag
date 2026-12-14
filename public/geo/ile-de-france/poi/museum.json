@@ -33,12 +33,6 @@
       "lng": 2.294819
     },
     {
-      "id": "Q105623297",
-      "name": "Ancienne manufacture royale de Porcelaine",
-      "lat": 48.82418,
-      "lng": 2.21649
-    },
-    {
       "id": "Q2072717",
       "name": "appartement du roi",
       "lat": 48.804722,
@@ -143,8 +137,8 @@
     {
       "id": "Q3330130",
       "name": "Caserne Guynemer",
-      "lat": 48.880674,
-      "lng": 2.18621
+      "lat": 48.8795,
+      "lng": 2.1872
     },
     {
       "id": "Q67383618",
@@ -640,7 +634,7 @@
     },
     {
       "id": "Q19675",
-      "name": "Louvre Museum",
+      "name": "Louvre",
       "lat": 48.861111,
       "lng": 2.335833
     },
@@ -755,8 +749,8 @@
     {
       "id": "Q3280045",
       "name": "Maison du Peuple",
-      "lat": 48.9013,
-      "lng": 2.3147
+      "lat": 48.901335,
+      "lng": 2.314649
     },
     {
       "id": "Q56718003",
@@ -791,7 +785,7 @@
     {
       "id": "Q22922427",
       "name": "Maison Louis Braille",
-      "lat": 48.8945,
+      "lat": 48.89451,
       "lng": 2.792
     },
     {
@@ -1313,8 +1307,8 @@
     {
       "id": "Q3329932",
       "name": "Musée de la nacre et de la tabletterie",
-      "lat": 49.238413,
-      "lng": 2.138085
+      "lat": 49.2385,
+      "lng": 2.13811
     },
     {
       "id": "Q2445818",
@@ -1554,7 +1548,7 @@
       "id": "Q3330523",
       "name": "Musée des Peintres de Barbizon",
       "lat": 48.4462,
-      "lng": 2.6026
+      "lng": 2.60265
     },
     {
       "id": "Q2915606",
@@ -1649,8 +1643,8 @@
     {
       "id": "Q4820646",
       "name": "Musée du Parfum",
-      "lat": 48.871759,
-      "lng": 2.329276
+      "lat": 48.871497,
+      "lng": 2.330263
     },
     {
       "id": "Q167863",
@@ -1787,8 +1781,8 @@
     {
       "id": "Q109716686",
       "name": "Musée Hippolyte Henry",
-      "lat": 48.7087,
-      "lng": 2.8639
+      "lat": 48.70869,
+      "lng": 2.86397
     },
     {
       "id": "Q1165526",
@@ -1989,10 +1983,10 @@
       "lng": 2.22988
     },
     {
-      "id": "Q650519",
+      "id": "Q14912870",
       "name": "Musée Rodin",
-      "lat": 48.855356,
-      "lng": 2.315819
+      "lat": 48.814833,
+      "lng": 2.251554
     },
     {
       "id": "Q3329330",
@@ -2197,12 +2191,6 @@
       "name": "Panthéon Bouddhique",
       "lat": 48.866389,
       "lng": 2.294444
-    },
-    {
-      "id": "Q3364646",
-      "name": "Parc océanique Cousteau",
-      "lat": 48.8629,
-      "lng": 2.34343
     },
     {
       "id": "Q2654419",

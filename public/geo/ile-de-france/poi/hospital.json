@@ -21,30 +21,6 @@
       "lng": 2.2725
     },
     {
-      "id": "Q96606087",
-      "name": "Ancien dispensaire Lasserre",
-      "lat": 48.82331,
-      "lng": 2.27398
-    },
-    {
-      "id": "Q22924688",
-      "name": "Ancien hôpital Beaujon",
-      "lat": 48.87546,
-      "lng": 2.30483
-    },
-    {
-      "id": "Q3145304",
-      "name": "Ancien hôpital de la Charité de Senlis",
-      "lat": 49.2031,
-      "lng": 2.58257
-    },
-    {
-      "id": "Q96604640",
-      "name": "ancien hôpital, Mérimée IA00048566",
-      "lat": 48.84549,
-      "lng": 2.18855
-    },
-    {
       "id": "Q3117860",
       "name": "AP-HP Sorbonne University Hospital Group",
       "lat": 48.8378,
@@ -97,12 +73,6 @@
       "name": "Broussais hospital",
       "lat": 48.8291,
       "lng": 2.3118
-    },
-    {
-      "id": "Q22814396",
-      "name": "caserne Monge",
-      "lat": 48.842841,
-      "lng": 2.350459
     },
     {
       "id": "Q3145327",
@@ -881,8 +851,8 @@
     {
       "id": "Q3145188",
       "name": "Necker–Enfants Malades Hospital",
-      "lat": 48.845,
-      "lng": 2.315556
+      "lat": 48.840278,
+      "lng": 2.311111
     },
     {
       "id": "Q96606077",

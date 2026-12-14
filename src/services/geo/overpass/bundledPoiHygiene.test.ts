@@ -156,6 +156,62 @@ describe("bundledPoiHygiene", () => {
     expect(
       isEligibleBundledPoi({ id: "Q3", name: "Bronx Zoo", lat: 40.85, lng: -73.87 }, "zoo"),
     ).toBe(true);
+    expect(
+      isEligibleBundledPoi(
+        { id: "Q96605529", name: "gare embarcadère de Sceaux", lat: 48.77, lng: 2.3 },
+        "zoo",
+      ),
+    ).toBe(false);
+  });
+
+  it("rejects French business parks, former facilities, and non-water aqueduct labels", () => {
+    expect(
+      isEligibleBundledPoi(
+        { id: "Q1", name: "parc d'activités de Courtabœuf", lat: 48.6, lng: 2.2 },
+        "park",
+      ),
+    ).toBe(false);
+    expect(
+      isEligibleBundledPoi(
+        {
+          id: "Q2",
+          name: "Parc International d'Entreprises de Val d'Europe",
+          lat: 48.85,
+          lng: 2.78,
+        },
+        "park",
+      ),
+    ).toBe(false);
+    expect(
+      isEligibleBundledPoi(
+        { id: "Q3", name: "Ancien hôpital Beaujon", lat: 48.88, lng: 2.3 },
+        "hospital",
+      ),
+    ).toBe(false);
+    expect(
+      isEligibleBundledPoi(
+        { id: "Q4", name: "Former Gare de Champlan", lat: 48.7, lng: 2.3 },
+        "rail_station",
+      ),
+    ).toBe(false);
+    expect(
+      isEligibleBundledPoi(
+        { id: "Q5", name: "Théâtre de Poséidon", lat: 49.09, lng: 2.57 },
+        "aquarium",
+      ),
+    ).toBe(false);
+    expect(
+      isEligibleBundledPoi(
+        { id: "Q6", name: "Eaux de Belleville", lat: 48.87, lng: 2.38 },
+        "body_of_water",
+      ),
+    ).toBe(false);
+    expect(
+      isEligibleBundledPoi(
+        { id: "Q7", name: "Parc des Buttes-Chaumont", lat: 48.88, lng: 2.38 },
+        "park",
+      ),
+    ).toBe(true);
   });
 
   it("keeps distant rail stations that share a name", () => {

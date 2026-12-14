@@ -18,6 +18,10 @@ const PARK_NOISE_SUFFIX = /\s+(park|playground|square|plaza|playfield)$/;
 
 const STREET_SUFFIX = /\b(st|rd|dr|ave|blvd|boulevard|road|street|avenue|drive)\.?$/;
 
+const FORMER_FACILITY_NAME = /^(ancien(ne)?|former)\b/;
+
+const THEATER_VENUE_NAME = /\bth[eé][aâ]tre\b/;
+
 const PARK_EXCLUSIONS: readonly RegExp[] = [
   /school/,
   /\b(stadium|arena|ballfield)\b/,
@@ -32,10 +36,15 @@ const PARK_EXCLUSIONS: readonly RegExp[] = [
   /\bsanctuary\b/,
   /\boutdoor gym\b/,
   /\b(industrial|business|office|retail|science)\s+park\b/,
+  /parc d['']activit/,
+  /parc international d['']entreprises/,
+  /\bd['']entreprises\b/,
   /\bgolf\b/,
   /\bcountry club\b/,
   /\bcemetery\b/,
   /\bbeach\b/,
+  /\bgare\b/,
+  THEATER_VENUE_NAME,
 ];
 
 const HOSPITAL_EXCLUSIONS: readonly RegExp[] = [/\bclinic\b/, /\bdental\b/, /\bveterinar/];
@@ -54,7 +63,17 @@ const ZOO_EXCLUSIONS: readonly RegExp[] = [
   /\bfarm\b/,
   /\bmini\s*zoo\b/,
   /\banimal\s+shelter\b/,
+  /\bgare\b/,
+  /\bembarcad/,
+  THEATER_VENUE_NAME,
+  /\bdolphinarium\b/,
 ];
+
+const AQUARIUM_EXCLUSIONS: readonly RegExp[] = [THEATER_VENUE_NAME, /\bdolphinarium\b/];
+
+const AMUSEMENT_PARK_EXCLUSIONS: readonly RegExp[] = [THEATER_VENUE_NAME, /\bdolphinarium\b/];
+
+const BODY_OF_WATER_EXCLUSIONS: readonly RegExp[] = [/\baqueduc\b/, /\beaux de\b/];
 
 export function collapsePoiPlaceName(name: string): string {
   let collapsed = name.trim().toLowerCase().replace(/\s+/g, " ");
@@ -125,6 +144,10 @@ function isEligibleMuseum(name: string): boolean {
 export function isEligibleBundledPoi(place: BundledPoiPlaceLike, category: string): boolean {
   const name = collapsePoiPlaceName(place.name);
 
+  if (FORMER_FACILITY_NAME.test(name)) {
+    return false;
+  }
+
   switch (category) {
     case "park":
       return isEligiblePark(name);
@@ -136,6 +159,12 @@ export function isEligibleBundledPoi(place: BundledPoiPlaceLike, category: strin
       return !matchesExclusions(name, AIRPORT_EXCLUSIONS);
     case "zoo":
       return !matchesExclusions(name, ZOO_EXCLUSIONS);
+    case "aquarium":
+      return !matchesExclusions(name, AQUARIUM_EXCLUSIONS);
+    case "amusement_park":
+      return !matchesExclusions(name, AMUSEMENT_PARK_EXCLUSIONS);
+    case "body_of_water":
+      return !matchesExclusions(name, BODY_OF_WATER_EXCLUSIONS);
     default:
       return true;
   }

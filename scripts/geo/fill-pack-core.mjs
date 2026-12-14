@@ -15,8 +15,12 @@ const ELEVATION_GAP_MS = 300;
 const CLOSED_FILTERS = `
   FILTER NOT EXISTS { ?item wdt:P576 ?_dissolved }
   FILTER NOT EXISTS { ?item wdt:P3999 ?_dateClosed }
+  FILTER NOT EXISTS { ?item wdt:P31 wd:Q15893266 }
   FILTER NOT EXISTS {
-    VALUES ?closedState { wd:Q56556915 wd:Q811701 wd:Q109551065 wd:Q19860854 }
+    VALUES ?closedState {
+      wd:Q56556915 wd:Q811701 wd:Q109551065 wd:Q19860854
+      wd:Q104664889 wd:Q30108381 wd:Q11639308
+    }
     ?item wdt:P5817 ?closedState .
   }
 `.trim();
