@@ -379,3 +379,92 @@ describe("nearestPointToCoastlines indexed vs brute parity", () => {
     expect(indexed!.point[1]).toBeCloseTo(brute!.point[1], 6);
   });
 });
+
+describe("buildMultiPlaceNearRegion hybrid disk dispatch", () => {
+  afterEach(() => {
+    vi.resetModules();
+    vi.doUnmock("../kernel/kernelWasmReady");
+    vi.doUnmock("../kernel/nearRegion/nearRegionKernelRunner");
+  });
+
+  function placesGrid(count: number): [number, number][] {
+    const cols = Math.ceil(Math.sqrt(count));
+    return Array.from({ length: count }, (_, i) => {
+      const row = Math.floor(i / cols);
+      const col = i % cols;
+      return [51.4 + row * 0.0004, -0.2 + col * 0.0004] as [number, number];
+    });
+  }
+
+  async function loadWithWasmReady(dispatchSpy: ReturnType<typeof vi.fn>) {
+    vi.resetModules();
+    vi.doMock("../kernel/kernelWasmReady", async () => {
+      const actual = await vi.importActual<typeof import("../kernel/kernelWasmReady")>(
+        "../kernel/kernelWasmReady",
+      );
+      return {
+        ...actual,
+        KERNEL_WASM_READY: {
+          ...actual.KERNEL_WASM_READY,
+          nearRegionBatch: true,
+        },
+        shouldUseWasm: (entrypoint: string) => {
+          if (entrypoint === "nearRegionBatch") {
+            return true;
+          }
+          return actual.shouldUseWasm(entrypoint as never);
+        },
+      };
+    });
+    vi.doMock("../kernel/nearRegion/nearRegionKernelRunner", () => ({
+      dispatchNearRegionBatch: dispatchSpy,
+    }));
+    return import("./nearRegions");
+  }
+
+  it("skips densify wasm for disk-only batches above MEASURING_DISK_WASM_MAX", async () => {
+    const dispatchSpy = vi.fn(async () => {
+      throw new Error("densify wasm must not run for large disk-only batches");
+    });
+    const { buildMultiPlaceNearRegion, MEASURING_DISK_WASM_MAX } =
+      await loadWithWasmReady(dispatchSpy);
+    expect(MEASURING_DISK_WASM_MAX).toBe(64);
+
+    const places = placesGrid(500);
+    expect(places.length).toBeGreaterThan(MEASURING_DISK_WASM_MAX);
+
+    const result = await buildMultiPlaceNearRegion(places, 200, sampleGameArea);
+    expect(dispatchSpy).not.toHaveBeenCalled();
+    expect(result).not.toBeNull();
+    expect(result!.geometry.type === "Polygon" || result!.geometry.type === "MultiPolygon").toBe(
+      true,
+    );
+  });
+
+  it("still uses densify wasm for disk-only batches at or below MEASURING_DISK_WASM_MAX", async () => {
+    const wasmFeature = {
+      type: "Feature" as const,
+      properties: {},
+      geometry: {
+        type: "Polygon" as const,
+        coordinates: [
+          [
+            [-0.21, 51.39],
+            [-0.19, 51.39],
+            [-0.19, 51.41],
+            [-0.21, 51.41],
+            [-0.21, 51.39],
+          ],
+        ],
+      },
+    };
+    const dispatchSpy = vi.fn(async () => wasmFeature);
+    const { buildMultiPlaceNearRegion, MEASURING_DISK_WASM_MAX } =
+      await loadWithWasmReady(dispatchSpy);
+
+    const places = placesGrid(MEASURING_DISK_WASM_MAX);
+    const result = await buildMultiPlaceNearRegion(places, 200, sampleGameArea);
+    expect(dispatchSpy).toHaveBeenCalledTimes(1);
+    expect(result).toEqual(wasmFeature);
+  });
+});
