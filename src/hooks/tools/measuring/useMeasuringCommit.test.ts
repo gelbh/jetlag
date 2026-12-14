@@ -147,7 +147,7 @@ describe("useMeasuringCommit solo persist-or-defer", () => {
   });
 
   it("builds regions and places JSON with at most the soft-cap places", async () => {
-    const places = gridPlaces(2000);
+    const places = gridPlaces(6000);
     const createAnnotation = vi.fn(async (annotation) => ({
       ...annotation,
       id: "ann-1",

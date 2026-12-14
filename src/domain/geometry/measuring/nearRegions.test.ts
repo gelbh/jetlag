@@ -1,10 +1,14 @@
+import turfArea from "@turf/area";
 import booleanPointInPolygon from "@turf/boolean-point-in-polygon";
 import turfCircle from "@turf/circle";
 import turfDestination from "@turf/destination";
 import { point as turfPoint } from "@turf/helpers";
+import intersect from "@turf/intersect";
 import type { Feature, LineString } from "geojson";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { GameArea } from "../../map/annotations";
+import { gameAreaToPolygon } from "../gameArea/geometryCore";
+import { unionDiskSpecs } from "../kernel/union/unionDiskSpecs";
 import {
   buildLocationNearRegion,
   coastlineSegmentsFingerprint,
@@ -466,5 +470,110 @@ describe("buildMultiPlaceNearRegion hybrid disk dispatch", () => {
     const result = await buildMultiPlaceNearRegion(places, 200, sampleGameArea);
     expect(dispatchSpy).toHaveBeenCalledTimes(1);
     expect(result).toEqual(wasmFeature);
+  });
+
+  it("matches sync unionDiskSpecs clip for 8 disks when wasm is disabled", async () => {
+    vi.resetModules();
+    vi.doMock("../kernel/kernelWasmReady", async () => {
+      const actual = await vi.importActual<typeof import("../kernel/kernelWasmReady")>(
+        "../kernel/kernelWasmReady",
+      );
+      return {
+        ...actual,
+        KERNEL_WASM_READY: {
+          ...actual.KERNEL_WASM_READY,
+          nearRegionBatch: false,
+        },
+        shouldUseWasm: () => false,
+      };
+    });
+    const dispatchSpy = vi.fn(async () => {
+      throw new Error("wasm must stay unused when disabled");
+    });
+    vi.doMock("../kernel/nearRegion/nearRegionKernelRunner", () => ({
+      dispatchNearRegionBatch: dispatchSpy,
+    }));
+    const { buildMultiPlaceNearRegion } = await import("./nearRegions");
+
+    const places = placesGrid(8);
+    const distanceMeters = 200;
+    const result = await buildMultiPlaceNearRegion(places, distanceMeters, sampleGameArea);
+    expect(dispatchSpy).not.toHaveBeenCalled();
+
+    const nearRegion = unionDiskSpecs(
+      places.map((center) => ({
+        center,
+        radiusMeters: distanceMeters,
+      })),
+    );
+    expect(nearRegion).not.toBeNull();
+    const clipped = intersect({
+      type: "FeatureCollection",
+      features: [gameAreaToPolygon(sampleGameArea), nearRegion!],
+    });
+    expect(result).toEqual(clipped);
+  });
+
+  it("hybrid large-N path matches sync clip with wasm ready mocked", async () => {
+    vi.resetModules();
+    vi.doMock("../kernel/kernelWasmReady", async () => {
+      const actual = await vi.importActual<typeof import("../kernel/kernelWasmReady")>(
+        "../kernel/kernelWasmReady",
+      );
+      return {
+        ...actual,
+        KERNEL_WASM_READY: {
+          ...actual.KERNEL_WASM_READY,
+          nearRegionBatch: false,
+        },
+        shouldUseWasm: () => false,
+      };
+    });
+    const syncModule = await import("./nearRegions");
+    const places = placesGrid(128);
+    const distanceMeters = 200;
+    const syncResult = await syncModule.buildMultiPlaceNearRegion(
+      places,
+      distanceMeters,
+      sampleGameArea,
+    );
+
+    const dispatchSpy = vi.fn(async () => {
+      throw new Error("densify wasm must not run on hybrid large-N path");
+    });
+    const { buildMultiPlaceNearRegion, MEASURING_DISK_WASM_MAX } =
+      await loadWithWasmReady(dispatchSpy);
+    expect(places.length).toBeGreaterThan(MEASURING_DISK_WASM_MAX);
+
+    const hybridResult = await buildMultiPlaceNearRegion(places, distanceMeters, sampleGameArea);
+    expect(dispatchSpy).not.toHaveBeenCalled();
+    expect(hybridResult).toEqual(syncResult);
+  });
+
+  it("keeps sample centers inside a 5000-disk hybrid union and beats a 400-subset area", async () => {
+    const dispatchSpy = vi.fn(async () => {
+      throw new Error("densify wasm must not run for 5k disk-only batches");
+    });
+    const { buildMultiPlaceNearRegion, MEASURING_DISK_WASM_MAX } =
+      await loadWithWasmReady(dispatchSpy);
+
+    const places = placesGrid(5000);
+    expect(places.length).toBeGreaterThan(MEASURING_DISK_WASM_MAX);
+    const distanceMeters = 150;
+    const full = await buildMultiPlaceNearRegion(places, distanceMeters, sampleGameArea);
+    const subset = await buildMultiPlaceNearRegion(
+      places.slice(0, 400),
+      distanceMeters,
+      sampleGameArea,
+    );
+
+    expect(dispatchSpy).not.toHaveBeenCalled();
+    expect(full).not.toBeNull();
+    expect(subset).not.toBeNull();
+    expect(turfArea(full!)).toBeGreaterThanOrEqual(turfArea(subset!));
+
+    for (const center of [places[0]!, places[2500]!, places[4999]!]) {
+      expect(booleanPointInPolygon(turfPoint([center[1], center[0]]), full!)).toBe(true);
+    }
   });
 });

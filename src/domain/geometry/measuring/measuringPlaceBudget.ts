@@ -1,6 +1,6 @@
 import type { LatLngTuple } from "../kernel/types";
 
-export const MEASURING_ALL_PLACES_SOFT_CAP = 400;
+export const MEASURING_ALL_PLACES_SOFT_CAP = 5000;
 
 type BudgetPlace = {
   point: LatLngTuple;

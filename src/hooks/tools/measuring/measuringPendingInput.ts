@@ -12,7 +12,7 @@ import type { SessionRulesInput } from "@/domain/session/rules";
 import type { ToolPendingInput } from "../matching/matchingPendingInput";
 import { buildStoredMeasuringRegionInput } from "./helpers";
 
-// ponytail: soft cap stays 400 until disk-union perf proof raises it; re-apply so a skipped fetch cap cannot reach JSON or geometry
+// ponytail: re-apply soft cap so a skipped fetch cap cannot reach JSON or geometry
 export function budgetedMeasuringPlaces(places: readonly MeasuringPlace[]): MeasuringPlace[] {
   return applyMeasuringPlaceBudget(places).places;
 }

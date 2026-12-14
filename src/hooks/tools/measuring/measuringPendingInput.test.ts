@@ -92,7 +92,7 @@ describe("buildMeasuringPendingInput", () => {
         subject: "location",
         locationCategory: "rail_station",
         targetName: "rail stations",
-        places: gridPlaces(2000),
+        places: gridPlaces(6000),
         usesAllPlacesInArea: true,
       }),
     );
