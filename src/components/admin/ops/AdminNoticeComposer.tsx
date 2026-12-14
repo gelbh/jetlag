@@ -1,4 +1,13 @@
-import { Box, Button, Group, NumberInput, Stack, Text, Textarea } from "@mantine/core";
+import {
+  Box,
+  Button,
+  Group,
+  NumberInput,
+  Stack,
+  Text,
+  Textarea,
+  UnstyledButton,
+} from "@mantine/core";
 import { useState } from "react";
 import {
   clampNoticeTtlSeconds,
@@ -8,6 +17,7 @@ import {
   type SessionNoticeDraft,
   type SessionNoticeTone,
 } from "@/domain/session/opsNotice";
+import { OPS_NOTICE_TEMPLATES, type OpsNoticeTemplate } from "@/domain/session/opsNoticeTemplates";
 import { adminPublishSessionNotice } from "@/services/admin/adminSessionNotices";
 import { AdminConfirm } from "../shared/AdminConfirm";
 import { AdminSegmented } from "../shared/AdminSegmented";
@@ -53,6 +63,14 @@ export function AdminNoticeComposer({
     setFormError(null);
   };
 
+  const applyTemplate = (template: OpsNoticeTemplate) => {
+    setText(template.text);
+    setTone(template.tone);
+    setTtlSeconds(clampNoticeTtlSeconds(template.ttlSeconds));
+    setFormError(null);
+    if (draft) onDraftChange(null);
+  };
+
   return (
     <Stack gap="sm" data-testid="admin-notice-composer">
       {embedded ? null : (
@@ -60,6 +78,25 @@ export function AdminNoticeComposer({
           Session notice
         </Text>
       )}
+      <Group gap={6} role="group" aria-label="Notice templates">
+        {OPS_NOTICE_TEMPLATES.map((template) => (
+          <UnstyledButton
+            key={template.id}
+            type="button"
+            onClick={() => applyTemplate(template)}
+            style={{
+              ...DESK_RAISED_BUTTON,
+              height: 28,
+              padding: "0 10px",
+              borderRadius: 999,
+              fontSize: 12,
+              fontWeight: 600,
+            }}
+          >
+            {template.label}
+          </UnstyledButton>
+        ))}
+      </Group>
       <Textarea
         label="Message"
         description={`Max ${SESSION_NOTICE_TEXT_MAX} characters`}

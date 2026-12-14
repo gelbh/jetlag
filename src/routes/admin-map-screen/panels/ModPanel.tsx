@@ -1,5 +1,6 @@
 import { Box, Stack } from "@mantine/core";
 import { useEffect, useMemo, useState } from "react";
+import { AdminOpsHistory } from "@/components/admin/ops/AdminOpsHistory";
 import { ModDangerZone } from "@/components/admin/ops/ModDangerZone";
 import { AdminRegion } from "@/components/admin/shared/AdminRegion";
 import { DESK_HAIRLINE } from "@/components/admin/shared/adminSurface";
@@ -117,6 +118,12 @@ export function ModPanel({
             onSent={bumpReceipt}
             embedded
           />
+        </Box>
+      </AdminRegion>
+
+      <AdminRegion title="Recent interventions" scroll={false}>
+        <Box px={16} pb={16} pt={4}>
+          <AdminOpsHistory sessionId={sessionId} />
         </Box>
       </AdminRegion>
 
