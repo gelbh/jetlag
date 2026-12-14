@@ -1,9 +1,10 @@
-import { Button, Group, Stack, Switch, Title } from "@mantine/core";
+import { Box, Button, Group, Stack, Switch } from "@mantine/core";
 import type { MapViewportState } from "@/components/map/chrome/MapViewportTracker";
 import { LayerVisibilityGrid } from "@/components/session/mapChrome/LayerVisibilityGrid";
 import type { MapStyle } from "@/domain/map/basemap";
 import type { LayerVisibility } from "@/state/sessionStore";
 import { AdminDiagRow } from "../../../components/admin/shared/AdminDiagRow";
+import { AdminRegion } from "../../../components/admin/shared/AdminRegion";
 
 interface MapPanelProps {
   mapViewport: MapViewportState | null;
@@ -39,50 +40,49 @@ export function MapPanel({
   onLowPowerModeChange,
 }: MapPanelProps) {
   return (
-    <Stack gap="md">
-      <Stack component="section" aria-label="Map viewport" gap="xs">
-        <Title order={3} size="sm">
-          Viewport
-        </Title>
-        <Stack component="dl" gap="xs" m={0}>
-          <AdminDiagRow label="Bounds">{formatBounds(mapViewport)}</AdminDiagRow>
-          <AdminDiagRow label="Basemap">{effectiveBasemapStyle}</AdminDiagRow>
-        </Stack>
-      </Stack>
+    <Stack gap={12}>
+      <AdminRegion title="Viewport" scroll={false}>
+        <Box px={16} pb={16} pt={4}>
+          <Stack component="dl" gap="xs" m={0}>
+            <AdminDiagRow label="Bounds">{formatBounds(mapViewport)}</AdminDiagRow>
+            <AdminDiagRow label="Basemap">{effectiveBasemapStyle}</AdminDiagRow>
+          </Stack>
+        </Box>
+      </AdminRegion>
 
-      <Stack component="section" aria-label="Basemap and power" gap="xs">
-        <Title order={3} size="sm">
-          Display
-        </Title>
-        <Group gap="xs">
-          {BASEMAPS.map(({ style, label }) => (
-            <Button
-              key={style}
-              size="xs"
-              variant={effectiveBasemapStyle === style ? "filled" : "default"}
-              aria-pressed={effectiveBasemapStyle === style}
-              onClick={() => onMapStyleChange(style)}
-            >
-              {label}
-            </Button>
-          ))}
-        </Group>
-        <Switch
-          label="Low power mode"
-          checked={lowPowerMode}
-          onChange={(event) => onLowPowerModeChange(event.currentTarget.checked)}
-        />
-      </Stack>
+      <AdminRegion title="Display" scroll={false}>
+        <Box px={16} pb={16} pt={4}>
+          <Stack gap="xs">
+            <Group gap="xs">
+              {BASEMAPS.map(({ style, label }) => (
+                <Button
+                  key={style}
+                  size="xs"
+                  variant={effectiveBasemapStyle === style ? "filled" : "default"}
+                  aria-pressed={effectiveBasemapStyle === style}
+                  onClick={() => onMapStyleChange(style)}
+                >
+                  {label}
+                </Button>
+              ))}
+            </Group>
+            <Switch
+              label="Low power mode"
+              checked={lowPowerMode}
+              onChange={(event) => onLowPowerModeChange(event.currentTarget.checked)}
+            />
+          </Stack>
+        </Box>
+      </AdminRegion>
 
-      <Stack component="section" aria-label="Layer visibility" gap="xs">
-        <Title order={3} size="sm">
-          Layers
-        </Title>
-        <LayerVisibilityGrid
-          layerVisibility={layerVisibility}
-          onLayerVisibilityChange={onLayerVisibilityChange}
-        />
-      </Stack>
+      <AdminRegion title="Layers" scroll={false}>
+        <Box px={16} pb={16} pt={4}>
+          <LayerVisibilityGrid
+            layerVisibility={layerVisibility}
+            onLayerVisibilityChange={onLayerVisibilityChange}
+          />
+        </Box>
+      </AdminRegion>
     </Stack>
   );
 }
