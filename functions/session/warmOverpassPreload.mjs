@@ -1,7 +1,14 @@
 import { fetchCachedOverpassQuery } from "../proxies/overpassProxyCore.mjs";
 
 const WARM_PRELOAD_MEASURING_SELECTORS = [
-  { category: "park", selectors: ['["leisure"="park"]', '["boundary"="national_park"]'] },
+  {
+    category: "park",
+    selectors: [
+      '["leisure"="park"]',
+      '["boundary"="national_park"]',
+      '["boundary"="protected_area"]["protect_class"]',
+    ],
+  },
   { category: "museum", selectors: ['["tourism"="museum"]', '["amenity"="museum"]'] },
   { category: "hospital", selectors: ['["amenity"="hospital"]'] },
 ];
@@ -69,14 +76,17 @@ export function buildMeasuringWarmQuery(bounds, selectors) {
     `way${selector}(${bbox});`,
     `relation${selector}(${bbox});`,
   ]);
+  const body = `
+  (
+    ${clauses.join("\n    ")}
+  );
+  out center 200;
+  `;
 
   return `
     [out:json][timeout:25];
-    (
-      ${clauses.join("\n      ")}
-    );
-    out center 200;
-  `;
+    ${body}
+  `.trim();
 }
 
 export function buildWarmPreloadQueries(gameArea) {

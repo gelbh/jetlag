@@ -4,6 +4,7 @@ import { throwIfAborted } from "../../core/network/anySignal";
 import {
   OverpassPayloadTooLargeError,
   OverpassQueryTooExpensiveError,
+  OverpassSplitBudgetExceededError,
 } from "../../core/overpass/overpassClient";
 
 export const OVERPASS_SPLIT_MIN_SPAN_DEG = 0.02;
@@ -61,7 +62,20 @@ export interface BboxSplitOptions {
   signal?: AbortSignal;
   /** Stage for the whole bbox; split into quadrant stages when Overpass rejects it. */
   node?: ProgressNode;
+  maxDepth?: number;
+  deadlineMs?: number;
 }
+
+interface BboxSplitFrame {
+  signal?: AbortSignal;
+  node?: ProgressNode;
+  maxDepth: number;
+  deadlineAt: number;
+  depth: number;
+}
+
+const DEFAULT_MAX_DEPTH = 2;
+const DEFAULT_DEADLINE_MS = 90_000;
 
 const KM_PER_DEGREE_LAT = 111.32;
 
@@ -92,7 +106,23 @@ export async function queryOverpassWithBboxSplit<T>(
   merge: (parts: T[]) => T,
   options: BboxSplitOptions = {},
 ): Promise<T> {
-  const { signal, node } = options;
+  return queryBboxSplitFrame(buildQuery, bbox, query, merge, {
+    signal: options.signal,
+    node: options.node,
+    maxDepth: options.maxDepth ?? DEFAULT_MAX_DEPTH,
+    deadlineAt: Date.now() + (options.deadlineMs ?? DEFAULT_DEADLINE_MS),
+    depth: 0,
+  });
+}
+
+async function queryBboxSplitFrame<T>(
+  buildQuery: (bbox: OverpassBbox) => string,
+  bbox: OverpassBbox,
+  query: (ql: string, node?: ProgressNode) => Promise<T>,
+  merge: (parts: T[]) => T,
+  frame: BboxSplitFrame,
+): Promise<T> {
+  const { signal, node, maxDepth, deadlineAt, depth } = frame;
   throwIfAborted(signal);
   try {
     return await query(buildQuery(bbox), node);
@@ -104,6 +134,9 @@ export async function queryOverpassWithBboxSplit<T>(
     if (bboxAtMinimum(bbox)) {
       throw error;
     }
+    if (depth >= maxDepth) {
+      throw new OverpassSplitBudgetExceededError({ cause: error });
+    }
     const children = splitOverpassBbox(bbox);
     const childNodes = node
       ? node.split(children.length, {
@@ -114,12 +147,18 @@ export async function queryOverpassWithBboxSplit<T>(
     const parts: T[] = [];
     for (const [index, child] of children.entries()) {
       throwIfAborted(signal);
+      if (Date.now() >= deadlineAt) {
+        throw new OverpassSplitBudgetExceededError({ cause: error });
+      }
       // The bar shows the deepest running stage, so the part count goes on the child.
       childNodes[index]?.setLabel(partLabel(node?.label ?? "", index + 1, children.length));
       parts.push(
-        await queryOverpassWithBboxSplit(buildQuery, child, query, merge, {
+        await queryBboxSplitFrame(buildQuery, child, query, merge, {
           signal,
           node: childNodes[index],
+          maxDepth,
+          deadlineAt,
+          depth: depth + 1,
         }),
       );
     }
