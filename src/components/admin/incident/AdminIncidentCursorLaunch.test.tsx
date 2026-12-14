@@ -14,7 +14,7 @@ function renderLaunch(agent: IncidentCodingAgentState) {
 }
 
 describe("AdminIncidentCursorLaunch", () => {
-  it("points failed launches at the hotfix thread instead of agent.upstreamDetail", () => {
+  it("points failed launches at the banner instead of agent.upstreamDetail", () => {
     renderLaunch({
       status: "failed",
       error: "CURSOR_HOTFIX_FAILED",
@@ -23,7 +23,7 @@ describe("AdminIncidentCursorLaunch", () => {
 
     expect(screen.getByRole("button", { name: "Retry launch" })).toHaveAttribute(
       "title",
-      expect.stringContaining("hotfix thread"),
+      expect.stringContaining("banner"),
     );
     expect(screen.getByRole("button", { name: "Retry launch" })).not.toHaveAttribute(
       "title",
