@@ -173,6 +173,12 @@ describe("bundledPoiHygiene", () => {
     ).toBe(false);
     expect(
       isEligibleBundledPoi(
+        { id: "Q1b", name: "parc d’activités de Courtabœuf", lat: 48.6, lng: 2.2 },
+        "park",
+      ),
+    ).toBe(false);
+    expect(
+      isEligibleBundledPoi(
         {
           id: "Q2",
           name: "Parc International d'Entreprises de Val d'Europe",
@@ -224,6 +230,28 @@ describe("bundledPoiHygiene", () => {
         "park",
       ),
     ).toBe(true);
+    expect(
+      isEligibleBundledPoi(
+        {
+          id: "Q107263451",
+          name: "Former Bären Inn and present village museum",
+          lat: 46.89,
+          lng: 7.63,
+        },
+        "museum",
+      ),
+    ).toBe(true);
+  });
+
+  it("keeps distant same-name museums after exact-name dedupe", () => {
+    const places = dedupeBundledPoiPlaces(
+      [
+        { id: "Q650519", name: "Musée Rodin", lat: 48.8553, lng: 2.3158 },
+        { id: "Q14912870", name: "Musée Rodin", lat: 48.8148, lng: 2.2516 },
+      ],
+      "museum",
+    );
+    expect(places.map((place) => place.id).sort()).toEqual(["Q14912870", "Q650519"]);
   });
 
   it("keeps distant rail stations that share a name", () => {

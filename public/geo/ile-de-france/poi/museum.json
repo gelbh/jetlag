@@ -33,6 +33,12 @@
       "lng": 2.294819
     },
     {
+      "id": "Q105623297",
+      "name": "Ancienne manufacture royale de Porcelaine",
+      "lat": 48.82418,
+      "lng": 2.21649
+    },
+    {
       "id": "Q2072717",
       "name": "appartement du roi",
       "lat": 48.804722,
@@ -1203,6 +1209,12 @@
       "lng": 2.311344
     },
     {
+      "id": "Q109772058",
+      "name": "musée de l'Outil",
+      "lat": 49.103,
+      "lng": 1.8354
+    },
+    {
       "id": "Q3329849",
       "name": "Musée de l'outil",
       "lat": 48.7547,
@@ -1987,6 +1999,12 @@
       "name": "Musée Rodin",
       "lat": 48.814833,
       "lng": 2.251554
+    },
+    {
+      "id": "Q650519",
+      "name": "Musée Rodin",
+      "lat": 48.855356,
+      "lng": 2.315819
     },
     {
       "id": "Q3329330",

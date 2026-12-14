@@ -76,6 +76,7 @@ const BODY_OF_WATER_EXCLUSIONS: readonly RegExp[] = [/\baqueduc\b/, /\beaux de\b
 
 export function collapsePoiPlaceName(name: string): string {
   let collapsed = name.trim().toLowerCase().replace(/\s+/g, " ");
+  collapsed = collapsed.replace(/[''`´’]/g, "'");
   collapsed = collapsed.replace(/&/g, " and ").replace(/\s+/g, " ");
   collapsed = collapsed.replace(/\./g, "");
   for (const [pattern, replacement] of TYPO_FIXES) {
@@ -143,7 +144,8 @@ function isEligibleMuseum(name: string): boolean {
 export function isEligibleBundledPoi(place: BundledPoiPlaceLike, category: string): boolean {
   const name = collapsePoiPlaceName(place.name);
 
-  if (FORMER_FACILITY_NAME.test(name)) {
+  // Museums often keep "Former …" in the title of an active venue.
+  if (category !== "museum" && FORMER_FACILITY_NAME.test(name)) {
     return false;
   }
 
@@ -213,19 +215,13 @@ export function dedupeBundledPoiPlaces<T extends BundledPoiPlaceLike>(
   const exactDeduped: T[] = [];
   for (const bucket of buckets.values()) {
     const sorted = [...bucket].sort((a, b) => preferenceRank(a.id) - preferenceRank(b.id));
-
-    if (category === "rail_station") {
-      const kept: T[] = [];
-      for (const place of sorted) {
-        if (!kept.some((existing) => withinProximity(existing, place))) {
-          kept.push(place);
-        }
+    const kept: T[] = [];
+    for (const place of sorted) {
+      if (!kept.some((existing) => withinProximity(existing, place))) {
+        kept.push(place);
       }
-      exactDeduped.push(...kept);
-      continue;
     }
-
-    exactDeduped.push(sorted[0]!);
+    exactDeduped.push(...kept);
   }
 
   if (category === "rail_station") {
