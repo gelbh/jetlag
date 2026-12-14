@@ -41,6 +41,9 @@ export async function unionDiskSpecsWithYield(
     await yieldBudget();
   }
 
+  // ponytail: circle-union defers compute to geojson(); yield once so chrome can paint before that sync stall
+  await yieldBudget();
+
   return {
     type: "Feature",
     properties: {},

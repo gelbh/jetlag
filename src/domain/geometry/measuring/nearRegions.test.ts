@@ -446,7 +446,8 @@ describe("buildMultiPlaceNearRegion hybrid disk dispatch", () => {
     const result = await buildMultiPlaceNearRegion(places, 200, sampleGameArea);
 
     expect(dispatchSpy).not.toHaveBeenCalled();
-    expect(yieldSpy.mock.calls.length).toBeGreaterThanOrEqual(1);
+    // one yield after the add batch plus one before geojson() compute
+    expect(yieldSpy.mock.calls.length).toBeGreaterThanOrEqual(2);
     expect(result).not.toBeNull();
     const center = places[0]!;
     expect(booleanPointInPolygon(turfPoint([center[1], center[0]]), result!)).toBe(true);
