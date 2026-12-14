@@ -1,3 +1,5 @@
+import booleanPointInPolygon from "@turf/boolean-point-in-polygon";
+import { point as turfPoint } from "@turf/helpers";
 import { describe, expect, it } from "vitest";
 import type { GameArea } from "../../map/annotations";
 import type { LatLngTuple } from "../gameArea/geometryCore";
@@ -8,6 +10,7 @@ import {
   shiftLng,
   shiftMultiPolygonCoordinates,
   shiftPolygonCoordinates,
+  unshiftGeoJsonFeature,
   unshiftLng,
 } from "./diskUnionLngFrame";
 
@@ -121,5 +124,31 @@ describe("measuring disk union longitude frame", () => {
     }
 
     expect(london.coordinates[0]?.[0]?.[0]).toEqual([-0.2, 51.48]);
+  });
+
+  it("unshifts a dateline-crossing ring toward the place longitude", () => {
+    const dateline: GameArea = {
+      type: "MultiPolygon",
+      coordinates: [rectangle(179.5, -0.4, 180, 0.4), rectangle(-180, -0.4, -179.5, 0.4)],
+    };
+    const anchorLng = 179.9;
+    const refLng = gameAreaMidLng(dateline);
+    const shiftedCenter = shiftLng(anchorLng, refLng);
+    const feature = {
+      type: "Feature" as const,
+      properties: {},
+      geometry: {
+        type: "Polygon" as const,
+        coordinates: rectangle(shiftedCenter - 0.2, -0.05, shiftedCenter + 0.2, 0.05),
+      },
+    };
+
+    const unshifted = unshiftGeoJsonFeature(feature, refLng, anchorLng);
+    const ring = unshifted.geometry.type === "Polygon" ? unshifted.geometry.coordinates[0] : [];
+    const lngs = ring?.map(([lng]) => lng ?? Number.NaN) ?? [];
+
+    expect(Math.max(...lngs) - Math.min(...lngs)).toBeLessThan(1);
+    expect(booleanPointInPolygon(turfPoint([anchorLng, 0]), unshifted)).toBe(true);
+    expect(booleanPointInPolygon(turfPoint([0, 0]), unshifted)).toBe(false);
   });
 });

@@ -20,6 +20,13 @@ import { shouldUseWasm } from "../kernel/kernelWasmReady";
 import { dispatchNearRegionBatch } from "../kernel/nearRegion/nearRegionKernelRunner";
 import { unionDiskSpecs } from "../kernel/union/unionDiskSpecs";
 import { unionPolygonFeaturesInSlices } from "../progressive/unionSlices";
+import {
+  diskUnionNeedsLngFrame,
+  gameAreaMidLng,
+  shiftGameArea,
+  shiftLatLngTuples,
+  unshiftGeoJsonFeature,
+} from "./diskUnionLngFrame";
 import { geoAroundFlatbush } from "./geoAroundFlatbush";
 import { dispatchGeodesicLineBuffer } from "./geodesicLineBuffer";
 import { resolveLinearNearRegionCoarseDivisions } from "./seaLevel";
@@ -522,8 +529,17 @@ function buildMultiPlaceNearRegionSync(
     return buildLocationNearRegion(places[0], distanceMeters, gameArea);
   }
 
+  let unionPlaces = places;
+  let clipArea = gameArea;
+  let refLng: number | null = null;
+  if (diskUnionNeedsLngFrame(gameArea, places)) {
+    refLng = gameAreaMidLng(gameArea);
+    unionPlaces = shiftLatLngTuples(places, refLng);
+    clipArea = shiftGameArea(gameArea, refLng);
+  }
+
   const nearRegion = unionDiskSpecs(
-    places.map((center) => ({
+    unionPlaces.map((center) => ({
       center,
       radiusMeters: distanceMeters,
     })),
@@ -536,7 +552,7 @@ function buildMultiPlaceNearRegionSync(
     return null;
   }
 
-  const gameFeature = gameAreaToPolygon(gameArea);
+  const gameFeature = gameAreaToPolygon(clipArea);
   const clipped = intersect({
     type: "FeatureCollection",
     features: [gameFeature, nearRegion],
@@ -549,7 +565,12 @@ function buildMultiPlaceNearRegionSync(
     return null;
   }
 
-  return clipped as Feature<Polygon | MultiPolygon>;
+  const clippedFeature = clipped as Feature<Polygon | MultiPolygon>;
+  if (refLng === null) {
+    return clippedFeature;
+  }
+
+  return unshiftGeoJsonFeature(clippedFeature, refLng, places[0][1]);
 }
 
 export async function buildMultiPlaceNearRegion(

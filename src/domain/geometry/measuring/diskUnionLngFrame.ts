@@ -1,3 +1,4 @@
+import type { Feature, MultiPolygon, Polygon, Position } from "geojson";
 import type { GameArea } from "../../map/annotations";
 import type { LatLngTuple } from "../gameArea/geometryCore";
 
@@ -92,6 +93,102 @@ export function shiftGameArea(gameArea: GameArea, refLng: number): GameArea {
       };
     default: {
       const exhaustive: never = gameArea;
+      return exhaustive;
+    }
+  }
+}
+
+export function diskUnionNeedsLngFrame(
+  gameArea: GameArea,
+  places: readonly LatLngTuple[],
+): boolean {
+  let min = Infinity;
+  let max = -Infinity;
+  const consider = (lng: number) => {
+    if (!Number.isFinite(lng)) {
+      return;
+    }
+    if (lng < min) min = lng;
+    if (lng > max) max = lng;
+  };
+
+  for (const polygon of polygonCoordinates(gameArea)) {
+    for (const ring of polygon) {
+      for (const [lng] of ring) {
+        if (lng !== undefined) consider(lng);
+      }
+    }
+  }
+  for (const [, lng] of places) {
+    consider(lng);
+  }
+
+  return Number.isFinite(min) && max - min >= 180;
+}
+
+function unshiftRing(ring: Position[], refLng: number, anchorLng: number): Position[] {
+  let previous: number | null = null;
+  const continuous = ring.map((position) => {
+    const [lng = Number.NaN, lat = Number.NaN, ...rest] = position;
+    let absolute = lng + refLng;
+    if (previous !== null) {
+      while (absolute - previous > 180) absolute -= 360;
+      while (previous - absolute > 180) absolute += 360;
+    }
+    previous = absolute;
+    return [absolute, lat, ...rest] satisfies Position;
+  });
+
+  let count = 0;
+  let sum = 0;
+  for (const [lng] of continuous) {
+    if (lng === undefined || !Number.isFinite(lng)) continue;
+    sum += lng;
+    count += 1;
+  }
+  if (count === 0 || !Number.isFinite(anchorLng)) {
+    return continuous;
+  }
+
+  const turn = Math.round((anchorLng - sum / count) / 360) * 360;
+  if (turn === 0) {
+    return continuous;
+  }
+  return continuous.map(([lng = Number.NaN, lat = Number.NaN, ...rest]) => [
+    lng + turn,
+    lat,
+    ...rest,
+  ]);
+}
+
+export function unshiftGeoJsonFeature(
+  feature: Feature<Polygon | MultiPolygon>,
+  refLng: number,
+  anchorLng: number,
+): Feature<Polygon | MultiPolygon> {
+  switch (feature.geometry.type) {
+    case "Polygon":
+      return {
+        ...feature,
+        geometry: {
+          type: "Polygon",
+          coordinates: feature.geometry.coordinates.map((ring) =>
+            unshiftRing(ring, refLng, anchorLng),
+          ),
+        },
+      };
+    case "MultiPolygon":
+      return {
+        ...feature,
+        geometry: {
+          type: "MultiPolygon",
+          coordinates: feature.geometry.coordinates.map((polygon) =>
+            polygon.map((ring) => unshiftRing(ring, refLng, anchorLng)),
+          ),
+        },
+      };
+    default: {
+      const exhaustive: never = feature.geometry;
       return exhaustive;
     }
   }
