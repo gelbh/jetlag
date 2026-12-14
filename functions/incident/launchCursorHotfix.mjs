@@ -38,6 +38,27 @@ function cursorHotfixFailed(detail) {
 }
 
 /**
+ * @param {string} code
+ * @returns {{ code: string, message: string }}
+ */
+export function cannedCursorLaunchLastError(code) {
+  return {
+    code,
+    message: `Coding agent launch failed (${code}).`,
+  };
+}
+
+/**
+ * @param {unknown} error
+ * @returns {typeof CURSOR_HOTFIX_FAILED | typeof CURSOR_HOTFIX_MISCONFIGURED}
+ */
+export function resolveCursorLaunchFailureCode(error) {
+  return error instanceof Error && error.message === CURSOR_HOTFIX_MISCONFIGURED
+    ? CURSOR_HOTFIX_MISCONFIGURED
+    : CURSOR_HOTFIX_FAILED;
+}
+
+/**
  * Sanitized admin-facing error for a Cursor HTTP create failure.
  * Ignores arbitrary thrown text so secrets in a raw message are not stored.
  *
@@ -48,10 +69,7 @@ export function cursorHttpFailureLastError(error) {
   if (!(error instanceof Error) || error.message !== CURSOR_HOTFIX_FAILED) {
     return null;
   }
-  return {
-    code: CURSOR_HOTFIX_FAILED,
-    message: `Coding agent launch failed (${CURSOR_HOTFIX_FAILED}).`,
-  };
+  return cannedCursorLaunchLastError(CURSOR_HOTFIX_FAILED);
 }
 
 function orDash(value) {
@@ -406,26 +424,12 @@ async function executeCursorHotfixLaunch(db, ctx, deps = {}) {
       { fetch: deps.fetch },
     );
   } catch (error) {
-    const code =
-      error instanceof Error && error.message === CURSOR_HOTFIX_MISCONFIGURED
-        ? CURSOR_HOTFIX_MISCONFIGURED
-        : CURSOR_HOTFIX_FAILED;
+    const code = resolveCursorLaunchFailureCode(error);
     const upstreamDetail =
       error instanceof Error && typeof error.upstreamDetail === "string"
         ? error.upstreamDetail
         : "";
-    const lastError =
-      code === CURSOR_HOTFIX_FAILED
-        ? (cursorHttpFailureLastError(error) ?? {
-            code: CURSOR_HOTFIX_FAILED,
-            message: `Coding agent launch failed (${CURSOR_HOTFIX_FAILED}).`,
-          })
-        : code === CURSOR_HOTFIX_MISCONFIGURED
-          ? {
-              code: CURSOR_HOTFIX_MISCONFIGURED,
-              message: `Coding agent launch failed (${CURSOR_HOTFIX_MISCONFIGURED}).`,
-            }
-          : null;
+    const lastError = cannedCursorLaunchLastError(code);
     await appendHotfixThreadMessage(
       db,
       incidentId,
@@ -447,6 +451,9 @@ async function executeCursorHotfixLaunch(db, ctx, deps = {}) {
           error: code,
           updatedAt: nowIso,
           ...extras,
+          cursorAgentId: null,
+          cursorAgentUrl: null,
+          cursorRunId: null,
           upstreamDetail: null,
           lastError,
         },

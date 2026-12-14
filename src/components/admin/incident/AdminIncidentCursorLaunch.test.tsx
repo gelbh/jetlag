@@ -46,6 +46,22 @@ describe("AdminIncidentCursorLaunch", () => {
     expect(banner).toHaveTextContent("CURSOR_HOTFIX_FAILED");
   });
 
+  it("offers Retry launch instead of Open agent when status is failed with stale ids", () => {
+    renderLaunch({
+      status: "failed",
+      error: "CURSOR_HOTFIX_FAILED",
+      cursorAgentId: "stale-agent",
+      cursorAgentUrl: "https://cursor.com/agents/stale-agent",
+      lastError: {
+        code: "CURSOR_HOTFIX_FAILED",
+        message: "Coding agent launch failed (CURSOR_HOTFIX_FAILED).",
+      },
+    });
+
+    expect(screen.getByRole("button", { name: "Retry launch" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Open agent" })).not.toBeInTheDocument();
+  });
+
   it("keeps misconfigured hints free of upstream payloads", () => {
     renderLaunch({
       status: "misconfigured",

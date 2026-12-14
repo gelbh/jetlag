@@ -77,8 +77,8 @@ export function AdminIncidentCursorLaunch({
     typeof effectiveAgent?.cursorAgentUrl === "string" && effectiveAgent.cursorAgentUrl.trim()
       ? effectiveAgent.cursorAgentUrl.trim()
       : null;
-  const hasOpenableAgent = Boolean(effectiveAgent?.cursorAgentId && agentUrl);
   const failed = effectiveAgent?.status === "failed" || effectiveAgent?.status === "misconfigured";
+  const hasOpenableAgent = Boolean(effectiveAgent?.cursorAgentId && agentUrl && !failed);
   const waitingForLink = Boolean(effectiveAgent?.cursorAgentId && !agentUrl && !failed);
 
   const onLaunch = async () => {

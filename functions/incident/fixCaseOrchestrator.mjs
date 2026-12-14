@@ -14,7 +14,10 @@ import {
   deliverAttachedSupportNotice,
   supportNoticeId,
 } from "./fixCasePendingEffects.mjs";
-import { cursorHttpFailureLastError } from "./launchCursorHotfix.mjs";
+import {
+  cannedCursorLaunchLastError,
+  resolveCursorLaunchFailureCode,
+} from "./launchCursorHotfix.mjs";
 import { appendSupportThreadMessage } from "./sessionOpsThread.mjs";
 
 const QUIET_TERMINAL = new Set(["code_running", "code_pr_open", "already_fixed", "closed"]);
@@ -479,11 +482,8 @@ export async function maybeEnqueueFixCaseCode(db, incidentId, incident, deps = {
   try {
     launched = await launchCode({ handoff, incidentId, incident });
   } catch (error) {
-    const code = error instanceof Error ? error.message : "CURSOR_HOTFIX_FAILED";
-    const lastError = cursorHttpFailureLastError(error) ?? {
-      code,
-      message: `Coding agent launch failed (${code}).`,
-    };
+    const code = resolveCursorLaunchFailureCode(error);
+    const lastError = cannedCursorLaunchLastError(code);
     return blockFixCase({
       db,
       incidentId,
@@ -495,9 +495,13 @@ export async function maybeEnqueueFixCaseCode(db, incidentId, incident, deps = {
       code,
       agentPatch: {
         status: "failed",
-        error: lastError.code,
+        error: code,
         lastError,
         upstreamDetail: null,
+        cursorAgentId: null,
+        cursorAgentUrl: null,
+        cursorRunId: null,
+        source: "fix_case",
       },
     });
   }
@@ -517,11 +521,12 @@ export async function maybeEnqueueFixCaseCode(db, incidentId, incident, deps = {
       agentPatch: {
         status: "failed",
         error: missingCode,
-        lastError: {
-          code: missingCode,
-          message: `Coding agent launch failed (${missingCode}).`,
-        },
+        lastError: cannedCursorLaunchLastError(missingCode),
         upstreamDetail: null,
+        cursorAgentId: null,
+        cursorAgentUrl: null,
+        cursorRunId: null,
+        source: "fix_case",
       },
     });
   }
@@ -557,6 +562,8 @@ export async function maybeEnqueueFixCaseCode(db, incidentId, incident, deps = {
     cursorRunId: runId,
     launchedAt: updatedAt,
     source: "fix_case",
+    error: null,
+    upstreamDetail: null,
     lastError: null,
   };
   let stored = null;
