@@ -16,8 +16,9 @@ function clone(value) {
   return JSON.parse(JSON.stringify(value));
 }
 
-function createBoardDb(annotations) {
+function createBoardDb(annotations, options = {}) {
   const docs = new Map(Object.entries(annotations).map(([id, data]) => [id, clone(data)]));
+  const adminOps = [];
   let writeCount = 0;
 
   function annotationDoc(id) {
@@ -42,6 +43,7 @@ function createBoardDb(annotations) {
   return {
     writeCount: () => writeCount,
     annotations: () => clone(Object.fromEntries(docs)),
+    adminOps: () => clone(adminOps),
     collection(name) {
       if (name !== "sessions") {
         throw new Error(`unexpected collection ${name}`);
@@ -53,14 +55,45 @@ function createBoardDb(annotations) {
               return { exists: sessionId === SESSION_ID };
             },
             collection(sub) {
-              if (sub !== "annotations") {
-                throw new Error(`unexpected subcollection ${sub}`);
+              if (sub === "annotations") {
+                return {
+                  doc(id) {
+                    return annotationDoc(id);
+                  },
+                  async get() {
+                    return {
+                      docs: [...docs.entries()].map(([id, data]) => ({
+                        id,
+                        data: () => clone(data),
+                      })),
+                    };
+                  },
+                };
               }
-              return {
-                doc(id) {
-                  return annotationDoc(id);
-                },
-              };
+              if (sub === "hidingZones") {
+                const zones = options.hidingZones ?? [];
+                return {
+                  async get() {
+                    return {
+                      docs: zones.map((data, index) => ({
+                        id: `zone-${index}`,
+                        data: () => clone(data),
+                      })),
+                    };
+                  },
+                };
+              }
+              if (sub === "adminOps") {
+                return {
+                  async add(data) {
+                    if (options.adminOpsThrows) {
+                      throw new Error("adminOps write failed");
+                    }
+                    adminOps.push(clone(data));
+                  },
+                };
+              }
+              throw new Error(`unexpected subcollection ${sub}`);
             },
           };
         },
@@ -360,5 +393,94 @@ describe("sessionBoardOps bulk actions", () => {
     );
     assert.equal(db.writeCount(), 0);
     assert.deepEqual(db.annotations(), before);
+  });
+});
+
+describe("sessionBoardOps adminOps", () => {
+  const thermometerLine = JSON.stringify({
+    type: "Feature",
+    properties: {},
+    geometry: {
+      type: "LineString",
+      coordinates: [
+        [-73.99, 40.738],
+        [-73.985, 40.744],
+      ],
+    },
+  });
+
+  function assertBoardOp(op, action, annotationIds) {
+    assert.equal(op.kind, "board");
+    assert.equal(op.action, action);
+    assert.equal(op.byUid, ADMIN_UID);
+    assert.match(op.at, /^\d{4}-\d{2}-\d{2}T/);
+    assert.deepEqual(op.annotationIds, annotationIds);
+    assert.equal(op.noticeId, undefined);
+    assert.equal(op.summary, undefined);
+  }
+
+  it("appends one adminOps doc after each successful board mutate", async () => {
+    const db = createBoardDb(
+      {
+        active1: activeAnnotation("active1"),
+        deleted1: deletedAnnotation("deleted1"),
+        bulkActive: activeAnnotation("bulkActive"),
+        bulkDeleted: deletedAnnotation("bulkDeleted"),
+        thermo: {
+          type: "thermometer",
+          status: "active",
+          geometryJson: thermometerLine,
+          metadata: { createdAt: "2026-11-07T17:00:00.000Z" },
+        },
+      },
+      {
+        hidingZones: [{ status: "confirmed", center: { lat: 40.745, lng: -73.984 } }],
+      },
+    );
+
+    await runSessionBoardOps(db, SESSION_ID, "softDeleteAnnotation", "active1", ADMIN_UID);
+    await runSessionBoardOps(db, SESSION_ID, "restoreAnnotation", "deleted1", ADMIN_UID);
+    await runSessionBoardOps(db, SESSION_ID, "softDeleteAnnotations", "", ADMIN_UID, [
+      "bulkActive",
+    ]);
+    await runSessionBoardOps(db, SESSION_ID, "restoreAnnotations", "", ADMIN_UID, ["bulkDeleted"]);
+    await runSessionBoardOps(db, SESSION_ID, "recomputeThermometerFromHide", "thermo", ADMIN_UID);
+
+    const ops = db.adminOps();
+    assert.equal(ops.length, 5);
+    assertBoardOp(ops[0], "softDeleteAnnotation", ["active1"]);
+    assertBoardOp(ops[1], "restoreAnnotation", ["deleted1"]);
+    assertBoardOp(ops[2], "softDeleteAnnotations", ["bulkActive"]);
+    assertBoardOp(ops[3], "restoreAnnotations", ["bulkDeleted"]);
+    assertBoardOp(ops[4], "recomputeThermometerFromHide", ["thermo"]);
+  });
+
+  it("does not append adminOps for a list or a rejected mutate", async () => {
+    const db = createBoardDb({
+      active1: activeAnnotation("active1"),
+      deleted1: deletedAnnotation("deleted1"),
+    });
+
+    await runSessionBoardOps(db, SESSION_ID, "listAnnotations", "", ADMIN_UID);
+    await assert.rejects(
+      () => runSessionBoardOps(db, SESSION_ID, "softDeleteAnnotation", "deleted1", ADMIN_UID),
+      (error) => assertBoardError(error, "failed-precondition", "Annotation is already deleted."),
+    );
+    assert.equal(db.adminOps().length, 0);
+    assert.equal(db.annotations().active1.status, "active");
+  });
+
+  it("returns the board mutate when the adminOps append fails", async () => {
+    const db = createBoardDb({ active1: activeAnnotation("active1") }, { adminOpsThrows: true });
+    const result = await runSessionBoardOps(
+      db,
+      SESSION_ID,
+      "softDeleteAnnotation",
+      "active1",
+      ADMIN_UID,
+    );
+    assert.equal(result.status, "deleted");
+    assert.equal(db.annotations().active1.status, "deleted");
+    assert.equal(db.adminOps().length, 0);
   });
 });
