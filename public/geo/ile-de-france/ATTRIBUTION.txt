@@ -1,0 +1,14 @@
+Île-de-France region pack boundaries
+
+Départements and communes:
+  Source: Etalab administrative contours 2024 (IGN ADMIN EXPRESS / COG derived)
+  https://etalab-datasets.geo.data.gouv.fr/contours-administratifs/2024/geojson/
+  Licence Ouverte / Open Licence 2.0
+  Retrieval date: 2026-12-13
+
+Paris municipal arrondissements (département 75 local areas):
+  Derived from Ville de Paris / opendata.paris.fr arrondissement boundaries (ODbL)
+  See prior public/geo/paris/ATTRIBUTION.txt content migrated here 2026-12-13
+
+Transit (session stamp transitMetroId paris):
+  IDFM consolidated GTFS; see scripts/geo/rebuild-gtfs-metros.mjs METRO_SOURCES.paris

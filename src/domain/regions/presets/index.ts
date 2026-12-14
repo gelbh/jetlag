@@ -8,11 +8,12 @@ import { berlinPresets } from "../packs/berlin/presets";
 import { brisbanePresets } from "../packs/brisbane/presets";
 import { brusselsPresets } from "../packs/brussels/presets";
 import { dublinPresets } from "../packs/dublin/presets";
+import { ileDeFrancePresets } from "../packs/france/presets";
 import { londonPresets } from "../packs/london/presets";
 import { nycPresets } from "../packs/nyc/presets";
 import { osakaPresets } from "../packs/osaka/presets";
-import { parisPresets } from "../packs/paris/presets";
 import { portlandMainePresets } from "../packs/portlandMaine/presets";
+
 import { princeRupertPresets } from "../packs/princeRupert/presets";
 import { singaporePresets } from "../packs/singapore/presets";
 import { southamptonPresets } from "../packs/southampton/presets";
@@ -47,7 +48,7 @@ export const BUNDLED_GAME_PRESET_DEFINITIONS: readonly BundledGamePresetDefiniti
   ...utrechtPresets(),
   ...wroclawPresets(),
   ...amsterdamPresets(),
-  ...parisPresets(),
+  ...ileDeFrancePresets(),
 ];
 
 export function isBundledPresetId(id: string): boolean {
