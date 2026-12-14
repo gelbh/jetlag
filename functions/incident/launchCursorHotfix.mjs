@@ -48,13 +48,9 @@ export function cursorHttpFailureLastError(error) {
   if (!(error instanceof Error) || error.message !== CURSOR_HOTFIX_FAILED) {
     return null;
   }
-  const upstream =
-    typeof error.upstreamDetail === "string" && error.upstreamDetail.trim()
-      ? error.upstreamDetail
-      : "";
   return {
     code: CURSOR_HOTFIX_FAILED,
-    message: upstream || `Coding agent launch failed (${CURSOR_HOTFIX_FAILED}).`,
+    message: `Coding agent launch failed (${CURSOR_HOTFIX_FAILED}).`,
   };
 }
 
@@ -418,14 +414,18 @@ async function executeCursorHotfixLaunch(db, ctx, deps = {}) {
       error instanceof Error && typeof error.upstreamDetail === "string"
         ? error.upstreamDetail
         : "";
-    const httpLastError = cursorHttpFailureLastError(error);
     const lastError =
       code === CURSOR_HOTFIX_FAILED
-        ? (httpLastError ?? {
+        ? (cursorHttpFailureLastError(error) ?? {
             code: CURSOR_HOTFIX_FAILED,
-            message: upstreamDetail || `Coding agent launch failed (${CURSOR_HOTFIX_FAILED}).`,
+            message: `Coding agent launch failed (${CURSOR_HOTFIX_FAILED}).`,
           })
-        : null;
+        : code === CURSOR_HOTFIX_MISCONFIGURED
+          ? {
+              code: CURSOR_HOTFIX_MISCONFIGURED,
+              message: `Coding agent launch failed (${CURSOR_HOTFIX_MISCONFIGURED}).`,
+            }
+          : null;
     await appendHotfixThreadMessage(
       db,
       incidentId,

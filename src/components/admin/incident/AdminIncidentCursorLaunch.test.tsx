@@ -37,12 +37,12 @@ describe("AdminIncidentCursorLaunch", () => {
       error: "CURSOR_HOTFIX_FAILED",
       lastError: {
         code: "CURSOR_HOTFIX_FAILED",
-        message: "400: model not in catalog",
+        message: "Coding agent launch failed (CURSOR_HOTFIX_FAILED).",
       },
     });
 
     const banner = screen.getByRole("alert");
-    expect(banner).toHaveTextContent("400: model not in catalog");
+    expect(banner).toHaveTextContent("Coding agent launch failed (CURSOR_HOTFIX_FAILED).");
     expect(banner).toHaveTextContent("CURSOR_HOTFIX_FAILED");
   });
 

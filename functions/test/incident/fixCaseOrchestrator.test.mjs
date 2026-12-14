@@ -319,7 +319,7 @@ test("persists agent.lastError when Cursor HTTP launch fails", async () => {
   assert.equal(failed.agent.status, "failed");
   assert.deepEqual(failed.agent.lastError, {
     code: "CURSOR_HOTFIX_FAILED",
-    message: "400: model not in catalog",
+    message: "Coding agent launch failed (CURSOR_HOTFIX_FAILED).",
   });
   assert.equal(failed.agent.upstreamDetail, null);
 });

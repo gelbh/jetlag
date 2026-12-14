@@ -431,6 +431,7 @@ export function subscribeIncident(
   incidentId: string,
   onChange: (incident: IncidentRecord | null) => void,
   onError: (error: Error) => void,
+  options: { includeCodingAgent?: boolean } = {},
 ): Unsubscribe {
   return onSnapshot(
     incidentDoc(incidentId),
@@ -440,7 +441,9 @@ export function subscribeIncident(
         return;
       }
       onChange(
-        deserializeIncidentFromFirestore(snapshot.id, snapshot.data() as Record<string, unknown>),
+        deserializeIncidentFromFirestore(snapshot.id, snapshot.data() as Record<string, unknown>, {
+          includeCodingAgent: options.includeCodingAgent === true,
+        }),
       );
     },
     (error) => onError(error),

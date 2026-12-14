@@ -480,7 +480,10 @@ export async function maybeEnqueueFixCaseCode(db, incidentId, incident, deps = {
     launched = await launchCode({ handoff, incidentId, incident });
   } catch (error) {
     const code = error instanceof Error ? error.message : "CURSOR_HOTFIX_FAILED";
-    const lastError = cursorHttpFailureLastError(error);
+    const lastError = cursorHttpFailureLastError(error) ?? {
+      code,
+      message: `Coding agent launch failed (${code}).`,
+    };
     return blockFixCase({
       db,
       incidentId,
@@ -490,19 +493,18 @@ export async function maybeEnqueueFixCaseCode(db, incidentId, incident, deps = {
       now,
       phaseState,
       code,
-      agentPatch: lastError
-        ? {
-            status: "failed",
-            error: lastError.code,
-            lastError,
-            upstreamDetail: null,
-          }
-        : undefined,
+      agentPatch: {
+        status: "failed",
+        error: lastError.code,
+        lastError,
+        upstreamDetail: null,
+      },
     });
   }
 
   const runId = nonEmpty(launched?.runId);
   if (!runId) {
+    const missingCode = "code_launch_missing_run";
     return blockFixCase({
       db,
       incidentId,
@@ -511,7 +513,16 @@ export async function maybeEnqueueFixCaseCode(db, incidentId, incident, deps = {
       appendSupportMessage,
       now,
       phaseState,
-      code: "code_launch_missing_run",
+      code: missingCode,
+      agentPatch: {
+        status: "failed",
+        error: missingCode,
+        lastError: {
+          code: missingCode,
+          message: `Coding agent launch failed (${missingCode}).`,
+        },
+        upstreamDetail: null,
+      },
     });
   }
 

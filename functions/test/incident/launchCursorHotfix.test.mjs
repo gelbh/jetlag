@@ -609,13 +609,17 @@ test("createCursorCloudAgent blank modelId stays composer-2.5 with fast", async 
   });
 });
 
-test("launchCursorHotfixForIncident persists scrubbed lastError on HTTP failure", async () => {
+test("launchCursorHotfixForIncident persists canned lastError on HTTP failure", async () => {
   const raw = "fail Authorization: Bearer secret-token trailing";
-  const { incident } = await launchWithUpstreamBody(raw, { status: 500, ok: false });
+  const { incident, meta } = await launchWithUpstreamBody(raw, { status: 500, ok: false });
 
   assert.equal(incident.agent.status, "failed");
   assert.equal(incident.agent.upstreamDetail, null);
-  assert.equal(incident.agent.lastError.code, CURSOR_HOTFIX_FAILED);
-  assert.match(incident.agent.lastError.message, /Bearer \[redacted\]/);
-  assert.doesNotMatch(incident.agent.lastError.message, /secret-token/);
+  assert.deepEqual(incident.agent.lastError, {
+    code: CURSOR_HOTFIX_FAILED,
+    message: `Coding agent launch failed (${CURSOR_HOTFIX_FAILED}).`,
+  });
+  assert.doesNotMatch(incident.agent.lastError.message, /secret-token|Bearer/);
+  assert.match(meta.text, /Bearer \[redacted\]/);
+  assert.doesNotMatch(meta.text, /secret-token/);
 });
