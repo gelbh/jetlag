@@ -371,4 +371,20 @@ describe("AdminConfirm", () => {
     );
     expect(screen.getByRole("button", { name: "Reset board" })).toBeInTheDocument();
   });
+
+  it("disables confirm until typed phrase matches", async () => {
+    const props = renderConfirm({
+      confirmPhrase: "ABCD",
+      confirmInputLabel: "Type session code",
+      confirmLabel: "End and retire ABCD",
+    });
+    const confirm = screen.getByRole("button", { name: "End and retire ABCD" });
+    expect(confirm).toBeDisabled();
+    fireEvent.change(screen.getByLabelText("Type session code"), { target: { value: "abcd" } });
+    expect(confirm).toBeDisabled();
+    fireEvent.change(screen.getByLabelText("Type session code"), { target: { value: "ABCD" } });
+    expect(confirm).not.toBeDisabled();
+    fireEvent.click(confirm);
+    await waitFor(() => expect(props.onConfirm).toHaveBeenCalledTimes(1));
+  });
 });

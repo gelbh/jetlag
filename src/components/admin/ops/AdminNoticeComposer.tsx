@@ -1,4 +1,4 @@
-import { Button, Group, NumberInput, SegmentedControl, Stack, Text, Textarea } from "@mantine/core";
+import { Box, Button, Group, NumberInput, Stack, Text, Textarea } from "@mantine/core";
 import { useState } from "react";
 import {
   clampNoticeTtlSeconds,
@@ -10,14 +10,24 @@ import {
 } from "@/domain/session/opsNotice";
 import { adminPublishSessionNotice } from "@/services/admin/adminSessionNotices";
 import { AdminConfirm } from "../shared/AdminConfirm";
+import { AdminSegmented } from "../shared/AdminSegmented";
+import { DESK_HAIRLINE, DESK_RAISED_BUTTON, DESK_SELECTED_BG } from "../shared/adminSurface";
 
 interface AdminNoticeComposerProps {
   sessionId: string;
   draft: SessionNoticeDraft | null;
   onDraftChange: (draft: SessionNoticeDraft | null) => void;
+  onSent?: (summary: string) => void;
+  embedded?: boolean;
 }
 
-export function AdminNoticeComposer({ sessionId, draft, onDraftChange }: AdminNoticeComposerProps) {
+export function AdminNoticeComposer({
+  sessionId,
+  draft,
+  onDraftChange,
+  onSent,
+  embedded = false,
+}: AdminNoticeComposerProps) {
   const [text, setText] = useState("");
   const [tone, setTone] = useState<SessionNoticeTone>("info");
   const [ttlSeconds, setTtlSeconds] = useState(SESSION_NOTICE_TTL_DEFAULT);
@@ -45,9 +55,11 @@ export function AdminNoticeComposer({ sessionId, draft, onDraftChange }: AdminNo
 
   return (
     <Stack gap="sm" data-testid="admin-notice-composer">
-      <Text size="sm" fw={600}>
-        Session notice
-      </Text>
+      {embedded ? null : (
+        <Text size="sm" fw={600}>
+          Session notice
+        </Text>
+      )}
       <Textarea
         label="Message"
         description={`Max ${SESSION_NOTICE_TEXT_MAX} characters`}
@@ -59,49 +71,79 @@ export function AdminNoticeComposer({ sessionId, draft, onDraftChange }: AdminNo
         minRows={2}
         maxLength={SESSION_NOTICE_TEXT_MAX}
       />
-      <SegmentedControl
-        value={tone}
-        onChange={(value) => {
-          setTone(value as SessionNoticeTone);
-          if (draft) onDraftChange(null);
-        }}
-        data={[
-          { label: "Info", value: "info" },
-          { label: "Warn", value: "warn" },
-        ]}
-      />
-      <NumberInput
-        label="TTL seconds"
-        value={ttlSeconds}
-        onChange={(value) => {
-          setTtlSeconds(typeof value === "number" ? value : SESSION_NOTICE_TTL_DEFAULT);
-          if (draft) onDraftChange(null);
-        }}
-        min={10}
-        max={120}
-      />
+      <Group align="flex-end" gap="sm" wrap="wrap">
+        <Box style={{ flex: "1 1 160px", minWidth: 140 }}>
+          <AdminSegmented
+            aria-label="Notice tone"
+            value={tone}
+            onChange={(value) => {
+              setTone(value as SessionNoticeTone);
+              if (draft) onDraftChange(null);
+            }}
+            data={[
+              { label: "Info", value: "info" },
+              { label: "Warn", value: "warn" },
+            ]}
+            fullWidth
+          />
+        </Box>
+        <NumberInput
+          label="TTL seconds"
+          value={ttlSeconds}
+          onChange={(value) => {
+            setTtlSeconds(typeof value === "number" ? value : SESSION_NOTICE_TTL_DEFAULT);
+            if (draft) onDraftChange(null);
+          }}
+          min={10}
+          max={120}
+          style={{ flex: "0 0 120px" }}
+        />
+      </Group>
       {formError ? (
         <Text size="sm" c="halt" role="alert">
           {formError}
         </Text>
       ) : null}
       {draft ? (
-        <Stack gap="xs">
-          <Text size="sm" c="flag" role="status">
-            Preview - not sent ({draft.ttlSeconds}s, {draft.tone})
-          </Text>
-          <Group gap="xs">
-            <Button size="sm" onClick={() => setSendOpen(true)} data-testid="admin-notice-send">
-              Send
-            </Button>
-            <Button size="sm" variant="default" onClick={cancel}>
-              Cancel
-            </Button>
-          </Group>
-        </Stack>
+        <Box
+          style={{
+            padding: "12px 14px",
+            borderRadius: 12,
+            border: DESK_HAIRLINE,
+            background: DESK_SELECTED_BG,
+          }}
+        >
+          <Stack gap="xs">
+            <Text size="sm" fw={600} style={{ color: "var(--color-flag)" }} role="status">
+              Preview - not sent ({draft.ttlSeconds}s, {draft.tone})
+            </Text>
+            <Text size="sm" style={{ color: "var(--color-ink)" }}>
+              {draft.text}
+            </Text>
+            <Group gap="xs">
+              <Button size="sm" onClick={() => setSendOpen(true)} data-testid="admin-notice-send">
+                Send
+              </Button>
+              <Button
+                size="sm"
+                variant="default"
+                onClick={cancel}
+                styles={{ root: DESK_RAISED_BUTTON }}
+              >
+                Cancel
+              </Button>
+            </Group>
+          </Stack>
+        </Box>
       ) : (
         <Group gap="xs">
-          <Button size="sm" variant="default" onClick={preview} data-testid="admin-notice-preview">
+          <Button
+            size="sm"
+            variant="default"
+            onClick={preview}
+            data-testid="admin-notice-preview"
+            styles={{ root: DESK_RAISED_BUTTON }}
+          >
             Preview
           </Button>
         </Group>
@@ -116,6 +158,7 @@ export function AdminNoticeComposer({ sessionId, draft, onDraftChange }: AdminNo
         onConfirm={async () => {
           if (!draft) return;
           await adminPublishSessionNotice(sessionId, draft);
+          onSent?.(`notice · ${draft.tone} · ${draft.ttlSeconds}s`);
           onDraftChange(null);
           setText("");
         }}

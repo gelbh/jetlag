@@ -4,8 +4,14 @@ import { describe, expect, it, vi } from "vitest";
 import { renderWithAppUi } from "@/test/renderWithAppUi";
 import { type ModerationAction, useModerationConfirm } from "./useModerationConfirm";
 
-function Harness({ run }: { run: (action: ModerationAction) => Promise<void> }) {
-  const { request, confirm } = useModerationConfirm({ sessionCode: "ABCD", run });
+function Harness({
+  run,
+  sessionCode = "ABCD",
+}: {
+  run: (action: ModerationAction) => Promise<void>;
+  sessionCode?: string | null;
+}) {
+  const { request, confirm } = useModerationConfirm({ sessionCode, run });
   return (
     <>
       <Button onClick={() => request("end")}>Force end</Button>
@@ -20,7 +26,6 @@ describe("useModerationConfirm", () => {
   it.each([
     ["Force end", "Start end game", "end"],
     ["Reset board", "Reset board for ABCD", "resetBoard"],
-    ["Cleanup code", "End and retire ABCD", "cleanupCode"],
   ] as const)("%s runs only after confirm", async (open, confirmLabel, action) => {
     const run = vi.fn().mockResolvedValue(undefined);
     renderWithAppUi(<Harness run={run} />);
@@ -28,6 +33,30 @@ describe("useModerationConfirm", () => {
     expect(run).not.toHaveBeenCalled();
     fireEvent.click(await screen.findByRole("button", { name: confirmLabel }));
     await waitFor(() => expect(run).toHaveBeenCalledWith(action));
+  });
+
+  it("Cleanup code stays disabled until session code is typed", async () => {
+    const run = vi.fn().mockResolvedValue(undefined);
+    renderWithAppUi(<Harness run={run} />);
+    fireEvent.click(screen.getByRole("button", { name: "Cleanup code" }));
+    const confirm = await screen.findByRole("button", { name: "End and retire ABCD" });
+    expect(confirm).toBeDisabled();
+    fireEvent.change(screen.getByLabelText("Type session code"), { target: { value: "ABCD" } });
+    expect(confirm).not.toBeDisabled();
+    fireEvent.click(confirm);
+    await waitFor(() => expect(run).toHaveBeenCalledWith("cleanupCode"));
+  });
+
+  it("Cleanup without session code requires CLEANUP", async () => {
+    const run = vi.fn().mockResolvedValue(undefined);
+    renderWithAppUi(<Harness run={run} sessionCode={null} />);
+    fireEvent.click(screen.getByRole("button", { name: "Cleanup code" }));
+    const confirm = await screen.findByRole("button", { name: "End and retire this session" });
+    expect(confirm).toBeDisabled();
+    expect(screen.getByLabelText("Type CLEANUP")).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Type CLEANUP"), { target: { value: "CLEANUP" } });
+    fireEvent.click(confirm);
+    await waitFor(() => expect(run).toHaveBeenCalledWith("cleanupCode"));
   });
 
   it("Cancel runs nothing", async () => {
