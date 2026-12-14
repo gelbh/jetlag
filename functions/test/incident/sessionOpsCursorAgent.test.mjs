@@ -156,6 +156,30 @@ test("getSessionOpsRun returns status and text", async () => {
   assert.equal(result.text, "Done soft_reload.");
 });
 
+test("getSessionOpsRun trims a string result", async () => {
+  const result = await getSessionOpsRun(
+    {
+      apiKey: "test-key",
+      agentId: "bc-agent-1",
+      runId: "run-1",
+    },
+    {
+      fetch: async () => ({
+        ok: true,
+        status: 200,
+        json: async () => ({
+          id: "run-1",
+          status: "FINISHED",
+          result: "  Soft-reload sent.  ",
+        }),
+      }),
+    },
+  );
+
+  assert.equal(result.status, "FINISHED");
+  assert.equal(result.text, "Soft-reload sent.");
+});
+
 test("getSessionOpsRun maps non-ok to SESSION_OPS_AGENT_FAILED", async () => {
   await assert.rejects(
     () =>
