@@ -80,7 +80,7 @@ function confirmCopy(op: BoardOpPreview, sessionCode: string | null | undefined)
 
 function pendingIdsFor(op: BoardOpPreview | null): readonly string[] {
   if (!op) return [];
-  if (op.action === "softDeleteAnnotations" || op.action === "restoreAnnotations") {
+  if ("annotationIds" in op) {
     return op.annotationIds;
   }
   return [op.annotationId];
@@ -417,10 +417,7 @@ export function AdminBoardPanel({
         onClose={() => setExecuteOpen(false)}
         onConfirm={async () => {
           if (!pendingOp) return;
-          if (
-            pendingOp.action === "softDeleteAnnotations" ||
-            pendingOp.action === "restoreAnnotations"
-          ) {
+          if ("annotationIds" in pendingOp) {
             const annotationIds = [...pendingOp.annotationIds];
             await adminBulkSessionBoardOps(sessionId, pendingOp.action, annotationIds);
             onExecuted?.(`${pendingOp.action} · ${annotationIds.length}`);

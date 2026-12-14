@@ -63,7 +63,7 @@ export function thermometerEndpointsFromAnnotation(
 }
 
 function previewIds(op: BoardOpPreview): ReadonlySet<string> {
-  if (op.action === "softDeleteAnnotations" || op.action === "restoreAnnotations") {
+  if ("annotationIds" in op) {
     return new Set(op.annotationIds);
   }
   return new Set([op.annotationId]);
