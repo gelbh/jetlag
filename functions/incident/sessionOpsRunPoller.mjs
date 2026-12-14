@@ -215,7 +215,11 @@ export async function finalizeSessionOpsRunIfReady(db, incidentId, incident, dep
     deps.appendSupportMessage ??
     ((message) => appendSupportThreadMessage(db, incidentId, message, generateId));
 
-  const succeeded = snapshot.status === "FINISHED" && !agedOut;
+  const succeeded =
+    snapshot.status === "FINISHED" &&
+    !agedOut &&
+    typeof snapshot.text === "string" &&
+    snapshot.text.trim().length > 0;
   const assistantText =
     succeeded && typeof snapshot.text === "string" && snapshot.text.trim()
       ? snapshot.text.trim()
