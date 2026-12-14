@@ -468,6 +468,7 @@ describe("discovery proposal writers", () => {
       assert.equal(lng, (bbox.minLon + bbox.maxLon) / 2);
 
       assert.match(sourcesSnippet, /feedOnestopId:\s*"f-gcpv-publicmetro"/);
+      assert.match(sourcesSnippet, /name:\s*"mdb-1001-latest\.zip"/);
       assert.match(sourcesSnippet, /https:\/\/example\.com\/public-license/);
       assert.match(sourcesSnippet, /https:\/\/files\.mobilitydatabase\.org\/mdb-1001\/latest\.zip/);
       assert.match(sourcesSnippet, /auth/i);

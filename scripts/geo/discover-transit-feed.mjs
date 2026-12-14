@@ -643,14 +643,19 @@ function buildTransitMetroDraft({ metroId, label, bbox, radiusKm, candidate }) {
   return draft;
 }
 
-function sourceFileName(url, metroId) {
+function sourceFileName(url, metroId, mdbId) {
+  // rebuild caches under `.cache/gtfs-rebuild/<metroId>/<name>`; avoid bare `latest.zip`.
   try {
-    const base = path.posix.basename(new URL(url).pathname);
-    if (base && base !== ".") return base;
+    const pathname = new URL(url).pathname;
+    const base = path.posix.basename(pathname);
+    if (base && base !== "." && base !== "latest.zip") return base;
+    if (mdbId) return `mdb-${mdbId}-latest.zip`;
+    if (base === "latest.zip") return `${metroId}-latest.zip`;
+    if (base) return base;
   } catch (error) {
     if (!(error instanceof TypeError)) throw error;
   }
-  return `${metroId}.zip`;
+  return mdbId ? `mdb-${mdbId}.zip` : `${metroId}.zip`;
 }
 
 function feedOnestopIdOf(candidate, metroId) {
@@ -799,7 +804,12 @@ export async function writeDiscoveryProposal({
   const sourcesEntry = {
     feedOnestopId: feedOnestopIdOf(selected, metroId),
     sources: selected.downloadUrl
-      ? [{ name: sourceFileName(selected.downloadUrl, metroId), url: selected.downloadUrl }]
+      ? [
+          {
+            name: sourceFileName(selected.downloadUrl, metroId, selected.mdbId),
+            url: selected.downloadUrl,
+          },
+        ]
       : [],
     note: draftNote(selected),
   };
