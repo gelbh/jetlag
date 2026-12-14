@@ -2,6 +2,7 @@ import { startTransition } from "react";
 import { MeasuringPanel } from "@/components/tools/MeasuringPanel";
 import { QuestionPreviewSheet } from "@/components/tools/shared/controls/QuestionPreviewSheet";
 import type { DistanceUnit } from "@/domain/map/distance";
+import { coalesceAskChromeError } from "@/domain/map/tools/coalesceAskChromeError";
 import { type MeasuringAnswer, measuringFromKind, measuringQuestionFor } from "@/domain/questions";
 import type { GeocodedPlace } from "@/services/geo/geocoding";
 import type { MeasuringAnchorLoaders } from "./useMeasuringAnchorLoaders";
@@ -123,7 +124,7 @@ export function MeasuringToolPanel({
           answer: measuringAnswer,
           seaLevelEdgeCase: measuringSeaLevelEdgeCase,
           seaLevelNote: measuringSeaLevelNote,
-          error: mapError ?? measuringError ?? gpsError,
+          error: coalesceAskChromeError(mapError, measuringError, gpsError),
           onMeasureFromChange: handleMeasureFromChange,
           onTargetModeChange: handleTargetModeChange,
           onSearchQueryChange: setMeasuringSearchQuery,

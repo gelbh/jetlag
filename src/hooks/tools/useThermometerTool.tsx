@@ -7,6 +7,7 @@ import type { LatLngTuple } from "../../domain/geometry/gameArea/geometry";
 import { distanceBetweenPoints } from "../../domain/geometry/gameArea/geometry";
 import { isActive } from "../../domain/map/annotations";
 import { formatPresetDistance } from "../../domain/map/distance";
+import { coalesceAskChromeError } from "../../domain/map/tools/coalesceAskChromeError";
 import {
   availableThermometerDistancePresetsForSession,
   DEFAULT_THERMOMETER_DISTANCE_METERS,
@@ -473,8 +474,13 @@ export function useThermometerTool({
     !session.isBusy &&
     (awaitHiderAnswer || config.answer !== null);
 
-  const placementError =
-    mapError ?? config.panelError ?? session.error ?? gpsError ?? walkTracker.gpsError;
+  const placementError = coalesceAskChromeError(
+    mapError,
+    config.panelError,
+    session.error,
+    gpsError,
+    walkTracker.gpsError,
+  );
 
   const commitControlVisible =
     walkingActive ||

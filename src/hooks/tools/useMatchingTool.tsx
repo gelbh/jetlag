@@ -15,10 +15,12 @@ import { isAbortError } from "@/services/core/network/anySignal";
 import { createLoadTask, type LoadTask } from "@/services/core/progress/loadTask";
 import { previewBasemapPois } from "@/services/geo/maplibre/previewBasemapPois";
 import { useMapStore } from "@/state/mapStore";
-import { isPointInGameArea, type LatLngTuple } from "../../domain/geometry/gameArea/geometry";
+import { type LatLngTuple } from "../../domain/geometry/gameArea/geometry";
 import { isActive } from "../../domain/map/annotations";
 import { poiPinsForCategory } from "../../domain/map/annotations/poiPinCategories";
 import { formatDistance } from "../../domain/map/distance";
+import { coalesceAskChromeError } from "../../domain/map/tools/coalesceAskChromeError";
+import { isSeekerAnchorOutsidePlayArea } from "../../domain/map/tools/isSeekerAnchorOutsidePlayArea";
 import {
   defaultMatchingCategoryId,
   firstAvailableMatchingCategoryId,
@@ -627,7 +629,7 @@ export function useMatchingTool({
         satelliteBasemap: mapStyle === "satellite",
         gpsLoading,
         matchingAnswer,
-        error: mapError ?? matchingError ?? gpsError,
+        error: coalesceAskChromeError(mapError, matchingError, gpsError),
         awaitHiderAnswer,
         costLabel: catalog.costLabel,
         isSubmitting: session.isBusy,
@@ -685,12 +687,14 @@ export function useMatchingTool({
   });
 
   const mapPlacementActive = Boolean(mapFirstEligible);
-  const anchorOutsidePlayArea =
-    matchingSeekerPoint !== null && !isPointInGameArea(matchingSeekerPoint, gameArea);
+  const anchorOutsidePlayArea = isSeekerAnchorOutsidePlayArea(matchingSeekerPoint, gameArea);
 
   // Drop stale GPS errors once an anchor exists (map tap or later successful fix).
-  const placementError =
-    mapError ?? matchingError ?? (matchingSeekerPoint === null ? gpsError : null) ?? null;
+  const placementError = coalesceAskChromeError(
+    mapError,
+    matchingError,
+    matchingSeekerPoint === null ? gpsError : null,
+  );
   const categoryDef = matchingCategoryId !== null ? getMatchingCategory(matchingCategoryId) : null;
   const usesContainmentMatching = catalog.matchingUsesContainment;
   const usesLandmassMatching = categoryDef?.resolver === "landmass";
@@ -830,7 +834,7 @@ export function useMatchingTool({
           nearestProvisional={nearestProvisional}
           gpsLoading={gpsLoading}
           answer={matchingAnswer}
-          error={mapError ?? matchingError ?? gpsError}
+          error={coalesceAskChromeError(mapError, matchingError, gpsError)}
           onCategoryChange={handleCategoryChange}
           onUseGps={() => void handleGps()}
           onAnswerChange={setMatchingAnswerSynced}

@@ -11,8 +11,9 @@ import { MeasuringTargetSection } from "@/components/tools/shared/measuring/Meas
 import { anchorResolveLoadingMessage } from "@/components/tools/shared/measuring/measuringPanelUtils";
 import { mapChromeSurfaceStyles } from "@/components/ui/entry/entryChrome";
 import type { AskHudReadiness } from "@/domain/ask/askHudModes";
-import { isPointInGameArea } from "../../domain/geometry/gameArea/geometry";
 import { isActive } from "../../domain/map/annotations";
+import { coalesceAskChromeError } from "../../domain/map/tools/coalesceAskChromeError";
+import { isSeekerAnchorOutsidePlayArea } from "../../domain/map/tools/isSeekerAnchorOutsidePlayArea";
 import {
   type MeasuringFromKind,
   measuringFromKind,
@@ -268,13 +269,12 @@ export function useMeasuringTool({
   });
 
   const mapPlacementActive = Boolean(mapFirstEligible);
-  const anchorOutsidePlayArea =
-    draft.measuringSeekerPoint !== null && !isPointInGameArea(draft.measuringSeekerPoint, gameArea);
-  const placementError =
-    mapError ??
-    draft.measuringError ??
-    (draft.measuringSeekerPoint === null ? gpsError : null) ??
-    null;
+  const anchorOutsidePlayArea = isSeekerAnchorOutsidePlayArea(draft.measuringSeekerPoint, gameArea);
+  const placementError = coalesceAskChromeError(
+    mapError,
+    draft.measuringError,
+    draft.measuringSeekerPoint === null ? gpsError : null,
+  );
 
   const resolveComplete = hasMeasuringTarget && draft.measuringDistanceMeters !== null;
 
@@ -387,7 +387,7 @@ export function useMeasuringTool({
           searchQuery={draft.measuringSearchQuery}
           searchLoading={draft.measuringSearchLoading}
           distanceUnit={distanceUnit}
-          error={mapError ?? draft.measuringError ?? gpsError}
+          error={coalesceAskChromeError(mapError, draft.measuringError, gpsError)}
           anchorLoadingMessage={anchorResolveLoadingMessage(
             draft.measuringSubject,
             measureFromKey,
@@ -430,7 +430,9 @@ export function useMeasuringTool({
   const hud = {
     readiness,
     costLabel: questionCost.label,
-    error: mapPlacementActive ? null : (mapError ?? draft.measuringError ?? gpsError ?? null),
+    error: mapPlacementActive
+      ? null
+      : coalesceAskChromeError(mapError, draft.measuringError, gpsError),
     onCommit: () => void commit(),
     suppressSheet: mapPlacementActive && !oracleReceipt,
     mapOverlay:
@@ -500,7 +502,7 @@ export function useMeasuringTool({
             searchRole: draft.measuringSearchRole,
             answer: draft.measuringAnswer,
             seaLevelEdgeCase: draft.measuringSeaLevelEdgeCase,
-            error: mapError ?? draft.measuringError ?? gpsError,
+            error: coalesceAskChromeError(mapError, draft.measuringError, gpsError),
             onMeasureFromChange: loaders.handleMeasureFromChange,
             onTargetModeChange: loaders.handleTargetModeChange,
             onSearchQueryChange: draft.setMeasuringSearchQuery,

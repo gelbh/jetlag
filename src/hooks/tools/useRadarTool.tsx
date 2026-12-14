@@ -15,6 +15,7 @@ import {
   parseDistanceInput,
 } from "../../domain/map/distance";
 import { defaultRadarPresetMeters } from "../../domain/map/distance/distancePresets";
+import { coalesceAskChromeError } from "../../domain/map/tools/coalesceAskChromeError";
 import {
   isRadarRadiusAllowedForGameSize,
   questionCostBreakdown,
@@ -329,7 +330,7 @@ export function useRadarTool({
   }, []);
 
   const mapPlacementActive = Boolean(mapFirstEligible);
-  const placementError = mapError ?? (radarCenter === null ? gpsError : null) ?? null;
+  const placementError = coalesceAskChromeError(mapError, radarCenter === null ? gpsError : null);
 
   let placementPhase: RadarMapPlacementPhase;
   if (radarCenter !== null) {
@@ -366,7 +367,7 @@ export function useRadarTool({
       hasCenter={hasCenter}
       onCommit={() => void commit()}
       gpsLoading={gpsLoading}
-      error={mapError ?? gpsError}
+      error={coalesceAskChromeError(mapError, gpsError)}
       awaitHiderAnswer={awaitHiderAnswer}
       costLabel={costLabel}
       isSubmitting={session.isBusy}

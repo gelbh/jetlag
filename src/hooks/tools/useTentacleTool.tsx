@@ -17,7 +17,7 @@ import {
   type TentacleMapPlacementPhase,
 } from "../../components/tools/ask/tentacle/TentacleMapPlacementChrome";
 import { TentaclePanel } from "../../components/tools/TentaclePanel";
-import { isPointInGameArea, type LatLngTuple } from "../../domain/geometry/gameArea/geometry";
+import { type LatLngTuple } from "../../domain/geometry/gameArea/geometry";
 import {
   type AnnotationRecord,
   type GameArea,
@@ -26,6 +26,8 @@ import {
 } from "../../domain/map/annotations";
 import { poiPinsForCategory } from "../../domain/map/annotations/poiPinCategories";
 import { type DistanceUnit, formatDistance } from "../../domain/map/distance";
+import { coalesceAskChromeError } from "../../domain/map/tools/coalesceAskChromeError";
+import { isSeekerAnchorOutsidePlayArea } from "../../domain/map/tools/isSeekerAnchorOutsidePlayArea";
 import {
   firstAvailableTentacleCategoryIdForSession,
   isTentacleCategoryAvailableInSession,
@@ -609,7 +611,7 @@ export function useTentacleTool({
         awaitingPlacement,
         hasCenter: tentacleCenter !== null,
         gpsLoading,
-        error: mapError ?? tentacleError ?? gpsError,
+        error: coalesceAskChromeError(mapError, tentacleError, gpsError),
         onCategoryChange: handleCategoryChange,
         onUseGps: () => void handleUseGps(),
         onPlaceAtMapTap: armPlacement,
@@ -687,10 +689,12 @@ export function useTentacleTool({
   });
 
   const mapPlacementActive = Boolean(mapFirstEligible);
-  const anchorOutsidePlayArea =
-    tentacleCenter !== null && !isPointInGameArea(tentacleCenter, gameArea);
-  const placementError =
-    mapError ?? tentacleError ?? (tentacleCenter === null ? gpsError : null) ?? null;
+  const anchorOutsidePlayArea = isSeekerAnchorOutsidePlayArea(tentacleCenter, gameArea);
+  const placementError = coalesceAskChromeError(
+    mapError,
+    tentacleError,
+    tentacleCenter === null ? gpsError : null,
+  );
 
   let placementPhase: TentacleMapPlacementPhase;
   if (tentacleCenter !== null && !tentacleLoading) {
@@ -738,7 +742,7 @@ export function useTentacleTool({
   const hud = {
     readiness,
     costLabel,
-    error: mapPlacementActive ? null : (mapError ?? tentacleError ?? gpsError ?? null),
+    error: mapPlacementActive ? null : coalesceAskChromeError(mapError, tentacleError, gpsError),
     onCommit: () => void commit(),
     suppressSheet: mapPlacementActive && !oracleReceipt,
     mapOverlay:
@@ -794,7 +798,7 @@ export function useTentacleTool({
           awaitingPlacement={awaitingPlacement}
           hasCenter={tentacleCenter !== null}
           gpsLoading={gpsLoading}
-          error={mapError ?? tentacleError ?? gpsError}
+          error={coalesceAskChromeError(mapError, tentacleError, gpsError)}
           onCategoryChange={handleCategoryChange}
           onUseGps={() => void handleUseGps()}
           onPlaceAtMapTap={armPlacement}
