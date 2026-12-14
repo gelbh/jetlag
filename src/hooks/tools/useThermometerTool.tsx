@@ -388,9 +388,10 @@ export function useThermometerTool({
         patchConfig({ thermoB: point });
       }
 
+      setMapError(null);
       return true;
     },
-    [active, config.placementMode, config.thermoB, patchConfig, thermoA],
+    [active, config.placementMode, config.thermoB, patchConfig, setMapError, thermoA],
   );
 
   const commit = () => session.submit();

@@ -207,4 +207,49 @@ describe("useThermometerTool map-first", () => {
     expect(screen.getByText("Outside the play area")).toBeInTheDocument();
     expect(screen.queryByText("Location timed out")).not.toBeInTheDocument();
   });
+
+  it("clears a stale outside mapError when a manual pin is accepted", async () => {
+    const mocks = createToolHookMocks();
+    const { result } = renderHook(() =>
+      useThermometerTool({
+        active: true,
+        annotations: mocks.annotations,
+        sessionRules: { gameSize: "large" },
+        createAnnotation: mocks.createAnnotation,
+        distanceUnit: mocks.distanceUnit,
+        finishPlacement: mocks.finishPlacement,
+        setMapError: mocks.setMapError,
+        awaitHiderAnswer: false,
+        mapError: "That point is outside the play area.",
+      }),
+    );
+
+    act(() => {
+      (() => {
+        const panel = result.current.panel;
+        if (!isValidElement(panel)) throw new Error("expected panel element");
+        (panel.props as { onDistanceChange: (n: number) => void }).onDistanceChange(1609.344);
+      })();
+    });
+    await waitFor(() => {
+      expect(result.current.hud.suppressSheet).toBe(true);
+    });
+
+    act(() => {
+      (() => {
+        const overlay = result.current.hud.mapOverlay;
+        if (!isValidElement(overlay)) throw new Error("expected overlay");
+        (overlay.props as { onPlacementModeChange: (m: "manual") => void }).onPlacementModeChange(
+          "manual",
+        );
+      })();
+    });
+
+    mocks.setMapError.mockClear();
+    act(() => {
+      expect(result.current.handleMapClick([53.35, -6.26])).toBe(true);
+    });
+
+    expect(mocks.setMapError).toHaveBeenCalledWith(null);
+  });
 });
