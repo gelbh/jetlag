@@ -452,8 +452,8 @@ describe("buildMultiPlaceNearRegion hybrid disk dispatch", () => {
   }
 
   async function mockUnionDiskSpecsRecording(
-    unionSpy: ReturnType<typeof vi.fn>,
-    unionYieldSpy: ReturnType<typeof vi.fn>,
+    unionSpy: (...args: unknown[]) => unknown,
+    unionYieldSpy: (...args: unknown[]) => unknown,
   ) {
     vi.doMock("../kernel/union/unionDiskSpecs", async () => {
       const actual = await vi.importActual<typeof import("../kernel/union/unionDiskSpecs")>(
@@ -462,11 +462,11 @@ describe("buildMultiPlaceNearRegion hybrid disk dispatch", () => {
       return {
         ...actual,
         unionDiskSpecs: (...args: Parameters<typeof actual.unionDiskSpecs>) => {
-          unionSpy(...(args as never[]));
+          unionSpy(...args);
           return actual.unionDiskSpecs(...args);
         },
         unionDiskSpecsWithYield: (...args: Parameters<typeof actual.unionDiskSpecsWithYield>) => {
-          unionYieldSpy(...(args as never[]));
+          unionYieldSpy(...args);
           return actual.unionDiskSpecsWithYield(...args);
         },
       };
