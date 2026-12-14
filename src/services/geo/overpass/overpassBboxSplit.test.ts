@@ -3,7 +3,9 @@ import { createProgressRoot, type ProgressNode } from "@/domain/progress/progres
 import {
   OverpassPayloadTooLargeError,
   OverpassQueryTooExpensiveError,
+  OverpassSplitBudgetExceededError,
   OverpassUnavailableError,
+  overpassErrorMessage,
 } from "../../core/overpass/overpassClient";
 import {
   mergeOverpassElementPayloads,
@@ -175,5 +177,158 @@ describe("queryOverpassWithBboxSplit cancellation and progress", () => {
     });
     expect(labels[0]).toBe("Searching map data (part 1 of 4, 1 of 4)");
     expect(labels).toContain("Searching map data (part 2 of 4)");
+  });
+});
+
+const NEUTRAL_BUDGET_MESSAGE = "Overpass query split budget exceeded.";
+const PLACES_BUDGET_MESSAGE =
+  "Places in the play area didn't load. Try again or pick another category.";
+
+function assertNeutralBudgetError(error: unknown): boolean {
+  expect(error).toMatchObject({
+    name: "OverpassSplitBudgetExceededError",
+    message: NEUTRAL_BUDGET_MESSAGE,
+  });
+  expect(error).toBeInstanceOf(OverpassSplitBudgetExceededError);
+  expect((error as Error).message).not.toBe(PLACES_BUDGET_MESSAGE);
+  expect(overpassErrorMessage(error)).toBe(NEUTRAL_BUDGET_MESSAGE);
+  expect(overpassErrorMessage(error)).not.toBe(PLACES_BUDGET_MESSAGE);
+  return true;
+}
+
+describe("queryOverpassWithBboxSplit budget", () => {
+  type Payload = { elements: { id: number }[] };
+  const bbox = { south: 0, west: 0, north: 1, east: 1 };
+
+  it("rejects with a neutral budget error at the default max depth", async () => {
+    const query = vi
+      .fn<(ql: string) => Promise<Payload>>()
+      .mockRejectedValue(new OverpassQueryTooExpensiveError());
+    await expect(
+      queryOverpassWithBboxSplit(() => "q", bbox, query, mergeOverpassElementPayloads),
+    ).rejects.toSatisfy(assertNeutralBudgetError);
+    expect(query).toHaveBeenCalledTimes(3);
+  });
+
+  it("rejects at an explicit maxDepth without querying further children", async () => {
+    const query = vi
+      .fn<(ql: string) => Promise<Payload>>()
+      .mockRejectedValue(new OverpassQueryTooExpensiveError());
+    await expect(
+      queryOverpassWithBboxSplit(() => "q", bbox, query, mergeOverpassElementPayloads, {
+        maxDepth: 1,
+      }),
+    ).rejects.toSatisfy(assertNeutralBudgetError);
+    expect(query).toHaveBeenCalledTimes(2);
+  });
+
+  it("rejects before further children when deadlineAt is already past", async () => {
+    const query = vi
+      .fn<(ql: string) => Promise<Payload>>()
+      .mockRejectedValue(new OverpassQueryTooExpensiveError());
+    await expect(
+      queryOverpassWithBboxSplit(() => "q", bbox, query, mergeOverpassElementPayloads, {
+        deadlineAt: Date.now() - 1,
+        maxDepth: 5,
+      }),
+    ).rejects.toSatisfy(assertNeutralBudgetError);
+    expect(query).toHaveBeenCalledTimes(1);
+  });
+
+  it("shares one deadlineAt so a nested split stops before its children", async () => {
+    vi.useFakeTimers();
+    const start = 1_700_000_000_000;
+    vi.setSystemTime(start);
+    try {
+      let calls = 0;
+      const query = vi.fn<(ql: string) => Promise<Payload>>().mockImplementation(async () => {
+        calls += 1;
+        if (calls === 1) {
+          throw new OverpassQueryTooExpensiveError();
+        }
+        vi.setSystemTime(start + 500);
+        throw new OverpassQueryTooExpensiveError();
+      });
+      await expect(
+        queryOverpassWithBboxSplit(() => "q", bbox, query, mergeOverpassElementPayloads, {
+          deadlineAt: start + 500,
+          maxDepth: 5,
+        }),
+      ).rejects.toSatisfy(assertNeutralBudgetError);
+      expect(query).toHaveBeenCalledTimes(2);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("stops before the next child when the default deadline has elapsed", async () => {
+    vi.useFakeTimers();
+    const start = 1_700_000_000_000;
+    vi.setSystemTime(start);
+    try {
+      let calls = 0;
+      const query = vi.fn<(ql: string) => Promise<Payload>>().mockImplementation(async () => {
+        calls += 1;
+        if (calls === 1) {
+          throw new OverpassQueryTooExpensiveError();
+        }
+        vi.setSystemTime(start + 90_000);
+        return { elements: [{ id: 1 }] };
+      });
+      await expect(
+        queryOverpassWithBboxSplit(() => "q", bbox, query, mergeOverpassElementPayloads),
+      ).rejects.toSatisfy(assertNeutralBudgetError);
+      expect(query).toHaveBeenCalledTimes(2);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("still merges a shallow split that succeeds inside the budget", async () => {
+    const query = vi
+      .fn<(ql: string) => Promise<Payload>>()
+      .mockRejectedValueOnce(new OverpassQueryTooExpensiveError())
+      .mockResolvedValueOnce({ elements: [{ id: 1 }] })
+      .mockResolvedValueOnce({ elements: [{ id: 2 }] })
+      .mockResolvedValueOnce({ elements: [{ id: 3 }] })
+      .mockResolvedValueOnce({ elements: [{ id: 4 }] });
+    const merged = await queryOverpassWithBboxSplit(
+      () => "q",
+      bbox,
+      query,
+      mergeOverpassElementPayloads,
+      { maxDepth: 2, deadlineMs: 90_000 },
+    );
+    expect(query).toHaveBeenCalledTimes(5);
+    expect(merged.elements.map((el) => el.id).sort()).toEqual([1, 2, 3, 4]);
+  });
+
+  it("still short-circuits abort before a budget error", async () => {
+    const controller = new AbortController();
+    const query = vi.fn<(ql: string) => Promise<Payload>>().mockImplementation(async () => {
+      controller.abort(new DOMException("Cancelled.", "AbortError"));
+      throw new OverpassQueryTooExpensiveError();
+    });
+    await expect(
+      queryOverpassWithBboxSplit(() => "q", bbox, query, mergeOverpassElementPayloads, {
+        signal: controller.signal,
+        deadlineAt: 0,
+        maxDepth: 0,
+      }),
+    ).rejects.toMatchObject({ name: "AbortError" });
+    expect(query).toHaveBeenCalledTimes(1);
+  });
+
+  it("passes through non-split errors without a budget wrap", async () => {
+    const query = vi
+      .fn<(ql: string) => Promise<Payload>>()
+      .mockRejectedValue(new OverpassUnavailableError());
+    await expect(
+      queryOverpassWithBboxSplit(() => "q", bbox, query, mergeOverpassElementPayloads, {
+        deadlineAt: 0,
+        maxDepth: 0,
+      }),
+    ).rejects.toBeInstanceOf(OverpassUnavailableError);
+    expect(query).toHaveBeenCalledTimes(1);
   });
 });
