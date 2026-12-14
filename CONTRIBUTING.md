@@ -118,6 +118,18 @@ Do not add a test that another test would already fail for. Prefer one specific 
 
 Coverage floors in `vitest.config.ts` (`src/domain/**`, `src/services/**`) must stay green. Do not delete emulator rules tests to shrink the suite.
 
+## Transit and geo
+
+### Discover a GTFS feed
+
+`scripts/geo/discover-transit-feed.mjs` ranks Transitland and Mobility Database feeds for a bbox. It writes `proposal.json` and draft snippets under `.cache/transit-discovery/<metro-id>/` only. Copying a metro into the shipped catalog is a manual step.
+
+1. Obtain `TRANSITLAND_API_KEY` and `MOBILITY_DATABASE_ACCESS_TOKEN` locally. Transitland keys come from [transit.land](https://www.transit.land/). The Mobility Database value is a Bearer access token from [mobilitydatabase.org](https://mobilitydatabase.org/). Export them in the shell for the command below. Leave them out of git. This command does not read Doppler.
+2. Run `node scripts/geo/discover-transit-feed.mjs --bbox … --metro-id … --label …`. `--bbox` is `minLon,minLat,maxLon,maxLat`. A single key queries only that index and sets `degraded.transitland` or `degraded.mobilityDatabase` on the proposal. With neither key the command exits with an error. Dual-key runs also fetch the Transitland Atlas Mobility Database crosswalk (partial coverage; unpaired candidates still appear). `--fixtures-only` ranks `scripts/geo/fixtures/discover-transit/` and skips the network.
+3. Review the stdout scorecard gates (size / license / auth). Each gate prints `pass`, `fail`, or `unknown`. `unknown` is not a pass. Read `proposal.json` in the cache directory before copying a draft.
+4. Manually copy drafts into `src/services/transit/transitCatalog.ts` (`draft-transit-metro.ts.snippet` into `TRANSIT_METROS`) and `scripts/geo/rebuild-gtfs-metros.mjs` (`draft-metro-sources.mjs.snippet` into `METRO_SOURCES`).
+5. Rebuild GTFS via `node scripts/geo/rebuild-gtfs-metros.mjs --metro <id>`. That rebuild stays human-owned. Discovery does not download a zip into the repo.
+
 ## Release notes
 
 Player-visible changes need a changeset. See [`.changeset/README.md`](.changeset/README.md). Merge into `main` requires the `changeset-status` check (or an allowed skip / empty changeset). Husky does not enforce this.
