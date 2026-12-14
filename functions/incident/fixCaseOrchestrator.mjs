@@ -14,6 +14,7 @@ import {
   deliverAttachedSupportNotice,
   supportNoticeId,
 } from "./fixCasePendingEffects.mjs";
+import { cursorHttpFailureLastError } from "./launchCursorHotfix.mjs";
 import { appendSupportThreadMessage } from "./sessionOpsThread.mjs";
 
 const QUIET_TERMINAL = new Set(["code_running", "code_pr_open", "already_fixed", "closed"]);
@@ -138,11 +139,17 @@ async function persistUnlessLaunchOwns({
   deps,
   writeIncident,
   buildNext,
+  extra,
 }) {
   const runTransaction = resolveRunTransaction(db, deps);
+  const patchFor = (stored) => ({
+    fixCase: stored,
+    updatedAt: stored.updatedAt,
+    ...(extra && typeof extra === "object" ? extra : {}),
+  });
   if (typeof runTransaction !== "function") {
     const stored = buildNext(phaseState);
-    await writeIncident({ fixCase: stored, updatedAt: stored.updatedAt });
+    await writeIncident(patchFor(stored));
     return { ok: true, stored };
   }
   const ref = incidentDocRef(db, incidentId);
@@ -154,7 +161,7 @@ async function persistUnlessLaunchOwns({
       return { ok: false, phase: current.phase, reason: "already_launched" };
     }
     const stored = buildNext(current);
-    await transaction.set(ref, { fixCase: stored, updatedAt: stored.updatedAt }, { merge: true });
+    await transaction.set(ref, patchFor(stored), { merge: true });
     return { ok: true, stored };
   });
 }
@@ -218,16 +225,19 @@ async function blockFixCase({
   now,
   phaseState,
   code,
+  agentPatch,
 }) {
   const updatedAt = now().toISOString();
   const noticeId = supportNoticeId(deps.generateId);
   const text = "The durable code fix is blocked.";
+  const agent = agentPatch && typeof agentPatch === "object" ? { ...agentPatch, updatedAt } : null;
   const persisted = await persistUnlessLaunchOwns({
     db,
     incidentId,
     phaseState,
     deps,
     writeIncident,
+    extra: agent ? { agent } : undefined,
     buildNext: (current) => {
       const blocked = transitionFixCase(current, { type: "blocked" });
       const next = {
@@ -470,6 +480,7 @@ export async function maybeEnqueueFixCaseCode(db, incidentId, incident, deps = {
     launched = await launchCode({ handoff, incidentId, incident });
   } catch (error) {
     const code = error instanceof Error ? error.message : "CURSOR_HOTFIX_FAILED";
+    const lastError = cursorHttpFailureLastError(error);
     return blockFixCase({
       db,
       incidentId,
@@ -479,6 +490,14 @@ export async function maybeEnqueueFixCaseCode(db, incidentId, incident, deps = {
       now,
       phaseState,
       code,
+      agentPatch: lastError
+        ? {
+            status: "failed",
+            error: lastError.code,
+            lastError,
+            upstreamDetail: null,
+          }
+        : undefined,
     });
   }
 
@@ -527,6 +546,7 @@ export async function maybeEnqueueFixCaseCode(db, incidentId, incident, deps = {
     cursorRunId: runId,
     launchedAt: updatedAt,
     source: "fix_case",
+    lastError: null,
   };
   let stored = null;
   let runningNotice = null;

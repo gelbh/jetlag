@@ -82,6 +82,9 @@ export const cursorHotfixRepoUrl = defineString("CURSOR_HOTFIX_REPO_URL", {
 export const cursorHotfixStartingRef = defineString("CURSOR_HOTFIX_STARTING_REF", {
   default: "main",
 });
+export const cursorCloudAgentModelId = defineString("CURSOR_CLOUD_AGENT_MODEL_ID", {
+  default: "composer-2.5",
+});
 
 export function mapIncidentError(error) {
   if (error instanceof HttpsError) {

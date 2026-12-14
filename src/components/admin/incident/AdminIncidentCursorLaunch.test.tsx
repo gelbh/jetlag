@@ -31,6 +31,21 @@ describe("AdminIncidentCursorLaunch", () => {
     );
   });
 
+  it("shows lastError message when agent status is failed", () => {
+    renderLaunch({
+      status: "failed",
+      error: "CURSOR_HOTFIX_FAILED",
+      lastError: {
+        code: "CURSOR_HOTFIX_FAILED",
+        message: "400: model not in catalog",
+      },
+    });
+
+    const banner = screen.getByRole("alert");
+    expect(banner).toHaveTextContent("400: model not in catalog");
+    expect(banner).toHaveTextContent("CURSOR_HOTFIX_FAILED");
+  });
+
   it("keeps misconfigured hints free of upstream payloads", () => {
     renderLaunch({
       status: "misconfigured",
