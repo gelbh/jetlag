@@ -15,6 +15,7 @@ import {
   parseDistanceInput,
 } from "../../domain/map/distance";
 import { defaultRadarPresetMeters } from "../../domain/map/distance/distancePresets";
+import { coalesceAskChromeError } from "../../domain/map/tools/coalesceAskChromeError";
 import {
   isRadarRadiusAllowedForGameSize,
   questionCostBreakdown,
@@ -102,6 +103,7 @@ export function useRadarTool({
   const wizardStepRef = useRef("place");
   const submittingRef = useRef(false);
   const finishPlacementRef = useRef(finishPlacement);
+  const activeRef = useRef(active);
   const [oracleReceipt, setOracleReceipt] = useState<Extract<
     CastleSiegeOracleReceipt,
     { kind: "radar" }
@@ -111,9 +113,13 @@ export function useRadarTool({
     finishPlacementRef.current = finishPlacement;
   }, [finishPlacement]);
   useEffect(() => {
+    activeRef.current = active;
     if (!active) {
       setOracleReceipt(null);
     }
+    return () => {
+      activeRef.current = false;
+    };
   }, [active]);
 
   const activeAnnotations = useMemo(() => annotations.filter(isActive), [annotations]);
@@ -186,9 +192,10 @@ export function useRadarTool({
       if (submittingRef.current) {
         return;
       }
+      const abandoned = () => (shouldApply ? !shouldApply() : false) || !activeRef.current;
       try {
         const reading = await refreshGps();
-        if (shouldApply && !shouldApply()) {
+        if (abandoned()) {
           return;
         }
         const point: LatLngTuple = [reading.lat, reading.lng];
@@ -201,6 +208,9 @@ export function useRadarTool({
         setAwaitingPlacement(false);
         setMapError(null);
       } catch (error) {
+        if (abandoned()) {
+          return;
+        }
         setMapError(error instanceof Error ? error.message : "GPS location unavailable.");
       }
     },
@@ -329,7 +339,7 @@ export function useRadarTool({
   }, []);
 
   const mapPlacementActive = Boolean(mapFirstEligible);
-  const placementError = (radarCenter === null ? gpsError : null) ?? mapError ?? null;
+  const placementError = coalesceAskChromeError(mapError, radarCenter === null ? gpsError : null);
 
   let placementPhase: RadarMapPlacementPhase;
   if (radarCenter !== null) {
@@ -366,7 +376,7 @@ export function useRadarTool({
       hasCenter={hasCenter}
       onCommit={() => void commit()}
       gpsLoading={gpsLoading}
-      error={mapError ?? gpsError}
+      error={coalesceAskChromeError(mapError, gpsError)}
       awaitHiderAnswer={awaitHiderAnswer}
       costLabel={costLabel}
       isSubmitting={session.isBusy}

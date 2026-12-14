@@ -289,6 +289,55 @@ describe("MatchingHudBody", () => {
     fireEvent.click(strip);
     expect(onCommit).toHaveBeenCalledTimes(1);
   });
+
+  it("shows a status notice when the anchor is outside the play area", () => {
+    renderMatching(
+      <MatchingHudBody
+        {...baseProps}
+        categoryChosen
+        categoryId="commercial_airport"
+        hasSeekerPoint
+        anchorOutsidePlayArea
+      />,
+    );
+
+    const notice = screen.getByText("Anchor outside play area");
+    expect(notice).toHaveAttribute("role", "status");
+    expect(screen.queryByTestId("ask-inline-error")).toBeNull();
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("shows the outside notice and an existing inline error together", () => {
+    renderMatching(
+      <MatchingHudBody
+        {...baseProps}
+        categoryChosen
+        categoryId="commercial_airport"
+        hasSeekerPoint
+        anchorOutsidePlayArea
+        error="Timed out while waiting for your location."
+      />,
+    );
+
+    const notice = screen.getByText("Anchor outside play area");
+    expect(notice).toHaveAttribute("role", "status");
+    expect(screen.getByTestId("ask-inline-error")).toBeInTheDocument();
+    expect(screen.getByRole("alert")).toHaveTextContent("Location timed out");
+  });
+
+  it("hides the outside notice when the anchor is inside the play area", () => {
+    renderMatching(
+      <MatchingHudBody
+        {...baseProps}
+        categoryChosen
+        categoryId="commercial_airport"
+        hasSeekerPoint
+        anchorOutsidePlayArea={false}
+      />,
+    );
+
+    expect(screen.queryByText("Anchor outside play area")).toBeNull();
+  });
 });
 
 describe("MatchingHudBody load progress", () => {

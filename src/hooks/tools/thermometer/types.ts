@@ -49,6 +49,7 @@ export interface UseThermometerToolParams {
   setMapError: (message: string | null) => void;
   gpsLoading?: boolean;
   gpsError?: string | null;
+  mapError?: string | null;
   refreshGps?: () => Promise<GeolocationReading>;
   ensurePointInGameArea?: (point: LatLngTuple) => boolean;
 }

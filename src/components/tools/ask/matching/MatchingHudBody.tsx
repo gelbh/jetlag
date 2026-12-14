@@ -17,6 +17,7 @@ import { BinaryAnswerPicker } from "@/components/tools/shared/answers/BinaryAnsw
 import { yesNoAnswerOptions } from "@/components/tools/shared/answers/binaryAnswerOptions";
 import { AnchorControls } from "@/components/tools/shared/controls/AnchorControls";
 import { QuestionTruthReferenceHint } from "@/components/tools/shared/QuestionTruthReferenceHint";
+import { AnchorOutsidePlayAreaNotice } from "@/components/tools/shared/readout/AnchorOutsidePlayAreaNotice";
 import { AskInlineError } from "@/components/tools/shared/readout/AskInlineError";
 import { CatalogExhaustedMessage } from "@/components/tools/shared/readout/CatalogExhaustedMessage";
 import { ErrorWithRetry } from "@/components/tools/shared/readout/ErrorWithRetry";
@@ -87,6 +88,7 @@ export type MatchingHudBodyProps = {
   featureCount: number | null;
   inPlayAreaFeatureCount: number | null;
   nearestOutsidePlayArea: boolean;
+  anchorOutsidePlayArea?: boolean;
   nullAnswer: boolean;
   loading: boolean;
   /** Live progress for the current resolve; replaces the spinner while running. */
@@ -122,6 +124,7 @@ export function MatchingHudBody({
   featureCount,
   inPlayAreaFeatureCount,
   nearestOutsidePlayArea,
+  anchorOutsidePlayArea = false,
   nullAnswer,
   loading,
   loadTask = null,
@@ -233,6 +236,7 @@ export function MatchingHudBody({
         ruleSummary={question.ruleSummary}
         mantine={true}
       />
+      {anchorOutsidePlayArea ? <AnchorOutsidePlayAreaNotice /> : null}
 
       {chord === "category" ? (
         <div className="space-y-2">

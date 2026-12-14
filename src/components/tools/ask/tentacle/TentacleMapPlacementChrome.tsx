@@ -23,6 +23,7 @@ export type TentacleMapPlacementChromeProps = {
   onUseGps: () => void;
   gpsLoading?: boolean;
   error?: string | null;
+  anchorOutsidePlayArea?: boolean;
   /** Live progress for the resolve shown in the status card. */
   loadTask?: LoadTask | null;
   awaitHiderAnswer?: boolean;
@@ -49,6 +50,7 @@ export function TentacleMapPlacementChrome({
   onUseGps,
   gpsLoading = false,
   error = null,
+  anchorOutsidePlayArea = false,
   loadTask = null,
   awaitHiderAnswer = false,
   categoryId,
@@ -123,6 +125,7 @@ export function TentacleMapPlacementChrome({
       showSnapLocation
       isSubmitting={isSubmitting}
       error={error}
+      anchorOutsidePlayArea={anchorOutsidePlayArea}
       statusTitle={statusTitle}
       statusBody={statusBody}
       statusTask={loadTask}
