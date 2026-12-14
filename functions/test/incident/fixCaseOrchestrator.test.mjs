@@ -2,6 +2,51 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { maybeEnqueueFixCaseCode } from "../../incident/fixCaseOrchestrator.mjs";
 
+test("enqueue rechecks a stored PR URL and skips when GitHub reports merged", async () => {
+  const prUrl = "https://github.com/gelbh/jetlag/pull/999999991";
+  let launches = 0;
+  const writes = [];
+  const result = await maybeEnqueueFixCaseCode(
+    {},
+    "inc-stored",
+    {
+      diagnostics: {},
+      triage: { outcome: "agent", reason: "clear_bug" },
+      adminPrompt: "summary",
+      fixCase: { phase: "live_done", pendingDurable: true, prUrl },
+    },
+    {
+      now: () => new Date("2026-12-14T12:00:00Z"),
+      githubToken: "gh-test",
+      fetch: async (url, init) => {
+        assert.equal(url, "https://api.github.com/repos/gelbh/jetlag/pulls/999999991");
+        assert.equal(init?.headers?.Authorization, "Bearer gh-test");
+        return {
+          ok: true,
+          json: async () => ({
+            state: "closed",
+            merged_at: "2026-12-14T11:00:00Z",
+            html_url: prUrl,
+          }),
+        };
+      },
+      launchCode: async () => {
+        launches += 1;
+        throw new Error("should not launch");
+      },
+      writeIncident: async (patch) => {
+        writes.push(patch);
+      },
+      appendSupportMessage: async () => ({ messageId: "m-stored" }),
+    },
+  );
+  assert.equal(launches, 0);
+  assert.equal(result.enqueued, false);
+  assert.equal(result.phase, "already_fixed");
+  assert.equal(writes[0].fixCase.phase, "already_fixed");
+  assert.equal(writes[0].fixCase.prUrl, prUrl);
+});
+
 test("does not launch CODE when dedupe says already_fixed", async () => {
   const writes = [];
   const result = await maybeEnqueueFixCaseCode(

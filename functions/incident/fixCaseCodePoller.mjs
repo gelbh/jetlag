@@ -1,6 +1,6 @@
 import { stopCursorCloudAgent } from "./cursorCloudAgentStop.mjs";
 import { fixCaseCodeHistoryIsTerminal, readFixCase, transitionFixCase } from "./fixCase.mjs";
-import { extractCursorBranchPrUrl } from "./fixCaseDedupe.mjs";
+import { extractCursorBranchPrUrl, fetchGithubPullState, usablePrUrl } from "./fixCaseDedupe.mjs";
 import {
   attachSupportNotice,
   deliverAttachedSupportNotice,
@@ -58,6 +58,11 @@ function includeInCodePoll(incident) {
     return false;
   }
   return CODE_FOLLOWUP_PHASES.has(fixCase.phase) && Boolean(nonEmpty(fixCase.codeAgentId));
+}
+
+function includeInStoredPrRecheck(incident) {
+  const fixCase = readFixCase(incident);
+  return fixCase.phase === "code_pr_open" && Boolean(usablePrUrl(fixCase.prUrl));
 }
 
 function codeRunAnchorMs(incident, fixCase) {
@@ -300,6 +305,159 @@ function noticeOn(fixCase, noticeId) {
   return effects.find((item) => item?.id === noticeId);
 }
 
+async function commitStoredPrRecheck({
+  db,
+  incidentId,
+  deps,
+  writeIncident,
+  incident,
+  prUrl,
+  buildNext,
+}) {
+  const apply = (currentIncident) => {
+    const current = readFixCase(currentIncident);
+    if (current.phase !== "code_pr_open" || usablePrUrl(current.prUrl) !== prUrl) {
+      return null;
+    }
+    return buildNext(current);
+  };
+  const runTransaction = resolveRunTransaction(db, deps);
+  const explicitWrite = typeof deps.writeIncident === "function";
+  if (typeof runTransaction !== "function") {
+    const stored = apply(incident);
+    if (!stored) {
+      return { ok: false, reason: "stale_pr" };
+    }
+    await writeIncident({ fixCase: stored, updatedAt: stored.updatedAt });
+    return { ok: true, stored };
+  }
+  const ref = db.collection("incidents").doc(incidentId);
+  const committed = await runTransaction(async (transaction) => {
+    const snap = await transaction.get(ref);
+    const fresh = snap?.exists ? (snap.data() ?? {}) : incident;
+    const stored = apply(fresh);
+    if (!stored) {
+      return { ok: false, reason: "stale_pr" };
+    }
+    const patch = { fixCase: stored, updatedAt: stored.updatedAt };
+    if (!explicitWrite) {
+      await transaction.set(ref, patch, { merge: true });
+    }
+    return { ok: true, stored, patch };
+  });
+  if (committed?.ok && explicitWrite) {
+    await writeIncident(committed.patch);
+  }
+  return committed;
+}
+
+async function writeStoredPullOutcome({
+  db,
+  incidentId,
+  deps,
+  incident,
+  prUrl,
+  phase,
+  blockReason,
+  text,
+  writeIncident,
+  appendSupportMessage,
+  now,
+}) {
+  const updatedAt = now().toISOString();
+  const noticeId = supportNoticeId(deps.generateId);
+  const committed = await commitStoredPrRecheck({
+    db,
+    incidentId,
+    deps,
+    writeIncident,
+    incident,
+    prUrl,
+    buildNext: (current) => {
+      const next = {
+        ...current,
+        phase,
+        prUrl,
+        updatedAt,
+        ...(blockReason ? { blockReason } : {}),
+      };
+      return attachSupportNotice(next, { id: noticeId, text, kind: "status" }).fixCase;
+    },
+  });
+  if (!committed?.ok) {
+    return { handled: false, phase: "code_pr_open", reason: committed?.reason ?? "stale_pr" };
+  }
+  await deliverAttachedSupportNotice({
+    db,
+    incidentId,
+    deps,
+    effect: noticeOn(committed.stored, noticeId),
+    fixCase: committed.stored,
+    appendSupportMessage,
+    writeIncident,
+    now,
+  });
+  return {
+    handled: true,
+    phase,
+    prUrl,
+    ...(blockReason ? { reason: blockReason } : {}),
+  };
+}
+
+async function recheckOpenFixCasePull(db, incidentId, incident, deps) {
+  const fixCase = readFixCase(incident);
+  const prUrl = usablePrUrl(fixCase.prUrl);
+  const now = deps.now ?? (() => new Date());
+  const writeIncident =
+    deps.writeIncident ??
+    (async (patch) => {
+      await db.collection("incidents").doc(incidentId).set(patch, { merge: true });
+    });
+  const appendSupportMessage =
+    deps.appendSupportMessage ??
+    ((message) => appendSupportThreadMessage(db, incidentId, message, deps.generateId));
+  const pull = await fetchGithubPullState({
+    prUrl,
+    githubToken: deps.githubToken,
+    fetch: deps.fetch,
+  });
+  if (pull.state === "merged") {
+    return writeStoredPullOutcome({
+      db,
+      incidentId,
+      deps,
+      incident,
+      prUrl,
+      phase: "already_fixed",
+      text: `A fix for this incident is already merged. ${prUrl}`,
+      writeIncident,
+      appendSupportMessage,
+      now,
+    });
+  }
+  if (pull.state === "closed") {
+    return writeStoredPullOutcome({
+      db,
+      incidentId,
+      deps,
+      incident,
+      prUrl,
+      phase: "blocked",
+      blockReason: "pr_closed_unmerged",
+      text: `The pull request for this fix was closed without merging. ${prUrl}`,
+      writeIncident,
+      appendSupportMessage,
+      now,
+    });
+  }
+  return {
+    handled: false,
+    phase: "code_pr_open",
+    reason: pull.state === "open" ? "pr_still_open" : "pr_recheck_unavailable",
+  };
+}
+
 /**
  * @param {object} db
  * @param {string} incidentId
@@ -315,6 +473,9 @@ function noticeOn(fixCase, noticeId) {
  * }} [deps]
  */
 export async function finalizeFixCaseCodeRunIfReady(db, incidentId, incident, deps = {}) {
+  if (includeInStoredPrRecheck(incident)) {
+    return recheckOpenFixCasePull(db, incidentId, incident, deps);
+  }
   const fixCase = readFixCase(incident);
   if (!includeInCodePoll(incident)) {
     return { handled: false, reason: "not_code_running" };
@@ -434,7 +595,7 @@ export async function finalizeFixCaseCodeRunIfReady(db, incidentId, incident, de
 }
 
 async function listDefaultCodePollIncidents(db) {
-  const phases = ["code_running", ...CODE_FOLLOWUP_PHASES];
+  const phases = ["code_running", ...CODE_FOLLOWUP_PHASES, "code_pr_open"];
   const seen = new Set();
   const rows = [];
   for (const phase of phases) {
@@ -448,7 +609,7 @@ async function listDefaultCodePollIncidents(db) {
         continue;
       }
       const data = doc.data() ?? {};
-      if (!includeInCodePoll(data)) {
+      if (!includeInCodePoll(data) && !includeInStoredPrRecheck(data)) {
         continue;
       }
       seen.add(doc.id);

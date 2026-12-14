@@ -329,6 +329,8 @@ export async function maybeEnqueueFixCaseCode(db, incidentId, incident, deps = {
     ((query) =>
       dedupeFixCaseCode({
         ...query,
+        githubToken: deps.githubToken,
+        fetch: deps.fetch,
         github: deps.github ?? {
           findMergedOrOpenFix: (githubQuery) =>
             findGithubMergedOrOpenFix({
