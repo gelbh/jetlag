@@ -43,10 +43,10 @@
   "dependencies": {
     "@fontsource/barlow-semi-condensed": "^5.3.1",
     "@fontsource/source-sans-3": "^5.3.2",
-    "@mantine/core": "9.9.0",
-    "@mantine/form": "9.9.0",
-    "@mantine/hooks": "9.9.0",
-    "@mantine/notifications": "9.9.0",
+    "@mantine/core": "9.9.1",
+    "@mantine/form": "9.9.1",
+    "@mantine/hooks": "9.9.1",
+    "@mantine/notifications": "9.9.1",
     "@phosphor-icons/react": "^2.1.10",
     "@tanstack/react-query": "^5.108.7",
     "@tmcw/togeojson": "^7.1.4",
@@ -72,17 +72,17 @@
     "clsx": "^2.1.1",
     "comlink": "^4.4.2",
     "date-fns": "^4.4.0",
-    "firebase": "^13.4.0",
+    "firebase": "^13.5.0",
     "flatbush": "4.9.0",
     "geokdbush": "^2.1.0",
     "html2canvas": "^1.4.1",
     "jszip": "^3.10.2",
     "kdbush": "^4.1.0",
-    "lru-cache": "^11.5.4",
-    "maplibre-gl": "^6.20.0",
+    "lru-cache": "^11.6.0",
+    "maplibre-gl": "^6.22.0",
     "martinez-polygon-clipping": "^0.9.1",
-    "posthog-js": "^1.458.0",
-    "posthog-node": "^6.8.3",
+    "posthog-js": "^1.458.8",
+    "posthog-node": "^6.9.0",
     "rbush": "^4.0.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
@@ -133,9 +133,9 @@
     "wrangler": "^4.172.0"
   },
   "optionalDependencies": {
-    "@rolldown/binding-darwin-arm64": "1.4.0",
-    "@rolldown/binding-darwin-x64": "1.4.0",
-    "@rolldown/binding-linux-x64-gnu": "1.4.0"
+    "@rolldown/binding-darwin-arm64": "1.5.0",
+    "@rolldown/binding-darwin-x64": "1.5.0",
+    "@rolldown/binding-linux-x64-gnu": "1.5.0"
   },
   "overrides": {
     "node-fetch": {
