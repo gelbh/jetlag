@@ -6,6 +6,47 @@
 
 - Geometry kernel (G5e): production always uses the WASM geometry kernel; client localStorage/env override removed. Wasm dispatch failures rethrow instead of silent TypeScript fail-soft.
 
+## 1.13.0 - 2026-12-14
+
+### Fixes
+
+- Measuring, Matching, and Tentacle can place an anchor outside the play area
+- a cancelled veto or randomize card leaves your hand, a hiding zone catches up after sign-in changes, and join waits for the real map instead of a placeholder
+- Move pause/resume keeps timer fold order after many intents, empty thermometer lines no longer blank the mask, and a failed truth check shows a soft error without undoing your answer
+- Measuring questions that cover every place in a dense city use a spread of places so the map does not freeze
+- Measuring near-regions keep place centers across the date line on dense batches
+- Measuring category picks keep custom and pack-flavor options instead of jumping to zoo
+- Measuring places stop searching when the play area is too heavy to load, and ask you to try again or pick another category
+- Premium sessions preload the same park, museum, and hospital search the map uses
+- Show Fix Agent replies for string Cursor run results; treat empty FINISHED as failed
+
+### Improvements
+
+- Expand Paris transit recognition across Île-de-France and replace city Paris presets with Île-de-France département and local-area presets (breaking: `bundled:paris*` removed).
+- Add Paris bundled presets with Métro and RER transit recognition inside the périphérique.
+- Admin ops desk selection, hierarchy, and empty chat polish
+- Collapsible readable case brief with copy on incident chat
+- Matching, Measuring, and Tentacle note when the anchor is outside the play area
+- Admin incident desk shows why a Cursor launch failed
+- Incident FixCase unblocks live first, then opens a structured Hotfix PR
+- Map labels appear and disappear without fading
+- Cap MapLibre tile cache on constrained devices without enabling full low-power mode
+- Yield map basemap style toggle off the click path for snappier INP
+- Measuring all-places soft cap raised to 5000 after scalable disk-union path
+- Dense Measuring disk unions yield between chunks so the UI stays responsive
+- Mod intervention console shelf, danger zone, filters, and receipts
+
+### Technical
+
+- Pin Cursor Cloud Agents Hotfix creates to composer-2.5 (fast)
+- Reconcile orphan FixCase Cursor agents after a failed code_running persist
+- Retry FixCase support notices through a pendingEffects outbox
+- Page FixCase poll queries under a shared scheduler budget
+- Recheck stored Hotfix PR state before FixCase CODE dedupe and on open-PR poll
+- Hold player location publishes until session membership matches Firestore rules, with one heal retry on deny
+- Harden FixCase CODE claim, dedupe ownership, and poller handoff retries
+- Quiet Overpass bad-body and Firestore once-tag noise; meter WebGL map losses; keep Cursor launch upstream detail in the admin-only hotfix thread
+
 ## 1.12.9 - 2026-12-06
 
 ### Fixes
