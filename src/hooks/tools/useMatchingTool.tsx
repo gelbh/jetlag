@@ -689,7 +689,6 @@ export function useMatchingTool({
   const mapPlacementActive = Boolean(mapFirstEligible);
   const anchorOutsidePlayArea = isSeekerAnchorOutsidePlayArea(matchingSeekerPoint, gameArea);
 
-  // Drop stale GPS errors once an anchor exists (map tap or later successful fix).
   const placementError = coalesceAskChromeError(
     mapError,
     matchingError,
