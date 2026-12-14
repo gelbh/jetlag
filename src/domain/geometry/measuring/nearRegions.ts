@@ -507,7 +507,8 @@ export function buildLocationNearRegion(
   return clipped as Feature<Polygon | MultiPolygon>;
 }
 
-/** Sync multi-place disks (Turf); used only when nearRegionBatch wasm is not ready. */
+export const MEASURING_DISK_WASM_MAX = 64;
+
 function buildMultiPlaceNearRegionSync(
   places: readonly LatLngTuple[],
   distanceMeters: number,
@@ -556,7 +557,8 @@ export async function buildMultiPlaceNearRegion(
   distanceMeters: number,
   gameArea: GameArea,
 ): Promise<Feature<Polygon | MultiPolygon> | null> {
-  if (shouldUseWasm("nearRegionBatch")) {
+  // ponytail: densify nearRegionBatch OOMs on large disk-only Measuring batches; TS circle-union already scales via unionDiskSpecs.
+  if (shouldUseWasm("nearRegionBatch") && places.length <= MEASURING_DISK_WASM_MAX) {
     return dispatchNearRegionBatch({
       segments: [],
       distanceMeters: 0,

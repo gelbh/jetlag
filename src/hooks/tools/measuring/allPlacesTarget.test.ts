@@ -224,7 +224,7 @@ describe("resolveAllPlacesTarget", () => {
   });
 
   it("picks the nearest place on the full merged set and keeps it through the soft cap", () => {
-    const fetched = gridPlaces(2000);
+    const fetched = gridPlaces(6000);
     const dropped = droppedByGrid(fetched);
     const result = resolveAllPlacesTarget({
       seekerPoint: dropped.point,
@@ -244,7 +244,7 @@ describe("resolveAllPlacesTarget", () => {
   });
 
   it("keeps a must-keep place that is not the nearest", () => {
-    const fetched = gridPlaces(2000);
+    const fetched = gridPlaces(6000);
     const dropped = droppedByGrid(fetched);
     const nearest = fetched.find((place) => place.id !== dropped.id);
     if (!nearest) {

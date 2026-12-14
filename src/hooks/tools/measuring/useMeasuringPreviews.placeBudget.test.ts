@@ -100,7 +100,7 @@ describe("useMeasuringPreviews place budget", () => {
       measuringCoastSegments: [],
       measuringDistanceMeters: 1_000,
       measuringLocationCategory: "rail_station",
-      measuringPlaces: gridPlaces(2000),
+      measuringPlaces: gridPlaces(6000),
       measuringSeaLevelNearRegion: null,
       measuringSubject: "location",
       measuringTargetPoint: null,
