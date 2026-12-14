@@ -9,6 +9,8 @@ const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
 const DEFAULT_FIXTURES_DIR = path.join(SCRIPT_DIR, "fixtures", "discover-transit");
 const TRANSITLAND_FEEDS_URL = "https://transit.land/api/v2/rest/feeds";
 const MDB_GTFS_FEEDS_URL = "https://api.mobilitydatabase.org/v1/gtfs_feeds";
+const TRANSITLAND_MDB_CROSSWALK_URL =
+  "https://raw.githubusercontent.com/transitland/transitland-atlas/main/crosswalks/mobility-database.csv";
 const MAX_FEED_PAGES = 20;
 const MDB_PAGE_LIMIT = 100;
 const SOFT_SIZE_LIMIT_BYTES = 50 * 1024 * 1024;
@@ -165,13 +167,52 @@ function crosswalkMap(crosswalk) {
   return map;
 }
 
+function tagMdbSourceId(feed) {
+  const tags = feed?.tags;
+  if (!tags || typeof tags !== "object") return null;
+  const raw = tags.mdb_source_id ?? tags.mdbSourceId;
+  if (raw == null || String(raw) === "") return null;
+  return String(raw);
+}
+
 function resolveMdbId(feed, walk) {
   if (feed?.mdb_source_id != null && String(feed.mdb_source_id) !== "") {
     return String(feed.mdb_source_id);
   }
+  const fromTag = tagMdbSourceId(feed);
+  if (fromTag) return fromTag;
   const onestop = tlOnestop(feed);
   if (onestop && walk.has(onestop)) return walk.get(onestop);
   return null;
+}
+
+export function parseCrosswalkCsv(text) {
+  if (typeof text !== "string" || text.trim() === "") return [];
+  const lines = text.split(/\r?\n/).filter((line) => line.trim() !== "");
+  if (lines.length < 2) return [];
+  const header = lines[0].toLowerCase();
+  if (!header.includes("onestop_id")) return [];
+  if (!header.includes("external_id") && !header.includes("mdb_source_id")) return [];
+  const rows = [];
+  for (let i = 1; i < lines.length; i += 1) {
+    const match = lines[i].match(/^([^,]+),([^,]+)/);
+    if (!match) continue;
+    const mdbId = match[1].trim();
+    const onestop = match[2].trim();
+    if (!mdbId || !onestop.startsWith("f-")) continue;
+    rows.push({ onestop_id: onestop, mdb_source_id: mdbId });
+  }
+  return rows;
+}
+
+export async function loadLiveCrosswalk(fetchImpl = globalThis.fetch) {
+  const response = await fetchImpl(TRANSITLAND_MDB_CROSSWALK_URL);
+  if (!response?.ok) {
+    throw new Error(`Transitland MDB crosswalk download failed (${response?.status ?? "unknown"})`);
+  }
+  const text =
+    typeof response.text === "function" ? await response.text() : String(response.body ?? "");
+  return parseCrosswalkCsv(text);
 }
 
 function finiteBox(minLon, minLat, maxLon, maxLat) {
@@ -468,15 +509,19 @@ export async function discoverFeedCandidates({
     if (flags.transitland && flags.mobilityDatabase) {
       throw new Error("TRANSITLAND_API_KEY or MOBILITY_DATABASE_ACCESS_TOKEN is required");
     }
-    [transitlandFeeds, mdbFeeds] = await Promise.all([
+    const needCrosswalk = walk == null && !flags.transitland && !flags.mobilityDatabase;
+    const [tlResult, mdbResult, crosswalkResult] = await Promise.all([
       flags.transitland
         ? { feeds: [] }
         : fetchTransitlandFeeds(bbox, trimmedEnv(env, "TRANSITLAND_API_KEY"), fetchImpl),
       flags.mobilityDatabase
         ? []
         : fetchMdbFeeds(bbox, trimmedEnv(env, "MOBILITY_DATABASE_ACCESS_TOKEN"), fetchImpl),
+      needCrosswalk ? loadLiveCrosswalk(fetchImpl).catch(() => []) : Promise.resolve(walk ?? []),
     ]);
-    walk = walk ?? [];
+    transitlandFeeds = tlResult;
+    mdbFeeds = mdbResult;
+    walk = walk ?? crosswalkResult;
   }
   return rankFeedCandidates(
     joinFeedCandidates({ transitlandFeeds, mdbFeeds, crosswalk: walk }),

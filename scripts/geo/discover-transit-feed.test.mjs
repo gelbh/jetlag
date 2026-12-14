@@ -11,6 +11,7 @@ import {
   joinFeedCandidates,
   parseArgs,
   parseBbox,
+  parseCrosswalkCsv,
   rankFeedCandidates,
   runDiscovery,
   writeDiscoveryProposal,
@@ -188,6 +189,38 @@ describe("discover feed join and rank", () => {
     assert.equal(joined[0].downloadUrl, "https://example.com/direct.zip");
   });
 
+  it("joins tags.mdb_source_id on the Transitland feed", () => {
+    const joined = joinFeedCandidates({
+      transitlandFeeds: {
+        feeds: [
+          {
+            onestop_id: "f-tagged",
+            spec: "gtfs",
+            tags: { mdb_source_id: "42" },
+          },
+        ],
+      },
+      mdbFeeds: [
+        {
+          id: "42",
+          status: "active",
+          source_info: { authentication_type: 0, license_url: "https://example.com/license" },
+          latest_dataset: { hosted_url: "https://example.com/tagged.zip" },
+        },
+      ],
+      crosswalk: [],
+    });
+    assert.equal(joined[0].transitlandOnestopId, "f-tagged");
+    assert.equal(joined[0].mdbId, "42");
+  });
+
+  it("parses Atlas mobility-database crosswalk CSV rows", () => {
+    const rows = parseCrosswalkCsv(
+      "external_id,onestop_id,entity,name,related\n1001,f-gcpv-publicmetro,feed,Public Metro,o-gcpv\n",
+    );
+    assert.deepEqual(rows, [{ onestop_id: "f-gcpv-publicmetro", mdb_source_id: "1001" }]);
+  });
+
   it("loads local fixtures and skips the network", async () => {
     let called = false;
     const ranked = await discoverFeedCandidates({
@@ -204,10 +237,19 @@ describe("discover feed join and rank", () => {
     assert.equal(ranked.find((candidate) => candidate.mdbId === "1002").gates.auth, false);
   });
 
-  it("requests Transitland GTFS, GTFS-RT, and MDB by bbox", async () => {
+  it("requests Transitland GTFS, GTFS-RT, MDB, and Atlas crosswalk by bbox", async () => {
     const calls = [];
     const fetchImpl = async (url, init) => {
       calls.push({ url: String(url), init });
+      if (String(url).includes("crosswalks/mobility-database.csv")) {
+        return {
+          ok: true,
+          status: 200,
+          async text() {
+            return "external_id,onestop_id,entity,name,related\n";
+          },
+        };
+      }
       if (String(url).includes("transit.land")) {
         return jsonResponse({ feeds: [], meta: {} });
       }
@@ -225,7 +267,11 @@ describe("discover feed join and rank", () => {
     });
 
     const tlUrls = calls
-      .filter((call) => call.url.includes("transit.land"))
+      .filter(
+        (call) =>
+          call.url.includes("transit.land/api/v2/rest/feeds") ||
+          call.url.includes("transit.land/api/v2/rest/feeds?"),
+      )
       .map((call) => new URL(call.url));
     const specs = tlUrls.map((url) => url.searchParams.get("spec")).sort();
     assert.deepEqual(specs, ["gtfs", "gtfs-rt"]);
@@ -235,6 +281,11 @@ describe("discover feed join and rank", () => {
       assert.equal(url.searchParams.get("apikey"), "tl-key");
     }
     assert.ok(calls.some((call) => call.init?.headers?.apikey === "tl-key"));
+    assert.ok(
+      calls.some((call) =>
+        call.url.includes("transitland-atlas/main/crosswalks/mobility-database.csv"),
+      ),
+    );
 
     const mdbCall = calls.find((call) => call.url.includes("mobilitydatabase.org"));
     assert.ok(mdbCall);
@@ -244,6 +295,50 @@ describe("discover feed join and rank", () => {
     assert.equal(mdbUrl.searchParams.get("dataset_longitudes"), "-0.5,0.3");
     assert.equal(mdbUrl.searchParams.get("bounding_filter_method"), "partially_enclosed");
     assert.equal(mdbCall.init?.headers?.Authorization, "Bearer mdb-token");
+  });
+
+  it("live dual-key path loads Atlas crosswalk so rank-0 keeps Onestop and MDB", async () => {
+    const tl = readFixture("transitland-feeds.json");
+    const mdb = readFixture("mdb-gtfs-feeds.json");
+    const fetchImpl = async (url) => {
+      const href = String(url);
+      if (href.includes("crosswalks/mobility-database.csv")) {
+        return {
+          ok: true,
+          status: 200,
+          async text() {
+            return "external_id,onestop_id,entity,name,related\n1001,f-gcpv-publicmetro,feed,Public Metro,o-gcpv\n";
+          },
+        };
+      }
+      if (href.includes("transit.land/api/v2/rest/feeds")) {
+        const spec = new URL(href).searchParams.get("spec");
+        const feeds =
+          spec === "gtfs-rt"
+            ? tl.feeds.filter((feed) => feed.spec === "gtfs-rt")
+            : tl.feeds.filter((feed) => feed.spec !== "gtfs-rt");
+        return jsonResponse({ feeds });
+      }
+      if (href.includes("mobilitydatabase.org")) {
+        return jsonResponse(mdb);
+      }
+      throw new Error(`unexpected fetch ${href}`);
+    };
+
+    const ranked = await discoverFeedCandidates({
+      bbox: parseBbox(QUERY_BBOX),
+      fixturesOnly: false,
+      env: {
+        TRANSITLAND_API_KEY: "tl-key",
+        MOBILITY_DATABASE_ACCESS_TOKEN: "mdb-token",
+      },
+      fetchImpl,
+    });
+
+    assert.equal(ranked[0].transitlandOnestopId, "f-gcpv-publicmetro");
+    assert.equal(ranked[0].mdbId, "1001");
+    assert.equal(ranked[0].transitlandRtOnestopId, "f-gcpv-publicmetro-rt");
+    assert.equal(ranked[0].downloadUrl, "https://files.mobilitydatabase.org/mdb-1001/latest.zip");
   });
 });
 
