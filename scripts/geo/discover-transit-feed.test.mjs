@@ -734,9 +734,11 @@ describe("one-key degrade", () => {
       assert.equal(selected.transitlandOnestopId, "f-gcpv-publicmetro");
       assert.equal(selected.mdbId, null);
       assert.equal(selected.gates.license, false);
+      assert.equal(selected.gates.auth, null);
       assert.equal(selected.downloadUrl, null);
       assert.equal(selected.gates.size, null);
       assert.match(scorecard, /license fail/);
+      assert.match(scorecard, /auth unknown/);
       assert.match(scorecard, /size unknown/);
       assert.match(scorecard, /degraded transitland=false mobilityDatabase=true/);
     });

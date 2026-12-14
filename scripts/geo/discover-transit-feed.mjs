@@ -339,7 +339,7 @@ function overlapArea(feedBox, query) {
 }
 
 function authGatePasses(authenticationType) {
-  if (authenticationType == null || authenticationType === "") return true;
+  if (authenticationType == null || authenticationType === "") return null;
   return Number(authenticationType) === 0;
 }
 
