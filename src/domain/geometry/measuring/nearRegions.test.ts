@@ -389,6 +389,7 @@ describe("buildMultiPlaceNearRegion hybrid disk dispatch", () => {
     vi.resetModules();
     vi.doUnmock("../kernel/kernelWasmReady");
     vi.doUnmock("../kernel/nearRegion/nearRegionKernelRunner");
+    vi.doUnmock("../../../services/core/progress/yieldToMain");
   });
 
   function placesGrid(count: number): [number, number][] {
@@ -425,6 +426,31 @@ describe("buildMultiPlaceNearRegion hybrid disk dispatch", () => {
     }));
     return import("./nearRegions");
   }
+
+  it("yields at least once for disk unions above MEASURING_DISK_WASM_MAX and keeps a sample center", async () => {
+    const yieldSpy = vi.fn(async () => {});
+    vi.resetModules();
+    vi.doMock("../../../services/core/progress/yieldToMain", () => ({
+      yieldToMain: yieldSpy,
+      createYieldBudget: () => yieldSpy,
+    }));
+    const dispatchSpy = vi.fn(async () => {
+      throw new Error("densify wasm must not run for large disk-only batches");
+    });
+    const { buildMultiPlaceNearRegion, MEASURING_DISK_WASM_MAX } =
+      await loadWithWasmReady(dispatchSpy);
+
+    const places = placesGrid(MEASURING_DISK_WASM_MAX + 1);
+    expect(places.length).toBeGreaterThan(MEASURING_DISK_WASM_MAX);
+
+    const result = await buildMultiPlaceNearRegion(places, 200, sampleGameArea);
+
+    expect(dispatchSpy).not.toHaveBeenCalled();
+    expect(yieldSpy.mock.calls.length).toBeGreaterThanOrEqual(2);
+    expect(result).not.toBeNull();
+    const center = places[0]!;
+    expect(booleanPointInPolygon(turfPoint([center[1], center[0]]), result!)).toBe(true);
+  });
 
   it("skips densify wasm for disk-only batches above MEASURING_DISK_WASM_MAX", async () => {
     const dispatchSpy = vi.fn(async () => {
@@ -576,4 +602,104 @@ describe("buildMultiPlaceNearRegion hybrid disk dispatch", () => {
       expect(booleanPointInPolygon(turfPoint([center[1], center[0]]), full!)).toBe(true);
     }
   }, 30_000);
+});
+
+describe("buildMultiPlaceNearRegion antimeridian large-N", () => {
+  afterEach(() => {
+    vi.resetModules();
+    vi.doUnmock("../kernel/kernelWasmReady");
+    vi.doUnmock("../kernel/nearRegion/nearRegionKernelRunner");
+  });
+
+  function datelineGameArea(): GameArea {
+    return {
+      type: "MultiPolygon",
+      coordinates: [
+        [
+          [
+            [179.5, -0.4],
+            [180, -0.4],
+            [180, 0.4],
+            [179.5, 0.4],
+            [179.5, -0.4],
+          ],
+        ],
+        [
+          [
+            [-180, -0.4],
+            [-179.5, -0.4],
+            [-179.5, 0.4],
+            [-180, 0.4],
+            [-180, -0.4],
+          ],
+        ],
+      ],
+    };
+  }
+
+  function datelinePlaces(count: number): [number, number][] {
+    const cols = 8;
+    return Array.from({ length: count }, (_, index) => {
+      const row = Math.floor(index / cols);
+      const col = index % cols;
+      return [row * 0.002, 179.9 + col * 0.002];
+    });
+  }
+
+  it("keeps dateline centers inside a large-N antimeridian union and excludes the far side", async () => {
+    vi.resetModules();
+    const { buildMultiPlaceNearRegion, MEASURING_DISK_WASM_MAX } = await import("./nearRegions");
+    const places = datelinePlaces(MEASURING_DISK_WASM_MAX + 1);
+    expect(places.length).toBeGreaterThan(MEASURING_DISK_WASM_MAX);
+
+    const result = await buildMultiPlaceNearRegion(places, 20_000, datelineGameArea());
+
+    expect(result).not.toBeNull();
+    for (const center of [places[0]!, places[32]!, places[64]!]) {
+      expect(booleanPointInPolygon(turfPoint([center[1], center[0]]), result!)).toBe(true);
+    }
+    expect(booleanPointInPolygon(turfPoint([0, 0]), result!)).toBe(false);
+  });
+
+  it("agrees with wasm inside/outside on the antimeridian for large-N and small-N", async () => {
+    vi.resetModules();
+    vi.doMock("../kernel/kernelWasmReady", async () => {
+      const actual = await vi.importActual<typeof import("../kernel/kernelWasmReady")>(
+        "../kernel/kernelWasmReady",
+      );
+      return {
+        ...actual,
+        KERNEL_WASM_READY: {
+          ...actual.KERNEL_WASM_READY,
+          nearRegionBatch: true,
+        },
+        shouldUseWasm: (entrypoint: string) => {
+          if (entrypoint === "nearRegionBatch") {
+            return true;
+          }
+          return actual.shouldUseWasm(entrypoint as never);
+        },
+      };
+    });
+    const { buildMultiPlaceNearRegion, MEASURING_DISK_WASM_MAX } = await import("./nearRegions");
+    const distanceMeters = 20_000;
+    const gameArea = datelineGameArea();
+    const wasmPlaces = datelinePlaces(MEASURING_DISK_WASM_MAX);
+    const largePlaces = datelinePlaces(MEASURING_DISK_WASM_MAX + 1);
+    const wasmResult = await buildMultiPlaceNearRegion(wasmPlaces, distanceMeters, gameArea);
+    const largeResult = await buildMultiPlaceNearRegion(largePlaces, distanceMeters, gameArea);
+
+    expect(wasmResult).not.toBeNull();
+    expect(largeResult).not.toBeNull();
+    const samples = [
+      turfPoint([wasmPlaces[0]![1], wasmPlaces[0]![0]]),
+      turfPoint([wasmPlaces[32]![1], wasmPlaces[32]![0]]),
+      turfPoint([0, 0]),
+    ];
+    for (const sample of samples) {
+      expect(booleanPointInPolygon(sample, largeResult!)).toBe(
+        booleanPointInPolygon(sample, wasmResult!),
+      );
+    }
+  }, 60_000);
 });
