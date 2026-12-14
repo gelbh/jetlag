@@ -18,7 +18,7 @@ import {
 import { featureToGameAreaGeometry } from "../kernel/featureConvert";
 import { shouldUseWasm } from "../kernel/kernelWasmReady";
 import { dispatchNearRegionBatch } from "../kernel/nearRegion/nearRegionKernelRunner";
-import { unionDiskSpecs } from "../kernel/union/unionDiskSpecs";
+import { unionDiskSpecs, unionDiskSpecsWithYield } from "../kernel/union/unionDiskSpecs";
 import { unionPolygonFeaturesInSlices } from "../progressive/unionSlices";
 import {
   diskUnionNeedsLngFrame,
@@ -516,11 +516,12 @@ export function buildLocationNearRegion(
 
 export const MEASURING_DISK_WASM_MAX = 64;
 
-function buildMultiPlaceNearRegionSync(
+async function buildMultiPlaceNearRegionFromDisks(
   places: readonly LatLngTuple[],
   distanceMeters: number,
   gameArea: GameArea,
-): Feature<Polygon | MultiPolygon> | null {
+  chunked: boolean,
+): Promise<Feature<Polygon | MultiPolygon> | null> {
   if (places.length === 0 || distanceMeters <= 0) {
     return null;
   }
@@ -538,12 +539,11 @@ function buildMultiPlaceNearRegionSync(
     clipArea = shiftGameArea(gameArea, refLng);
   }
 
-  const nearRegion = unionDiskSpecs(
-    unionPlaces.map((center) => ({
-      center,
-      radiusMeters: distanceMeters,
-    })),
-  );
+  const disks = unionPlaces.map((center) => ({
+    center,
+    radiusMeters: distanceMeters,
+  }));
+  const nearRegion = chunked ? await unionDiskSpecsWithYield(disks) : unionDiskSpecs(disks);
 
   if (
     !nearRegion ||
@@ -591,5 +591,10 @@ export async function buildMultiPlaceNearRegion(
     });
   }
 
-  return buildMultiPlaceNearRegionSync(places, distanceMeters, gameArea);
+  return buildMultiPlaceNearRegionFromDisks(
+    places,
+    distanceMeters,
+    gameArea,
+    places.length > MEASURING_DISK_WASM_MAX,
+  );
 }

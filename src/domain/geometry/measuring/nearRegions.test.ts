@@ -389,6 +389,7 @@ describe("buildMultiPlaceNearRegion hybrid disk dispatch", () => {
     vi.resetModules();
     vi.doUnmock("../kernel/kernelWasmReady");
     vi.doUnmock("../kernel/nearRegion/nearRegionKernelRunner");
+    vi.doUnmock("../../../services/core/progress/yieldToMain");
   });
 
   function placesGrid(count: number): [number, number][] {
@@ -425,6 +426,31 @@ describe("buildMultiPlaceNearRegion hybrid disk dispatch", () => {
     }));
     return import("./nearRegions");
   }
+
+  it("yields at least once for disk unions above MEASURING_DISK_WASM_MAX and keeps a sample center", async () => {
+    const yieldSpy = vi.fn(async () => {});
+    vi.resetModules();
+    vi.doMock("../../../services/core/progress/yieldToMain", () => ({
+      yieldToMain: yieldSpy,
+      createYieldBudget: () => yieldSpy,
+    }));
+    const dispatchSpy = vi.fn(async () => {
+      throw new Error("densify wasm must not run for large disk-only batches");
+    });
+    const { buildMultiPlaceNearRegion, MEASURING_DISK_WASM_MAX } =
+      await loadWithWasmReady(dispatchSpy);
+
+    const places = placesGrid(MEASURING_DISK_WASM_MAX + 1);
+    expect(places.length).toBeGreaterThan(MEASURING_DISK_WASM_MAX);
+
+    const result = await buildMultiPlaceNearRegion(places, 200, sampleGameArea);
+
+    expect(dispatchSpy).not.toHaveBeenCalled();
+    expect(yieldSpy.mock.calls.length).toBeGreaterThanOrEqual(1);
+    expect(result).not.toBeNull();
+    const center = places[0]!;
+    expect(booleanPointInPolygon(turfPoint([center[1], center[0]]), result!)).toBe(true);
+  });
 
   it("skips densify wasm for disk-only batches above MEASURING_DISK_WASM_MAX", async () => {
     const dispatchSpy = vi.fn(async () => {
