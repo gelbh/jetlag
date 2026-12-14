@@ -24,6 +24,7 @@ export function buildStationNameLengthFeatures(stations: MatchingFeature[]): Mat
         id,
         name: stationNameLengthFeatureName(station.name),
         point: station.point,
+        inPlayArea: station.inPlayArea === true,
       });
     }
   }
@@ -56,6 +57,7 @@ export function buildStationFirstLetterFeatures(stations: MatchingFeature[]): Ma
         id,
         name: stationFirstLetterFeatureName(station.name),
         point: station.point,
+        inPlayArea: station.inPlayArea === true,
       });
     }
   }
@@ -86,6 +88,7 @@ export function buildLetterZoneFeatures(divisions: AdminDivisionFeature[]): Matc
         name: letterZoneFeatureName(division.name),
         point: division.representativePoint,
         boundary: division.boundary,
+        inPlayArea: true,
       });
     }
   }

@@ -281,19 +281,38 @@ export function useMatchingTool({
           matchingNearestFeatureIdRef.current,
           matchingNearestFeatureNameRef.current,
         );
-        if (!reconciled) {
+        if (reconciled) {
+          matchingNearestFeatureIdRef.current = reconciled.nearestFeatureId;
+          matchingNearestFeatureNameRef.current = reconciled.nearestFeatureName;
+          setMatchingError(null);
+          setMatchingFeatures(result.features);
+          setMatchingFeatureCount(result.featureCount);
+          setMatchingInPlayAreaFeatureCount(result.inPlayAreaFeatureCount);
+          setMatchingNearestFeatureId(reconciled.nearestFeatureId);
+          setMatchingNearestFeatureName(reconciled.nearestFeatureName);
+          setMatchingNearestFeaturePoint(reconciled.nearestFeaturePoint);
           return;
         }
 
-        matchingNearestFeatureIdRef.current = reconciled.nearestFeatureId;
-        matchingNearestFeatureNameRef.current = reconciled.nearestFeatureName;
-        setMatchingError(null);
-        setMatchingFeatures(result.features);
-        setMatchingFeatureCount(result.featureCount);
-        setMatchingInPlayAreaFeatureCount(result.inPlayAreaFeatureCount);
-        setMatchingNearestFeatureId(reconciled.nearestFeatureId);
-        setMatchingNearestFeatureName(reconciled.nearestFeatureName);
-        setMatchingNearestFeaturePoint(reconciled.nearestFeaturePoint);
+        // Provisional null (no locked nearest) upgraded by enrich to an in-area feature.
+        if (
+          matchingNearestFeatureIdRef.current === null &&
+          result.nearestFeatureId !== null &&
+          result.nullAnswer !== true
+        ) {
+          matchingNearestFeatureIdRef.current = result.nearestFeatureId;
+          matchingNearestFeatureNameRef.current = result.nearestFeatureName;
+          setMatchingError(null);
+          setMatchingFeatures(result.features);
+          setMatchingFeatureCount(result.featureCount);
+          setMatchingInPlayAreaFeatureCount(result.inPlayAreaFeatureCount);
+          setMatchingNearestFeatureId(result.nearestFeatureId);
+          setMatchingNearestFeatureName(result.nearestFeatureName);
+          setMatchingNearestFeaturePoint(result.nearestFeaturePoint);
+          setMatchingDistanceMeters(result.distanceMeters);
+          setMatchingNearestOutsidePlayArea(result.nearestOutsidePlayArea);
+          setMatchingNullAnswer(false);
+        }
         return;
       }
 

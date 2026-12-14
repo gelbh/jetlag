@@ -22,6 +22,7 @@ import {
   parseMatchingFeatures,
   pickMatchingFeatureForAnchor,
 } from "./index";
+import { buildStationNameLengthFeatures } from "./specialized";
 
 const sampleGameArea: GameArea = {
   type: "Polygon",
@@ -983,6 +984,20 @@ describe("matching features", () => {
     );
 
     expect(nearest).toBeNull();
+  });
+
+  it("preserves inPlayArea through station name length aggregation", () => {
+    const features = buildStationNameLengthFeatures([
+      {
+        id: "s1",
+        name: "Central",
+        point: [51.45, -0.16],
+        inPlayArea: true,
+      },
+    ]);
+
+    expect(features).toHaveLength(1);
+    expect(features[0]?.inPlayArea).toBe(true);
   });
 
   it("round-trips serialized feature lists", () => {

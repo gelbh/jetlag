@@ -452,5 +452,6 @@ export async function findNearestMatchingFeature(
   }
 
   const features = await fetchMatchingFeaturesInArea(gameArea, categoryId, options);
-  return pickMatchingFeatureForAnchor(anchor, features, categoryId);
+  const eligible = features.filter((feature) => feature.inPlayArea === true);
+  return pickNearestMatchingFeature(anchor, eligible);
 }
