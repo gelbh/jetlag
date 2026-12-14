@@ -1,5 +1,7 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import type { GameArea } from "../../map/annotations";
+import { buildMultiPlaceNearRegionFromDisks } from "./measuringDiskUnionCore";
+import { MEASURING_DISK_WASM_MAX } from "./nearRegions";
 
 const runGeometryPerf = process.env.GEOMETRY_PERF === "1";
 
@@ -36,59 +38,30 @@ async function measureMedianMsAsync(run: () => Promise<void>, iterations = 11): 
   return samples[Math.floor(samples.length / 2)]!;
 }
 
-describe("buildMultiPlaceNearRegion shipping-path perf", () => {
-  afterEach(() => {
-    vi.resetModules();
-    vi.doUnmock("../kernel/kernelWasmReady");
-    vi.doUnmock("../kernel/nearRegion/nearRegionKernelRunner");
-  });
-
+describe("buildMultiPlaceNearRegionFromDisks chunked perf", () => {
   it("skips unless GEOMETRY_PERF=1", () => {
     expect(runGeometryPerf || true).toBe(true);
   });
 
-  it("5000-disk hybrid shipping path median under 2000ms", async () => {
+  it("5000-disk chunked core median under 2000ms", async () => {
     if (!runGeometryPerf) {
       return;
     }
 
-    vi.resetModules();
-    vi.doMock("../kernel/kernelWasmReady", async () => {
-      const actual = await vi.importActual<typeof import("../kernel/kernelWasmReady")>(
-        "../kernel/kernelWasmReady",
-      );
-      return {
-        ...actual,
-        KERNEL_WASM_READY: {
-          ...actual.KERNEL_WASM_READY,
-          nearRegionBatch: true,
-        },
-        shouldUseWasm: (entrypoint: string) => {
-          if (entrypoint === "nearRegionBatch") {
-            return true;
-          }
-          return actual.shouldUseWasm(entrypoint as never);
-        },
-      };
-    });
-    const dispatchSpy = vi.fn(async () => {
-      throw new Error("densify wasm must not run on shipping-path 5k disk proof");
-    });
-    vi.doMock("../kernel/nearRegion/nearRegionKernelRunner", () => ({
-      dispatchNearRegionBatch: dispatchSpy,
-    }));
-
-    const { buildMultiPlaceNearRegion, MEASURING_DISK_WASM_MAX } = await import("./nearRegions");
+    // jsdom has no Worker, so Comlink hop wall-time is out of band.
     const places = placesGrid(5000);
     expect(places.length).toBeGreaterThan(MEASURING_DISK_WASM_MAX);
 
-    await buildMultiPlaceNearRegion(places, 150, sampleGameArea);
+    const warmed = await buildMultiPlaceNearRegionFromDisks(places, 150, sampleGameArea, true);
+    expect(warmed?.geometry.type === "Polygon" || warmed?.geometry.type === "MultiPolygon").toBe(
+      true,
+    );
 
     const medianMs = await measureMedianMsAsync(async () => {
-      await buildMultiPlaceNearRegion(places, 150, sampleGameArea);
+      await buildMultiPlaceNearRegionFromDisks(places, 150, sampleGameArea, true);
     });
 
-    expect(dispatchSpy).not.toHaveBeenCalled();
+    console.info(`GEOMETRY_PERF 5000-disk chunked core median ${medianMs.toFixed(1)}ms`);
     expect(medianMs).toBeLessThan(2000);
   }, 60_000);
 });

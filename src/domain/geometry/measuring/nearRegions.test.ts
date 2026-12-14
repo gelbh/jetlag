@@ -4,6 +4,7 @@ import turfCircle from "@turf/circle";
 import turfDestination from "@turf/destination";
 import { point as turfPoint } from "@turf/helpers";
 import intersect from "@turf/intersect";
+import { CircleUnion } from "circle-union";
 import type { Feature, LineString } from "geojson";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { GameArea } from "../../map/annotations";
@@ -58,6 +59,20 @@ const sampleGameArea: GameArea = {
     ],
   ],
 };
+
+async function mockMeasuringDiskWorkerDelegatingToCore(): Promise<void> {
+  vi.doMock("./measuringDiskUnionWorkerClient", async () => {
+    const core = await import("./measuringDiskUnionCore");
+    return {
+      unionMeasuringDisksNearRegion: (
+        places: readonly [number, number][],
+        distanceMeters: number,
+        gameArea: GameArea,
+      ) => core.buildMultiPlaceNearRegionFromDisks(places, distanceMeters, gameArea, true),
+      resetMeasuringDiskUnionWorkerForTests: () => {},
+    };
+  });
+}
 
 describe("buildLocationNearRegion disk steps", () => {
   it("includes a geodesic-inside point that a 16-step chord would exclude", () => {
@@ -389,7 +404,10 @@ describe("buildMultiPlaceNearRegion hybrid disk dispatch", () => {
     vi.resetModules();
     vi.doUnmock("../kernel/kernelWasmReady");
     vi.doUnmock("../kernel/nearRegion/nearRegionKernelRunner");
+    vi.doUnmock("../kernel/union/unionDiskSpecs");
     vi.doUnmock("../../../services/core/progress/yieldToMain");
+    vi.doUnmock("./measuringDiskUnionWorkerClient");
+    vi.restoreAllMocks();
   });
 
   function placesGrid(count: number): [number, number][] {
@@ -401,7 +419,10 @@ describe("buildMultiPlaceNearRegion hybrid disk dispatch", () => {
     });
   }
 
-  async function loadWithWasmReady(dispatchSpy: ReturnType<typeof vi.fn>) {
+  async function loadWithWasmReady(
+    dispatchSpy: ReturnType<typeof vi.fn>,
+    options?: { delegateWorkerToCore?: boolean },
+  ) {
     vi.resetModules();
     vi.doMock("../kernel/kernelWasmReady", async () => {
       const actual = await vi.importActual<typeof import("../kernel/kernelWasmReady")>(
@@ -424,8 +445,115 @@ describe("buildMultiPlaceNearRegion hybrid disk dispatch", () => {
     vi.doMock("../kernel/nearRegion/nearRegionKernelRunner", () => ({
       dispatchNearRegionBatch: dispatchSpy,
     }));
+    if (options?.delegateWorkerToCore !== false) {
+      await mockMeasuringDiskWorkerDelegatingToCore();
+    }
     return import("./nearRegions");
   }
+
+  async function mockUnionDiskSpecsRecording(
+    unionSpy: (...args: unknown[]) => unknown,
+    unionYieldSpy: (...args: unknown[]) => unknown,
+  ) {
+    vi.doMock("../kernel/union/unionDiskSpecs", async () => {
+      const actual = await vi.importActual<typeof import("../kernel/union/unionDiskSpecs")>(
+        "../kernel/union/unionDiskSpecs",
+      );
+      return {
+        ...actual,
+        unionDiskSpecs: (...args: Parameters<typeof actual.unionDiskSpecs>) => {
+          unionSpy(...args);
+          return actual.unionDiskSpecs(...args);
+        },
+        unionDiskSpecsWithYield: (...args: Parameters<typeof actual.unionDiskSpecsWithYield>) => {
+          unionYieldSpy(...args);
+          return actual.unionDiskSpecsWithYield(...args);
+        },
+      };
+    });
+  }
+
+  it("calls the worker client once for large-N and does not run CircleUnion.geojson on the main thread", async () => {
+    const workerStubFeature = {
+      type: "Feature" as const,
+      properties: {},
+      geometry: {
+        type: "Polygon" as const,
+        coordinates: [
+          [
+            [-0.21, 51.39],
+            [-0.19, 51.39],
+            [-0.19, 51.41],
+            [-0.21, 51.41],
+            [-0.21, 51.39],
+          ],
+        ],
+      },
+    };
+    const workerSpy = vi.fn(async () => workerStubFeature);
+    const unionSpy = vi.fn();
+    const unionYieldSpy = vi.fn();
+    const dispatchSpy = vi.fn(async () => {
+      throw new Error("densify wasm must not run for large disk-only batches");
+    });
+    vi.resetModules();
+    vi.doMock("./measuringDiskUnionWorkerClient", () => ({
+      unionMeasuringDisksNearRegion: workerSpy,
+      resetMeasuringDiskUnionWorkerForTests: () => {},
+    }));
+    await mockUnionDiskSpecsRecording(unionSpy, unionYieldSpy);
+    const { buildMultiPlaceNearRegion, MEASURING_DISK_WASM_MAX } = await loadWithWasmReady(
+      dispatchSpy,
+      { delegateWorkerToCore: false },
+    );
+    const geojsonSpy = vi.spyOn(CircleUnion.prototype, "geojson");
+    geojsonSpy.mockClear();
+    unionSpy.mockClear();
+    unionYieldSpy.mockClear();
+
+    const places = placesGrid(MEASURING_DISK_WASM_MAX + 1);
+    const result = await buildMultiPlaceNearRegion(places, 200, sampleGameArea);
+
+    expect(dispatchSpy).not.toHaveBeenCalled();
+    expect(workerSpy).toHaveBeenCalledTimes(1);
+    expect(workerSpy).toHaveBeenCalledWith(places, 200, sampleGameArea);
+    expect(geojsonSpy).not.toHaveBeenCalled();
+    expect(unionSpy).not.toHaveBeenCalled();
+    expect(unionYieldSpy).not.toHaveBeenCalled();
+    expect(result).toBe(workerStubFeature);
+  });
+
+  it("returns null when the worker client returns null and does not fall back to CircleUnion.geojson", async () => {
+    const workerSpy = vi.fn(async () => null);
+    const unionSpy = vi.fn();
+    const unionYieldSpy = vi.fn();
+    const dispatchSpy = vi.fn(async () => {
+      throw new Error("densify wasm must not run for large disk-only batches");
+    });
+    vi.resetModules();
+    vi.doMock("./measuringDiskUnionWorkerClient", () => ({
+      unionMeasuringDisksNearRegion: workerSpy,
+      resetMeasuringDiskUnionWorkerForTests: () => {},
+    }));
+    await mockUnionDiskSpecsRecording(unionSpy, unionYieldSpy);
+    const { buildMultiPlaceNearRegion, MEASURING_DISK_WASM_MAX } = await loadWithWasmReady(
+      dispatchSpy,
+      { delegateWorkerToCore: false },
+    );
+    const geojsonSpy = vi.spyOn(CircleUnion.prototype, "geojson");
+    geojsonSpy.mockClear();
+    unionSpy.mockClear();
+    unionYieldSpy.mockClear();
+
+    const places = placesGrid(MEASURING_DISK_WASM_MAX + 1);
+    const result = await buildMultiPlaceNearRegion(places, 200, sampleGameArea);
+
+    expect(workerSpy).toHaveBeenCalledTimes(1);
+    expect(geojsonSpy).not.toHaveBeenCalled();
+    expect(unionSpy).not.toHaveBeenCalled();
+    expect(unionYieldSpy).not.toHaveBeenCalled();
+    expect(result).toBeNull();
+  });
 
   it("yields at least once for disk unions above MEASURING_DISK_WASM_MAX and keeps a sample center", async () => {
     const yieldSpy = vi.fn(async () => {});
@@ -555,6 +683,7 @@ describe("buildMultiPlaceNearRegion hybrid disk dispatch", () => {
         shouldUseWasm: () => false,
       };
     });
+    await mockMeasuringDiskWorkerDelegatingToCore();
     const syncModule = await import("./nearRegions");
     const places = placesGrid(128);
     const distanceMeters = 200;
@@ -609,6 +738,7 @@ describe("buildMultiPlaceNearRegion antimeridian large-N", () => {
     vi.resetModules();
     vi.doUnmock("../kernel/kernelWasmReady");
     vi.doUnmock("../kernel/nearRegion/nearRegionKernelRunner");
+    vi.doUnmock("./measuringDiskUnionWorkerClient");
   });
 
   function datelineGameArea(): GameArea {
@@ -648,6 +778,7 @@ describe("buildMultiPlaceNearRegion antimeridian large-N", () => {
 
   it("keeps dateline centers inside a large-N antimeridian union and excludes the far side", async () => {
     vi.resetModules();
+    await mockMeasuringDiskWorkerDelegatingToCore();
     const { buildMultiPlaceNearRegion, MEASURING_DISK_WASM_MAX } = await import("./nearRegions");
     const places = datelinePlaces(MEASURING_DISK_WASM_MAX + 1);
     expect(places.length).toBeGreaterThan(MEASURING_DISK_WASM_MAX);
@@ -681,6 +812,7 @@ describe("buildMultiPlaceNearRegion antimeridian large-N", () => {
         },
       };
     });
+    await mockMeasuringDiskWorkerDelegatingToCore();
     const { buildMultiPlaceNearRegion, MEASURING_DISK_WASM_MAX } = await import("./nearRegions");
     const distanceMeters = 20_000;
     const gameArea = datelineGameArea();
