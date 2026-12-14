@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { readFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -11,6 +11,10 @@ const TRANSITLAND_FEEDS_URL = "https://transit.land/api/v2/rest/feeds";
 const MDB_GTFS_FEEDS_URL = "https://api.mobilitydatabase.org/v1/gtfs_feeds";
 const MAX_FEED_PAGES = 20;
 const MDB_PAGE_LIMIT = 100;
+const SOFT_SIZE_LIMIT_BYTES = 50 * 1024 * 1024;
+const RADIUS_MARGIN_KM = 5;
+const EARTH_RADIUS_KM = 6371;
+const CATALOG_PATH = path.join(ROOT, "src", "services", "transit", "transitCatalog.ts");
 
 export function parseBbox(str) {
   if (typeof str !== "string") {
@@ -65,6 +69,7 @@ Options:
   --fixtures-only                        Rank local fixture JSON and skip the network.
   --fixtures-dir <path>                  Fixture directory for --fixtures-only.
   --force-draft                          Allow a shipped metro id (still cache-only).
+  --radius-km <km>                       Draft radius. Default is ceil(half diagonal + 5 km).
   --help, -h                             Show this help.
 
 --pack-geo is parked for this tip. Pass --bbox.
@@ -86,6 +91,7 @@ export function parseArgs(argv) {
     forceDraft: false,
     fixturesOnly: false,
     fixturesDir: null,
+    radiusKm: null,
     help: false,
   };
   for (let i = 0; i < argv.length; i += 1) {
@@ -104,6 +110,13 @@ export function parseArgs(argv) {
       args.fixturesOnly = true;
     } else if (arg === "--fixtures-dir") {
       args.fixturesDir = requireValue(arg, argv[++i]);
+    } else if (arg === "--radius-km") {
+      const raw = requireValue(arg, argv[++i]);
+      const radiusKm = Number(raw);
+      if (!Number.isFinite(radiusKm) || radiusKm <= 0) {
+        throw new Error("--radius-km must be a positive number");
+      }
+      args.radiusKm = radiusKm;
     } else if (arg === "--pack-geo") {
       // ponytail: GeoJSON AABB stays parked; bbox string is the input until a later tip.
       throw new Error("--pack-geo is parked; pass --bbox minLon,minLat,maxLon,maxLat");
@@ -460,6 +473,349 @@ export async function discoverFeedCandidates({
   );
 }
 
+function haversineKm(a, b) {
+  const lat1 = (a[0] * Math.PI) / 180;
+  const lat2 = (b[0] * Math.PI) / 180;
+  const dLat = ((b[0] - a[0]) * Math.PI) / 180;
+  const dLng = ((b[1] - a[1]) * Math.PI) / 180;
+  const sinLat = Math.sin(dLat / 2);
+  const sinLng = Math.sin(dLng / 2);
+  const h = sinLat * sinLat + Math.cos(lat1) * Math.cos(lat2) * sinLng * sinLng;
+  return 2 * EARTH_RADIUS_KM * Math.asin(Math.min(1, Math.sqrt(h)));
+}
+
+function draftRadiusKm(bbox, radiusKmOverride) {
+  if (radiusKmOverride != null) {
+    const value = Number(radiusKmOverride);
+    if (!Number.isFinite(value) || value <= 0) {
+      throw new Error("--radius-km must be a positive number");
+    }
+    return value;
+  }
+  const diagonal = haversineKm([bbox.minLat, bbox.minLon], [bbox.maxLat, bbox.maxLon]);
+  return Math.ceil(diagonal / 2 + RADIUS_MARGIN_KM);
+}
+
+function shippedMetroIdsFromSource(source) {
+  const start = source.indexOf("export const TRANSIT_METROS");
+  const slice = start >= 0 ? source.slice(start) : source;
+  const end = slice.indexOf("];");
+  const body = end >= 0 ? slice.slice(0, end) : slice;
+  return [...body.matchAll(/^\s*id:\s*"([^"]+)"/gm)].map((match) => match[1]);
+}
+
+async function loadShippedMetroIds(catalogPath = CATALOG_PATH) {
+  const source = await readFile(catalogPath, "utf8");
+  return new Set(shippedMetroIdsFromSource(source));
+}
+
+function assertShippedDraftAllowed(metroId, shippedIds, forceDraft) {
+  if (!shippedIds.has(metroId) || forceDraft) return;
+  throw new Error(
+    `metro id ${metroId} is already shipped in TRANSIT_METROS; pass --force-draft (cache-only)`,
+  );
+}
+
+function finiteBytes(value) {
+  if (value == null || value === "") return null;
+  const bytes = Number(value);
+  if (!Number.isFinite(bytes) || bytes < 0) return null;
+  return bytes;
+}
+
+function sizeGate(estimatedBytes) {
+  const bytes = finiteBytes(estimatedBytes);
+  if (bytes == null) return null;
+  return bytes <= SOFT_SIZE_LIMIT_BYTES;
+}
+
+function contentLengthHeader(headers) {
+  if (!headers) return null;
+  if (typeof headers.get === "function") return headers.get("content-length");
+  return headers["content-length"] ?? null;
+}
+
+async function probeContentLength(url, fetchImpl) {
+  if (!url) return null;
+  let response;
+  try {
+    response = await fetchImpl(url, { method: "HEAD" });
+  } catch {
+    return null;
+  }
+  if (!response?.ok) return null;
+  return finiteBytes(contentLengthHeader(response.headers));
+}
+
+async function attachEstimatedBytes(candidates, { selectedRank, fixturesOnly, fetchImpl }) {
+  const sized = [];
+  for (const candidate of candidates) {
+    const selected = candidate.rank === selectedRank;
+    let estimatedBytes = finiteBytes(candidate.estimatedBytes);
+    if (estimatedBytes == null && selected && !fixturesOnly && candidate.downloadUrl) {
+      estimatedBytes = await probeContentLength(candidate.downloadUrl, fetchImpl);
+    }
+    sized.push({
+      ...candidate,
+      estimatedBytes,
+      gates: {
+        ...candidate.gates,
+        size: sizeGate(estimatedBytes),
+      },
+    });
+  }
+  return sized;
+}
+
+function jsPropertyKey(id) {
+  return /^[A-Za-z_$][\w$]*$/.test(id) ? id : JSON.stringify(id);
+}
+
+function buildTransitMetroDraft({ metroId, label, bbox, radiusKm, candidate }) {
+  const draft = {
+    id: metroId,
+    label,
+    center: [(bbox.minLat + bbox.maxLat) / 2, (bbox.minLon + bbox.maxLon) / 2],
+    radiusKm: draftRadiusKm(bbox, radiusKm),
+  };
+  if (candidate?.transitlandOnestopId) {
+    draft.transitlandFeed = candidate.transitlandOnestopId;
+  }
+  if (candidate?.transitlandRtOnestopId) {
+    draft.transitlandRtFeed = candidate.transitlandRtOnestopId;
+  }
+  return draft;
+}
+
+function sourceFileName(url, metroId) {
+  try {
+    const base = path.posix.basename(new URL(url).pathname);
+    if (base && base !== ".") return base;
+  } catch (error) {
+    if (!(error instanceof TypeError)) throw error;
+  }
+  return `${metroId}.zip`;
+}
+
+function feedOnestopIdOf(candidate, metroId) {
+  if (candidate?.transitlandOnestopId) return candidate.transitlandOnestopId;
+  if (candidate?.mdbId) return String(candidate.mdbId);
+  return metroId;
+}
+
+function draftNote(candidate) {
+  const license = candidate?.licenseUrl ? `License: ${candidate.licenseUrl}.` : "License: missing.";
+  const authType = candidate?.authenticationType;
+  const open = authType == null || Number(authType) === 0;
+  const auth = open
+    ? "Auth reminder: confirm terms if authenticationType is not 0; do not embed secrets."
+    : `Auth reminder: authenticationType ${authType} needs confirmation; do not embed secrets.`;
+  const info = candidate?.authenticationInfoUrl
+    ? ` Authentication info: ${candidate.authenticationInfoUrl}.`
+    : "";
+  return `${license} ${auth}${info}`;
+}
+
+function formatTransitMetroSnippet(metro) {
+  const lines = [
+    "{",
+    `  id: ${JSON.stringify(metro.id)},`,
+    `  label: ${JSON.stringify(metro.label)},`,
+    `  center: [${metro.center[0]}, ${metro.center[1]}],`,
+    `  radiusKm: ${metro.radiusKm},`,
+  ];
+  if (metro.transitlandFeed) {
+    lines.push(`  transitlandFeed: ${JSON.stringify(metro.transitlandFeed)},`);
+  }
+  if (metro.transitlandRtFeed) {
+    lines.push(`  transitlandRtFeed: ${JSON.stringify(metro.transitlandRtFeed)},`);
+  }
+  lines.push("}");
+  return `${lines.join("\n")}\n`;
+}
+
+function formatSourceEntry(source) {
+  return [
+    "    {",
+    `      name: ${JSON.stringify(source.name)},`,
+    `      url: ${JSON.stringify(source.url)},`,
+    "    },",
+  ].join("\n");
+}
+
+function formatMetroSourcesSnippet(metroId, entry) {
+  const lines = [
+    `${jsPropertyKey(metroId)}: {`,
+    `  feedOnestopId: ${JSON.stringify(entry.feedOnestopId)},`,
+    "  sources: [",
+    ...entry.sources.map((source) => formatSourceEntry(source)),
+    "  ],",
+  ];
+  if (entry.note) lines.push(`  note: ${JSON.stringify(entry.note)},`);
+  lines.push("}");
+  return `${lines.join("\n")}\n`;
+}
+
+function gateWord(value) {
+  if (value === true) return "pass";
+  if (value === false) return "fail";
+  return "unknown";
+}
+
+function formatScorecard({ metroId, label, candidates, selectedRank, degraded }) {
+  const lines = [`scorecard ${metroId} (${label})`];
+  for (const candidate of candidates) {
+    const mark = candidate.rank === selectedRank ? " selected" : "";
+    const tl = candidate.transitlandOnestopId ?? "-";
+    const rt = candidate.transitlandRtOnestopId ?? "-";
+    const mdb = candidate.mdbId ?? "-";
+    lines.push(`rank ${candidate.rank}${mark} ids tl=${tl} rt=${rt} mdb=${mdb}`);
+    const licenseUrl = candidate.licenseUrl ?? "";
+    lines.push(`  license ${gateWord(candidate.gates?.license)} ${licenseUrl}`.trimEnd());
+    const authType = candidate.authenticationType ?? "-";
+    lines.push(`  auth ${gateWord(candidate.gates?.auth)} authenticationType=${authType}`);
+    const bytes = candidate.estimatedBytes == null ? "unknown" : String(candidate.estimatedBytes);
+    lines.push(`  size ${gateWord(candidate.gates?.size)} bytes=${bytes}`);
+  }
+  const transitland = Boolean(degraded?.transitland);
+  const mobilityDatabase = Boolean(degraded?.mobilityDatabase);
+  lines.push(`degraded transitland=${transitland} mobilityDatabase=${mobilityDatabase}`);
+  return lines.join("\n");
+}
+
+function relativeDraftPath(metroId, fileName) {
+  return [".cache", "transit-discovery", metroId, fileName].join("/");
+}
+
+const DRAFT_FILE_NAMES = [
+  "proposal.json",
+  "draft-transit-metro.ts.snippet",
+  "draft-metro-sources.mjs.snippet",
+];
+
+export async function writeDiscoveryProposal({
+  root = ROOT,
+  metroId,
+  label,
+  bbox,
+  candidates,
+  selectedRank = 0,
+  forceDraft = false,
+  fixturesOnly = false,
+  radiusKm = null,
+  queriedAt = new Date().toISOString(),
+  degraded = { transitland: false, mobilityDatabase: false },
+  fetchImpl = globalThis.fetch,
+  catalogPath,
+  catalogSource,
+} = {}) {
+  if (!metroId) throw new Error("--metro-id is required");
+  if (!bbox) throw new Error("bbox is required");
+  if (!Array.isArray(candidates) || candidates.length === 0) {
+    throw new Error("no feed candidates to draft");
+  }
+  const slugDir = path.join(CACHE_ROOT_REL, metroId);
+  assertCacheOnlyOutputPath(slugDir, root);
+  const draftPaths = DRAFT_FILE_NAMES.map((fileName) => relativeDraftPath(metroId, fileName));
+  for (const draftPath of draftPaths) {
+    assertCacheOnlyOutputPath(draftPath, root);
+  }
+  const shippedIds =
+    typeof catalogSource === "string"
+      ? new Set(shippedMetroIdsFromSource(catalogSource))
+      : await loadShippedMetroIds(catalogPath ?? CATALOG_PATH);
+  assertShippedDraftAllowed(metroId, shippedIds, forceDraft);
+
+  const sized = await attachEstimatedBytes(candidates, {
+    selectedRank,
+    fixturesOnly,
+    fetchImpl,
+  });
+  const selected = sized.find((candidate) => candidate.rank === selectedRank) ?? sized[0];
+  const displayLabel = label || metroId;
+  const metroDraft = buildTransitMetroDraft({
+    metroId,
+    label: displayLabel,
+    bbox,
+    radiusKm,
+    candidate: selected,
+  });
+  const sourcesEntry = {
+    feedOnestopId: feedOnestopIdOf(selected, metroId),
+    sources: selected.downloadUrl
+      ? [{ name: sourceFileName(selected.downloadUrl, metroId), url: selected.downloadUrl }]
+      : [],
+    note: draftNote(selected),
+  };
+  const proposal = {
+    schemaVersion: 1,
+    queriedAt,
+    bbox,
+    metroId,
+    label: displayLabel,
+    candidates: sized,
+    selectedRank,
+    degraded,
+    draftPaths,
+  };
+  const scorecard = formatScorecard({
+    metroId,
+    label: displayLabel,
+    candidates: sized,
+    selectedRank,
+    degraded,
+  });
+  const outDir = assertCacheOnlyOutputPath(slugDir, root);
+  await mkdir(outDir, { recursive: true });
+  await writeFile(path.join(outDir, DRAFT_FILE_NAMES[0]), `${JSON.stringify(proposal, null, 2)}\n`);
+  await writeFile(path.join(outDir, DRAFT_FILE_NAMES[1]), formatTransitMetroSnippet(metroDraft));
+  await writeFile(
+    path.join(outDir, DRAFT_FILE_NAMES[2]),
+    formatMetroSourcesSnippet(metroId, sourcesEntry),
+  );
+  return { proposal, scorecard };
+}
+
+export async function runDiscovery(argv, options = {}) {
+  const args = parseArgs(argv);
+  const stdout = options.stdout ?? console.log;
+  if (args.help) {
+    stdout(formatHelp());
+    return { exitCode: 0 };
+  }
+  if (!args.bbox) {
+    throw new Error("--bbox is required (--pack-geo is parked)");
+  }
+  if (!args.metroId) throw new Error("--metro-id is required");
+  const bbox = parseBbox(args.bbox);
+  const fetchImpl = options.fetchImpl ?? globalThis.fetch;
+  const candidates = await discoverFeedCandidates({
+    bbox,
+    fixturesOnly: args.fixturesOnly,
+    fixturesDir: args.fixturesDir ?? options.fixturesDir,
+    env: options.env ?? process.env,
+    fetchImpl,
+    crosswalk: options.crosswalk ?? null,
+  });
+  const { proposal, scorecard } = await writeDiscoveryProposal({
+    root: options.root ?? ROOT,
+    metroId: args.metroId,
+    label: args.label,
+    bbox,
+    candidates,
+    forceDraft: args.forceDraft,
+    fixturesOnly: args.fixturesOnly,
+    radiusKm: args.radiusKm,
+    queriedAt: options.queriedAt,
+    fetchImpl,
+    degraded: options.degraded,
+    catalogPath: options.catalogPath,
+    catalogSource: options.catalogSource,
+  });
+  stdout(scorecard);
+  return { exitCode: 0, proposal, scorecard };
+}
+
 function isDirectRun() {
   const entry = process.argv[1];
   if (!entry) return false;
@@ -467,24 +823,7 @@ function isDirectRun() {
 }
 
 async function main() {
-  const args = parseArgs(process.argv.slice(2));
-  if (args.help) {
-    console.log(formatHelp());
-    return;
-  }
-  if (!args.bbox) {
-    throw new Error("--bbox is required (--pack-geo is parked)");
-  }
-  const bbox = parseBbox(args.bbox);
-  if (args.metroId) {
-    assertCacheOnlyOutputPath(path.join(CACHE_ROOT_REL, args.metroId));
-  }
-  const candidates = await discoverFeedCandidates({
-    bbox,
-    fixturesOnly: args.fixturesOnly,
-    fixturesDir: args.fixturesDir ?? undefined,
-  });
-  console.log(JSON.stringify(candidates, null, 2));
+  await runDiscovery(process.argv.slice(2));
 }
 
 if (isDirectRun()) {

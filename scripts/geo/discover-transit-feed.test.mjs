@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { access, mkdtemp, readFile, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, it } from "node:test";
 import {
@@ -10,6 +12,8 @@ import {
   parseArgs,
   parseBbox,
   rankFeedCandidates,
+  runDiscovery,
+  writeDiscoveryProposal,
 } from "./discover-transit-feed.mjs";
 
 const FIXTURE_DIR = new URL("./fixtures/discover-transit/", import.meta.url);
@@ -106,6 +110,7 @@ describe("parseArgs", () => {
     const help = formatHelp();
     assert.match(help, /--bbox/);
     assert.match(help, /--metro-id/);
+    assert.match(help, /--radius-km/);
     assert.match(help, /pack-geo/i);
     assert.match(help, /parked/i);
   });
@@ -114,6 +119,12 @@ describe("parseArgs", () => {
     const args = parseArgs(["--bbox", QUERY_BBOX, "--fixtures-only"]);
     assert.equal(args.fixturesOnly, true);
     assert.equal(args.bbox, QUERY_BBOX);
+  });
+
+  it("reads --radius-km", () => {
+    const args = parseArgs(["--bbox", QUERY_BBOX, "--radius-km", "12"]);
+    assert.equal(args.radiusKm, 12);
+    assert.throws(() => parseArgs(["--radius-km", "0"]));
   });
 });
 
@@ -233,5 +244,314 @@ describe("discover feed join and rank", () => {
     assert.equal(mdbUrl.searchParams.get("dataset_longitudes"), "-0.5,0.3");
     assert.equal(mdbUrl.searchParams.get("bounding_filter_method"), "partially_enclosed");
     assert.equal(mdbCall.init?.headers?.Authorization, "Bearer mdb-token");
+  });
+});
+
+const SOFT_SIZE_LIMIT_BYTES = 50 * 1024 * 1024;
+const EARTH_RADIUS_KM = 6371;
+
+function haversineKm(a, b) {
+  const lat1 = (a[0] * Math.PI) / 180;
+  const lat2 = (b[0] * Math.PI) / 180;
+  const dLat = ((b[0] - a[0]) * Math.PI) / 180;
+  const dLng = ((b[1] - a[1]) * Math.PI) / 180;
+  const sinLat = Math.sin(dLat / 2);
+  const sinLng = Math.sin(dLng / 2);
+  const h = sinLat * sinLat + Math.cos(lat1) * Math.cos(lat2) * sinLng * sinLng;
+  return 2 * EARTH_RADIUS_KM * Math.asin(Math.min(1, Math.sqrt(h)));
+}
+
+function expectedDraftRadiusKm(bbox) {
+  const diagonal = haversineKm([bbox.minLat, bbox.minLon], [bbox.maxLat, bbox.maxLon]);
+  return Math.ceil(diagonal / 2 + 5);
+}
+
+function headResponse(bytes, status = 200) {
+  return {
+    ok: status >= 200 && status < 300,
+    status,
+    headers: {
+      get(name) {
+        if (String(name).toLowerCase() === "content-length" && bytes != null) return String(bytes);
+        return null;
+      },
+    },
+  };
+}
+
+async function withOutputRoot(run) {
+  const root = await mkdtemp(path.join(tmpdir(), "transit-discovery-"));
+  try {
+    await run(root);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+}
+
+async function fixtureCandidates() {
+  return discoverFeedCandidates({
+    bbox: parseBbox(QUERY_BBOX),
+    fixturesOnly: true,
+    fetchImpl() {
+      throw new Error("network");
+    },
+  });
+}
+
+function proposalInput(root, overrides = {}) {
+  return {
+    root,
+    metroId: "public-metro",
+    label: "Public Metro",
+    bbox: parseBbox(QUERY_BBOX),
+    queriedAt: "2026-12-14T00:00:00.000Z",
+    fixturesOnly: true,
+    forceDraft: false,
+    fetchImpl() {
+      throw new Error("network");
+    },
+    ...overrides,
+  };
+}
+
+function cacheFile(root, metroId, name) {
+  return path.join(root, ".cache", "transit-discovery", metroId, name);
+}
+
+describe("discovery proposal writers", () => {
+  it("writes proposal schema v1 and both draft snippets", async () => {
+    const bbox = parseBbox(QUERY_BBOX);
+    const candidates = await fixtureCandidates();
+    await withOutputRoot(async (root) => {
+      const written = await writeDiscoveryProposal(
+        proposalInput(root, {
+          candidates: candidates.map((candidate, index) =>
+            index === 0 ? { ...candidate, estimatedBytes: 1024 } : candidate,
+          ),
+        }),
+      );
+      const proposalPath = cacheFile(root, "public-metro", "proposal.json");
+      const metroSnippetPath = cacheFile(root, "public-metro", "draft-transit-metro.ts.snippet");
+      const sourcesSnippetPath = cacheFile(root, "public-metro", "draft-metro-sources.mjs.snippet");
+      const proposal = JSON.parse(await readFile(proposalPath, "utf8"));
+      const metroSnippet = await readFile(metroSnippetPath, "utf8");
+      const sourcesSnippet = await readFile(sourcesSnippetPath, "utf8");
+
+      assert.equal(proposal.schemaVersion, 1);
+      assert.equal(proposal.queriedAt, "2026-12-14T00:00:00.000Z");
+      assert.deepEqual(proposal.bbox, bbox);
+      assert.equal(proposal.metroId, "public-metro");
+      assert.equal(proposal.label, "Public Metro");
+      assert.equal(proposal.selectedRank, 0);
+      assert.deepEqual(proposal.degraded, { transitland: false, mobilityDatabase: false });
+      assert.equal(proposal.candidates[0].transitlandOnestopId, "f-gcpv-publicmetro");
+      assert.equal(proposal.candidates[0].mdbId, "1001");
+      assert.equal(proposal.candidates[0].estimatedBytes, 1024);
+      assert.equal(proposal.candidates[0].gates.license, true);
+      assert.equal(proposal.candidates[0].gates.auth, true);
+      assert.equal(proposal.candidates[0].gates.size, true);
+      assert.ok(
+        proposal.draftPaths.includes(
+          ".cache/transit-discovery/public-metro/draft-transit-metro.ts.snippet",
+        ),
+      );
+      assert.ok(
+        proposal.draftPaths.includes(
+          ".cache/transit-discovery/public-metro/draft-metro-sources.mjs.snippet",
+        ),
+      );
+      assert.deepEqual(written.proposal, proposal);
+
+      assert.match(metroSnippet, /id:\s*"public-metro"/);
+      assert.match(metroSnippet, /transitlandFeed:\s*"f-gcpv-publicmetro"/);
+      assert.match(metroSnippet, /transitlandRtFeed:\s*"f-gcpv-publicmetro-rt"/);
+      assert.match(metroSnippet, new RegExp(`radiusKm:\\s*${expectedDraftRadiusKm(bbox)}`));
+      const centerMatch = metroSnippet.match(/center:\s*\[([^\]]+)\]/);
+      assert.ok(centerMatch);
+      const [lat, lng] = centerMatch[1].split(",").map((part) => Number(part.trim()));
+      assert.equal(lat, (bbox.minLat + bbox.maxLat) / 2);
+      assert.equal(lng, (bbox.minLon + bbox.maxLon) / 2);
+
+      assert.match(sourcesSnippet, /feedOnestopId:\s*"f-gcpv-publicmetro"/);
+      assert.match(sourcesSnippet, /https:\/\/example\.com\/public-license/);
+      assert.match(sourcesSnippet, /https:\/\/files\.mobilitydatabase\.org\/mdb-1001\/latest\.zip/);
+      assert.match(sourcesSnippet, /auth/i);
+    });
+  });
+
+  it("fails the size gate above 50 MiB without a HEAD when estimatedBytes is set", async () => {
+    const candidates = await fixtureCandidates();
+    const estimatedBytes = SOFT_SIZE_LIMIT_BYTES + 1;
+    let headed = false;
+    await withOutputRoot(async (root) => {
+      const written = await writeDiscoveryProposal(
+        proposalInput(root, {
+          candidates: candidates.map((candidate, index) =>
+            index === 0 ? { ...candidate, estimatedBytes } : candidate,
+          ),
+          fetchImpl() {
+            headed = true;
+            throw new Error("head");
+          },
+        }),
+      );
+      assert.equal(headed, false);
+      assert.equal(written.proposal.candidates[0].estimatedBytes, estimatedBytes);
+      assert.equal(written.proposal.candidates[0].gates.size, false);
+    });
+  });
+
+  it("HEADs the selected download and passes size at or under 50 MiB", async () => {
+    const candidates = await fixtureCandidates();
+    let method = null;
+    let requested = null;
+    await withOutputRoot(async (root) => {
+      const written = await writeDiscoveryProposal(
+        proposalInput(root, {
+          candidates,
+          fixturesOnly: false,
+          fetchImpl(url, init) {
+            method = init?.method;
+            requested = String(url);
+            return headResponse(SOFT_SIZE_LIMIT_BYTES);
+          },
+        }),
+      );
+      assert.equal(method, "HEAD");
+      assert.equal(requested, candidates[0].downloadUrl);
+      assert.equal(written.proposal.candidates[0].estimatedBytes, SOFT_SIZE_LIMIT_BYTES);
+      assert.equal(written.proposal.candidates[0].gates.size, true);
+    });
+  });
+
+  it("does not pass the size gate when HEAD fails", async () => {
+    const candidates = await fixtureCandidates();
+    await withOutputRoot(async (root) => {
+      const written = await writeDiscoveryProposal(
+        proposalInput(root, {
+          candidates,
+          fixturesOnly: false,
+          fetchImpl() {
+            return headResponse(null, 404);
+          },
+        }),
+      );
+      assert.equal(written.proposal.candidates[0].estimatedBytes, null);
+      assert.notEqual(written.proposal.candidates[0].gates.size, true);
+    });
+  });
+
+  it("throws for a shipped metro id unless --force-draft, and still writes only under cache", async () => {
+    const candidates = await fixtureCandidates();
+    await withOutputRoot(async (root) => {
+      await assert.rejects(
+        () => writeDiscoveryProposal(proposalInput(root, { metroId: "paris", candidates })),
+        /force-draft/,
+      );
+      await assert.rejects(access(cacheFile(root, "paris", "proposal.json")));
+
+      const written = await writeDiscoveryProposal(
+        proposalInput(root, { metroId: "paris", candidates, forceDraft: true }),
+      );
+      const proposal = JSON.parse(
+        await readFile(cacheFile(root, "paris", "proposal.json"), "utf8"),
+      );
+      assert.equal(proposal.schemaVersion, 1);
+      assert.equal(proposal.metroId, "paris");
+      assert.equal(written.proposal.metroId, "paris");
+      for (const draftPath of proposal.draftPaths) {
+        assert.match(draftPath, /^\.cache\/transit-discovery\/paris\//);
+      }
+      await assert.rejects(access(path.join(root, "src")));
+
+      await assert.rejects(
+        () =>
+          writeDiscoveryProposal(
+            proposalInput(root, { metroId: "..", candidates, forceDraft: true }),
+          ),
+        /cache/i,
+      );
+    });
+  });
+
+  it("prints a scorecard with rank, ids, license, auth, size, and degraded indexes", async () => {
+    await withOutputRoot(async (root) => {
+      const lines = [];
+      let fetched = false;
+      await runDiscovery(
+        [
+          "--bbox",
+          QUERY_BBOX,
+          "--metro-id",
+          "public-metro",
+          "--label",
+          "Public Metro",
+          "--fixtures-only",
+          "--radius-km",
+          "12",
+        ],
+        {
+          root,
+          stdout(text) {
+            lines.push(String(text));
+          },
+          fetchImpl() {
+            fetched = true;
+            throw new Error("network");
+          },
+          queriedAt: "2026-12-14T00:00:00.000Z",
+        },
+      );
+      const scorecard = lines.join("\n");
+      assert.equal(fetched, false);
+      assert.match(scorecard, /rank/i);
+      assert.match(scorecard, /f-gcpv-publicmetro/);
+      assert.match(scorecard, /1001/);
+      assert.match(scorecard, /license/i);
+      assert.match(scorecard, /auth/i);
+      assert.match(scorecard, /size/i);
+      assert.match(scorecard, /degraded/i);
+      assert.match(scorecard, /transitland/i);
+      const metroSnippet = await readFile(
+        cacheFile(root, "public-metro", "draft-transit-metro.ts.snippet"),
+        "utf8",
+      );
+      assert.match(metroSnippet, /radiusKm:\s*12/);
+    });
+  });
+
+  it("uses the MDB id and auth info URL when Transitland onestop is missing", async () => {
+    await withOutputRoot(async (root) => {
+      await writeDiscoveryProposal(
+        proposalInput(root, {
+          metroId: "shuttle",
+          label: "Shuttle",
+          candidates: [
+            {
+              rank: 0,
+              transitlandOnestopId: null,
+              transitlandRtOnestopId: null,
+              mdbId: "1002",
+              provider: "Private Shuttle",
+              status: "inactive",
+              licenseUrl: "https://example.com/private-license",
+              authenticationType: 2,
+              authenticationInfoUrl: "https://example.com/private-auth",
+              downloadUrl: "https://example.com/private.zip",
+              gates: { license: true, auth: false },
+              estimatedBytes: 2048,
+            },
+          ],
+        }),
+      );
+      const sourcesSnippet = await readFile(
+        cacheFile(root, "shuttle", "draft-metro-sources.mjs.snippet"),
+        "utf8",
+      );
+      assert.match(sourcesSnippet, /feedOnestopId:\s*"1002"/);
+      assert.match(sourcesSnippet, /https:\/\/example\.com\/private-license/);
+      assert.match(sourcesSnippet, /https:\/\/example\.com\/private-auth/);
+      assert.match(sourcesSnippet, /auth/i);
+    });
   });
 });
