@@ -91,6 +91,7 @@ export async function completeThermometerWalkStep(
       cardKeep,
     });
   } catch (error) {
+    setMapError(null);
     patchConfig({
       panelError:
         error instanceof Error ? error.message : "Thermometer walk could not finish. Try again.",
@@ -98,6 +99,7 @@ export async function completeThermometerWalkStep(
     return;
   }
 
+  setMapError(null);
   patchConfig({
     localWalkingQuestionId: null,
     localThermoA: null,

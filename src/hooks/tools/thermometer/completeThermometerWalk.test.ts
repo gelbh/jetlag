@@ -27,4 +27,29 @@ describe("completeThermometerWalkStep", () => {
     });
     expect(setMapError).toHaveBeenCalledWith(null);
   });
+
+  it("clears shared mapError when a remote walk save fails", async () => {
+    const patchConfig = vi.fn();
+    const setMapError = vi.fn();
+    const completeThermometerWalk = vi.fn().mockRejectedValue(new Error("save failed"));
+
+    await completeThermometerWalkStep({
+      endPoint: [53.36, -6.25],
+      thermoA: [53.35, -6.26],
+      walkingQuestionId: "walk-remote-1",
+      distanceMeters: 1609,
+      distanceUnit: "imperial",
+      cardDraw: 2,
+      cardKeep: 1,
+      completeThermometerWalk,
+      patchConfig,
+      setMapError,
+      onRemoteSuccess: vi.fn(),
+    });
+
+    expect(setMapError).toHaveBeenCalledWith(null);
+    expect(patchConfig).toHaveBeenCalledWith({
+      panelError: "save failed",
+    });
+  });
 });

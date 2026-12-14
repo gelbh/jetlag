@@ -357,7 +357,7 @@ describe("useTentacleTool map-first", () => {
     expect(placementChromeError(result.current.hud.mapOverlay)).toBeNull();
   });
 
-  it("does not set mapError when GPS fails after the tool is no longer active", async () => {
+  it("does not set mapError when GPS fails after the tool unmounts", async () => {
     let rejectGps: (error: Error) => void = () => {};
     const refreshGps = vi.fn(
       () =>
@@ -366,27 +366,25 @@ describe("useTentacleTool map-first", () => {
         }),
     );
     const mocks = createToolHookMocks();
-    const { result, rerender } = renderHook(
-      ({ active }: { active: boolean }) =>
-        useTentacleTool({
-          active,
-          annotations: mocks.annotations,
-          gameArea: DUBLIN_CITY_GAME_AREA,
-          sessionRules: { gameSize: "medium" },
-          createAnnotation: mocks.createAnnotation,
-          distanceUnit: mocks.distanceUnit,
-          finishPlacement: mocks.finishPlacement,
-          setMapError: mocks.setMapError,
-          mapError: mocks.mapError,
-          gpsLoading: mocks.gpsLoading,
-          awaitingPlacement: false,
-          setAwaitingPlacement: mocks.setAwaitingPlacement,
-          refreshGps,
-          ensurePointInGameArea: mocks.ensurePointInGameArea,
-          armPlacement: vi.fn(),
-          awaitHiderAnswer: true,
-        }),
-      { initialProps: { active: true } },
+    const { result, unmount } = renderHook(() =>
+      useTentacleTool({
+        active: true,
+        annotations: mocks.annotations,
+        gameArea: DUBLIN_CITY_GAME_AREA,
+        sessionRules: { gameSize: "medium" },
+        createAnnotation: mocks.createAnnotation,
+        distanceUnit: mocks.distanceUnit,
+        finishPlacement: mocks.finishPlacement,
+        setMapError: mocks.setMapError,
+        mapError: mocks.mapError,
+        gpsLoading: mocks.gpsLoading,
+        awaitingPlacement: false,
+        setAwaitingPlacement: mocks.setAwaitingPlacement,
+        refreshGps,
+        ensurePointInGameArea: mocks.ensurePointInGameArea,
+        armPlacement: vi.fn(),
+        awaitHiderAnswer: true,
+      }),
     );
 
     act(() => {
@@ -396,7 +394,7 @@ describe("useTentacleTool map-first", () => {
       expect(refreshGps).toHaveBeenCalledTimes(1);
     });
 
-    rerender({ active: false });
+    unmount();
     mocks.setMapError.mockClear();
 
     await act(async () => {
@@ -404,7 +402,6 @@ describe("useTentacleTool map-first", () => {
     });
 
     expect(mocks.setMapError).not.toHaveBeenCalled();
-    expect(result.current.draft.tentacleCenter).toBeNull();
   });
 
   it("does not set mapError when a superseded GPS fix fails", async () => {

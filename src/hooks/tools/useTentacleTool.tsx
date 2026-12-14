@@ -142,6 +142,9 @@ export function useTentacleTool({
     if (!active) {
       setOracleReceipt(null);
     }
+    return () => {
+      activeRef.current = false;
+    };
   }, [active]);
   const activeAnnotations = useMemo(() => annotations.filter(isActive), [annotations]);
   // Read at fetch time so live annotation sync does not refetch and clear the POI pick.

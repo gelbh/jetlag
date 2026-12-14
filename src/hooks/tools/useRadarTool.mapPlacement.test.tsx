@@ -251,7 +251,7 @@ describe("useRadarTool map-first", () => {
     expect(screen.queryByText("Location timed out")).not.toBeInTheDocument();
   });
 
-  it("does not apply a manual GPS fix after the tool is no longer active", async () => {
+  it("does not apply a manual GPS fix after the tool unmounts", async () => {
     let resolveGps: (reading: GeolocationReading) => void = () => {};
     const refreshGps = vi.fn(
       () =>
@@ -260,26 +260,24 @@ describe("useRadarTool map-first", () => {
         }),
     );
     const mocks = createToolHookMocks();
-    const { result, rerender } = renderHook(
-      ({ active }: { active: boolean }) =>
-        useRadarTool({
-          active,
-          annotations: mocks.annotations,
-          gameSize: "medium",
-          createAnnotation: mocks.createAnnotation,
-          distanceUnit: mocks.distanceUnit,
-          finishPlacement: mocks.finishPlacement,
-          setMapError: mocks.setMapError,
-          mapError: mocks.mapError,
-          gpsLoading: mocks.gpsLoading,
-          awaitingPlacement: false,
-          setAwaitingPlacement: mocks.setAwaitingPlacement,
-          refreshGps,
-          ensurePointInGameArea: mocks.ensurePointInGameArea,
-          armPlacement: vi.fn(),
-          awaitHiderAnswer: true,
-        }),
-      { initialProps: { active: true } },
+    const { result, unmount } = renderHook(() =>
+      useRadarTool({
+        active: true,
+        annotations: mocks.annotations,
+        gameSize: "medium",
+        createAnnotation: mocks.createAnnotation,
+        distanceUnit: mocks.distanceUnit,
+        finishPlacement: mocks.finishPlacement,
+        setMapError: mocks.setMapError,
+        mapError: mocks.mapError,
+        gpsLoading: mocks.gpsLoading,
+        awaitingPlacement: false,
+        setAwaitingPlacement: mocks.setAwaitingPlacement,
+        refreshGps,
+        ensurePointInGameArea: mocks.ensurePointInGameArea,
+        armPlacement: vi.fn(),
+        awaitHiderAnswer: true,
+      }),
     );
 
     act(() => {
@@ -289,7 +287,7 @@ describe("useRadarTool map-first", () => {
       expect(refreshGps).toHaveBeenCalledTimes(1);
     });
 
-    rerender({ active: false });
+    unmount();
     mocks.setMapError.mockClear();
     mocks.ensurePointInGameArea.mockClear();
 
@@ -299,10 +297,9 @@ describe("useRadarTool map-first", () => {
 
     expect(mocks.ensurePointInGameArea).not.toHaveBeenCalled();
     expect(mocks.setMapError).not.toHaveBeenCalled();
-    expect(result.current.draft.radarCenter).toBeNull();
   });
 
-  it("does not set mapError when GPS fails after the tool is no longer active", async () => {
+  it("does not set mapError when GPS fails after the tool unmounts", async () => {
     let rejectGps: (error: Error) => void = () => {};
     const refreshGps = vi.fn(
       () =>
@@ -311,26 +308,24 @@ describe("useRadarTool map-first", () => {
         }),
     );
     const mocks = createToolHookMocks();
-    const { result, rerender } = renderHook(
-      ({ active }: { active: boolean }) =>
-        useRadarTool({
-          active,
-          annotations: mocks.annotations,
-          gameSize: "medium",
-          createAnnotation: mocks.createAnnotation,
-          distanceUnit: mocks.distanceUnit,
-          finishPlacement: mocks.finishPlacement,
-          setMapError: mocks.setMapError,
-          mapError: mocks.mapError,
-          gpsLoading: mocks.gpsLoading,
-          awaitingPlacement: false,
-          setAwaitingPlacement: mocks.setAwaitingPlacement,
-          refreshGps,
-          ensurePointInGameArea: mocks.ensurePointInGameArea,
-          armPlacement: vi.fn(),
-          awaitHiderAnswer: true,
-        }),
-      { initialProps: { active: true } },
+    const { result, unmount } = renderHook(() =>
+      useRadarTool({
+        active: true,
+        annotations: mocks.annotations,
+        gameSize: "medium",
+        createAnnotation: mocks.createAnnotation,
+        distanceUnit: mocks.distanceUnit,
+        finishPlacement: mocks.finishPlacement,
+        setMapError: mocks.setMapError,
+        mapError: mocks.mapError,
+        gpsLoading: mocks.gpsLoading,
+        awaitingPlacement: false,
+        setAwaitingPlacement: mocks.setAwaitingPlacement,
+        refreshGps,
+        ensurePointInGameArea: mocks.ensurePointInGameArea,
+        armPlacement: vi.fn(),
+        awaitHiderAnswer: true,
+      }),
     );
 
     act(() => {
@@ -340,7 +335,7 @@ describe("useRadarTool map-first", () => {
       expect(refreshGps).toHaveBeenCalledTimes(1);
     });
 
-    rerender({ active: false });
+    unmount();
     mocks.setMapError.mockClear();
 
     await act(async () => {

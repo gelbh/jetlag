@@ -117,6 +117,9 @@ export function useRadarTool({
     if (!active) {
       setOracleReceipt(null);
     }
+    return () => {
+      activeRef.current = false;
+    };
   }, [active]);
 
   const activeAnnotations = useMemo(() => annotations.filter(isActive), [annotations]);
