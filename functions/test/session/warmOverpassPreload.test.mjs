@@ -53,18 +53,15 @@ describe("warmOverpassPreload", () => {
 
   it("matches the client measuring warm golden for park, museum, and hospital", () => {
     const queries = buildWarmPreloadQueries(measuringWarmGolden.bbox);
-    assert.equal(
-      queries.find((query) => query.includes('["leisure"="park"]')),
-      measuringWarmGolden.park,
-    );
-    assert.equal(
-      queries.find((query) => query.includes('["tourism"="museum"]')),
-      measuringWarmGolden.museum,
-    );
-    assert.equal(
-      queries.find((query) => query.includes('["amenity"="hospital"]')),
-      measuringWarmGolden.hospital,
-    );
+    const park = queries.find((query) => query.includes('["leisure"="park"]'));
+    const museum = queries.find((query) => query.includes('["tourism"="museum"]'));
+    const hospital = queries.find((query) => query.includes('["amenity"="hospital"]'));
+    assert.equal(park, measuringWarmGolden.park);
+    assert.equal(museum, measuringWarmGolden.museum);
+    assert.equal(hospital, measuringWarmGolden.hospital);
+    assert.equal(park, park.trim());
+    assert.equal(museum, museum.trim());
+    assert.equal(hospital, hospital.trim());
   });
 
   it("skips warm preload for free sessions", async () => {

@@ -729,6 +729,9 @@ describe("useMeasuringAnchorLoaders split budget", () => {
   });
 
   it("keeps the shared budget error message neutral", () => {
+    expect(overpassErrorMessage(new OverpassSplitBudgetExceededError())).toBe(
+      "Map data didn't load.",
+    );
     expect(overpassErrorMessage(new OverpassSplitBudgetExceededError())).not.toBe(
       PLACES_BUDGET_MESSAGE,
     );

@@ -184,6 +184,8 @@ const NEUTRAL_BUDGET_MESSAGE = "Overpass query split budget exceeded.";
 const PLACES_BUDGET_MESSAGE =
   "Places in the play area didn't load. Try again or pick another category.";
 
+const DEFAULT_OVERPASS_ERROR_FALLBACK = "Map data didn't load.";
+
 function assertNeutralBudgetError(error: unknown): boolean {
   expect(error).toMatchObject({
     name: "OverpassSplitBudgetExceededError",
@@ -191,8 +193,9 @@ function assertNeutralBudgetError(error: unknown): boolean {
   });
   expect(error).toBeInstanceOf(OverpassSplitBudgetExceededError);
   expect((error as Error).message).not.toBe(PLACES_BUDGET_MESSAGE);
-  expect(overpassErrorMessage(error)).toBe(NEUTRAL_BUDGET_MESSAGE);
+  expect(overpassErrorMessage(error)).toBe(DEFAULT_OVERPASS_ERROR_FALLBACK);
   expect(overpassErrorMessage(error)).not.toBe(PLACES_BUDGET_MESSAGE);
+  expect(overpassErrorMessage(error, "Coastline not found.")).toBe("Coastline not found.");
   return true;
 }
 
@@ -222,20 +225,20 @@ describe("queryOverpassWithBboxSplit budget", () => {
     expect(query).toHaveBeenCalledTimes(2);
   });
 
-  it("rejects before further children when deadlineAt is already past", async () => {
+  it("rejects before further children when the deadline is already past", async () => {
     const query = vi
       .fn<(ql: string) => Promise<Payload>>()
       .mockRejectedValue(new OverpassQueryTooExpensiveError());
     await expect(
       queryOverpassWithBboxSplit(() => "q", bbox, query, mergeOverpassElementPayloads, {
-        deadlineAt: Date.now() - 1,
+        deadlineMs: -1,
         maxDepth: 5,
       }),
     ).rejects.toSatisfy(assertNeutralBudgetError);
     expect(query).toHaveBeenCalledTimes(1);
   });
 
-  it("shares one deadlineAt so a nested split stops before its children", async () => {
+  it("shares one deadline so a nested split stops before its children", async () => {
     vi.useFakeTimers();
     const start = 1_700_000_000_000;
     vi.setSystemTime(start);
@@ -251,7 +254,7 @@ describe("queryOverpassWithBboxSplit budget", () => {
       });
       await expect(
         queryOverpassWithBboxSplit(() => "q", bbox, query, mergeOverpassElementPayloads, {
-          deadlineAt: start + 500,
+          deadlineMs: 500,
           maxDepth: 5,
         }),
       ).rejects.toSatisfy(assertNeutralBudgetError);
@@ -312,7 +315,7 @@ describe("queryOverpassWithBboxSplit budget", () => {
     await expect(
       queryOverpassWithBboxSplit(() => "q", bbox, query, mergeOverpassElementPayloads, {
         signal: controller.signal,
-        deadlineAt: 0,
+        deadlineMs: -1,
         maxDepth: 0,
       }),
     ).rejects.toMatchObject({ name: "AbortError" });
@@ -325,7 +328,7 @@ describe("queryOverpassWithBboxSplit budget", () => {
       .mockRejectedValue(new OverpassUnavailableError());
     await expect(
       queryOverpassWithBboxSplit(() => "q", bbox, query, mergeOverpassElementPayloads, {
-        deadlineAt: 0,
+        deadlineMs: -1,
         maxDepth: 0,
       }),
     ).rejects.toBeInstanceOf(OverpassUnavailableError);

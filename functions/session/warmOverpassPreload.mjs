@@ -83,11 +83,10 @@ export function buildMeasuringWarmQuery(bounds, selectors) {
   out center 200;
   `;
 
-  // ponytail: same whitespace as client buildTaggedBboxOverpassQuery so L2 keys hit; Functions cannot import that TS builder.
   return `
     [out:json][timeout:25];
     ${body}
-  `;
+  `.trim();
 }
 
 export function buildWarmPreloadQueries(gameArea) {

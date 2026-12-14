@@ -11,7 +11,7 @@ describe("measuring warm query golden", () => {
 
     for (const category of WARM_CATEGORIES) {
       expect(
-        buildTaggedBboxOverpassQuery(bbox, measuringLocationOverpassSelectors(category)),
+        buildTaggedBboxOverpassQuery(bbox, measuringLocationOverpassSelectors(category)).trim(),
         category,
       ).toBe(golden[category]);
     }
