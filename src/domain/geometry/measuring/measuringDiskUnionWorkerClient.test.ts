@@ -191,6 +191,28 @@ describe("measuringDiskUnionWorkerClient", () => {
     );
   });
 
+  it("returns null and warns when the worker cannot be constructed", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    vi.stubGlobal(
+      "Worker",
+      class {
+        constructor() {
+          throw new Error("Worker is not defined");
+        }
+      },
+    );
+    workerClient.resetMeasuringDiskUnionWorkerForTests();
+
+    const result = await workerClient.unionMeasuringDisksNearRegion(places, 800, gameArea);
+
+    expect(result).toBeNull();
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringContaining("measuring disk union worker failed"),
+      expect.objectContaining({ message: "Worker is not defined" }),
+    );
+    warn.mockRestore();
+  });
+
   it("disposes the worker when onmessageerror fires", async () => {
     await workerClient.unionMeasuringDisksNearRegion(places, 800, gameArea);
     await vi.waitFor(() => {

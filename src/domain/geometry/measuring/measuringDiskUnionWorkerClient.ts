@@ -53,20 +53,20 @@ export async function unionMeasuringDisksNearRegion(
   distanceMeters: number,
   gameArea: GameArea,
 ): Promise<Feature<Polygon | MultiPolygon> | null> {
-  const api = getWorkerApi();
   let releasePending: (() => void) | undefined;
 
-  const pendingFailure = new Promise<never>((_, reject) => {
-    const rejectPending = (error: Error) => {
-      reject(error);
-    };
-    pendingRejects.add(rejectPending);
-    releasePending = () => {
-      pendingRejects.delete(rejectPending);
-    };
-  });
-
   try {
+    const api = getWorkerApi();
+    const pendingFailure = new Promise<never>((_, reject) => {
+      const rejectPending = (error: Error) => {
+        reject(error);
+      };
+      pendingRejects.add(rejectPending);
+      releasePending = () => {
+        pendingRejects.delete(rejectPending);
+      };
+    });
+
     return await Promise.race([
       api.unionDisksNearRegion({
         places: [...places],

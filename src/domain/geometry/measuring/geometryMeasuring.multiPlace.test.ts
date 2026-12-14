@@ -1,10 +1,24 @@
 import booleanPointInPolygon from "@turf/boolean-point-in-polygon";
 import { point as turfPoint } from "@turf/helpers";
 import type { Feature, MultiPolygon, Polygon } from "geojson";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { GameArea } from "../../map/annotations";
 import dublinCountyParksMeasuring from "./fixtures/dublinCountyParksMeasuring.json";
 import { buildMultiPlaceEliminationRegion, buildMultiPlaceNearRegion } from "./geometryMeasuring";
+
+vi.mock("./measuringDiskUnionWorkerClient", async () => {
+  const core = await vi.importActual<typeof import("./measuringDiskUnionCore")>(
+    "./measuringDiskUnionCore",
+  );
+  return {
+    unionMeasuringDisksNearRegion: (
+      places: Parameters<typeof core.buildMultiPlaceNearRegionFromDisks>[0],
+      distanceMeters: number,
+      gameArea: Parameters<typeof core.buildMultiPlaceNearRegionFromDisks>[2],
+    ) => core.buildMultiPlaceNearRegionFromDisks(places, distanceMeters, gameArea, true),
+    resetMeasuringDiskUnionWorkerForTests: () => {},
+  };
+});
 
 const sampleGameArea: GameArea = {
   type: "Polygon",
