@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { AdminOpsHistory } from "@/components/admin/ops/AdminOpsHistory";
 import { ModDangerZone } from "@/components/admin/ops/ModDangerZone";
 import { AdminRegion } from "@/components/admin/shared/AdminRegion";
+import { AdminRegionPad } from "@/components/admin/shared/AdminRegionPad";
 import { DESK_HAIRLINE } from "@/components/admin/shared/adminSurface";
 import type { BoardOpPreview } from "@/domain/admin/applyBoardOpPreview";
 import type { AnnotationRecord } from "@/domain/map/annotations";
@@ -94,7 +95,7 @@ export function ModPanel({
       ) : null}
 
       <AdminRegion title="Board interventions" scroll={false}>
-        <Box px={16} pb={16} pt={4}>
+        <AdminRegionPad>
           <AdminBoardPanel
             sessionId={sessionId}
             sessionCode={sessionCode}
@@ -106,11 +107,11 @@ export function ModPanel({
             onExecuted={bumpReceipt}
             embedded
           />
-        </Box>
+        </AdminRegionPad>
       </AdminRegion>
 
       <AdminRegion title="Notice dispatch" scroll={false}>
-        <Box px={16} pb={16} pt={4}>
+        <AdminRegionPad>
           <AdminNoticeComposer
             sessionId={sessionId}
             draft={noticeDraft}
@@ -118,13 +119,13 @@ export function ModPanel({
             onSent={bumpReceipt}
             embedded
           />
-        </Box>
+        </AdminRegionPad>
       </AdminRegion>
 
       <AdminRegion title="Recent interventions" scroll={false}>
-        <Box px={16} pb={16} pt={4}>
+        <AdminRegionPad>
           <AdminOpsHistory sessionId={sessionId} />
-        </Box>
+        </AdminRegionPad>
       </AdminRegion>
 
       <ModDangerZone busy={moderationBusy} onAction={onModerationAction} />

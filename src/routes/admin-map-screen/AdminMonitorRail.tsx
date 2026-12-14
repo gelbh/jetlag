@@ -1,8 +1,6 @@
 import { ActionIcon, Box, Divider, Group, ScrollArea, Stack, Tabs, Text } from "@mantine/core";
 import type { ReactNode } from "react";
-import { ChatPanelBody } from "../../components/chat/ChatPanelBody";
 import type { MapViewportState } from "../../components/map/chrome/MapViewportTracker";
-import { SessionLogBody } from "../../components/session/log/SessionLogBody";
 import { HudChevronLeftIcon, HudChevronRightIcon } from "../../components/ui/brand/HudIcons";
 import type { SessionRecord } from "../../domain/map/annotations";
 import { countLiveLocations } from "../../domain/session/live/liveLocationFreshness";
@@ -14,6 +12,8 @@ import { useAnnotationStore } from "../../state/annotationStore";
 import type { LayerVisibility } from "../../state/sessionStore";
 import type { ObserverMapScreenController } from "../observer-map-screen/useObserverMapScreen";
 import { adminShellCell } from "./adminShellLayout";
+import { ChatPanel } from "./panels/ChatPanel";
+import { LogPanel } from "./panels/LogPanel";
 import { MapPanel } from "./panels/MapPanel";
 import { OverviewPanel } from "./panels/OverviewPanel";
 import { SyncPanel } from "./panels/SyncPanel";
@@ -160,25 +160,23 @@ export function AdminMonitorRail({
 
             <Tabs.Panel value="log">
               <ScrollArea h="100%">
-                <SessionLogBody
-                  events={events}
-                  annotations={controller.annotations}
-                  onDelete={() => undefined}
-                  onEdit={() => undefined}
-                  readOnly
-                  compact
-                  onSelect={(id) => {
-                    setSelectedAnnotationId(id);
-                    markAnnotationPulse(id);
-                  }}
-                />
+                <Box p="sm">
+                  <LogPanel
+                    events={events}
+                    annotations={controller.annotations}
+                    onSelect={(id) => {
+                      setSelectedAnnotationId(id);
+                      markAnnotationPulse(id);
+                    }}
+                  />
+                </Box>
               </ScrollArea>
             </Tabs.Panel>
 
             <Tabs.Panel value="chat">
-              {controller.sessionId && controller.uid ? (
-                <Box p="sm" h="100%">
-                  <ChatPanelBody
+              <ScrollArea h="100%">
+                <Box p="sm">
+                  <ChatPanel
                     messages={controller.chatMessages}
                     pendingQuestions={controller.pendingQuestions}
                     sessionRules={sessionRules}
@@ -186,11 +184,9 @@ export function AdminMonitorRail({
                     senderUid={controller.uid}
                     senderRole={chatDisplayRole}
                     isHider={chatDisplayRole === "hider"}
-                    onAnswerQuestion={async () => undefined}
-                    readOnly
                   />
                 </Box>
-              ) : null}
+              </ScrollArea>
             </Tabs.Panel>
 
             <Tabs.Panel value="sync">
