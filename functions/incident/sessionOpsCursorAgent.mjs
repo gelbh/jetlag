@@ -313,19 +313,24 @@ export async function getSessionOpsRun(input, deps = {}) {
         : "UNKNOWN";
 
   let text = null;
-  const result = payload?.result;
-  if (typeof result === "string" && result.trim()) {
-    text = result.trim();
-  } else if (
-    result !== null &&
-    typeof result === "object" &&
-    typeof result.text === "string" &&
-    result.text.trim()
-  ) {
-    text = result.text.trim();
-  } else if (typeof payload?.text === "string" && payload.text.trim()) {
+  for (const candidate of [payload?.result, payload?.run?.result]) {
+    if (typeof candidate === "string" && candidate.trim()) {
+      text = candidate.trim();
+      break;
+    }
+    if (
+      candidate !== null &&
+      typeof candidate === "object" &&
+      typeof candidate.text === "string" &&
+      candidate.text.trim()
+    ) {
+      text = candidate.text.trim();
+      break;
+    }
+  }
+  if (!text && typeof payload?.text === "string" && payload.text.trim()) {
     text = payload.text.trim();
-  } else if (typeof payload?.summary === "string" && payload.summary.trim()) {
+  } else if (!text && typeof payload?.summary === "string" && payload.summary.trim()) {
     text = payload.summary.trim();
   }
 
