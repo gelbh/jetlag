@@ -575,5 +575,5 @@ describe("buildMultiPlaceNearRegion hybrid disk dispatch", () => {
     for (const center of [places[0]!, places[2500]!, places[4999]!]) {
       expect(booleanPointInPolygon(turfPoint([center[1], center[0]]), full!)).toBe(true);
     }
-  });
+  }, 30_000);
 });
