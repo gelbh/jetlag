@@ -105,6 +105,10 @@ export async function buildSameNearestRegion(
     return null;
   }
 
+  if (!sites.some((site) => site.id === seekerFeatureId)) {
+    return null;
+  }
+
   if (sites.length === 1) {
     return gameAreaToPolygon(gameArea);
   }

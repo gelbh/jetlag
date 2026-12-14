@@ -122,6 +122,15 @@ describe("matching geometry", () => {
     expect(await buildMatchingEliminationRegion([], "missing", sampleGameArea, "yes")).toBeNull();
   });
 
+  it("returns null when seeker id is outside after in-play-area filter (no whole-area singleton)", async () => {
+    const mixed: MatchingFeature[] = [
+      { id: "outside", name: "Outside", point: [51.45, -0.18], inPlayArea: false },
+      { id: "inside", name: "Inside", point: [51.45, -0.12], inPlayArea: true },
+    ];
+
+    expect(await buildSameNearestRegion(mixed, "outside", sampleGameArea)).toBeNull();
+  });
+
   it("Voronoi same-nearest region contains its own feature for a small clustered grid", async () => {
     const gridGameArea: GameArea = {
       type: "Polygon",
