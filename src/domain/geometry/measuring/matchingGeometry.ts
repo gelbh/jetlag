@@ -99,15 +99,17 @@ export async function buildSameNearestRegion(
     return buildAdminDivisionBoundaryPreview(division, gameArea);
   }
 
-  const sites = matchingFeaturesEligibleForNearest(features);
-
-  if (sites.length === 0) {
+  const eligible = matchingFeaturesEligibleForNearest(features);
+  const seeker =
+    eligible.find((site) => site.id === seekerFeatureId) ??
+    features.find((feature) => feature.id === seekerFeatureId);
+  if (!seeker) {
     return null;
   }
 
-  if (!sites.some((site) => site.id === seekerFeatureId)) {
-    return null;
-  }
+  const sites = eligible.some((site) => site.id === seekerFeatureId)
+    ? eligible
+    : [...eligible, seeker];
 
   if (sites.length === 1) {
     return gameAreaToPolygon(gameArea);

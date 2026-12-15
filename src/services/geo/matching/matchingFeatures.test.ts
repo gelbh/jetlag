@@ -565,6 +565,33 @@ describe("matching features", () => {
     ).toBeNull();
   });
 
+  it("does not remap locked nearest onto an outside same-name pin", () => {
+    expect(
+      reconcileLockedMatchingNearest(
+        [
+          {
+            id: "outside",
+            name: "City Zoo",
+            point: [51.46, -0.16],
+            inPlayArea: false,
+          },
+          {
+            id: "inside",
+            name: "City  Zoo",
+            point: [51.45, -0.15],
+            inPlayArea: true,
+          },
+        ],
+        "pack-zoo",
+        "City Zoo",
+      ),
+    ).toEqual({
+      nearestFeatureId: "inside",
+      nearestFeatureName: "City  Zoo",
+      nearestFeaturePoint: [51.45, -0.15],
+    });
+  });
+
   it("accepts english fallback names when name is missing", () => {
     const features = parseMatchingFeatures(
       [
