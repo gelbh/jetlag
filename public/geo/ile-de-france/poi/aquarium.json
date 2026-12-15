@@ -1,5 +1,30 @@
 {
   "category": "aquarium",
-  "source": "none",
-  "places": []
+  "source": "wikidata",
+  "bbox": {
+    "south": 48.1101,
+    "west": 1.4363,
+    "north": 49.2515,
+    "east": 3.569
+  },
+  "places": [
+    {
+      "id": "Q2973092",
+      "name": "Aquarium de Paris",
+      "lat": 48.86222,
+      "lng": 2.29083
+    },
+    {
+      "id": "Q2859191",
+      "name": "Aquarium du palais de la Porte Dorée",
+      "lat": 48.835306,
+      "lng": 2.409411
+    },
+    {
+      "id": "Q3476657",
+      "name": "Sea Life Paris Val d'Europe",
+      "lat": 48.853611,
+      "lng": 2.780556
+    }
+  ]
 }

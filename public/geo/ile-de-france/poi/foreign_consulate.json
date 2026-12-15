@@ -1,5 +1,60 @@
 {
   "category": "foreign_consulate",
-  "source": "none",
-  "places": []
+  "source": "wikidata",
+  "bbox": {
+    "south": 48.1101,
+    "west": 1.4363,
+    "north": 49.2515,
+    "east": 3.569
+  },
+  "places": [
+    {
+      "id": "Q16507562",
+      "name": "Algerian General Consulate, Paris",
+      "lat": 48.8488,
+      "lng": 2.39839
+    },
+    {
+      "id": "Q16507661",
+      "name": "British Consulate in Paris",
+      "lat": 48.8704,
+      "lng": 2.32125
+    },
+    {
+      "id": "Q124326957",
+      "name": "consulat de la République tchèque à Paris",
+      "lat": 48.856104,
+      "lng": 2.334273
+    },
+    {
+      "id": "Q134963802",
+      "name": "Consulate of Algeria in Créteil",
+      "lat": 48.784518,
+      "lng": 2.457865
+    },
+    {
+      "id": "Q16507610",
+      "name": "Consulate-General of Brazil, Paris",
+      "lat": 48.8721,
+      "lng": 2.30981
+    },
+    {
+      "id": "Q118949085",
+      "name": "Consulate-General of Peru, Paris",
+      "lat": 48.87263,
+      "lng": 2.32383
+    },
+    {
+      "id": "Q16010348",
+      "name": "Embassy of Hungary, Paris",
+      "lat": 48.873,
+      "lng": 2.278
+    },
+    {
+      "id": "Q122876294",
+      "name": "General Consulate of Morocco, Pontoise",
+      "lat": 49.04843,
+      "lng": 2.09579
+    }
+  ]
 }

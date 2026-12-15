@@ -10,13 +10,19 @@ export interface BundledPoiPlaceLike {
   lng: number;
 }
 
-const DEDUPE_PROXIMITY_METERS = 150;
+export const BUNDLED_POI_DEDUPE_PROXIMITY_METERS = 150;
+
+const REJECTED_BUNDLED_POI_QIDS = new Set(["Q3062726"]);
 
 const TYPO_FIXES: readonly [RegExp, string][] = [[/\bsqaure\b/g, "square"]];
 
 const PARK_NOISE_SUFFIX = /\s+(park|playground|square|plaza|playfield)$/;
 
 const STREET_SUFFIX = /\b(st|rd|dr|ave|blvd|boulevard|road|street|avenue|drive)\.?$/;
+
+const FORMER_FACILITY_NAME = /^(ancien(ne)?|former)\b/;
+
+const THEATER_VENUE_NAME = /\bth[eé][aâ]tre\b/;
 
 const PARK_EXCLUSIONS: readonly RegExp[] = [
   /school/,
@@ -32,10 +38,15 @@ const PARK_EXCLUSIONS: readonly RegExp[] = [
   /\bsanctuary\b/,
   /\boutdoor gym\b/,
   /\b(industrial|business|office|retail|science)\s+park\b/,
+  /parc d['']activit/,
+  /parc international d['']entreprises/,
+  /\bd['']entreprises\b/,
   /\bgolf\b/,
   /\bcountry club\b/,
   /\bcemetery\b/,
   /\bbeach\b/,
+  THEATER_VENUE_NAME,
+  /\baquarium\b/,
 ];
 
 const HOSPITAL_EXCLUSIONS: readonly RegExp[] = [/\bclinic\b/, /\bdental\b/, /\bveterinar/];
@@ -54,10 +65,21 @@ const ZOO_EXCLUSIONS: readonly RegExp[] = [
   /\bfarm\b/,
   /\bmini\s*zoo\b/,
   /\banimal\s+shelter\b/,
+  /\bgare\b/,
+  /\bembarcad/,
+  THEATER_VENUE_NAME,
+  /\bdolphinarium\b/,
 ];
+
+const AQUARIUM_EXCLUSIONS: readonly RegExp[] = [THEATER_VENUE_NAME, /\bdolphinarium\b/];
+
+const AMUSEMENT_PARK_EXCLUSIONS: readonly RegExp[] = [THEATER_VENUE_NAME, /\bdolphinarium\b/];
+
+const BODY_OF_WATER_EXCLUSIONS: readonly RegExp[] = [/\baqueduc\b/, /\beaux de\b/];
 
 export function collapsePoiPlaceName(name: string): string {
   let collapsed = name.trim().toLowerCase().replace(/\s+/g, " ");
+  collapsed = collapsed.replace(/[''`´’]/g, "'");
   collapsed = collapsed.replace(/&/g, " and ").replace(/\s+/g, " ");
   collapsed = collapsed.replace(/\./g, "");
   for (const [pattern, replacement] of TYPO_FIXES) {
@@ -123,7 +145,16 @@ function isEligibleMuseum(name: string): boolean {
 }
 
 export function isEligibleBundledPoi(place: BundledPoiPlaceLike, category: string): boolean {
+  if (REJECTED_BUNDLED_POI_QIDS.has(place.id)) {
+    return false;
+  }
+
   const name = collapsePoiPlaceName(place.name);
+
+  // Museums often keep "Former …" in the title of an active venue.
+  if (category !== "museum" && FORMER_FACILITY_NAME.test(name)) {
+    return false;
+  }
 
   switch (category) {
     case "park":
@@ -136,6 +167,12 @@ export function isEligibleBundledPoi(place: BundledPoiPlaceLike, category: strin
       return !matchesExclusions(name, AIRPORT_EXCLUSIONS);
     case "zoo":
       return !matchesExclusions(name, ZOO_EXCLUSIONS);
+    case "aquarium":
+      return !matchesExclusions(name, AQUARIUM_EXCLUSIONS);
+    case "amusement_park":
+      return !matchesExclusions(name, AMUSEMENT_PARK_EXCLUSIONS);
+    case "body_of_water":
+      return !matchesExclusions(name, BODY_OF_WATER_EXCLUSIONS);
     default:
       return true;
   }
@@ -146,7 +183,7 @@ function preferenceRank(id: string): number {
 }
 
 function withinProximity(a: BundledPoiPlaceLike, b: BundledPoiPlaceLike): boolean {
-  return haversineMeters([a.lat, a.lng], [b.lat, b.lng]) <= DEDUPE_PROXIMITY_METERS;
+  return haversineMeters([a.lat, a.lng], [b.lat, b.lng]) <= BUNDLED_POI_DEDUPE_PROXIMITY_METERS;
 }
 
 function tokensSubset(candidate: string, existing: string): boolean {
@@ -185,19 +222,13 @@ export function dedupeBundledPoiPlaces<T extends BundledPoiPlaceLike>(
   const exactDeduped: T[] = [];
   for (const bucket of buckets.values()) {
     const sorted = [...bucket].sort((a, b) => preferenceRank(a.id) - preferenceRank(b.id));
-
-    if (category === "rail_station") {
-      const kept: T[] = [];
-      for (const place of sorted) {
-        if (!kept.some((existing) => withinProximity(existing, place))) {
-          kept.push(place);
-        }
+    const kept: T[] = [];
+    for (const place of sorted) {
+      if (!kept.some((existing) => withinProximity(existing, place))) {
+        kept.push(place);
       }
-      exactDeduped.push(...kept);
-      continue;
     }
-
-    exactDeduped.push(sorted[0]!);
+    exactDeduped.push(...kept);
   }
 
   if (category === "rail_station") {

@@ -1,5 +1,228 @@
 {
   "category": "body_of_water",
-  "source": "none",
-  "places": []
+  "source": "wikidata",
+  "bbox": {
+    "south": 48.1101,
+    "west": 1.4363,
+    "north": 49.2515,
+    "east": 3.569
+  },
+  "places": [
+    {
+      "id": "Q136075529",
+      "name": "bassin de la Sourderie",
+      "lat": 48.766713,
+      "lng": 2.046859
+    },
+    {
+      "id": "Q810526",
+      "name": "Bassin de la Villette",
+      "lat": 48.886111,
+      "lng": 2.375
+    },
+    {
+      "id": "Q97186573",
+      "name": "Bassin des Bourguignons",
+      "lat": 49.039669,
+      "lng": 2.352072
+    },
+    {
+      "id": "Q142196974",
+      "name": "Étang d'Arcy",
+      "lat": 48.795304,
+      "lng": 2.045713
+    },
+    {
+      "id": "Q140173419",
+      "name": "étang de la Plaine",
+      "lat": 48.765516,
+      "lng": 1.807382
+    },
+    {
+      "id": "Q49316661",
+      "name": "Étang de Saclay",
+      "lat": 48.741944,
+      "lng": 2.169722
+    },
+    {
+      "id": "Q49316666",
+      "name": "étang de Saint-Hubert",
+      "lat": 48.711389,
+      "lng": 1.850833
+    },
+    {
+      "id": "Q3591718",
+      "name": "Étang de Saint-Quentin",
+      "lat": 48.7878,
+      "lng": 2.0097
+    },
+    {
+      "id": "Q21427239",
+      "name": "Étang du Perray",
+      "lat": 48.69573,
+      "lng": 1.8623
+    },
+    {
+      "id": "Q288985",
+      "name": "Étangs de Hollande",
+      "lat": 48.726944,
+      "lng": 1.803889
+    },
+    {
+      "id": "Q2262676",
+      "name": "Grand Canal of Versailles",
+      "lat": 48.81,
+      "lng": 2.10011
+    },
+    {
+      "id": "Q17353201",
+      "name": "Grenelle Reservoir",
+      "lat": 48.836947,
+      "lng": 2.301454
+    },
+    {
+      "id": "Q3215334",
+      "name": "Lac d'Enghien",
+      "lat": 48.970833,
+      "lng": 2.3
+    },
+    {
+      "id": "Q2659121",
+      "name": "lac Daumesnil",
+      "lat": 48.832026,
+      "lng": 2.412341
+    },
+    {
+      "id": "Q3215430",
+      "name": "Lac de Créteil",
+      "lat": 48.7767,
+      "lng": 2.45081
+    },
+    {
+      "id": "Q114156455",
+      "name": "lac de Gassicourt",
+      "lat": 49.001056,
+      "lng": 1.707639
+    },
+    {
+      "id": "Q2574917",
+      "name": "lac de Gravelle",
+      "lat": 48.819722,
+      "lng": 2.449167
+    },
+    {
+      "id": "Q135887501",
+      "name": "lac de la base de Torcy",
+      "lat": 48.865971,
+      "lng": 2.654018
+    },
+    {
+      "id": "Q138088241",
+      "name": "lac de la Plage-Bleue",
+      "lat": 48.755641,
+      "lng": 2.464858
+    },
+    {
+      "id": "Q384109",
+      "name": "lac de Saint-Mandé",
+      "lat": 48.841828,
+      "lng": 2.423236
+    },
+    {
+      "id": "Q96099689",
+      "name": "lac de Samoreau",
+      "lat": 48.417886,
+      "lng": 2.74971
+    },
+    {
+      "id": "Q3215576",
+      "name": "Lac de Viry-Châtillon",
+      "lat": 48.6666,
+      "lng": 2.3896
+    },
+    {
+      "id": "Q16508535",
+      "name": "Lac des Chanteraines",
+      "lat": 48.936,
+      "lng": 2.3124
+    },
+    {
+      "id": "Q126285533",
+      "name": "lac des Ciments",
+      "lat": 49.13582,
+      "lng": 2.27807
+    },
+    {
+      "id": "Q142337880",
+      "name": "lac des Hautes-Bornes",
+      "lat": 48.940173,
+      "lng": 2.319376
+    },
+    {
+      "id": "Q2659603",
+      "name": "lac des Minimes",
+      "lat": 48.836389,
+      "lng": 2.458056
+    },
+    {
+      "id": "Q54852505",
+      "name": "lac inférieur",
+      "lat": 48.863,
+      "lng": 2.26
+    },
+    {
+      "id": "Q5210772",
+      "name": "Lake Buena Vista",
+      "lat": 48.868889,
+      "lng": 2.7875
+    },
+    {
+      "id": "Q109518212",
+      "name": "Lake of the Parc de Bercy",
+      "lat": 48.833782,
+      "lng": 2.384584
+    },
+    {
+      "id": "Q21323557",
+      "name": "Montmartre reservoir",
+      "lat": 48.88624,
+      "lng": 2.3423
+    },
+    {
+      "id": "Q139502786",
+      "name": "Ornamental pond of Château de Dampierre",
+      "lat": 48.703058,
+      "lng": 1.985986
+    },
+    {
+      "id": "Q18398250",
+      "name": "Passy Reservoir",
+      "lat": 48.86978,
+      "lng": 2.28953
+    },
+    {
+      "id": "Q3457718",
+      "name": "Réservoir de l'hôpital Saint-Louis",
+      "lat": 48.8742,
+      "lng": 2.36972
+    },
+    {
+      "id": "Q3457710",
+      "name": "Réservoir de Montsouris",
+      "lat": 48.824722,
+      "lng": 2.333333
+    },
+    {
+      "id": "Q131674551",
+      "name": "réservoirs des Deux Portes et dépendances",
+      "lat": 48.855807,
+      "lng": 2.1037
+    },
+    {
+      "id": "Q3215546",
+      "name": "Saulx-les-Chartreux lake",
+      "lat": 48.6984,
+      "lng": 2.27719
+    }
+  ]
 }

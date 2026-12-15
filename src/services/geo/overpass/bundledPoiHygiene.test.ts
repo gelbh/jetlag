@@ -87,6 +87,21 @@ describe("bundledPoiHygiene", () => {
     expect(reject("Tompkins Square Park")).toBe(true);
     expect(reject("Phoenix Park")).toBe(true);
     expect(reject("Gantry Plaza State Park")).toBe(true);
+    expect(reject("Aquarium de Paris")).toBe(false);
+  });
+
+  it("rejects known closed museum QIDs", () => {
+    expect(
+      isEligibleBundledPoi(
+        {
+          id: "Q3062726",
+          name: "Musée d'ethnographie du Trocadéro",
+          lat: 48.862778,
+          lng: 2.288611,
+        },
+        "museum",
+      ),
+    ).toBe(false);
   });
 
   it("rejects hospital clinics and keeps major hospitals", () => {
@@ -156,6 +171,102 @@ describe("bundledPoiHygiene", () => {
     expect(
       isEligibleBundledPoi({ id: "Q3", name: "Bronx Zoo", lat: 40.85, lng: -73.87 }, "zoo"),
     ).toBe(true);
+    expect(
+      isEligibleBundledPoi(
+        { id: "Q96605529", name: "gare embarcadère de Sceaux", lat: 48.77, lng: 2.3 },
+        "zoo",
+      ),
+    ).toBe(false);
+  });
+
+  it("rejects French business parks, former facilities, and non-water aqueduct labels", () => {
+    expect(
+      isEligibleBundledPoi(
+        { id: "Q1", name: "parc d'activités de Courtabœuf", lat: 48.6, lng: 2.2 },
+        "park",
+      ),
+    ).toBe(false);
+    expect(
+      isEligibleBundledPoi(
+        { id: "Q1b", name: "parc d’activités de Courtabœuf", lat: 48.6, lng: 2.2 },
+        "park",
+      ),
+    ).toBe(false);
+    expect(
+      isEligibleBundledPoi(
+        {
+          id: "Q2",
+          name: "Parc International d'Entreprises de Val d'Europe",
+          lat: 48.85,
+          lng: 2.78,
+        },
+        "park",
+      ),
+    ).toBe(false);
+    expect(
+      isEligibleBundledPoi(
+        { id: "Q3", name: "Ancien hôpital Beaujon", lat: 48.88, lng: 2.3 },
+        "hospital",
+      ),
+    ).toBe(false);
+    expect(
+      isEligibleBundledPoi(
+        { id: "Q4", name: "Former Gare de Champlan", lat: 48.7, lng: 2.3 },
+        "rail_station",
+      ),
+    ).toBe(false);
+    expect(
+      isEligibleBundledPoi(
+        { id: "Q5", name: "Théâtre de Poséidon", lat: 49.09, lng: 2.57 },
+        "aquarium",
+      ),
+    ).toBe(false);
+    expect(
+      isEligibleBundledPoi(
+        { id: "Q6", name: "Eaux de Belleville", lat: 48.87, lng: 2.38 },
+        "body_of_water",
+      ),
+    ).toBe(false);
+    expect(
+      isEligibleBundledPoi(
+        { id: "Q7", name: "Parc des Buttes-Chaumont", lat: 48.88, lng: 2.38 },
+        "park",
+      ),
+    ).toBe(true);
+    expect(
+      isEligibleBundledPoi(
+        { id: "Q3162488", name: "jardin de la Gare-de-Charonne", lat: 48.85, lng: 2.4 },
+        "park",
+      ),
+    ).toBe(true);
+    expect(
+      isEligibleBundledPoi(
+        { id: "Q3162507", name: "jardin de la gare de Reuilly", lat: 48.84, lng: 2.39 },
+        "park",
+      ),
+    ).toBe(true);
+    expect(
+      isEligibleBundledPoi(
+        {
+          id: "Q107263451",
+          name: "Former Bären Inn and present village museum",
+          lat: 46.89,
+          lng: 7.63,
+        },
+        "museum",
+      ),
+    ).toBe(true);
+  });
+
+  it("keeps distant same-name museums after exact-name dedupe", () => {
+    const places = dedupeBundledPoiPlaces(
+      [
+        { id: "Q650519", name: "Musée Rodin", lat: 48.8553, lng: 2.3158 },
+        { id: "Q14912870", name: "Musée Rodin", lat: 48.8148, lng: 2.2516 },
+      ],
+      "museum",
+    );
+    expect(places.map((place) => place.id).sort()).toEqual(["Q14912870", "Q650519"]);
   });
 
   it("keeps distant rail stations that share a name", () => {

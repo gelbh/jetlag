@@ -1,5 +1,96 @@
 {
   "category": "zoo",
-  "source": "none",
-  "places": []
+  "source": "wikidata",
+  "bbox": {
+    "south": 48.1101,
+    "west": 1.4363,
+    "north": 49.2515,
+    "east": 3.569
+  },
+  "places": [
+    {
+      "id": "Q2973092",
+      "name": "Aquarium de Paris",
+      "lat": 48.86222,
+      "lng": 2.29083
+    },
+    {
+      "id": "Q2859191",
+      "name": "Aquarium du palais de la Porte Dorée",
+      "lat": 48.835306,
+      "lng": 2.409411
+    },
+    {
+      "id": "Q2908963",
+      "name": "Bois d'Attilly",
+      "lat": 48.745833,
+      "lng": 2.665556
+    },
+    {
+      "id": "Q2970796",
+      "name": "Château of Thoiry",
+      "lat": 48.863889,
+      "lng": 1.795833
+    },
+    {
+      "id": "Q20971804",
+      "name": "Cheptainville Zoo",
+      "lat": 48.554466,
+      "lng": 2.259489
+    },
+    {
+      "id": "Q16964707",
+      "name": "La Serre aux papillons",
+      "lat": 48.8055,
+      "lng": 1.77763
+    },
+    {
+      "id": "Q110088049",
+      "name": "La Tanière",
+      "lat": 48.449881,
+      "lng": 1.551339
+    },
+    {
+      "id": "Q1957702",
+      "name": "Ménagerie du Jardin des Plantes",
+      "lat": 48.845446,
+      "lng": 2.360325
+    },
+    {
+      "id": "Q3364159",
+      "name": "Parc de Saint-Vrain",
+      "lat": 48.5322,
+      "lng": 2.33444
+    },
+    {
+      "id": "Q3364322",
+      "name": "Parc des Félins",
+      "lat": 48.709456,
+      "lng": 2.956738
+    },
+    {
+      "id": "Q1969385",
+      "name": "Paris Zoological Park",
+      "lat": 48.832222,
+      "lng": 2.418611
+    },
+    {
+      "id": "Q117083225",
+      "name": "Parrot World",
+      "lat": 48.84212,
+      "lng": 2.95026
+    },
+    {
+      "id": "Q3476657",
+      "name": "Sea Life Paris Val d'Europe",
+      "lat": 48.853611,
+      "lng": 2.780556
+    },
+    {
+      "id": "Q3364790",
+      "name": "Wow Safari Thoiry",
+      "lat": 48.8625,
+      "lng": 1.788056
+    }
+  ]
 }

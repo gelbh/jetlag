@@ -1,5 +1,954 @@
 {
   "category": "hospital",
-  "source": "none",
-  "places": []
+  "source": "wikidata",
+  "bbox": {
+    "south": 48.1101,
+    "west": 1.4363,
+    "north": 49.2515,
+    "east": 3.569
+  },
+  "places": [
+    {
+      "id": "Q16964578",
+      "name": "Abbaye de Saint-Jean-lès-Sens",
+      "lat": 48.197935,
+      "lng": 3.292948
+    },
+    {
+      "id": "Q470085",
+      "name": "American Hospital of Paris",
+      "lat": 48.8929,
+      "lng": 2.2725
+    },
+    {
+      "id": "Q3117860",
+      "name": "AP-HP Sorbonne University Hospital Group",
+      "lat": 48.8378,
+      "lng": 2.365
+    },
+    {
+      "id": "Q22915888",
+      "name": "Asile de Drancy",
+      "lat": 48.925603,
+      "lng": 2.442888
+    },
+    {
+      "id": "Q96612879",
+      "name": "asile Notre-Dame-du-Bon-Conseil",
+      "lat": 48.907943,
+      "lng": 2.310585
+    },
+    {
+      "id": "Q2867205",
+      "name": "Assistance Publique – Hôpitaux de Paris",
+      "lat": 48.856861,
+      "lng": 2.350431
+    },
+    {
+      "id": "Q3145134",
+      "name": "Avicenne Hospital",
+      "lat": 48.914691,
+      "lng": 2.423923
+    },
+    {
+      "id": "Q2690409",
+      "name": "Beaujon Hospital",
+      "lat": 48.908333,
+      "lng": 2.310278
+    },
+    {
+      "id": "Q3145267",
+      "name": "Bégin Military Teaching Hospital",
+      "lat": 48.8436,
+      "lng": 2.42656
+    },
+    {
+      "id": "Q856882",
+      "name": "Bicêtre",
+      "lat": 48.809517,
+      "lng": 2.355114
+    },
+    {
+      "id": "Q3145144",
+      "name": "Broussais hospital",
+      "lat": 48.8291,
+      "lng": 2.3118
+    },
+    {
+      "id": "Q3145327",
+      "name": "Caveau du Saint-Esprit",
+      "lat": 48.5648,
+      "lng": 3.28457
+    },
+    {
+      "id": "Q88719044",
+      "name": "Centre de rééducation fonctionnelle de Villiers-sur-Marne",
+      "lat": 48.832032,
+      "lng": 2.545417
+    },
+    {
+      "id": "Q104875583",
+      "name": "centre hospitalier d'Eure-Seine de Vernon",
+      "lat": 49.0919,
+      "lng": 1.4878
+    },
+    {
+      "id": "Q30279863",
+      "name": "Centre Hospitalier d'Orsay",
+      "lat": 48.699014,
+      "lng": 2.187105
+    },
+    {
+      "id": "Q122222511",
+      "name": "centre hospitalier de Bligny",
+      "lat": 48.625387,
+      "lng": 2.148807
+    },
+    {
+      "id": "Q30281580",
+      "name": "Centre Hospitalier Frèderic-Henri Manhès",
+      "lat": 48.628879,
+      "lng": 2.357297
+    },
+    {
+      "id": "Q30293552",
+      "name": "Centre Hospitalier Intercommunal André Grégoire Montreuil",
+      "lat": 48.87774,
+      "lng": 2.45304
+    },
+    {
+      "id": "Q3145343",
+      "name": "centre hospitalier intercommunal de Créteil",
+      "lat": 48.79621,
+      "lng": 2.46555
+    },
+    {
+      "id": "Q65130359",
+      "name": "Centre hospitalier Perray-Vaucluse - GHU Paris",
+      "lat": 48.660435,
+      "lng": 2.309226
+    },
+    {
+      "id": "Q2945679",
+      "name": "centre hospitalier Robert-Ballanger",
+      "lat": 48.955176,
+      "lng": 2.52375
+    },
+    {
+      "id": "Q97959036",
+      "name": "Centre hospitalier Sud Seine et Marne",
+      "lat": 48.410786,
+      "lng": 2.696897
+    },
+    {
+      "id": "Q183356",
+      "name": "Charenton asylum",
+      "lat": 48.818611,
+      "lng": 2.429722
+    },
+    {
+      "id": "Q36698372",
+      "name": "Château de Pélican",
+      "lat": 48.845404,
+      "lng": 2.220409
+    },
+    {
+      "id": "Q119241677",
+      "name": "Clinique de la Muette",
+      "lat": 48.862725,
+      "lng": 2.287592
+    },
+    {
+      "id": "Q117662853",
+      "name": "clinique Geoffroy Saint-Hilaire",
+      "lat": 48.843558,
+      "lng": 2.354801
+    },
+    {
+      "id": "Q96604749",
+      "name": "clinique la Montagne",
+      "lat": 48.896049,
+      "lng": 2.259445
+    },
+    {
+      "id": "Q2979306",
+      "name": "Clinique médico-universitaire Georges-Heuyer",
+      "lat": 48.8346,
+      "lng": 2.3668
+    },
+    {
+      "id": "Q3278669",
+      "name": "Coignard House",
+      "lat": 48.844167,
+      "lng": 2.396944
+    },
+    {
+      "id": "Q72942",
+      "name": "couvent des Récollets",
+      "lat": 48.875278,
+      "lng": 2.36
+    },
+    {
+      "id": "Q88295200",
+      "name": "Dispensaire municipal de Saint-Maur-des-Fossés",
+      "lat": 48.80016,
+      "lng": 2.50526
+    },
+    {
+      "id": "Q22916065",
+      "name": "Ferme de l'hôtel-Dieu du Bellay-en-Vexin",
+      "lat": 49.15111,
+      "lng": 1.88685
+    },
+    {
+      "id": "Q3075356",
+      "name": "Fondation Adolphe de Rothschild",
+      "lat": 48.8787,
+      "lng": 2.37828
+    },
+    {
+      "id": "Q115298652",
+      "name": "Fondation Rossini",
+      "lat": 48.845743,
+      "lng": 2.270428
+    },
+    {
+      "id": "Q22922496",
+      "name": "Fontainebleau hospital",
+      "lat": 48.411653,
+      "lng": 2.698141
+    },
+    {
+      "id": "Q3145336",
+      "name": "Georges Pompidou European Hospital",
+      "lat": 48.8389,
+      "lng": 2.2737
+    },
+    {
+      "id": "Q30261216",
+      "name": "Gonesse Hospital",
+      "lat": 48.990785,
+      "lng": 2.450994
+    },
+    {
+      "id": "Q2945694",
+      "name": "Grand Hôpital de l'Est Francilien - Site de Marne-la-Vallée",
+      "lat": 48.848931,
+      "lng": 2.771583
+    },
+    {
+      "id": "Q2945718",
+      "name": "Groupe Hospitalier Intercommunal Le Raincy Montfermeil",
+      "lat": 48.899149,
+      "lng": 2.571889
+    },
+    {
+      "id": "Q3152318",
+      "name": "Hertford British Hospital",
+      "lat": 48.8901,
+      "lng": 2.28026
+    },
+    {
+      "id": "Q3145148",
+      "name": "Hôpital Adélaïde-Hautval",
+      "lat": 49.0094,
+      "lng": 2.3911
+    },
+    {
+      "id": "Q3145126",
+      "name": "Hôpital Albert-Chenevier",
+      "lat": 48.7885,
+      "lng": 2.45894
+    },
+    {
+      "id": "Q3145128",
+      "name": "hôpital Ambroise-Paré",
+      "lat": 48.8492,
+      "lng": 2.23556
+    },
+    {
+      "id": "Q30279724",
+      "name": "Hôpital André Mignot",
+      "lat": 48.830554,
+      "lng": 2.126925
+    },
+    {
+      "id": "Q3145132",
+      "name": "Hôpital Antoine-Béclère",
+      "lat": 48.788,
+      "lng": 2.25468
+    },
+    {
+      "id": "Q3145133",
+      "name": "Hôpital Armand-Trousseau",
+      "lat": 48.842798,
+      "lng": 2.405302
+    },
+    {
+      "id": "Q3145138",
+      "name": "hôpital Bichat-Claude-Bernard",
+      "lat": 48.898889,
+      "lng": 2.331944
+    },
+    {
+      "id": "Q3145140",
+      "name": "Hôpital Bretonneau",
+      "lat": 48.89,
+      "lng": 2.33061
+    },
+    {
+      "id": "Q3145143",
+      "name": "Hôpital Broca",
+      "lat": 48.8344,
+      "lng": 2.3469
+    },
+    {
+      "id": "Q115327144",
+      "name": "Hôpital Chardon-Lagache",
+      "lat": 48.846832,
+      "lng": 2.269032
+    },
+    {
+      "id": "Q3145146",
+      "name": "Hôpital Charles-Foix",
+      "lat": 48.8056,
+      "lng": 2.39618
+    },
+    {
+      "id": "Q1131080",
+      "name": "Hôpital Cochin",
+      "lat": 48.836944,
+      "lng": 2.340278
+    },
+    {
+      "id": "Q3145150",
+      "name": "hôpital Corentin-Celton",
+      "lat": 48.8189,
+      "lng": 2.2536
+    },
+    {
+      "id": "Q92062656",
+      "name": "hôpital Crépy-En-Valois",
+      "lat": 49.234082,
+      "lng": 2.888678
+    },
+    {
+      "id": "Q1779588",
+      "name": "Hôpital d'instruction des armées Percy",
+      "lat": 48.814268,
+      "lng": 2.255695
+    },
+    {
+      "id": "Q114038185",
+      "name": "Hôpital de l'Écosse",
+      "lat": 48.852947,
+      "lng": 2.327201
+    },
+    {
+      "id": "Q3145306",
+      "name": "hôpital de la Collégiale",
+      "lat": 48.8389,
+      "lng": 2.35235
+    },
+    {
+      "id": "Q30740908",
+      "name": "hôpital de la Fondation Vallée",
+      "lat": 48.810338,
+      "lng": 2.347923
+    },
+    {
+      "id": "Q16928465",
+      "name": "hôpital de la Trinité",
+      "lat": 48.8645,
+      "lng": 2.35019
+    },
+    {
+      "id": "Q96606074",
+      "name": "hôpital de Militaires",
+      "lat": 48.837929,
+      "lng": 2.156273
+    },
+    {
+      "id": "Q96483635",
+      "name": "Hôpital des Enfants Convalescents",
+      "lat": 48.748399,
+      "lng": 2.492618
+    },
+    {
+      "id": "Q22262298",
+      "name": "hôpital des Enfants-Trouvés",
+      "lat": 48.85274,
+      "lng": 2.37082
+    },
+    {
+      "id": "Q22998245",
+      "name": "Hôpital des Enfermés",
+      "lat": 49.04939,
+      "lng": 2.09499
+    },
+    {
+      "id": "Q48749726",
+      "name": "hôpital du gouvernement italien",
+      "lat": 48.862253,
+      "lng": 2.311035
+    },
+    {
+      "id": "Q3145331",
+      "name": "hôpital du Vésinet",
+      "lat": 48.8817,
+      "lng": 2.1295
+    },
+    {
+      "id": "Q3145367",
+      "name": "Hôpital Émile-Roux",
+      "lat": 48.7497,
+      "lng": 2.47999
+    },
+    {
+      "id": "Q1643033",
+      "name": "Hôpital Fernand-Widal",
+      "lat": 48.881667,
+      "lng": 2.36
+    },
+    {
+      "id": "Q3145155",
+      "name": "hôpital Foch",
+      "lat": 48.871,
+      "lng": 2.2213
+    },
+    {
+      "id": "Q3145157",
+      "name": "Hôpital Georges-Clemenceau",
+      "lat": 48.522858,
+      "lng": 2.432363
+    },
+    {
+      "id": "Q3145159",
+      "name": "Hôpital Goüin",
+      "lat": 48.901935,
+      "lng": 2.310807
+    },
+    {
+      "id": "Q28495725",
+      "name": "hôpital Grand Paris Nord",
+      "lat": 48.9067,
+      "lng": 2.329
+    },
+    {
+      "id": "Q3145169",
+      "name": "Hôpital Joffre-Dupuytren",
+      "lat": 48.6757,
+      "lng": 2.4134
+    },
+    {
+      "id": "Q3145178",
+      "name": "hôpital Léopold Bellan",
+      "lat": 48.829088,
+      "lng": 2.310824
+    },
+    {
+      "id": "Q3145177",
+      "name": "Hôpital Louis-Mourier",
+      "lat": 48.9237,
+      "lng": 2.23654
+    },
+    {
+      "id": "Q2945875",
+      "name": "Hôpital Marmottan",
+      "lat": 48.878101,
+      "lng": 2.291547
+    },
+    {
+      "id": "Q30279937",
+      "name": "Hôpital Max Fourestier",
+      "lat": 48.912294,
+      "lng": 2.223618
+    },
+    {
+      "id": "Q30279947",
+      "name": "hôpital national de Saint-Maurice",
+      "lat": 48.821917,
+      "lng": 2.42646
+    },
+    {
+      "id": "Q586694",
+      "name": "Hôpital Paul-Brousse",
+      "lat": 48.795833,
+      "lng": 2.361667
+    },
+    {
+      "id": "Q3145196",
+      "name": "hôpital Pierre Rouquès-Les bluets",
+      "lat": 48.842967,
+      "lng": 2.406349
+    },
+    {
+      "id": "Q131597381",
+      "name": "Hôpital privé d'Antony",
+      "lat": 48.756517,
+      "lng": 2.302187
+    },
+    {
+      "id": "Q3145358",
+      "name": "Hôpital privé des Peupliers",
+      "lat": 48.8236,
+      "lng": 2.35285
+    },
+    {
+      "id": "Q30269975",
+      "name": "Hôpital Privé Jacques Cartier",
+      "lat": 48.730896,
+      "lng": 2.291754
+    },
+    {
+      "id": "Q30737757",
+      "name": "hôpital Privé Nord Parisien",
+      "lat": 48.980527,
+      "lng": 2.377878
+    },
+    {
+      "id": "Q3145202",
+      "name": "hôpital René-Muret-Bigottini",
+      "lat": 48.9362,
+      "lng": 2.5106
+    },
+    {
+      "id": "Q3145203",
+      "name": "Hôpital Richaud",
+      "lat": 48.8082,
+      "lng": 2.13419
+    },
+    {
+      "id": "Q1643036",
+      "name": "Hôpital Rothschild",
+      "lat": 48.843464,
+      "lng": 2.401114
+    },
+    {
+      "id": "Q88301440",
+      "name": "Hôpital Saint-Camille",
+      "lat": 48.83309,
+      "lng": 2.52652
+    },
+    {
+      "id": "Q65125170",
+      "name": "Hôpital Saint-Jacques aux Pélerins",
+      "lat": 48.863202,
+      "lng": 2.34934
+    },
+    {
+      "id": "Q96606078",
+      "name": "hôpital Saint-Jean",
+      "lat": 48.820547,
+      "lng": 2.202775
+    },
+    {
+      "id": "Q1569396",
+      "name": "Hôpital Saint-Louis",
+      "lat": 48.874722,
+      "lng": 2.368333
+    },
+    {
+      "id": "Q19387960",
+      "name": "Hôpital Saint-Louis de Saint-Germain-en-Laye",
+      "lat": 48.898634,
+      "lng": 2.084899
+    },
+    {
+      "id": "Q30280027",
+      "name": "Hôpital Saint-Michel",
+      "lat": 48.852934,
+      "lng": 2.344123
+    },
+    {
+      "id": "Q115327588",
+      "name": "Hôpital Sainte-Périne",
+      "lat": 48.844685,
+      "lng": 2.266989
+    },
+    {
+      "id": "Q96483736",
+      "name": "hôpital sanatorium d'Ormesson-sur-Marne",
+      "lat": 48.786,
+      "lng": 2.542272
+    },
+    {
+      "id": "Q97763566",
+      "name": "hôpital stell",
+      "lat": 48.876655,
+      "lng": 2.186469
+    },
+    {
+      "id": "Q22980791",
+      "name": "Hôpital suisse de Paris",
+      "lat": 48.823243,
+      "lng": 2.276219
+    },
+    {
+      "id": "Q109039037",
+      "name": "Hôpital Tarnier",
+      "lat": 48.841858,
+      "lng": 2.335583
+    },
+    {
+      "id": "Q3145243",
+      "name": "Hôpital Vaugirard",
+      "lat": 48.8345,
+      "lng": 2.29402
+    },
+    {
+      "id": "Q109772033",
+      "name": "hôpital-hospice de 1841",
+      "lat": 48.9892,
+      "lng": 2.4476
+    },
+    {
+      "id": "Q22924335",
+      "name": "Hospice Brézin",
+      "lat": 48.838774,
+      "lng": 2.168759
+    },
+    {
+      "id": "Q22922912",
+      "name": "Hospice de la Charité (Montereau-Fault-Yonne)",
+      "lat": 48.386186,
+      "lng": 2.956086
+    },
+    {
+      "id": "Q96606082",
+      "name": "hospice de la cité Jardin",
+      "lat": 48.86121,
+      "lng": 2.20687
+    },
+    {
+      "id": "Q96606086",
+      "name": "hospice de Villas",
+      "lat": 48.82773,
+      "lng": 2.28042
+    },
+    {
+      "id": "Q18736719",
+      "name": "Hospice des Enfants-rouges",
+      "lat": 48.863268,
+      "lng": 2.360695
+    },
+    {
+      "id": "Q88301442",
+      "name": "Hospice Favier",
+      "lat": 48.83436,
+      "lng": 2.52257
+    },
+    {
+      "id": "Q22924325",
+      "name": "Hospice Ferrari",
+      "lat": 48.798638,
+      "lng": 2.262379
+    },
+    {
+      "id": "Q22985965",
+      "name": "hospice Raspail",
+      "lat": 48.79512,
+      "lng": 2.333
+    },
+    {
+      "id": "Q22923776",
+      "name": "Hospice Saint-Charles",
+      "lat": 49.00088,
+      "lng": 1.636004
+    },
+    {
+      "id": "Q3140929",
+      "name": "hospice Saint-Michel",
+      "lat": 48.8446,
+      "lng": 2.41502
+    },
+    {
+      "id": "Q96605640",
+      "name": "hospice Sainte-Émilie",
+      "lat": 48.807617,
+      "lng": 2.251252
+    },
+    {
+      "id": "Q96605644",
+      "name": "hospice Sainte-Marguerite",
+      "lat": 48.777662,
+      "lng": 2.291929
+    },
+    {
+      "id": "Q96606089",
+      "name": "hospice Verdier",
+      "lat": 48.8161,
+      "lng": 2.3151
+    },
+    {
+      "id": "Q16023733",
+      "name": "Hospital Group Deaconess Cross St. Simon",
+      "lat": 48.8547,
+      "lng": 2.40873
+    },
+    {
+      "id": "Q15989047",
+      "name": "Hospital of the Deaconesses of Reuilly",
+      "lat": 48.846305,
+      "lng": 2.393882
+    },
+    {
+      "id": "Q3145295",
+      "name": "Hospital of Ville-Évrard",
+      "lat": 48.858889,
+      "lng": 2.548889
+    },
+    {
+      "id": "Q22924180",
+      "name": "Hôtel Dieu",
+      "lat": 48.43499,
+      "lng": 2.16359
+    },
+    {
+      "id": "Q22924229",
+      "name": "Hôtel-Dieu",
+      "lat": 48.63782,
+      "lng": 2.27182
+    },
+    {
+      "id": "Q3145387",
+      "name": "Hôtel-Dieu (Provins)",
+      "lat": 48.5611,
+      "lng": 3.29516
+    },
+    {
+      "id": "Q22996301",
+      "name": "Hôtel-Dieu de Chartres",
+      "lat": 48.441052,
+      "lng": 1.481009
+    },
+    {
+      "id": "Q22922383",
+      "name": "Hôtel-Dieu de Château-Landon",
+      "lat": 48.1487,
+      "lng": 2.7019
+    },
+    {
+      "id": "Q958440",
+      "name": "Hôtel-Dieu de Château-Thierry",
+      "lat": 49.046028,
+      "lng": 3.404528
+    },
+    {
+      "id": "Q22924173",
+      "name": "Hôtel-Dieu de Dourdan",
+      "lat": 48.52919,
+      "lng": 2.01286
+    },
+    {
+      "id": "Q15660354",
+      "name": "Hôtel-Dieu de Gonesse",
+      "lat": 48.9883,
+      "lng": 2.4488
+    },
+    {
+      "id": "Q22916136",
+      "name": "Hôtel-dieu de Louvres",
+      "lat": 49.03979,
+      "lng": 2.50641
+    },
+    {
+      "id": "Q22923696",
+      "name": "hôtel-Dieu de Mantes-la-Jolie",
+      "lat": 48.98985,
+      "lng": 1.71914
+    },
+    {
+      "id": "Q1294736",
+      "name": "Hôtel-Dieu de Paris",
+      "lat": 48.854639,
+      "lng": 2.348806
+    },
+    {
+      "id": "Q22966331",
+      "name": "Hôtel-Dieu de Senlis",
+      "lat": 49.2062,
+      "lng": 2.5844
+    },
+    {
+      "id": "Q3150756",
+      "name": "Infirmerie psychiatrique de la préfecture de police",
+      "lat": 48.830182,
+      "lng": 2.33924
+    },
+    {
+      "id": "Q266227",
+      "name": "Institut Gustave Roussy",
+      "lat": 48.794694,
+      "lng": 2.348611
+    },
+    {
+      "id": "Q140172613",
+      "name": "institut médico-légal de Garches",
+      "lat": 48.838982,
+      "lng": 2.167528
+    },
+    {
+      "id": "Q3152361",
+      "name": "L'Institut Mutualiste Montsouris",
+      "lat": 48.8226,
+      "lng": 2.33285
+    },
+    {
+      "id": "Q3145278",
+      "name": "La Roche-Guyon Hospital",
+      "lat": 49.079975,
+      "lng": 1.625524
+    },
+    {
+      "id": "Q1130784",
+      "name": "Lariboisière Hospital",
+      "lat": 48.883056,
+      "lng": 2.353056
+    },
+    {
+      "id": "Q3278624",
+      "name": "Maison-Blanche",
+      "lat": 48.86524,
+      "lng": 2.54904
+    },
+    {
+      "id": "Q22923050",
+      "name": "maladrerie de Closebarde",
+      "lat": 48.5335,
+      "lng": 3.257
+    },
+    {
+      "id": "Q113929756",
+      "name": "Maternité catholique Sainte Félicité",
+      "lat": 48.839051,
+      "lng": 2.288613
+    },
+    {
+      "id": "Q124399240",
+      "name": "Maternité des Lilas",
+      "lat": 48.8785,
+      "lng": 2.4145
+    },
+    {
+      "id": "Q3145190",
+      "name": "maternité Notre-Dame-de-Bon-Secours",
+      "lat": 48.8264,
+      "lng": 2.31985
+    },
+    {
+      "id": "Q141246789",
+      "name": "Medizinzentrum Val-Notre-Dame",
+      "lat": 48.933686,
+      "lng": 2.203966
+    },
+    {
+      "id": "Q30270161",
+      "name": "Melun Hospital",
+      "lat": 48.539167,
+      "lng": 2.666727
+    },
+    {
+      "id": "Q3145188",
+      "name": "Necker–Enfants Malades Hospital",
+      "lat": 48.840278,
+      "lng": 2.311111
+    },
+    {
+      "id": "Q96606077",
+      "name": "Neuilly-sur-Seine Municipal Hospital",
+      "lat": 48.89058,
+      "lng": 2.26238
+    },
+    {
+      "id": "Q96605637",
+      "name": "Office Public Départemental de l'Habitat des Hauts-de-Seine",
+      "lat": 48.896,
+      "lng": 2.28231
+    },
+    {
+      "id": "Q939883",
+      "name": "Pitié-Salpêtrière Hospital",
+      "lat": 48.837,
+      "lng": 2.365
+    },
+    {
+      "id": "Q30274399",
+      "name": "Private Hospital Of The Peupliers",
+      "lat": 48.823327,
+      "lng": 2.352672
+    },
+    {
+      "id": "Q1460618",
+      "name": "Quinze-Vingts National Eye Hospital",
+      "lat": 48.835621,
+      "lng": 2.394399
+    },
+    {
+      "id": "Q3145201",
+      "name": "Raymond Poincaré University Hospital",
+      "lat": 48.839,
+      "lng": 2.17
+    },
+    {
+      "id": "Q22924354",
+      "name": "René Huguenin Hospital",
+      "lat": 48.844772,
+      "lng": 2.217481
+    },
+    {
+      "id": "Q3145204",
+      "name": "Robert Debré Hospital",
+      "lat": 48.8794,
+      "lng": 2.40278
+    },
+    {
+      "id": "Q3117857",
+      "name": "Saint Joseph's Hospital",
+      "lat": 48.8294,
+      "lng": 2.31217
+    },
+    {
+      "id": "Q3145207",
+      "name": "Saint-Antoine Hospital",
+      "lat": 48.8489,
+      "lng": 2.38262
+    },
+    {
+      "id": "Q16642760",
+      "name": "Saint-Simon Cross Hospital",
+      "lat": 48.8547,
+      "lng": 2.40873
+    },
+    {
+      "id": "Q2945681",
+      "name": "Sainte-Anne Hospital Center - GHU Paris",
+      "lat": 48.8287,
+      "lng": 2.33845
+    },
+    {
+      "id": "Q22329680",
+      "name": "Scottish Women's Hospital at Royaumont",
+      "lat": 49.147389,
+      "lng": 2.38201
+    },
+    {
+      "id": "Q3145241",
+      "name": "Tenon Hospital",
+      "lat": 48.8661,
+      "lng": 2.40167
+    },
+    {
+      "id": "Q2945751",
+      "name": "University hospital of Henri-Mondor",
+      "lat": 48.797006,
+      "lng": 2.452585
+    },
+    {
+      "id": "Q1339583",
+      "name": "Val-de-Grâce",
+      "lat": 48.839167,
+      "lng": 2.344444
+    }
+  ]
 }

@@ -1,5 +1,522 @@
 {
   "category": "golf_course",
-  "source": "none",
-  "places": []
+  "source": "wikidata",
+  "bbox": {
+    "south": 48.1101,
+    "west": 1.4363,
+    "north": 49.2515,
+    "east": 3.569
+  },
+  "places": [
+    {
+      "id": "Q120262634",
+      "name": "Cely golf et Country club",
+      "lat": 48.466,
+      "lng": 2.52346
+    },
+    {
+      "id": "Q120196703",
+      "name": "Cergy golf club",
+      "lat": 49.03761,
+      "lng": 2.01362
+    },
+    {
+      "id": "Q120195096",
+      "name": "Crécy Golf Club",
+      "lat": 48.84147,
+      "lng": 2.94559
+    },
+    {
+      "id": "Q120249451",
+      "name": "Exclusive golf de Feucherolles",
+      "lat": 48.87227,
+      "lng": 1.9829
+    },
+    {
+      "id": "Q120246814",
+      "name": "golf Blue Green de Guerville",
+      "lat": 48.9602,
+      "lng": 1.75716
+    },
+    {
+      "id": "Q120263085",
+      "name": "Golf Bluegreen de Marolles-en-Brie",
+      "lat": 48.728568,
+      "lng": 2.542355
+    },
+    {
+      "id": "Q120251986",
+      "name": "Golf Bluegreen Rueil-Malmaison",
+      "lat": 48.87659,
+      "lng": 2.158904
+    },
+    {
+      "id": "Q120267423",
+      "name": "golf Clément-Ader",
+      "lat": 48.7487,
+      "lng": 2.71336
+    },
+    {
+      "id": "Q120251257",
+      "name": "golf compact urbain de Saint-Ouen-l'Aumône",
+      "lat": 49.05102,
+      "lng": 2.11069
+    },
+    {
+      "id": "Q120249448",
+      "name": "golf d'Ableiges",
+      "lat": 49.08284,
+      "lng": 1.98268
+    },
+    {
+      "id": "Q120262660",
+      "name": "golf d'Apremont",
+      "lat": 49.23016,
+      "lng": 2.5247
+    },
+    {
+      "id": "Q120249831",
+      "name": "golf d'Ecancourt",
+      "lat": 49.009,
+      "lng": 2.01502
+    },
+    {
+      "id": "Q120261027",
+      "name": "golf d'Etiolles",
+      "lat": 48.64163,
+      "lng": 2.47937
+    },
+    {
+      "id": "Q120263410",
+      "name": "golf d'Ormesson",
+      "lat": 48.78554,
+      "lng": 2.55213
+    },
+    {
+      "id": "Q120266136",
+      "name": "Golf d'Ozoir-la-Ferrière",
+      "lat": 48.76109,
+      "lng": 2.6544
+    },
+    {
+      "id": "Q120259551",
+      "name": "golf de Bellefontaine",
+      "lat": 49.09133,
+      "lng": 2.45926
+    },
+    {
+      "id": "Q120249627",
+      "name": "Golf de Béthemont",
+      "lat": 48.91119,
+      "lng": 1.99814
+    },
+    {
+      "id": "Q120251591",
+      "name": "golf de Buc",
+      "lat": 48.76402,
+      "lng": 2.13238
+    },
+    {
+      "id": "Q3110180",
+      "name": "Golf de Bussy-Guermantes",
+      "lat": 48.8471,
+      "lng": 2.71182
+    },
+    {
+      "id": "Q2279468",
+      "name": "Golf de Chantilly",
+      "lat": 49.20587,
+      "lng": 2.47806
+    },
+    {
+      "id": "Q120259434",
+      "name": "golf de Chevannes - Mennecy",
+      "lat": 48.53254,
+      "lng": 2.45514
+    },
+    {
+      "id": "Q19945069",
+      "name": "Golf de Domont-Montmorency",
+      "lat": 49.0226,
+      "lng": 2.31447
+    },
+    {
+      "id": "Q510447",
+      "name": "Golf de Fontainebleau",
+      "lat": 48.39396,
+      "lng": 2.67882
+    },
+    {
+      "id": "Q120250885",
+      "name": "golf de Forges les Bains",
+      "lat": 48.6314,
+      "lng": 2.0819
+    },
+    {
+      "id": "Q118541189",
+      "name": "golf de Fourqueux",
+      "lat": 48.88444,
+      "lng": 2.06017
+    },
+    {
+      "id": "Q120474411",
+      "name": "golf de Gadancourt",
+      "lat": 49.101581,
+      "lng": 1.859222
+    },
+    {
+      "id": "Q120251391",
+      "name": "golf de Gif Chevry",
+      "lat": 48.68631,
+      "lng": 2.12005
+    },
+    {
+      "id": "Q2390144",
+      "name": "Golf de Joyenval",
+      "lat": 48.890363,
+      "lng": 2.026046
+    },
+    {
+      "id": "Q134718847",
+      "name": "golf de l'Île de loisirs de Bois-le-Roi",
+      "lat": 48.484639,
+      "lng": 2.72263
+    },
+    {
+      "id": "Q120252340",
+      "name": "golf de l'Ile Fleurie",
+      "lat": 48.90368,
+      "lng": 2.18139
+    },
+    {
+      "id": "Q120254104",
+      "name": "golf de l'Isle d'Adam",
+      "lat": 49.12244,
+      "lng": 2.26311
+    },
+    {
+      "id": "Q2788500",
+      "name": "Golf de la Boulie",
+      "lat": 48.783878,
+      "lng": 2.145543
+    },
+    {
+      "id": "Q120248367",
+      "name": "golf de la Chouette",
+      "lat": 49.02443,
+      "lng": 1.8877
+    },
+    {
+      "id": "Q120265506",
+      "name": "golf de la Croix des Anges",
+      "lat": 48.60928,
+      "lng": 2.62555
+    },
+    {
+      "id": "Q120271670",
+      "name": "golf de la Forteresse",
+      "lat": 48.299865,
+      "lng": 2.953733
+    },
+    {
+      "id": "Q120258938",
+      "name": "golf de la grande vallée",
+      "lat": 48.99152,
+      "lng": 2.4335
+    },
+    {
+      "id": "Q120267015",
+      "name": "golf de la Marsaudière",
+      "lat": 48.7447,
+      "lng": 2.69689
+    },
+    {
+      "id": "Q120245415",
+      "name": "golf de la Vaucouleurs",
+      "lat": 48.87551,
+      "lng": 1.61795
+    },
+    {
+      "id": "Q120265189",
+      "name": "golf de Lésigny-Réveillon",
+      "lat": 48.73129,
+      "lng": 2.61186
+    },
+    {
+      "id": "Q120252138",
+      "name": "golf de Marivaux",
+      "lat": 48.63031,
+      "lng": 2.16842
+    },
+    {
+      "id": "Q120271435",
+      "name": "golf de Meaux-Boutigny",
+      "lat": 48.9257,
+      "lng": 2.93363
+    },
+    {
+      "id": "Q120250289",
+      "name": "golf de Noisy le Roi",
+      "lat": 48.85326,
+      "lng": 2.04588
+    },
+    {
+      "id": "Q134347047",
+      "name": "golf de Roissy",
+      "lat": 49.00112,
+      "lng": 2.49694
+    },
+    {
+      "id": "Q120260887",
+      "name": "Golf de Rosny-sous-Bois",
+      "lat": 48.87456,
+      "lng": 2.47292
+    },
+    {
+      "id": "Q2072022",
+      "name": "Golf de Saint Germain",
+      "lat": 48.91879,
+      "lng": 2.05924
+    },
+    {
+      "id": "Q120251627",
+      "name": "golf de Saint-Aubin",
+      "lat": 48.71904,
+      "lng": 2.13511
+    },
+    {
+      "id": "Q4940652",
+      "name": "Golf de Saint-Cloud",
+      "lat": 48.85269,
+      "lng": 2.1899
+    },
+    {
+      "id": "Q120261091",
+      "name": "golf de Saint-Germain-lès-Corbeil",
+      "lat": 48.63402,
+      "lng": 2.48203
+    },
+    {
+      "id": "Q120251828",
+      "name": "golf de Saint-Marc",
+      "lat": 48.75133,
+      "lng": 2.1478
+    },
+    {
+      "id": "Q2356381",
+      "name": "Golf de Saint-Nom-la-Bretèche",
+      "lat": 48.85155,
+      "lng": 2.03849
+    },
+    {
+      "id": "Q134875751",
+      "name": "Golf de Saint-Quentin en Yvelines",
+      "lat": 48.78769,
+      "lng": 1.990939
+    },
+    {
+      "id": "Q120262608",
+      "name": "golf de Sénart",
+      "lat": 48.62281,
+      "lng": 2.52156
+    },
+    {
+      "id": "Q120196696",
+      "name": "golf de Seraincourt",
+      "lat": 49.02131,
+      "lng": 1.87037
+    },
+    {
+      "id": "Q120266335",
+      "name": "Golf de Vaires-Torcy",
+      "lat": 48.865701,
+      "lng": 2.662736
+    },
+    {
+      "id": "Q120256794",
+      "name": "golf de Val Grand",
+      "lat": 48.60454,
+      "lng": 2.38332
+    },
+    {
+      "id": "Q120253530",
+      "name": "golf de Verrières",
+      "lat": 48.7374,
+      "lng": 2.24021
+    },
+    {
+      "id": "Q120246364",
+      "name": "golf de Villarceaux",
+      "lat": 49.115374,
+      "lng": 1.713631
+    },
+    {
+      "id": "Q120249491",
+      "name": "golf de Villennes sur Seine",
+      "lat": 48.93336,
+      "lng": 1.98722
+    },
+    {
+      "id": "Q120263140",
+      "name": "golf départemental de la Poudrerie (Sevran)",
+      "lat": 48.9352,
+      "lng": 2.54407
+    },
+    {
+      "id": "Q134884686",
+      "name": "Golf des Boucles de Seine",
+      "lat": 49.064313,
+      "lng": 1.678226
+    },
+    {
+      "id": "Q120250079",
+      "name": "golf des Templiers",
+      "lat": 49.21983,
+      "lng": 2.03364
+    },
+    {
+      "id": "Q120246638",
+      "name": "golf des Yvelines",
+      "lat": 48.79613,
+      "lng": 1.73914
+    },
+    {
+      "id": "Q576513",
+      "name": "Golf Disneyland",
+      "lat": 48.85652,
+      "lng": 2.80917
+    },
+    {
+      "id": "Q3110216",
+      "name": "golf du château d'Augerville",
+      "lat": 48.251455,
+      "lng": 2.438697
+    },
+    {
+      "id": "Q120245020",
+      "name": "golf du château de Maintenon",
+      "lat": 48.58469,
+      "lng": 1.58714
+    },
+    {
+      "id": "Q120262244",
+      "name": "golf du Coudray en Essonne",
+      "lat": 48.56553,
+      "lng": 2.51132
+    },
+    {
+      "id": "Q118555888",
+      "name": "golf du Prieure",
+      "lat": 49.05298,
+      "lng": 1.79362
+    },
+    {
+      "id": "Q120274065",
+      "name": "golf du Sénonais",
+      "lat": 48.24813,
+      "lng": 3.12544
+    },
+    {
+      "id": "Q120251679",
+      "name": "Golf du Stade Français - Courson",
+      "lat": 48.5994,
+      "lng": 2.13882
+    },
+    {
+      "id": "Q120248120",
+      "name": "golf du Tremblay",
+      "lat": 48.77506,
+      "lng": 1.87297
+    },
+    {
+      "id": "Q120277011",
+      "name": "golf du Val Secret",
+      "lat": 49.07202,
+      "lng": 3.39836
+    },
+    {
+      "id": "Q120266566",
+      "name": "golf éducatif de Collégien",
+      "lat": 48.838415,
+      "lng": 2.675257
+    },
+    {
+      "id": "Q120245608",
+      "name": "golf éducatif des villages Vovéens",
+      "lat": 48.26613,
+      "lng": 1.63507
+    },
+    {
+      "id": "Q134983210",
+      "name": "Golf et Tennis du Haras de Jardy",
+      "lat": 48.82926,
+      "lng": 2.150002
+    },
+    {
+      "id": "Q120257397",
+      "name": "golf hôtel de Mont Griffon",
+      "lat": 49.1136,
+      "lng": 2.40244
+    },
+    {
+      "id": "Q120248968",
+      "name": "golf Isabella",
+      "lat": 48.79543,
+      "lng": 1.93762
+    },
+    {
+      "id": "Q120243690",
+      "name": "Golf Parc Robert Hersant",
+      "lat": 48.88584,
+      "lng": 1.47234
+    },
+    {
+      "id": "Q120474420",
+      "name": "Golf ParisLongchamp",
+      "lat": 48.857751,
+      "lng": 2.232829
+    },
+    {
+      "id": "Q3110208",
+      "name": "installation sportive de la Base Aérienne 107",
+      "lat": 48.7671,
+      "lng": 2.20241
+    },
+    {
+      "id": "Q3058615",
+      "name": "Le Golf National",
+      "lat": 48.755197,
+      "lng": 2.075515
+    },
+    {
+      "id": "Q3110196",
+      "name": "Morfontaine Golf Club",
+      "lat": 49.14837,
+      "lng": 2.5963
+    },
+    {
+      "id": "Q118532084",
+      "name": "Paris Country club",
+      "lat": 48.860154,
+      "lng": 2.197573
+    },
+    {
+      "id": "Q118532133",
+      "name": "Paris international golf club",
+      "lat": 49.052,
+      "lng": 2.29921
+    },
+    {
+      "id": "Q120275758",
+      "name": "practice de golf de Sens",
+      "lat": 48.17972,
+      "lng": 3.26961
+    },
+    {
+      "id": "Q120253746",
+      "name": "practice de golf de Villebon-sur-Yvette",
+      "lat": 48.69955,
+      "lng": 2.24835
+    }
+  ]
 }

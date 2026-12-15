@@ -1,5 +1,30 @@
 {
   "category": "commercial_airport",
-  "source": "none",
-  "places": []
+  "source": "wikidata",
+  "bbox": {
+    "south": 48.1101,
+    "west": 1.4363,
+    "north": 49.2515,
+    "east": 3.569
+  },
+  "places": [
+    {
+      "id": "Q223416",
+      "name": "Orly Airport",
+      "lat": 48.723333,
+      "lng": 2.379444
+    },
+    {
+      "id": "Q46280",
+      "name": "Paris-Charles de Gaulle Airport",
+      "lat": 49.009722,
+      "lng": 2.547778
+    },
+    {
+      "id": "Q738719",
+      "name": "Paris–Le Bourget Airport",
+      "lat": 48.96,
+      "lng": 2.435
+    }
+  ]
 }

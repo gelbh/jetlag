@@ -60,6 +60,7 @@ describe("resolvePackMapping", () => {
       "brisbane",
       "brussels",
       "dublin",
+      "ile-de-france",
       "london",
       "lucerne",
       "nyc",
