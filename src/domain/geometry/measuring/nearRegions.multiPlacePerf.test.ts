@@ -38,12 +38,12 @@ async function measureMedianMsAsync(run: () => Promise<void>, iterations = 11): 
   return samples[Math.floor(samples.length / 2)]!;
 }
 
-describe("buildMultiPlaceNearRegionFromDisks chunked perf", () => {
+describe("buildMultiPlaceNearRegionFromDisks arc-native wasm perf", () => {
   it("skips unless GEOMETRY_PERF=1", () => {
     expect(runGeometryPerf || true).toBe(true);
   });
 
-  it("5000-disk chunked core median under 2000ms", async () => {
+  it("5000-disk arc-native core median under 2000ms", async () => {
     if (!runGeometryPerf) {
       return;
     }
@@ -61,7 +61,7 @@ describe("buildMultiPlaceNearRegionFromDisks chunked perf", () => {
       await buildMultiPlaceNearRegionFromDisks(places, 150, sampleGameArea, true);
     });
 
-    console.info(`GEOMETRY_PERF 5000-disk chunked core median ${medianMs.toFixed(1)}ms`);
+    console.info(`GEOMETRY_PERF 5000-disk arc-native core median ${medianMs.toFixed(1)}ms`);
     expect(medianMs).toBeLessThan(2000);
   }, 60_000);
 });

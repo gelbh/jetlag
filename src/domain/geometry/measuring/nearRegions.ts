@@ -20,7 +20,7 @@ import { dispatchNearRegionBatch } from "../kernel/nearRegion/nearRegionKernelRu
 import { unionPolygonFeaturesInSlices } from "../progressive/unionSlices";
 import { geoAroundFlatbush } from "./geoAroundFlatbush";
 import { dispatchGeodesicLineBuffer } from "./geodesicLineBuffer";
-import { buildMultiPlaceNearRegionFromDisks } from "./measuringDiskUnionCore";
+import { buildLocationNearRegion } from "./measuringDiskUnionCore";
 import { unionMeasuringDisksNearRegion } from "./measuringDiskUnionWorkerClient";
 import { resolveLinearNearRegionCoarseDivisions } from "./seaLevel";
 
@@ -467,7 +467,7 @@ export async function buildCoastlineNearRegion(
 }
 
 export { distanceBetweenPoints } from "../gameArea/distance";
-export { buildLocationNearRegion } from "./measuringDiskUnionCore";
+export { buildLocationNearRegion };
 
 export const MEASURING_DISK_WASM_MAX = 64;
 
@@ -476,22 +476,13 @@ export async function buildMultiPlaceNearRegion(
   distanceMeters: number,
   gameArea: GameArea,
 ): Promise<Feature<Polygon | MultiPolygon> | null> {
-  // ponytail: densify nearRegionBatch OOMs on large disk-only Measuring batches; TS circle-union already scales via unionDiskSpecs.
-  if (places.length > MEASURING_DISK_WASM_MAX) {
-    return unionMeasuringDisksNearRegion(places, distanceMeters, gameArea);
+  if (places.length === 0 || distanceMeters <= 0) {
+    return null;
   }
 
-  if (shouldUseWasm("nearRegionBatch")) {
-    return dispatchNearRegionBatch({
-      segments: [],
-      distanceMeters: 0,
-      disks: places.map((center) => ({
-        center,
-        radiusMeters: distanceMeters,
-      })),
-      gameArea: featureToGameAreaGeometry(gameAreaToFeature(gameArea)),
-    });
+  if (places.length === 1) {
+    return buildLocationNearRegion(places[0], distanceMeters, gameArea);
   }
 
-  return buildMultiPlaceNearRegionFromDisks(places, distanceMeters, gameArea, false);
+  return unionMeasuringDisksNearRegion(places, distanceMeters, gameArea);
 }
