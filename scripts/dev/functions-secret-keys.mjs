@@ -10,7 +10,7 @@ export function listDefineSecretNames(options = {}) {
   envKeyCache.clear();
   const root = resolveScanRoot(options);
   if (!fs.existsSync(root) || !fs.statSync(root).isDirectory()) {
-    throw new Error(`secret scan root not found: ${root}`);
+    throw new Error("secret scan root not found");
   }
   const names = new Set();
   const failures = [];
@@ -225,8 +225,7 @@ if (isDirectRun()) {
     const names = listDefineSecretNames({ root });
     if (names.length > 0) process.stdout.write(`${names.join("\n")}\n`);
   } catch (error) {
-    const message = error instanceof Error ? error.message : "secret key discovery failed";
-    console.error(message);
+    console.error("secret key discovery failed");
     process.exit(1);
   }
 }

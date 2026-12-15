@@ -109,8 +109,7 @@ function main() {
 
 try {
   main();
-} catch (error) {
-  const message = error instanceof Error ? error.message : "functions secret local failed";
-  console.error(message);
+} catch {
+  console.error("functions secret local failed");
   process.exit(1);
 }
