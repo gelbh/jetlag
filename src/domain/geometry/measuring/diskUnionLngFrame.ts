@@ -127,9 +127,15 @@ function lngInDatelineBand(lng: number): "east" | "west" | null {
   return null;
 }
 
+function diskLngHalfExtentDeg(radiusMeters: number, lat: number): number {
+  const cosLat = Math.max(0.2, Math.abs(Math.cos((lat * Math.PI) / 180)));
+  return radiusMeters / (111_320 * cosLat);
+}
+
 export function diskUnionNeedsLngFrame(
   gameArea: GameArea,
   places: readonly LatLngTuple[],
+  distanceMeters = 0,
 ): boolean {
   let hasEast = false;
   let hasWest = false;
@@ -144,6 +150,21 @@ export function diskUnionNeedsLngFrame(
       hasWest = true;
     }
     if (hasEast && hasWest) {
+      return true;
+    }
+  }
+
+  if (!(distanceMeters > 0)) {
+    return false;
+  }
+
+  for (const [lat, lng] of places) {
+    if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
+      continue;
+    }
+    const extent = diskLngHalfExtentDeg(distanceMeters, lat);
+    const wrapped = wrapLng(lng);
+    if (wrapped + extent >= 180 || wrapped - extent <= -180) {
       return true;
     }
   }

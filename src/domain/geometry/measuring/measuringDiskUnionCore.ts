@@ -6,6 +6,7 @@ import type { GameArea } from "../../map/annotations";
 import { gameAreaToPolygon, type LatLngTuple } from "../gameArea/geometryCore";
 import { wasmUnionDisksArc } from "../kernel/diskUnion/diskUnionWasm";
 import {
+  diskUnionNeedsLngFrame,
   placesMidLng,
   shiftGameArea,
   shiftLatLngTuples,
@@ -71,9 +72,14 @@ export async function buildMultiPlaceNearRegionFromDisks(
     return buildLocationNearRegion(places[0], distanceMeters, gameArea);
   }
 
-  const refLng = placesMidLng(places);
-  const unionPlaces = shiftLatLngTuples(places, refLng);
-  const clipArea = shiftGameArea(gameArea, refLng);
+  let unionPlaces = places;
+  let clipArea = gameArea;
+  let refLng: number | null = null;
+  if (diskUnionNeedsLngFrame(gameArea, places, distanceMeters)) {
+    refLng = placesMidLng(places);
+    unionPlaces = shiftLatLngTuples(places, refLng);
+    clipArea = shiftGameArea(gameArea, refLng);
+  }
 
   const disks = unionPlaces.map((center) => ({
     center,
@@ -108,5 +114,10 @@ export async function buildMultiPlaceNearRegionFromDisks(
     return null;
   }
 
-  return unshiftGeoJsonFeature(clipped as Feature<Polygon | MultiPolygon>, refLng, places[0][1]);
+  const clippedFeature = clipped as Feature<Polygon | MultiPolygon>;
+  if (refLng === null) {
+    return clippedFeature;
+  }
+
+  return unshiftGeoJsonFeature(clippedFeature, refLng, places[0][1]);
 }

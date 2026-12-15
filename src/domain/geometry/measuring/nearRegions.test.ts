@@ -806,7 +806,7 @@ describe("buildMultiPlaceNearRegion antimeridian large-N", () => {
     }
   });
 
-  it("keeps wide Greenwich places inside after places-mid lng framing", async () => {
+  it("keeps wide Greenwich places inside without dateline framing", async () => {
     vi.resetModules();
     await mockMeasuringDiskWorkerDelegatingToCore();
     const { buildMultiPlaceNearRegion } = await import("./nearRegions");
@@ -822,16 +822,22 @@ describe("buildMultiPlaceNearRegion antimeridian large-N", () => {
         ],
       ],
     };
-    const places: [number, number][] = [
-      [0, 20],
-      [1, 20],
-    ];
 
-    const result = await buildMultiPlaceNearRegion(places, 10_000, gameArea);
-
-    expect(result).not.toBeNull();
-    for (const center of places) {
-      expect(booleanPointInPolygon(turfPoint([center[1], center[0]]), result!)).toBe(true);
+    for (const places of [
+      [
+        [0, 20],
+        [1, 20],
+      ],
+      [
+        [0, 90],
+        [1, 90],
+      ],
+    ] as [number, number][][]) {
+      const result = await buildMultiPlaceNearRegion(places, 10_000, gameArea);
+      expect(result).not.toBeNull();
+      for (const center of places) {
+        expect(booleanPointInPolygon(turfPoint([center[1], center[0]]), result!)).toBe(true);
+      }
     }
   });
 
