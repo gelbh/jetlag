@@ -215,6 +215,16 @@ describe("measuring disk union longitude frame", () => {
     ).toBe(false);
   });
 
+  it("frames high-latitude disks whose geodesic lng span crosses ±180", () => {
+    const arcticGame: GameArea = {
+      type: "Polygon",
+      coordinates: rectangle(140, 55, 170, 88),
+    };
+    expect(diskUnionNeedsLngFrame(arcticGame, [[60, 143]], 2_000_000)).toBe(true);
+    expect(diskUnionNeedsLngFrame(arcticGame, [[85, 150]], 300_000)).toBe(true);
+    expect(diskUnionNeedsLngFrame(arcticGame, [[60, 143]], 10_000)).toBe(false);
+  });
+
   it("anchors dateline framing on places mid, not game-area mid", () => {
     const greenwichPlaces: LatLngTuple[] = [
       [0, 20],

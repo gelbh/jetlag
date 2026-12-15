@@ -127,9 +127,25 @@ function lngInDatelineBand(lng: number): "east" | "west" | null {
   return null;
 }
 
+const EARTH_RADIUS_M = 6_371_000;
+
 function diskLngHalfExtentDeg(radiusMeters: number, lat: number): number {
-  const cosLat = Math.max(0.2, Math.abs(Math.cos((lat * Math.PI) / 180)));
-  return radiusMeters / (111_320 * cosLat);
+  const rho = radiusMeters / EARTH_RADIUS_M;
+  if (!(rho > 0) || !Number.isFinite(rho) || !Number.isFinite(lat)) {
+    return 0;
+  }
+  if (rho >= Math.PI / 2) {
+    return 180;
+  }
+  const cosLat = Math.cos((lat * Math.PI) / 180);
+  if (Math.abs(cosLat) < 1e-12) {
+    return 180;
+  }
+  const ratio = Math.sin(rho) / Math.abs(cosLat);
+  if (ratio >= 1) {
+    return 180;
+  }
+  return (Math.asin(ratio) * 180) / Math.PI;
 }
 
 export function diskUnionNeedsLngFrame(
