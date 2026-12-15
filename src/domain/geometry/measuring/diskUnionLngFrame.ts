@@ -68,6 +68,14 @@ export function gameAreaMidLng(gameArea: GameArea): number {
   return wrapLng(arc.start + arc.span / 2);
 }
 
+export function placesMidLng(places: readonly LatLngTuple[]): number {
+  const arc = occupiedLngArc(places.map(([, lng]) => lng));
+  if (arc === null) {
+    return 0;
+  }
+  return wrapLng(arc.start + arc.span / 2);
+}
+
 function shiftRing(ring: number[][], refLng: number): number[][] {
   return ring.map(([lng, lat]) => [shiftLng(lng, refLng), lat]);
 }
@@ -119,9 +127,31 @@ function lngInDatelineBand(lng: number): "east" | "west" | null {
   return null;
 }
 
+const EARTH_RADIUS_M = 6_371_000;
+
+function diskLngHalfExtentDeg(radiusMeters: number, lat: number): number {
+  const rho = radiusMeters / EARTH_RADIUS_M;
+  if (!(rho > 0) || !Number.isFinite(rho) || !Number.isFinite(lat)) {
+    return 0;
+  }
+  if (rho >= Math.PI / 2) {
+    return 180;
+  }
+  const cosLat = Math.cos((lat * Math.PI) / 180);
+  if (Math.abs(cosLat) < 1e-12) {
+    return 180;
+  }
+  const ratio = Math.sin(rho) / Math.abs(cosLat);
+  if (ratio >= 1) {
+    return 180;
+  }
+  return (Math.asin(ratio) * 180) / Math.PI;
+}
+
 export function diskUnionNeedsLngFrame(
   gameArea: GameArea,
   places: readonly LatLngTuple[],
+  distanceMeters = 0,
 ): boolean {
   let hasEast = false;
   let hasWest = false;
@@ -136,6 +166,21 @@ export function diskUnionNeedsLngFrame(
       hasWest = true;
     }
     if (hasEast && hasWest) {
+      return true;
+    }
+  }
+
+  if (!(distanceMeters > 0)) {
+    return false;
+  }
+
+  for (const [lat, lng] of places) {
+    if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
+      continue;
+    }
+    const extent = diskLngHalfExtentDeg(distanceMeters, lat);
+    const wrapped = wrapLng(lng);
+    if (wrapped + extent >= 180 || wrapped - extent <= -180) {
       return true;
     }
   }

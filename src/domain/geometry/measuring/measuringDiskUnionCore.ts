@@ -4,10 +4,10 @@ import intersect from "@turf/intersect";
 import type { Feature, MultiPolygon, Polygon } from "geojson";
 import type { GameArea } from "../../map/annotations";
 import { gameAreaToPolygon, type LatLngTuple } from "../gameArea/geometryCore";
-import { unionDiskSpecs, unionDiskSpecsWithYield } from "../kernel/union/unionDiskSpecs";
+import { wasmUnionDisksArc } from "../kernel/diskUnion/diskUnionWasm";
 import {
   diskUnionNeedsLngFrame,
-  gameAreaMidLng,
+  placesMidLng,
   shiftGameArea,
   shiftLatLngTuples,
   unshiftGeoJsonFeature,
@@ -62,7 +62,7 @@ export async function buildMultiPlaceNearRegionFromDisks(
   places: readonly LatLngTuple[],
   distanceMeters: number,
   gameArea: GameArea,
-  chunked: boolean,
+  _chunked: boolean,
 ): Promise<Feature<Polygon | MultiPolygon> | null> {
   if (places.length === 0 || distanceMeters <= 0) {
     return null;
@@ -75,8 +75,8 @@ export async function buildMultiPlaceNearRegionFromDisks(
   let unionPlaces = places;
   let clipArea = gameArea;
   let refLng: number | null = null;
-  if (diskUnionNeedsLngFrame(gameArea, places)) {
-    refLng = gameAreaMidLng(gameArea);
+  if (diskUnionNeedsLngFrame(gameArea, places, distanceMeters)) {
+    refLng = placesMidLng(places);
     unionPlaces = shiftLatLngTuples(places, refLng);
     clipArea = shiftGameArea(gameArea, refLng);
   }
@@ -85,7 +85,14 @@ export async function buildMultiPlaceNearRegionFromDisks(
     center,
     radiusMeters: distanceMeters,
   }));
-  const nearRegion = chunked ? await unionDiskSpecsWithYield(disks) : unionDiskSpecs(disks);
+
+  let nearRegion: Feature<Polygon | MultiPolygon> | null;
+  try {
+    nearRegion = await wasmUnionDisksArc(disks);
+  } catch (error) {
+    console.warn("[geometry] measuring disk union wasm failed; returning null", error);
+    return null;
+  }
 
   if (
     !nearRegion ||

@@ -3,7 +3,10 @@ import { wrap } from "comlink";
 import type { Feature, MultiPolygon, Polygon } from "geojson";
 import type { GameArea } from "../../map/annotations";
 import type { LatLngTuple } from "../gameArea/geometryCore";
-import type { MeasuringDiskUnionInput } from "./measuringDiskUnionCore";
+import {
+  buildMultiPlaceNearRegionFromDisks,
+  type MeasuringDiskUnionInput,
+} from "./measuringDiskUnionCore";
 
 type MeasuringDiskUnionWorkerApi = {
   unionDisksNearRegion: (
@@ -68,6 +71,10 @@ export async function unionMeasuringDisksNearRegion(
   distanceMeters: number,
   gameArea: GameArea,
 ): Promise<Feature<Polygon | MultiPolygon> | null> {
+  if (typeof Worker === "undefined") {
+    return buildMultiPlaceNearRegionFromDisks(places, distanceMeters, gameArea, true);
+  }
+
   let generation: number | undefined;
   let releasePending: (() => void) | undefined;
 

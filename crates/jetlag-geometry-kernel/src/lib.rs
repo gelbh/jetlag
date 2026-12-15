@@ -1,6 +1,7 @@
 //! Geometry kernel (Rust / WASM) — mask + half-plane + geodesic + voronoi + near-region.
 
 pub mod coastline_near_region;
+pub mod disk_union_arc;
 pub mod geodesic;
 pub mod geodesic_buffer;
 pub mod half_plane;
@@ -11,6 +12,7 @@ pub mod tentacle;
 pub mod types;
 pub mod voronoi;
 
+pub use disk_union_arc::union_disks_arc;
 pub use geodesic_buffer::geodesic_line_buffer;
 pub use half_plane::{
     build_half_plane_polygon, build_radar_shaded_region, DivisionAnchor, ShadedSide,
@@ -96,6 +98,13 @@ pub fn union_polygon_features_json(features_json: &str) -> Result<JsValue, JsVal
     let features: Vec<PolygonFeature> =
         serde_json::from_str(features_json).map_err(|e| js_err(format!("features: {e}")))?;
     feature_to_js(union_polygon_features_to_feature(&features))
+}
+
+/// WASM export: arc-native disk union. Disks are `{ center: [lat, lng], radiusMeters }`.
+#[wasm_bindgen]
+pub fn union_disks_arc_json(disks_json: &str) -> Result<JsValue, JsValue> {
+    let disks = parse_disks(disks_json)?;
+    feature_to_js(union_disks_arc(&disks))
 }
 
 /// WASM export: JSON in / JSON string or `undefined` out.

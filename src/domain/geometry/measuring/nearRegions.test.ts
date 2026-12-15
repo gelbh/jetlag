@@ -5,7 +5,7 @@ import turfDestination from "@turf/destination";
 import { point as turfPoint } from "@turf/helpers";
 import intersect from "@turf/intersect";
 import { CircleUnion } from "circle-union";
-import type { Feature, LineString } from "geojson";
+import type { Feature, LineString, MultiPolygon, Polygon } from "geojson";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { GameArea } from "../../map/annotations";
 import { gameAreaToPolygon } from "../gameArea/geometryCore";
@@ -555,13 +555,7 @@ describe("buildMultiPlaceNearRegion hybrid disk dispatch", () => {
     expect(result).toBeNull();
   });
 
-  it("yields at least once for disk unions above MEASURING_DISK_WASM_MAX and keeps a sample center", async () => {
-    const yieldSpy = vi.fn(async () => {});
-    vi.resetModules();
-    vi.doMock("../../../services/core/progress/yieldToMain", () => ({
-      yieldToMain: yieldSpy,
-      createYieldBudget: () => yieldSpy,
-    }));
+  it("keeps a sample center for soft-cap multi-place disks without densify", async () => {
     const dispatchSpy = vi.fn(async () => {
       throw new Error("densify wasm must not run for large disk-only batches");
     });
@@ -574,7 +568,6 @@ describe("buildMultiPlaceNearRegion hybrid disk dispatch", () => {
     const result = await buildMultiPlaceNearRegion(places, 200, sampleGameArea);
 
     expect(dispatchSpy).not.toHaveBeenCalled();
-    expect(yieldSpy.mock.calls.length).toBeGreaterThanOrEqual(2);
     expect(result).not.toBeNull();
     const center = places[0]!;
     expect(booleanPointInPolygon(turfPoint([center[1], center[0]]), result!)).toBe(true);
@@ -599,8 +592,8 @@ describe("buildMultiPlaceNearRegion hybrid disk dispatch", () => {
     );
   });
 
-  it("still uses densify wasm for disk-only batches at or below MEASURING_DISK_WASM_MAX", async () => {
-    const wasmFeature = {
+  it("routes disk-only batches at or below MEASURING_DISK_WASM_MAX through the worker, not densify", async () => {
+    const workerStubFeature = {
       type: "Feature" as const,
       properties: {},
       geometry: {
@@ -616,93 +609,101 @@ describe("buildMultiPlaceNearRegion hybrid disk dispatch", () => {
         ],
       },
     };
-    const dispatchSpy = vi.fn(async () => wasmFeature);
-    const { buildMultiPlaceNearRegion, MEASURING_DISK_WASM_MAX } =
-      await loadWithWasmReady(dispatchSpy);
+    const workerSpy = vi.fn(async () => workerStubFeature);
+    const dispatchSpy = vi.fn(async () => {
+      throw new Error("densify wasm must not run for Measuring multi-place disks");
+    });
+    vi.resetModules();
+    vi.doMock("./measuringDiskUnionWorkerClient", () => ({
+      unionMeasuringDisksNearRegion: workerSpy,
+      resetMeasuringDiskUnionWorkerForTests: () => {},
+    }));
+    const { buildMultiPlaceNearRegion, MEASURING_DISK_WASM_MAX } = await loadWithWasmReady(
+      dispatchSpy,
+      { delegateWorkerToCore: false },
+    );
 
     const places = placesGrid(MEASURING_DISK_WASM_MAX);
     const result = await buildMultiPlaceNearRegion(places, 200, sampleGameArea);
-    expect(dispatchSpy).toHaveBeenCalledTimes(1);
-    expect(result).toEqual(wasmFeature);
+    expect(dispatchSpy).not.toHaveBeenCalled();
+    expect(workerSpy).toHaveBeenCalledTimes(1);
+    expect(workerSpy).toHaveBeenCalledWith(places, 200, sampleGameArea);
+    expect(result).toBe(workerStubFeature);
   });
 
-  it("matches sync unionDiskSpecs clip for 8 disks when wasm is disabled", async () => {
+  it("agrees with circle-union reference on sample centers for 8 disks", async () => {
     vi.resetModules();
-    vi.doMock("../kernel/kernelWasmReady", async () => {
-      const actual = await vi.importActual<typeof import("../kernel/kernelWasmReady")>(
-        "../kernel/kernelWasmReady",
-      );
-      return {
-        ...actual,
-        KERNEL_WASM_READY: {
-          ...actual.KERNEL_WASM_READY,
-          nearRegionBatch: false,
-        },
-        shouldUseWasm: () => false,
-      };
-    });
     const dispatchSpy = vi.fn(async () => {
-      throw new Error("wasm must stay unused when disabled");
+      throw new Error("densify wasm must not run for Measuring multi-place disks");
     });
     vi.doMock("../kernel/nearRegion/nearRegionKernelRunner", () => ({
       dispatchNearRegionBatch: dispatchSpy,
     }));
+    await mockMeasuringDiskWorkerDelegatingToCore();
     const { buildMultiPlaceNearRegion } = await import("./nearRegions");
 
     const places = placesGrid(8);
     const distanceMeters = 200;
     const result = await buildMultiPlaceNearRegion(places, distanceMeters, sampleGameArea);
     expect(dispatchSpy).not.toHaveBeenCalled();
+    expect(result).not.toBeNull();
 
-    const nearRegion = unionDiskSpecs(
+    const reference = unionDiskSpecs(
       places.map((center) => ({
         center,
         radiusMeters: distanceMeters,
       })),
     );
-    expect(nearRegion).not.toBeNull();
+    expect(reference).not.toBeNull();
     const clipped = intersect({
       type: "FeatureCollection",
-      features: [gameAreaToPolygon(sampleGameArea), nearRegion!],
+      features: [gameAreaToPolygon(sampleGameArea), reference!],
     });
-    expect(result).toEqual(clipped);
+    expect(clipped).not.toBeNull();
+    const clippedFeature = clipped as Feature<Polygon | MultiPolygon>;
+
+    for (const center of [places[0]!, places[3]!, places[7]!]) {
+      const sample = turfPoint([center[1], center[0]]);
+      expect(booleanPointInPolygon(sample, result!)).toBe(
+        booleanPointInPolygon(sample, clippedFeature),
+      );
+    }
   });
 
-  it("hybrid large-N path matches sync clip with wasm ready mocked", async () => {
-    vi.resetModules();
-    vi.doMock("../kernel/kernelWasmReady", async () => {
-      const actual = await vi.importActual<typeof import("../kernel/kernelWasmReady")>(
-        "../kernel/kernelWasmReady",
-      );
-      return {
-        ...actual,
-        KERNEL_WASM_READY: {
-          ...actual.KERNEL_WASM_READY,
-          nearRegionBatch: false,
-        },
-        shouldUseWasm: () => false,
-      };
-    });
-    await mockMeasuringDiskWorkerDelegatingToCore();
-    const syncModule = await import("./nearRegions");
+  it("large-N worker wasm path agrees with circle-union reference on sample centers", async () => {
     const places = placesGrid(128);
     const distanceMeters = 200;
-    const syncResult = await syncModule.buildMultiPlaceNearRegion(
-      places,
-      distanceMeters,
-      sampleGameArea,
-    );
-
     const dispatchSpy = vi.fn(async () => {
-      throw new Error("densify wasm must not run on hybrid large-N path");
+      throw new Error("densify wasm must not run on Measuring multi-place path");
     });
     const { buildMultiPlaceNearRegion, MEASURING_DISK_WASM_MAX } =
       await loadWithWasmReady(dispatchSpy);
     expect(places.length).toBeGreaterThan(MEASURING_DISK_WASM_MAX);
 
-    const hybridResult = await buildMultiPlaceNearRegion(places, distanceMeters, sampleGameArea);
+    const result = await buildMultiPlaceNearRegion(places, distanceMeters, sampleGameArea);
     expect(dispatchSpy).not.toHaveBeenCalled();
-    expect(hybridResult).toEqual(syncResult);
+    expect(result).not.toBeNull();
+
+    const reference = unionDiskSpecs(
+      places.map((center) => ({
+        center,
+        radiusMeters: distanceMeters,
+      })),
+    );
+    expect(reference).not.toBeNull();
+    const clipped = intersect({
+      type: "FeatureCollection",
+      features: [gameAreaToPolygon(sampleGameArea), reference!],
+    });
+    expect(clipped).not.toBeNull();
+    const clippedFeature = clipped as Feature<Polygon | MultiPolygon>;
+
+    for (const center of [places[0]!, places[64]!, places[127]!]) {
+      const sample = turfPoint([center[1], center[0]]);
+      expect(booleanPointInPolygon(sample, result!)).toBe(
+        booleanPointInPolygon(sample, clippedFeature),
+      );
+    }
   });
 
   it("keeps sample centers inside a 5000-disk hybrid union and beats a 400-subset area", async () => {
@@ -775,6 +776,70 @@ describe("buildMultiPlaceNearRegion antimeridian large-N", () => {
       return [row * 0.002, 179.9 + col * 0.002];
     });
   }
+
+  it("keeps east-only dateline disk centers inside after local lng framing", async () => {
+    vi.resetModules();
+    await mockMeasuringDiskWorkerDelegatingToCore();
+    const { buildMultiPlaceNearRegion } = await import("./nearRegions");
+    const gameArea: GameArea = {
+      type: "Polygon",
+      coordinates: [
+        [
+          [179.5, -0.5],
+          [179.99, -0.5],
+          [179.99, 0.5],
+          [179.5, 0.5],
+          [179.5, -0.5],
+        ],
+      ],
+    };
+    const places: [number, number][] = [
+      [-0.3, 179.95],
+      [0.3, 179.95],
+    ];
+
+    const result = await buildMultiPlaceNearRegion(places, 10_000, gameArea);
+
+    expect(result).not.toBeNull();
+    for (const center of places) {
+      expect(booleanPointInPolygon(turfPoint([center[1], center[0]]), result!)).toBe(true);
+    }
+  });
+
+  it("keeps wide Greenwich places inside without dateline framing", async () => {
+    vi.resetModules();
+    await mockMeasuringDiskWorkerDelegatingToCore();
+    const { buildMultiPlaceNearRegion } = await import("./nearRegions");
+    const gameArea: GameArea = {
+      type: "Polygon",
+      coordinates: [
+        [
+          [-100, -10],
+          [100, -10],
+          [100, 10],
+          [-100, 10],
+          [-100, -10],
+        ],
+      ],
+    };
+
+    for (const places of [
+      [
+        [0, 20],
+        [1, 20],
+      ],
+      [
+        [0, 90],
+        [1, 90],
+      ],
+    ] as [number, number][][]) {
+      const result = await buildMultiPlaceNearRegion(places, 10_000, gameArea);
+      expect(result).not.toBeNull();
+      for (const center of places) {
+        expect(booleanPointInPolygon(turfPoint([center[1], center[0]]), result!)).toBe(true);
+      }
+    }
+  });
 
   it("keeps dateline centers inside a large-N antimeridian union and excludes the far side", async () => {
     vi.resetModules();

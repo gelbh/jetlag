@@ -6,6 +6,7 @@ import type { LatLngTuple } from "../gameArea/geometryCore";
 import {
   diskUnionNeedsLngFrame,
   gameAreaMidLng,
+  placesMidLng,
   shiftGameArea,
   shiftLatLngTuples,
   shiftLng,
@@ -189,6 +190,50 @@ describe("measuring disk union longitude frame", () => {
     expect(diskUnionNeedsLngFrame(asymmetric, datelinePlaces)).toBe(true);
     expect(diskUnionNeedsLngFrame(symmetric, datelinePlaces)).toBe(true);
     expect(diskUnionNeedsLngFrame(splitDateline, datelinePlaces)).toBe(true);
+  });
+
+  it("frames when disk radius can cross ±180 even if places stay east-side", () => {
+    const eastOnlyGame: GameArea = {
+      type: "Polygon",
+      coordinates: rectangle(179.5, -0.5, 179.99, 0.5),
+    };
+    const eastOnlyPlaces: LatLngTuple[] = [
+      [-0.3, 179.95],
+      [0.3, 179.95],
+    ];
+    expect(diskUnionNeedsLngFrame(eastOnlyGame, eastOnlyPlaces)).toBe(false);
+    expect(diskUnionNeedsLngFrame(eastOnlyGame, eastOnlyPlaces, 10_000)).toBe(true);
+    expect(
+      diskUnionNeedsLngFrame(
+        eastOnlyGame,
+        [
+          [0, 20],
+          [1, 90],
+        ],
+        10_000,
+      ),
+    ).toBe(false);
+  });
+
+  it("frames high-latitude disks whose geodesic lng span crosses ±180", () => {
+    const arcticGame: GameArea = {
+      type: "Polygon",
+      coordinates: rectangle(140, 55, 170, 88),
+    };
+    expect(diskUnionNeedsLngFrame(arcticGame, [[60, 143]], 2_000_000)).toBe(true);
+    expect(diskUnionNeedsLngFrame(arcticGame, [[85, 150]], 300_000)).toBe(true);
+    expect(diskUnionNeedsLngFrame(arcticGame, [[60, 143]], 10_000)).toBe(false);
+  });
+
+  it("anchors dateline framing on places mid, not game-area mid", () => {
+    const greenwichPlaces: LatLngTuple[] = [
+      [0, 20],
+      [1, 20],
+    ];
+    expect(Math.abs(placesMidLng(greenwichPlaces))).toBeLessThan(30);
+    expect(
+      Math.abs(gameAreaMidLng({ type: "Polygon", coordinates: rectangle(-100, -10, 100, 10) })),
+    ).toBe(180);
   });
 
   it("keeps both dateline centers inside after unshift with one anchor", () => {
