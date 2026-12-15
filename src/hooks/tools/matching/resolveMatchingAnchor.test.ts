@@ -54,7 +54,7 @@ describe("buildResolveMatchingAnchorResult prefer in-play-area", () => {
     expect(result.inPlayAreaFeatureCount).toBe(0);
   });
 
-  it("treats missing inPlayArea as not eligible for distance resolvers", () => {
+  it("keeps catalogs with no inPlayArea flags eligible (legacy cache)", () => {
     const result = buildResolveMatchingAnchorResult(seekerPoint, "zoo", [
       {
         id: "missing-flag",
@@ -63,8 +63,28 @@ describe("buildResolveMatchingAnchorResult prefer in-play-area", () => {
       },
     ]);
 
-    expect(result.nearestFeatureId).toBeNull();
-    expect(result.nullAnswer).toBe(true);
+    expect(result.nearestFeatureId).toBe("missing-flag");
+    expect(result.nullAnswer).toBe(false);
+    expect(result.error).toBeNull();
+  });
+
+  it("treats missing inPlayArea as ineligible when sibling features carry the flag", () => {
+    const result = buildResolveMatchingAnchorResult(seekerPoint, "zoo", [
+      {
+        id: "missing-flag",
+        name: "Closer Legacy",
+        point: [51.4501, -0.1601],
+      },
+      {
+        id: "inside-far",
+        name: "Inside Zoo",
+        point: [51.451, -0.162],
+        inPlayArea: true,
+      },
+    ]);
+
+    expect(result.nearestFeatureId).toBe("inside-far");
+    expect(result.nullAnswer).toBe(false);
     expect(result.error).toBeNull();
   });
 });
