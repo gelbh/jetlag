@@ -64,27 +64,29 @@ export function toPublicTemplate(doc) {
 
 export async function seedOpsNoticeTemplatesIfEmpty(db, adminUid) {
   const collection = db.collection("opsNoticeTemplates");
-  const existing = await collection.get();
-  if (!existing.empty) {
-    return { seeded: false };
-  }
+  return db.runTransaction(async (tx) => {
+    const existing = await tx.get(collection);
+    if (!existing.empty) {
+      return { seeded: false };
+    }
 
-  const updatedAt = new Date().toISOString();
-  for (let index = 0; index < SEED_OPS_NOTICE_TEMPLATES.length; index += 1) {
-    const seed = SEED_OPS_NOTICE_TEMPLATES[index];
-    await collection.doc(seed.id).set({
-      label: seed.label,
-      text: seed.text,
-      tone: seed.tone,
-      ttlSeconds: seed.ttlSeconds,
-      active: true,
-      sortOrder: index,
-      updatedAt,
-      updatedByUid: adminUid,
-    });
-  }
+    const updatedAt = new Date().toISOString();
+    for (let index = 0; index < SEED_OPS_NOTICE_TEMPLATES.length; index += 1) {
+      const seed = SEED_OPS_NOTICE_TEMPLATES[index];
+      tx.set(collection.doc(seed.id), {
+        label: seed.label,
+        text: seed.text,
+        tone: seed.tone,
+        ttlSeconds: seed.ttlSeconds,
+        active: true,
+        sortOrder: index,
+        updatedAt,
+        updatedByUid: adminUid,
+      });
+    }
 
-  return { seeded: true };
+    return { seeded: true };
+  });
 }
 
 export async function listOpsNoticeTemplates(db, { includeArchived = false } = {}) {
@@ -160,45 +162,72 @@ export async function upsertOpsNoticeTemplate(db, input, adminUid) {
 
   const ttlSeconds = resolveNoticeTtlSeconds(input?.ttlSeconds);
   const collection = db.collection("opsNoticeTemplates");
-  const snap = await collection.get();
-
-  let existing = null;
-  let activeCount = 0;
-  let maxSortOrder = -1;
-  for (const doc of snap.docs) {
-    const data = doc.data();
-    if (doc.id === id) {
-      existing = data;
-    }
-    if (data.active === true) {
-      activeCount += 1;
-    }
-    if (typeof data.sortOrder === "number" && data.sortOrder > maxSortOrder) {
-      maxSortOrder = data.sortOrder;
-    }
-  }
-
-  if (!existing && activeCount >= OPS_NOTICE_TEMPLATE_ACTIVE_MAX) {
-    throw new HttpsError(
-      "failed-precondition",
-      `Active template limit is ${OPS_NOTICE_TEMPLATE_ACTIVE_MAX}.`,
-    );
-  }
-
   const updatedAt = new Date().toISOString();
-  const next = {
-    ...(existing ?? {}),
-    label,
-    text,
-    tone,
-    ttlSeconds,
-    active: existing ? existing.active === true : true,
-    sortOrder: existing ? existing.sortOrder : maxSortOrder + 1,
-    updatedAt,
-    updatedByUid: adminUid,
-  };
-  await collection.doc(id).set(next);
-  return toPublicTemplate({ id, data: () => next });
+
+  return db.runTransaction(async (tx) => {
+    const snap = await tx.get(collection);
+    let existing = null;
+    let activeCount = 0;
+    let maxSortOrder = -1;
+    for (const doc of snap.docs) {
+      const data = doc.data();
+      if (doc.id === id) {
+        existing = data;
+      }
+      if (data.active === true) {
+        activeCount += 1;
+      }
+      if (typeof data.sortOrder === "number" && data.sortOrder > maxSortOrder) {
+        maxSortOrder = data.sortOrder;
+      }
+    }
+
+    const ref = collection.doc(id);
+    if (!existing) {
+      if (activeCount >= OPS_NOTICE_TEMPLATE_ACTIVE_MAX) {
+        throw new HttpsError(
+          "failed-precondition",
+          `Active template limit is ${OPS_NOTICE_TEMPLATE_ACTIVE_MAX}.`,
+        );
+      }
+      const created = {
+        label,
+        text,
+        tone,
+        ttlSeconds,
+        active: true,
+        sortOrder: maxSortOrder + 1,
+        updatedAt,
+        updatedByUid: adminUid,
+      };
+      tx.set(ref, created);
+      return toPublicTemplate({ id, data: () => created });
+    }
+
+    const patch = {
+      label,
+      text,
+      tone,
+      ttlSeconds,
+      active: true,
+      updatedAt,
+      updatedByUid: adminUid,
+    };
+    tx.update(ref, patch);
+    return toPublicTemplate({
+      id,
+      data: () => ({
+        label,
+        text,
+        tone,
+        ttlSeconds,
+        active: true,
+        sortOrder: existing.sortOrder,
+        updatedAt,
+        updatedByUid: adminUid,
+      }),
+    });
+  });
 }
 
 export async function archiveOpsNoticeTemplate(db, templateId, adminUid) {
@@ -218,14 +247,20 @@ export async function archiveOpsNoticeTemplate(db, templateId, adminUid) {
     return toPublicTemplate({ id, data: () => data });
   }
 
-  const next = {
-    ...data,
+  const updatedAt = new Date().toISOString();
+  const patch = {
     active: false,
-    updatedAt: new Date().toISOString(),
+    updatedAt,
     updatedByUid: adminUid,
   };
-  await ref.set(next);
-  return toPublicTemplate({ id, data: () => next });
+  await ref.update(patch);
+  return toPublicTemplate({
+    id,
+    data: () => ({
+      ...data,
+      ...patch,
+    }),
+  });
 }
 
 export async function reorderOpsNoticeTemplates(db, orderedIds, adminUid) {
@@ -259,15 +294,15 @@ export async function reorderOpsNoticeTemplates(db, orderedIds, adminUid) {
   }
 
   const updatedAt = new Date().toISOString();
+  const batch = db.batch();
   for (let index = 0; index < orderedIds.length; index += 1) {
-    const id = orderedIds[index];
-    await collection.doc(id).set({
-      ...byId.get(id),
+    batch.update(collection.doc(orderedIds[index]), {
       sortOrder: index,
       updatedAt,
       updatedByUid: adminUid,
     });
   }
+  await batch.commit();
 
   return { ok: true };
 }

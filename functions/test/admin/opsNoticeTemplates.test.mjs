@@ -52,7 +52,11 @@ const MIRRORED_SEEDS = [
 
 function createTemplatesDb(initial = new Map()) {
   const docs = new Map(initial);
-  return {
+  const db = {
+    _docs: docs,
+    _writes: [],
+    _commits: 0,
+    _failCommit: false,
     collection(name) {
       assert.equal(name, "opsNoticeTemplates");
       return {
@@ -68,8 +72,23 @@ function createTemplatesDb(initial = new Map()) {
         doc(id) {
           return {
             id,
-            async set(data) {
-              docs.set(id, data);
+            async set(data, options) {
+              const stored = { ...data };
+              db._writes.push({ id, data: stored, op: "set" });
+              if (options?.merge) {
+                docs.set(id, { ...(docs.get(id) ?? {}), ...stored });
+                return;
+              }
+              docs.set(id, stored);
+            },
+            async update(data) {
+              const prev = docs.get(id);
+              if (!prev) {
+                throw new Error(`missing doc ${id}`);
+              }
+              const stored = { ...data };
+              db._writes.push({ id, data: stored, op: "update" });
+              docs.set(id, { ...prev, ...stored });
             },
             async get() {
               const data = docs.get(id);
@@ -93,8 +112,57 @@ function createTemplatesDb(initial = new Map()) {
         },
       };
     },
-    _docs: docs,
+    batch() {
+      const pending = [];
+      return {
+        set(ref, data) {
+          pending.push({ id: ref.id, data: { ...data }, merge: false });
+        },
+        update(ref, data) {
+          pending.push({ id: ref.id, data: { ...data }, merge: true });
+        },
+        async commit() {
+          return commitPending(db, docs, pending);
+        },
+      };
+    },
+    async runTransaction(fn) {
+      const pending = [];
+      const tx = {
+        async get(target) {
+          return target.get();
+        },
+        set(ref, data) {
+          pending.push({ id: ref.id, data: { ...data }, merge: false });
+        },
+        update(ref, data) {
+          pending.push({ id: ref.id, data: { ...data }, merge: true });
+        },
+      };
+      const result = await fn(tx);
+      await commitPending(db, docs, pending);
+      return result;
+    },
   };
+  return db;
+}
+
+function commitPending(db, docs, pending) {
+  if (pending.length === 0) {
+    return;
+  }
+  if (db._failCommit) {
+    throw new Error("commit failed");
+  }
+  for (const op of pending) {
+    if (op.merge) {
+      docs.set(op.id, { ...(docs.get(op.id) ?? {}), ...op.data });
+    } else {
+      docs.set(op.id, op.data);
+    }
+  }
+  db._commits += 1;
+  db._writes.push(...pending);
 }
 
 function templateDoc(overrides = {}) {
@@ -147,6 +215,39 @@ describe("opsNoticeTemplates seed/list", () => {
     const second = await seedOpsNoticeTemplatesIfEmpty(db, "admin-1");
     assert.equal(second.seeded, false);
     assert.equal(db._docs.size, SEED_OPS_NOTICE_TEMPLATES.length);
+  });
+
+  it("commits every seed write together", async () => {
+    const db = createTemplatesDb();
+    await seedOpsNoticeTemplatesIfEmpty(db, "admin-1");
+    assert.equal(db._commits, 1);
+    assert.equal(db._writes.length, SEED_OPS_NOTICE_TEMPLATES.length);
+  });
+
+  it("leaves the collection empty when seed commit fails so a later seed can finish", async () => {
+    const db = createTemplatesDb();
+    db._failCommit = true;
+    await assert.rejects(() => seedOpsNoticeTemplatesIfEmpty(db, "admin-1"));
+    assert.equal(db._docs.size, 0);
+
+    db._failCommit = false;
+    const seeded = await seedOpsNoticeTemplatesIfEmpty(db, "admin-1");
+    assert.equal(seeded.seeded, true);
+    assert.equal(db._docs.size, SEED_OPS_NOTICE_TEMPLATES.length);
+  });
+
+  it("does not seed when another template is already stored in the commit snapshot", async () => {
+    const db = createTemplatesDb();
+    const run = db.runTransaction.bind(db);
+    db.runTransaction = async (fn) => {
+      db._docs.set("other", templateDoc({ label: "Other", text: "Already there" }));
+      return run(fn);
+    };
+
+    const seeded = await seedOpsNoticeTemplatesIfEmpty(db, "admin-1");
+    assert.equal(seeded.seeded, false);
+    assert.equal(db._docs.size, 1);
+    assert.equal(db._docs.has("pause"), false);
   });
 
   it("list returns active only ordered by sortOrder", async () => {
@@ -412,6 +513,88 @@ describe("opsNoticeTemplates upsert", () => {
     assert.equal(db._docs.get("a").sortOrder, 0);
     assert.equal(db._docs.get("b").sortOrder, 4);
   });
+
+  it("reactivates an archived template and writes owned fields only", async () => {
+    const db = createTemplatesDb(
+      new Map([
+        [
+          "custom",
+          templateDoc({
+            active: false,
+            label: "Old",
+            text: "old text",
+            sortOrder: 4,
+            legacyNote: "keep",
+          }),
+        ],
+      ]),
+    );
+
+    const result = await upsertOpsNoticeTemplate(
+      db,
+      {
+        id: "custom",
+        label: "New",
+        text: "new text",
+        tone: "warn",
+        ttlSeconds: 40,
+      },
+      "admin-2",
+    );
+
+    const write = db._writes.at(-1);
+    assert.deepEqual(Object.keys(write.data).sort(), [
+      "active",
+      "label",
+      "text",
+      "tone",
+      "ttlSeconds",
+      "updatedAt",
+      "updatedByUid",
+    ]);
+    assert.equal(write.data.active, true);
+    const stored = db._docs.get("custom");
+    assert.equal(stored.active, true);
+    assert.equal(stored.label, "New");
+    assert.equal(stored.text, "new text");
+    assert.equal(stored.tone, "warn");
+    assert.equal(stored.ttlSeconds, 40);
+    assert.equal(stored.sortOrder, 4);
+    assert.equal(stored.legacyNote, "keep");
+    assert.equal(result.active, true);
+    assert.equal(result.sortOrder, 4);
+  });
+
+  it("rejects a create when the transaction snapshot is already at the active cap", async () => {
+    const entries = Array.from({ length: OPS_NOTICE_TEMPLATE_ACTIVE_MAX - 1 }, (_, index) => [
+      `id-${index}`,
+      templateDoc({ label: `L${index}`, text: `text ${index}`, sortOrder: index }),
+    ]);
+    const db = createTemplatesDb(new Map(entries));
+    const run = db.runTransaction.bind(db);
+    db.runTransaction = async (fn) => {
+      db._docs.set("racer", templateDoc({ label: "Racer", text: "Race text", sortOrder: 50 }));
+      return run(fn);
+    };
+
+    await assert.rejects(
+      () =>
+        upsertOpsNoticeTemplate(
+          db,
+          {
+            id: "extra",
+            label: "Extra",
+            text: "One more notice",
+            tone: "info",
+            ttlSeconds: 30,
+          },
+          "admin-1",
+        ),
+      assertHttpsError("failed-precondition"),
+    );
+    assert.equal(db._docs.has("extra"), false);
+    assert.equal(db._docs.size, OPS_NOTICE_TEMPLATE_ACTIVE_MAX);
+  });
 });
 
 describe("opsNoticeTemplates archive", () => {
@@ -431,6 +614,27 @@ describe("opsNoticeTemplates archive", () => {
     assert.equal(again.active, false);
     assert.equal(again.updatedAt, stampedAt);
     assert.equal(again.updatedByUid, "admin-1");
+  });
+
+  it("writes only active false and stamps", async () => {
+    const db = createTemplatesDb(
+      new Map([["pause", templateDoc({ label: "Pause", sortOrder: 0, legacyNote: "keep" })]]),
+    );
+
+    await archiveOpsNoticeTemplate(db, "pause", "admin-1");
+
+    assert.equal(db._writes.length, 1);
+    assert.deepEqual(Object.keys(db._writes[0].data).sort(), [
+      "active",
+      "updatedAt",
+      "updatedByUid",
+    ]);
+    assert.equal(db._writes[0].data.active, false);
+    const stored = db._docs.get("pause");
+    assert.equal(stored.active, false);
+    assert.equal(stored.label, "Pause");
+    assert.equal(stored.legacyNote, "keep");
+    assert.equal(stored.sortOrder, 0);
   });
 
   it("rejects an unknown template id", async () => {
@@ -462,6 +666,43 @@ describe("opsNoticeTemplates reorder", () => {
     assert.equal(db._docs.get("x").updatedByUid, "u");
     assert.equal(db._docs.get("b").label, "B");
     assert.equal(db._docs.get("a").active, true);
+  });
+
+  it("writes only sortOrder and stamps in one batch", async () => {
+    const db = createTemplatesDb(
+      new Map([
+        ["a", templateDoc({ label: "A", sortOrder: 0, legacyNote: "keep-a" })],
+        ["b", templateDoc({ label: "B", sortOrder: 1, legacyNote: "keep-b" })],
+      ]),
+    );
+
+    await reorderOpsNoticeTemplates(db, ["b", "a"], "admin-1");
+
+    assert.equal(db._writes.length, 2);
+    for (const write of db._writes) {
+      assert.deepEqual(Object.keys(write.data).sort(), ["sortOrder", "updatedAt", "updatedByUid"]);
+    }
+    assert.equal(db._commits, 1);
+    assert.equal(db._docs.get("b").sortOrder, 0);
+    assert.equal(db._docs.get("a").sortOrder, 1);
+    assert.equal(db._docs.get("b").label, "B");
+    assert.equal(db._docs.get("a").legacyNote, "keep-a");
+    assert.equal(db._docs.get("b").legacyNote, "keep-b");
+  });
+
+  it("does not change sortOrder when reorder commit fails", async () => {
+    const db = createTemplatesDb(
+      new Map([
+        ["a", templateDoc({ label: "A", sortOrder: 0 })],
+        ["b", templateDoc({ label: "B", sortOrder: 1 })],
+      ]),
+    );
+    db._failCommit = true;
+
+    await assert.rejects(() => reorderOpsNoticeTemplates(db, ["b", "a"], "admin-1"));
+    assert.equal(db._docs.get("a").sortOrder, 0);
+    assert.equal(db._docs.get("b").sortOrder, 1);
+    assert.equal(db._docs.get("a").updatedByUid, "u");
   });
 
   it("rejects an unknown id and does not write", async () => {
