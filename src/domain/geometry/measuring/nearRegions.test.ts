@@ -5,7 +5,7 @@ import turfDestination from "@turf/destination";
 import { point as turfPoint } from "@turf/helpers";
 import intersect from "@turf/intersect";
 import { CircleUnion } from "circle-union";
-import type { Feature, LineString } from "geojson";
+import type { Feature, LineString, MultiPolygon, Polygon } from "geojson";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { GameArea } from "../../map/annotations";
 import { gameAreaToPolygon } from "../gameArea/geometryCore";
@@ -660,11 +660,12 @@ describe("buildMultiPlaceNearRegion hybrid disk dispatch", () => {
       features: [gameAreaToPolygon(sampleGameArea), reference!],
     });
     expect(clipped).not.toBeNull();
+    const clippedFeature = clipped as Feature<Polygon | MultiPolygon>;
 
     for (const center of [places[0]!, places[3]!, places[7]!]) {
       const sample = turfPoint([center[1], center[0]]);
       expect(booleanPointInPolygon(sample, result!)).toBe(
-        booleanPointInPolygon(sample, clipped as Feature),
+        booleanPointInPolygon(sample, clippedFeature),
       );
     }
   });
@@ -695,11 +696,12 @@ describe("buildMultiPlaceNearRegion hybrid disk dispatch", () => {
       features: [gameAreaToPolygon(sampleGameArea), reference!],
     });
     expect(clipped).not.toBeNull();
+    const clippedFeature = clipped as Feature<Polygon | MultiPolygon>;
 
     for (const center of [places[0]!, places[64]!, places[127]!]) {
       const sample = turfPoint([center[1], center[0]]);
       expect(booleanPointInPolygon(sample, result!)).toBe(
-        booleanPointInPolygon(sample, clipped as Feature),
+        booleanPointInPolygon(sample, clippedFeature),
       );
     }
   });
