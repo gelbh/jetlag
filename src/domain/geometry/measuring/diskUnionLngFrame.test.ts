@@ -6,6 +6,7 @@ import type { LatLngTuple } from "../gameArea/geometryCore";
 import {
   diskUnionNeedsLngFrame,
   gameAreaMidLng,
+  placesMidLng,
   shiftGameArea,
   shiftLatLngTuples,
   shiftLng,
@@ -189,6 +190,17 @@ describe("measuring disk union longitude frame", () => {
     expect(diskUnionNeedsLngFrame(asymmetric, datelinePlaces)).toBe(true);
     expect(diskUnionNeedsLngFrame(symmetric, datelinePlaces)).toBe(true);
     expect(diskUnionNeedsLngFrame(splitDateline, datelinePlaces)).toBe(true);
+  });
+
+  it("anchors wide Greenwich framing on places mid, not game-area mid", () => {
+    const greenwichPlaces: LatLngTuple[] = [
+      [0, 20],
+      [1, 20],
+    ];
+    expect(Math.abs(placesMidLng(greenwichPlaces))).toBeLessThan(30);
+    expect(
+      Math.abs(gameAreaMidLng({ type: "Polygon", coordinates: rectangle(-100, -10, 100, 10) })),
+    ).toBe(180);
   });
 
   it("keeps both dateline centers inside after unshift with one anchor", () => {

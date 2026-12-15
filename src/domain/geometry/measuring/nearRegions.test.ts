@@ -806,6 +806,35 @@ describe("buildMultiPlaceNearRegion antimeridian large-N", () => {
     }
   });
 
+  it("keeps wide Greenwich places inside after places-mid lng framing", async () => {
+    vi.resetModules();
+    await mockMeasuringDiskWorkerDelegatingToCore();
+    const { buildMultiPlaceNearRegion } = await import("./nearRegions");
+    const gameArea: GameArea = {
+      type: "Polygon",
+      coordinates: [
+        [
+          [-100, -10],
+          [100, -10],
+          [100, 10],
+          [-100, 10],
+          [-100, -10],
+        ],
+      ],
+    };
+    const places: [number, number][] = [
+      [0, 20],
+      [1, 20],
+    ];
+
+    const result = await buildMultiPlaceNearRegion(places, 10_000, gameArea);
+
+    expect(result).not.toBeNull();
+    for (const center of places) {
+      expect(booleanPointInPolygon(turfPoint([center[1], center[0]]), result!)).toBe(true);
+    }
+  });
+
   it("keeps dateline centers inside a large-N antimeridian union and excludes the far side", async () => {
     vi.resetModules();
     await mockMeasuringDiskWorkerDelegatingToCore();

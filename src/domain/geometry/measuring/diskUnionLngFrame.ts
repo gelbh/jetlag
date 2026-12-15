@@ -68,6 +68,14 @@ export function gameAreaMidLng(gameArea: GameArea): number {
   return wrapLng(arc.start + arc.span / 2);
 }
 
+export function placesMidLng(places: readonly LatLngTuple[]): number {
+  const arc = occupiedLngArc(places.map(([, lng]) => lng));
+  if (arc === null) {
+    return 0;
+  }
+  return wrapLng(arc.start + arc.span / 2);
+}
+
 function shiftRing(ring: number[][], refLng: number): number[][] {
   return ring.map(([lng, lat]) => [shiftLng(lng, refLng), lat]);
 }
