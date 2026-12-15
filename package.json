@@ -19,6 +19,7 @@
     "lint": "biome ci --error-on-warnings .",
     "format": "biome check --write .",
     "lint:pr-title": "bash scripts/ci/lint-pr-title.sh",
+    "lint:functions-dotenv": "node scripts/ci/check-functions-dotenv-params.mjs",
     "doctor": "npx react-doctor@latest",
     "typecheck": "tsc -b --noEmit",
     "flags:sync": "node scripts/flags/sync.mjs",
