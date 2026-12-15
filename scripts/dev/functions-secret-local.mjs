@@ -60,9 +60,7 @@ function writeSecretFile(outPath, contents) {
   } catch (error) {
     try {
       fs.unlinkSync(tmp);
-    } catch {
-      // ignore cleanup failure
-    }
+    } catch {}
     throw error;
   }
 }
@@ -114,9 +112,7 @@ function example() {
   } catch (error) {
     try {
       fs.unlinkSync(tmp);
-    } catch {
-      // ignore cleanup failure
-    }
+    } catch {}
     throw error;
   }
 }
