@@ -83,6 +83,7 @@ jobs:
             functions:
               - 'functions/**'
               - 'scripts/ci/check-functions-dotenv-params.mjs'
+              - 'scripts/dev/functions-secret*.mjs'
               - '.github/workflows/ci.yml'
             frontend:
               - 'src/**'
@@ -292,6 +293,8 @@ jobs:
           cache-dependency-path: |
             package-lock.json
             functions/package-lock.json
+      - name: Functions secret example census
+        run: node scripts/dev/functions-secret-local.mjs census
       - name: Install and test functions
         run: env -u npm_config_allow_scripts sh -c 'npm ci --prefix functions && npm test --prefix functions'
       - name: Check Functions defineString dotenv keys
