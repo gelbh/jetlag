@@ -565,6 +565,40 @@ describe("opsNoticeTemplates upsert", () => {
     assert.equal(result.sortOrder, 4);
   });
 
+  it("rejects reactivating an archived template when already at the active cap", async () => {
+    const entries = Array.from({ length: OPS_NOTICE_TEMPLATE_ACTIVE_MAX }, (_, index) => [
+      `id-${index}`,
+      templateDoc({ label: `L${index}`, text: `text ${index}`, sortOrder: index }),
+    ]);
+    entries.push([
+      "archived",
+      templateDoc({
+        active: false,
+        label: "Archived",
+        text: "was archived",
+        sortOrder: 99,
+      }),
+    ]);
+    const db = createTemplatesDb(new Map(entries));
+
+    await assert.rejects(
+      () =>
+        upsertOpsNoticeTemplate(
+          db,
+          {
+            id: "archived",
+            label: "Back",
+            text: "should not revive",
+            tone: "info",
+            ttlSeconds: 30,
+          },
+          "admin-1",
+        ),
+      assertHttpsError("failed-precondition"),
+    );
+    assert.equal(db._docs.get("archived").active, false);
+  });
+
   it("rejects a create when the transaction snapshot is already at the active cap", async () => {
     const entries = Array.from({ length: OPS_NOTICE_TEMPLATE_ACTIVE_MAX - 1 }, (_, index) => [
       `id-${index}`,

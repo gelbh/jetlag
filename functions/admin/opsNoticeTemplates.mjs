@@ -204,6 +204,13 @@ export async function upsertOpsNoticeTemplate(db, input, adminUid) {
       return toPublicTemplate({ id, data: () => created });
     }
 
+    if (existing.active !== true && activeCount >= OPS_NOTICE_TEMPLATE_ACTIVE_MAX) {
+      throw new HttpsError(
+        "failed-precondition",
+        `Active template limit is ${OPS_NOTICE_TEMPLATE_ACTIVE_MAX}.`,
+      );
+    }
+
     const patch = {
       label,
       text,
