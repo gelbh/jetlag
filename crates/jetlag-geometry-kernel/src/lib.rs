@@ -1,6 +1,7 @@
 //! Geometry kernel (Rust / WASM) — mask + half-plane + geodesic + voronoi + near-region.
 
 pub mod coastline_near_region;
+pub mod disk_union_arc;
 pub mod geodesic;
 pub mod geodesic_buffer;
 pub mod half_plane;
@@ -11,6 +12,7 @@ pub mod tentacle;
 pub mod types;
 pub mod voronoi;
 
+pub use disk_union_arc::union_disks_arc;
 pub use geodesic_buffer::geodesic_line_buffer;
 pub use half_plane::{
     build_half_plane_polygon, build_radar_shaded_region, DivisionAnchor, ShadedSide,
