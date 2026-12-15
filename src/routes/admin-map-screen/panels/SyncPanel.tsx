@@ -1,8 +1,9 @@
-import { Box, Stack } from "@mantine/core";
+import { Stack } from "@mantine/core";
 import { SYNC_TONE_CLASSES, syncRailDisplay } from "@/components/session/status/syncRailDisplay";
 import type { SyncStatus } from "@/domain/device/sync/sync";
 import { AdminDiagRow } from "../../../components/admin/shared/AdminDiagRow";
 import { AdminRegion } from "../../../components/admin/shared/AdminRegion";
+import { AdminRegionPad } from "../../../components/admin/shared/AdminRegionPad";
 
 interface SyncPanelProps {
   status: SyncStatus;
@@ -42,7 +43,7 @@ export function SyncPanel({
   return (
     <Stack gap={12}>
       <AdminRegion title="Sync" scroll={false}>
-        <Box px={16} pb={16} pt={4}>
+        <AdminRegionPad>
           <Stack gap="sm">
             {display.inline?.visible || display.banner?.visible ? (
               <p
@@ -61,7 +62,7 @@ export function SyncPanel({
               ))}
             </Stack>
           </Stack>
-        </Box>
+        </AdminRegionPad>
       </AdminRegion>
     </Stack>
   );

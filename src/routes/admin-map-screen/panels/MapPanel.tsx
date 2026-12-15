@@ -1,10 +1,11 @@
-import { Box, Button, Group, Stack, Switch } from "@mantine/core";
+import { Button, Group, Stack, Switch } from "@mantine/core";
 import type { MapViewportState } from "@/components/map/chrome/MapViewportTracker";
 import { LayerVisibilityGrid } from "@/components/session/mapChrome/LayerVisibilityGrid";
 import type { MapStyle } from "@/domain/map/basemap";
 import type { LayerVisibility } from "@/state/sessionStore";
 import { AdminDiagRow } from "../../../components/admin/shared/AdminDiagRow";
 import { AdminRegion } from "../../../components/admin/shared/AdminRegion";
+import { AdminRegionPad } from "../../../components/admin/shared/AdminRegionPad";
 
 interface MapPanelProps {
   mapViewport: MapViewportState | null;
@@ -42,16 +43,16 @@ export function MapPanel({
   return (
     <Stack gap={12}>
       <AdminRegion title="Viewport" scroll={false}>
-        <Box px={16} pb={16} pt={4}>
+        <AdminRegionPad>
           <Stack component="dl" gap="xs" m={0}>
             <AdminDiagRow label="Bounds">{formatBounds(mapViewport)}</AdminDiagRow>
             <AdminDiagRow label="Basemap">{effectiveBasemapStyle}</AdminDiagRow>
           </Stack>
-        </Box>
+        </AdminRegionPad>
       </AdminRegion>
 
       <AdminRegion title="Display" scroll={false}>
-        <Box px={16} pb={16} pt={4}>
+        <AdminRegionPad>
           <Stack gap="xs">
             <Group gap="xs">
               {BASEMAPS.map(({ style, label }) => (
@@ -72,16 +73,16 @@ export function MapPanel({
               onChange={(event) => onLowPowerModeChange(event.currentTarget.checked)}
             />
           </Stack>
-        </Box>
+        </AdminRegionPad>
       </AdminRegion>
 
       <AdminRegion title="Layers" scroll={false}>
-        <Box px={16} pb={16} pt={4}>
+        <AdminRegionPad>
           <LayerVisibilityGrid
             layerVisibility={layerVisibility}
             onLayerVisibilityChange={onLayerVisibilityChange}
           />
-        </Box>
+        </AdminRegionPad>
       </AdminRegion>
     </Stack>
   );
