@@ -287,7 +287,10 @@ export function usePendingQuestionResolver({
               promptText: pending.promptText,
               pendingQuestionId: pending.id,
               annotationId: created.id,
-              answerSummary: answerSummaryFromPendingReply(pending.answer, pending.replyOptions),
+              answerSummary: answerSummaryFromPendingReply(
+                replyIdFromPendingAnswer(pending) ?? pending.answer,
+                pending.replyOptions,
+              ),
               answeredLate: Boolean(pending.answeredLate),
             });
           }
