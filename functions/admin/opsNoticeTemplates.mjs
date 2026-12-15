@@ -1,3 +1,14 @@
+import { HttpsError } from "firebase-functions/v2/https";
+import {
+  clampNoticeTtlSeconds,
+  normalizeNoticeText,
+  normalizeNoticeTone,
+  SESSION_NOTICE_TEXT_MAX,
+} from "./publishSessionNotice.mjs";
+
+export const OPS_NOTICE_TEMPLATE_LABEL_MAX = 32;
+export const OPS_NOTICE_TEMPLATE_ACTIVE_MAX = 20;
+
 export const SEED_OPS_NOTICE_TEMPLATES = [
   {
     id: "pause",
@@ -83,4 +94,180 @@ export async function listOpsNoticeTemplates(db, { includeArchived = false } = {
     .filter((template) => includeArchived || template.active === true)
     .sort((left, right) => left.sortOrder - right.sortOrder);
   return { templates };
+}
+
+function normalizeTemplateLabel(label) {
+  if (typeof label !== "string") {
+    return null;
+  }
+  const trimmed = label.trim();
+  if (trimmed.length === 0 || trimmed.length > OPS_NOTICE_TEMPLATE_LABEL_MAX) {
+    return null;
+  }
+  return trimmed;
+}
+
+function normalizeTemplateId(id) {
+  if (typeof id !== "string") {
+    return null;
+  }
+  const trimmed = id.trim();
+  if (trimmed.length === 0 || trimmed.length > 200) {
+    return null;
+  }
+  if (trimmed.includes("/") || trimmed === "." || trimmed === "..") {
+    return null;
+  }
+  return trimmed;
+}
+
+function resolveNoticeTtlSeconds(value) {
+  if (value == null) {
+    return clampNoticeTtlSeconds(value);
+  }
+  if (typeof value !== "number" || !Number.isFinite(value)) {
+    throw new HttpsError("invalid-argument", "ttlSeconds must be a number.");
+  }
+  return clampNoticeTtlSeconds(value);
+}
+
+export async function upsertOpsNoticeTemplate(db, input, adminUid) {
+  const id = normalizeTemplateId(input?.id);
+  if (!id) {
+    throw new HttpsError("invalid-argument", "id is required.");
+  }
+
+  const label = normalizeTemplateLabel(input?.label);
+  if (!label) {
+    throw new HttpsError(
+      "invalid-argument",
+      `label is required (1–${OPS_NOTICE_TEMPLATE_LABEL_MAX} characters).`,
+    );
+  }
+
+  const text = normalizeNoticeText(input?.text);
+  if (!text) {
+    throw new HttpsError(
+      "invalid-argument",
+      `text is required (1–${SESSION_NOTICE_TEXT_MAX} characters).`,
+    );
+  }
+
+  const tone = normalizeNoticeTone(input?.tone);
+  if (!tone) {
+    throw new HttpsError("invalid-argument", "tone must be info or warn.");
+  }
+
+  const ttlSeconds = resolveNoticeTtlSeconds(input?.ttlSeconds);
+  const collection = db.collection("opsNoticeTemplates");
+  const snap = await collection.get();
+
+  let existing = null;
+  let activeCount = 0;
+  let maxSortOrder = -1;
+  for (const doc of snap.docs) {
+    const data = doc.data();
+    if (doc.id === id) {
+      existing = data;
+    }
+    if (data.active === true) {
+      activeCount += 1;
+    }
+    if (typeof data.sortOrder === "number" && data.sortOrder > maxSortOrder) {
+      maxSortOrder = data.sortOrder;
+    }
+  }
+
+  if (!existing && activeCount >= OPS_NOTICE_TEMPLATE_ACTIVE_MAX) {
+    throw new HttpsError(
+      "failed-precondition",
+      `Active template limit is ${OPS_NOTICE_TEMPLATE_ACTIVE_MAX}.`,
+    );
+  }
+
+  const updatedAt = new Date().toISOString();
+  const next = {
+    ...(existing ?? {}),
+    label,
+    text,
+    tone,
+    ttlSeconds,
+    active: existing ? existing.active === true : true,
+    sortOrder: existing ? existing.sortOrder : maxSortOrder + 1,
+    updatedAt,
+    updatedByUid: adminUid,
+  };
+  await collection.doc(id).set(next);
+  return toPublicTemplate({ id, data: () => next });
+}
+
+export async function archiveOpsNoticeTemplate(db, templateId, adminUid) {
+  const id = normalizeTemplateId(templateId);
+  if (!id) {
+    throw new HttpsError("invalid-argument", "id is required.");
+  }
+
+  const ref = db.collection("opsNoticeTemplates").doc(id);
+  const snap = await ref.get();
+  if (!snap.exists) {
+    throw new HttpsError("not-found", "Template not found.");
+  }
+
+  const data = snap.data();
+  if (data.active === false) {
+    return toPublicTemplate({ id, data: () => data });
+  }
+
+  const next = {
+    ...data,
+    active: false,
+    updatedAt: new Date().toISOString(),
+    updatedByUid: adminUid,
+  };
+  await ref.set(next);
+  return toPublicTemplate({ id, data: () => next });
+}
+
+export async function reorderOpsNoticeTemplates(db, orderedIds, adminUid) {
+  if (!Array.isArray(orderedIds)) {
+    throw new HttpsError("invalid-argument", "orderedIds must be a list of template ids.");
+  }
+  if (orderedIds.some((id) => typeof id !== "string" || id.length === 0)) {
+    throw new HttpsError("invalid-argument", "orderedIds must be a list of template ids.");
+  }
+  if (new Set(orderedIds).size !== orderedIds.length) {
+    throw new HttpsError("invalid-argument", "orderedIds contains duplicates.");
+  }
+
+  const collection = db.collection("opsNoticeTemplates");
+  const snap = await collection.get();
+  const byId = new Map(snap.docs.map((doc) => [doc.id, doc.data()]));
+  const activeCount = snap.docs.filter((doc) => doc.data().active === true).length;
+
+  for (const id of orderedIds) {
+    if (!byId.has(id)) {
+      throw new HttpsError("invalid-argument", "orderedIds includes an unknown template.");
+    }
+  }
+  for (const id of orderedIds) {
+    if (byId.get(id).active !== true) {
+      throw new HttpsError("failed-precondition", "orderedIds includes an archived template.");
+    }
+  }
+  if (orderedIds.length !== activeCount) {
+    throw new HttpsError("failed-precondition", "orderedIds must list every active template once.");
+  }
+
+  const updatedAt = new Date().toISOString();
+  for (let index = 0; index < orderedIds.length; index += 1) {
+    const id = orderedIds[index];
+    await collection.doc(id).set({
+      ...byId.get(id),
+      sortOrder: index,
+      updatedAt,
+      updatedByUid: adminUid,
+    });
+  }
+
+  return { ok: true };
 }
