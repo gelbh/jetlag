@@ -100,6 +100,13 @@ pub fn union_polygon_features_json(features_json: &str) -> Result<JsValue, JsVal
     feature_to_js(union_polygon_features_to_feature(&features))
 }
 
+/// WASM export: arc-native disk union. Disks are `{ center: [lat, lng], radiusMeters }`.
+#[wasm_bindgen]
+pub fn union_disks_arc_json(disks_json: &str) -> Result<JsValue, JsValue> {
+    let disks = parse_disks(disks_json)?;
+    feature_to_js(union_disks_arc(&disks))
+}
+
 /// WASM export: JSON in / JSON string or `undefined` out.
 #[wasm_bindgen]
 pub fn build_mask_from_union_input_json(
