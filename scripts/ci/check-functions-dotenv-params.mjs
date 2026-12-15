@@ -185,15 +185,27 @@ function readKProp(source, i) {
   return source.slice(start, j);
 }
 
+function firstArgEnd(source, afterExpr) {
+  const next = skipWs(source, afterExpr, 1).i;
+  const ch = source[next];
+  return ch === ")" || ch === ",";
+}
+
 function resolveCallName(relPath, source, call) {
   const i = skipWs(source, call.argAt, call.line).i;
   const literal = readStringLiteral(source, i);
-  if (literal !== null) return literal.length > 0 ? literal : null;
+  if (literal !== null) {
+    if (literal.length === 0) return null;
+    const end = i + literal.length + 2;
+    return firstArgEnd(source, end) ? literal : null;
+  }
   if (relPath !== OVERPASS_L2_SECRETS_REL) return null;
   const prop = readKProp(source, i);
   if (prop === null) return null;
   const name = OVERPASS_L2_ENV_KEYS[prop];
-  return typeof name === "string" && name.length > 0 ? name : null;
+  if (typeof name !== "string" || name.length === 0) return null;
+  const end = i + 2 + prop.length;
+  return firstArgEnd(source, end) ? name : null;
 }
 
 function fail(lines) {
