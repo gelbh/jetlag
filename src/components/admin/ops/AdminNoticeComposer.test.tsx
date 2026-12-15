@@ -39,6 +39,9 @@ describe("AdminNoticeComposer", () => {
     );
 
     expect(await screen.findByRole("button", { name: "Custom" })).toBeInTheDocument();
+    expect(
+      screen.queryByText("Could not load templates. Showing defaults."),
+    ).not.toBeInTheDocument();
   });
 
   it("falls back to constants when list fails", async () => {
@@ -52,6 +55,8 @@ describe("AdminNoticeComposer", () => {
     expect(
       await screen.findByRole("button", { name: OPS_NOTICE_TEMPLATES[0].label }),
     ).toBeInTheDocument();
+    expect(screen.getByText("Could not load templates. Showing defaults.")).toBeInTheDocument();
+    expect(screen.getByLabelText("Message")).toBeEnabled();
   });
 
   it("Preview sets draft and Send stays hidden until then", () => {

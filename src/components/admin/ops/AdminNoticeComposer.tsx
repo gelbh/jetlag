@@ -44,6 +44,7 @@ export function AdminNoticeComposer({
   const [ttlSeconds, setTtlSeconds] = useState(SESSION_NOTICE_TTL_DEFAULT);
   const [sendOpen, setSendOpen] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
+  const [templateLoadError, setTemplateLoadError] = useState<string | null>(null);
   const [templates, setTemplates] = useState<readonly OpsNoticeTemplate[]>(OPS_NOTICE_TEMPLATES);
 
   useEffect(() => {
@@ -51,11 +52,13 @@ export function AdminNoticeComposer({
     adminListOpsNoticeTemplates()
       .then((records) => {
         if (cancelled) return;
+        setTemplateLoadError(null);
         setTemplates(records);
       })
       .catch(() => {
         if (cancelled) return;
         setTemplates(OPS_NOTICE_TEMPLATES);
+        setTemplateLoadError("Could not load templates. Showing defaults.");
       });
     return () => {
       cancelled = true;
@@ -115,6 +118,11 @@ export function AdminNoticeComposer({
           </UnstyledButton>
         ))}
       </Group>
+      {templateLoadError ? (
+        <Text size="sm" c="halt" role="status">
+          {templateLoadError}
+        </Text>
+      ) : null}
       <Textarea
         label="Message"
         description={`Max ${SESSION_NOTICE_TEXT_MAX} characters`}
