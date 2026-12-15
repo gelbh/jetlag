@@ -100,6 +100,10 @@ export async function buildSameNearestRegion(
   }
 
   const eligible = matchingFeaturesEligibleForNearest(features);
+  if (eligible.length === 0) {
+    return null;
+  }
+
   const seeker =
     eligible.find((site) => site.id === seekerFeatureId) ??
     features.find((feature) => feature.id === seekerFeatureId);

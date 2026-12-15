@@ -11,8 +11,10 @@ import type { PendingQuestionRecord } from "../../session/activity/sessionChat";
 import { deferredPointFromPendingPlacement } from "../deferredSeekerPoint";
 import type { MatchingAnswer } from "../matchingQuestions";
 
-export function matchingAnswerFromReplyId(replyId: string): MatchingAnswer | null {
-  if (replyId === "yes" || replyId === "no") {
+export type MatchingPendingReply = MatchingAnswer | "null";
+
+export function matchingAnswerFromReplyId(replyId: string): MatchingPendingReply | null {
+  if (replyId === "yes" || replyId === "no" || replyId === "null") {
     return replyId;
   }
 
@@ -21,20 +23,18 @@ export function matchingAnswerFromReplyId(replyId: string): MatchingAnswer | nul
 
 export async function resolveMatchingPendingQuestion(
   pending: PendingQuestionRecord,
-  answer: MatchingAnswer,
+  answer: MatchingPendingReply,
   gameArea: GameArea,
 ): Promise<Omit<AnnotationRecord, "id" | "sessionId" | "status"> | null> {
   const metadata = pending.placement.metadata;
   const featuresJson = metadata.matchingFeaturesJson;
-  const seekerFeatureId = metadata.matchingNearestFeatureId;
+  const matchingNullAnswer = metadata.matchingNullAnswer === true || answer === "null";
 
-  if (typeof featuresJson !== "string" || typeof seekerFeatureId !== "string") {
+  if (typeof featuresJson !== "string") {
     return null;
   }
 
-  const features = deserializeMatchingFeatures(featuresJson);
   const geometry = JSON.parse(pending.placement.geometryJson) as AnnotationRecord["geometry"];
-  const matchingNullAnswer = metadata.matchingNullAnswer === true;
 
   if (matchingNullAnswer) {
     return {
@@ -43,11 +43,23 @@ export async function resolveMatchingPendingQuestion(
       metadata: {
         ...metadata,
         createdAt: new Date().toISOString(),
-        matchingAnswer: answer,
+        ...(answer === "yes" || answer === "no" ? { matchingAnswer: answer } : {}),
+        matchingNullAnswer: true,
         color: MAP_ANNOTATION_COLORS.elimination,
       },
     };
   }
+
+  if (answer !== "yes" && answer !== "no") {
+    return null;
+  }
+
+  const seekerFeatureId = metadata.matchingNearestFeatureId;
+  if (typeof seekerFeatureId !== "string") {
+    return null;
+  }
+
+  const features = deserializeMatchingFeatures(featuresJson);
 
   const boundaryRegion = await buildSameNearestRegion(features, seekerFeatureId, gameArea);
   const eliminationRegion = await buildMatchingEliminationRegion(

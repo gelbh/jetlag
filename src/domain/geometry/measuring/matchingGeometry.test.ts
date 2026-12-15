@@ -135,6 +135,14 @@ describe("matching geometry", () => {
     ).toBe(true);
   });
 
+  it("returns null when every catalog feature is outside the play area", async () => {
+    const outsideOnly: MatchingFeature[] = [
+      { id: "outside", name: "Outside", point: [51.45, -0.18], inPlayArea: false },
+    ];
+
+    expect(await buildSameNearestRegion(outsideOnly, "outside", sampleGameArea)).toBeNull();
+  });
+
   it("returns null when seeker id is absent from the catalog", async () => {
     const insideOnly: MatchingFeature[] = [
       { id: "inside", name: "Inside", point: [51.45, -0.12], inPlayArea: true },

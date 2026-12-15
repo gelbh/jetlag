@@ -195,7 +195,6 @@ describe("resolveMatchingPendingQuestion", () => {
         metadata: {
           matchingNullAnswer: true,
           matchingFeaturesJson: "[]",
-          matchingNearestFeatureId: "missing",
         },
       },
     });
@@ -203,6 +202,38 @@ describe("resolveMatchingPendingQuestion", () => {
     const resolved = await resolveMatchingPendingQuestion(pending, "no", gameArea);
 
     expect(resolved?.metadata.matchingAnswer).toBe("no");
+    expect(resolved?.metadata.matchingNullAnswer).toBe(true);
+    expect(resolved?.metadata.matchingBoundaryJson).toBeUndefined();
+  });
+
+  it("resolves a Null reply for outside-only catalogs without a nearest id", async () => {
+    const pending = basePending({
+      toolType: "matching",
+      placement: {
+        geometryJson: JSON.stringify({
+          type: "Feature",
+          properties: {},
+          geometry: { type: "Point", coordinates: [-0.15, 51.45] },
+        }),
+        metadata: {
+          matchingNullAnswer: true,
+          matchingFeaturesJson: serializeMatchingFeatures([
+            {
+              id: "outside",
+              name: "Outside Zoo",
+              point: [51.45, -0.18],
+              inPlayArea: false,
+            },
+          ]),
+        },
+      },
+    });
+
+    const resolved = await resolveMatchingPendingQuestion(pending, "null", gameArea);
+
+    expect(resolved).not.toBeNull();
+    expect(resolved?.metadata.matchingNullAnswer).toBe(true);
+    expect(resolved?.metadata.matchingAnswer).toBeUndefined();
     expect(resolved?.metadata.matchingBoundaryJson).toBeUndefined();
   });
 
