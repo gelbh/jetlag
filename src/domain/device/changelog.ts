@@ -1,4 +1,4 @@
-export const APP_VERSION = "1.13.0";
+export const APP_VERSION = "1.13.1";
 
 export interface ChangelogEntry {
   version: string;
@@ -10,6 +10,26 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "1.13.1",
+    date: "2026-12-15",
+    sections: [
+      {
+        title: "Fixes",
+        items: [
+          "Matching nearest picks only prefer features inside the play area",
+          "Large Measuring all-places unions stay responsive while the disk region computes",
+          "Measuring all-places near regions keep overlapping disk lobes and stay continuous near the dateline",
+        ],
+      },
+      {
+        title: "Technical",
+        items: [
+          "Fill Île-de-France bundled POI places (museums, rail stations, parks, and other measuring categories) from Wikidata.",
+        ],
+      },
+    ],
+  },
   {
     version: "1.13.0",
     date: "2026-12-14",

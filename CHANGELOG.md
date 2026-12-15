@@ -6,6 +6,18 @@
 
 - Geometry kernel (G5e): production always uses the WASM geometry kernel; client localStorage/env override removed. Wasm dispatch failures rethrow instead of silent TypeScript fail-soft.
 
+## 1.13.1 - 2026-12-15
+
+### Fixes
+
+- Matching nearest picks only prefer features inside the play area
+- Large Measuring all-places unions stay responsive while the disk region computes
+- Measuring all-places near regions keep overlapping disk lobes and stay continuous near the dateline
+
+### Technical
+
+- Fill Île-de-France bundled POI places (museums, rail stations, parks, and other measuring categories) from Wikidata.
+
 ## 1.13.0 - 2026-12-14
 
 ### Fixes
