@@ -9,6 +9,9 @@ export PATH := justfile_directory() + "/node_modules/.bin" + path_sep + env_var(
 env-pull:
   doppler secrets download --no-file --format env > .env.local
 
+secrets-local cmd *args:
+  node scripts/dev/functions-secret-local.mjs {{cmd}} {{args}}
+
 dev-secrets:
   doppler run --config dev -- npm run dev
 

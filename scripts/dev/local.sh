@@ -89,6 +89,11 @@ ensure_functions_demo_env() {
   printf 'dev-local: copied %s -> %s for demo-jetlag emulator params\n' "$src" "$dest" >&2
 }
 
+ensure_functions_secret_local() {
+  node scripts/dev/functions-secret-local.mjs stub \
+    || printf 'dev-local: secret.local stub ensure failed (non-fatal)\n' >&2
+}
+
 port_in_use() {
   local port="$1"
   if command -v lsof >/dev/null 2>&1; then
@@ -275,6 +280,7 @@ main() {
   ensure_npm_ci "$root/functions"
   ensure_wasm
   ensure_functions_demo_env
+  ensure_functions_secret_local
 
   auth_base="$(firebase_json_port auth 9199)"
   firestore_base="$(firebase_json_port firestore 8180)"
@@ -346,4 +352,6 @@ main() {
     "npm run dev:emulator"
 }
 
-main "$@"
+if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
+  main "$@"
+fi
