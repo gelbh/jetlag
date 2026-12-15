@@ -82,6 +82,7 @@ jobs:
               - '.github/actions/setup-rust-wasm/**'
             functions:
               - 'functions/**'
+              - 'scripts/ci/check-functions-dotenv-params.mjs'
               - '.github/workflows/ci.yml'
             frontend:
               - 'src/**'
@@ -293,6 +294,8 @@ jobs:
             functions/package-lock.json
       - name: Install and test functions
         run: env -u npm_config_allow_scripts sh -c 'npm ci --prefix functions && npm test --prefix functions'
+      - name: Check Functions defineString dotenv keys
+        run: node scripts/ci/check-functions-dotenv-params.mjs
 
   unit:
     runs-on: ubuntu-24.04
