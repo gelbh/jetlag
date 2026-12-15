@@ -1,3 +1,4 @@
+import { matchingFeaturesEligibleForNearest } from "@/domain/geo/matchingAdapters";
 import type { LatLngTuple } from "@/domain/geometry/gameArea/geometry";
 import type { GameArea } from "@/domain/map/annotations";
 import {
@@ -47,7 +48,9 @@ export function reconcileLockedMatchingNearest(
     return null;
   }
 
-  const stillPresent = features.find((feature) => feature.id === lockedId);
+  const candidates = matchingFeaturesEligibleForNearest(features);
+
+  const stillPresent = candidates.find((feature) => feature.id === lockedId);
   if (stillPresent) {
     return {
       nearestFeatureId: stillPresent.id,
@@ -56,12 +59,14 @@ export function reconcileLockedMatchingNearest(
     };
   }
 
-  const normalized = lockedName?.trim().toLowerCase() ?? "";
+  const normalized = lockedName?.trim().toLowerCase().replace(/\s+/g, " ") ?? "";
   if (!normalized) {
     return null;
   }
 
-  const byName = features.find((feature) => feature.name.trim().toLowerCase() === normalized);
+  const byName = candidates.find(
+    (feature) => feature.name.trim().toLowerCase().replace(/\s+/g, " ") === normalized,
+  );
   if (!byName) {
     return null;
   }
@@ -103,6 +108,21 @@ export function buildResolveMatchingAnchorResult(
   const nearest = pickMatchingFeatureForAnchor(seekerPoint, features, categoryId);
 
   if (!nearest) {
+    if (!usesContainment) {
+      return {
+        features,
+        featureCount,
+        inPlayAreaFeatureCount,
+        nearestFeatureId: null,
+        nearestFeatureName: null,
+        nearestFeaturePoint: null,
+        distanceMeters: null,
+        nearestOutsidePlayArea: false,
+        nullAnswer: true,
+        error: null,
+      };
+    }
+
     return {
       features,
       featureCount,
@@ -125,7 +145,7 @@ export function buildResolveMatchingAnchorResult(
     nearestFeatureName: nearest.name,
     nearestFeaturePoint: nearest.point,
     distanceMeters: usesContainment ? null : nearest.distanceMeters,
-    nearestOutsidePlayArea: nearest.inPlayArea === false,
+    nearestOutsidePlayArea: false,
     nullAnswer: false,
     error: null,
   };

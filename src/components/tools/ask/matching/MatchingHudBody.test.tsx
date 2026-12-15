@@ -338,6 +338,39 @@ describe("MatchingHudBody", () => {
 
     expect(screen.queryByText("Anchor outside play area")).toBeNull();
   });
+
+  it("does not advertise an outside nearest on the feature summary", () => {
+    renderMatching(
+      <MatchingHudBody
+        {...baseProps}
+        categoryChosen
+        categoryId="zoo"
+        hasSeekerPoint
+        nearestFeatureName="Outside Zoo"
+        distanceMeters={100}
+        nearestOutsidePlayArea
+      />,
+    );
+
+    expect(screen.getByText(/Outside Zoo/)).toBeInTheDocument();
+    expect(screen.queryByText(/outside play area/i)).toBeNull();
+  });
+
+  it("shows null-answer messaging when no in-play-area nearest exists", () => {
+    renderMatching(
+      <MatchingHudBody
+        {...baseProps}
+        categoryChosen
+        categoryId="zoo"
+        hasSeekerPoint
+        nullAnswer
+        featureCount={2}
+        inPlayAreaFeatureCount={0}
+      />,
+    );
+
+    expect(screen.getByText(/No named zoo found in this play area/i)).toBeInTheDocument();
+  });
 });
 
 describe("MatchingHudBody load progress", () => {

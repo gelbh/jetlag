@@ -15,7 +15,7 @@ import { isAbortError } from "@/services/core/network/anySignal";
 import { createLoadTask, type LoadTask } from "@/services/core/progress/loadTask";
 import { previewBasemapPois } from "@/services/geo/maplibre/previewBasemapPois";
 import { useMapStore } from "@/state/mapStore";
-import { type LatLngTuple } from "../../domain/geometry/gameArea/geometry";
+import { isPointInGameArea, type LatLngTuple } from "../../domain/geometry/gameArea/geometry";
 import { isActive } from "../../domain/map/annotations";
 import { poiPinsForCategory } from "../../domain/map/annotations/poiPinCategories";
 import { formatDistance } from "../../domain/map/distance";
@@ -281,19 +281,38 @@ export function useMatchingTool({
           matchingNearestFeatureIdRef.current,
           matchingNearestFeatureNameRef.current,
         );
-        if (!reconciled) {
+        if (reconciled) {
+          matchingNearestFeatureIdRef.current = reconciled.nearestFeatureId;
+          matchingNearestFeatureNameRef.current = reconciled.nearestFeatureName;
+          setMatchingError(null);
+          setMatchingFeatures(result.features);
+          setMatchingFeatureCount(result.featureCount);
+          setMatchingInPlayAreaFeatureCount(result.inPlayAreaFeatureCount);
+          setMatchingNearestFeatureId(reconciled.nearestFeatureId);
+          setMatchingNearestFeatureName(reconciled.nearestFeatureName);
+          setMatchingNearestFeaturePoint(reconciled.nearestFeaturePoint);
           return;
         }
 
-        matchingNearestFeatureIdRef.current = reconciled.nearestFeatureId;
-        matchingNearestFeatureNameRef.current = reconciled.nearestFeatureName;
-        setMatchingError(null);
-        setMatchingFeatures(result.features);
-        setMatchingFeatureCount(result.featureCount);
-        setMatchingInPlayAreaFeatureCount(result.inPlayAreaFeatureCount);
-        setMatchingNearestFeatureId(reconciled.nearestFeatureId);
-        setMatchingNearestFeatureName(reconciled.nearestFeatureName);
-        setMatchingNearestFeaturePoint(reconciled.nearestFeaturePoint);
+        // Provisional null (no locked nearest) upgraded by enrich to an in-area feature.
+        if (
+          matchingNearestFeatureIdRef.current === null &&
+          result.nearestFeatureId !== null &&
+          result.nullAnswer !== true
+        ) {
+          matchingNearestFeatureIdRef.current = result.nearestFeatureId;
+          matchingNearestFeatureNameRef.current = result.nearestFeatureName;
+          setMatchingError(null);
+          setMatchingFeatures(result.features);
+          setMatchingFeatureCount(result.featureCount);
+          setMatchingInPlayAreaFeatureCount(result.inPlayAreaFeatureCount);
+          setMatchingNearestFeatureId(result.nearestFeatureId);
+          setMatchingNearestFeatureName(result.nearestFeatureName);
+          setMatchingNearestFeaturePoint(result.nearestFeaturePoint);
+          setMatchingDistanceMeters(result.distanceMeters);
+          setMatchingNearestOutsidePlayArea(result.nearestOutsidePlayArea);
+          setMatchingNullAnswer(false);
+        }
         return;
       }
 
@@ -357,7 +376,13 @@ export function useMatchingTool({
           mapStyle: useMapStore.getState().mapStyle,
           categoryIds: [categoryId],
           maxResults: 48,
-        }).map(poiCandidateToMatchingFeature);
+        }).map((candidate) => {
+          const feature = poiCandidateToMatchingFeature(candidate);
+          return {
+            ...feature,
+            inPlayArea: isPointInGameArea(feature.point, gameArea),
+          };
+        });
         if (tilePreview.length > 0) {
           applyResolveResult(
             requestId,
@@ -700,12 +725,10 @@ export function useMatchingTool({
 
   const nearestFeatureSummary = matchingNearestFeatureName
     ? `${matchingNearestFeatureName}${
-        !usesContainmentMatching &&
-        matchingDistanceMeters !== null &&
-        !matchingNearestOutsidePlayArea
+        !usesContainmentMatching && matchingDistanceMeters !== null
           ? ` · ${formatDistance(matchingDistanceMeters, distanceUnit)}`
           : ""
-      }${matchingNearestOutsidePlayArea ? " (outside play area)" : ""}`
+      }`
     : null;
 
   const featureCountLabel =

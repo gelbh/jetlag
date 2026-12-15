@@ -1,5 +1,6 @@
 import {
   adminDivisionToMatchingFeature,
+  matchingFeaturesEligibleForNearest,
   matchingFeaturesToAdminDivisions,
   matchingFeaturesToBoundedRegions,
   pickNearestMatchingFeature,
@@ -390,7 +391,7 @@ export function pickMatchingFeatureForAnchor(
     };
   }
 
-  return pickNearestMatchingFeature(anchor, features);
+  return pickNearestMatchingFeature(anchor, matchingFeaturesEligibleForNearest(features));
 }
 
 export async function findNearestMatchingFeature(
@@ -451,5 +452,5 @@ export async function findNearestMatchingFeature(
   }
 
   const features = await fetchMatchingFeaturesInArea(gameArea, categoryId, options);
-  return pickNearestMatchingFeature(anchor, features);
+  return pickNearestMatchingFeature(anchor, matchingFeaturesEligibleForNearest(features));
 }

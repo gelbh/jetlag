@@ -101,7 +101,7 @@ export function MatchingPanel({ model }: MatchingPanelProps) {
     distanceMeters,
     featureCount,
     inPlayAreaFeatureCount,
-    nearestOutsidePlayArea,
+    nearestOutsidePlayArea: _nearestOutsidePlayArea,
     nullAnswer,
     loading,
     loadTask = null,
@@ -216,7 +216,7 @@ export function MatchingPanel({ model }: MatchingPanelProps) {
         !usesContainmentMatching && distanceMeters !== null && !nearestProvisional
           ? ` · ${formatDistance(distanceMeters, distanceUnit)} from you`
           : ""
-      }${nearestOutsidePlayArea ? " · outside play area" : ""}`
+      }`
     : null;
 
   const canGoNext =
