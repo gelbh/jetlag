@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { AnnotationRecord, GameArea } from "../../domain/map/annotations";
+import { replyIdFromPendingAnswer } from "../../domain/questions/questionResolution/replyIdFromPendingAnswer";
 import { resolvePendingAnnotationFromReply } from "../../domain/questions/questionResolution/resolvePendingAnnotationFromReply";
 import type { PendingQuestionRecord } from "../../domain/session/activity/sessionChat";
 import { isStaleAfterReset } from "../../domain/session/meta/sessionReset";
@@ -62,8 +63,7 @@ async function resolvePendingQuestion(
   pending: PendingQuestionRecord,
   gameArea: GameArea,
 ): Promise<Omit<AnnotationRecord, "id" | "sessionId" | "status"> | null> {
-  const answer = pending.answer;
-  const replyId = typeof answer === "string" ? answer : answer != null ? String(answer) : "";
+  const replyId = replyIdFromPendingAnswer(pending);
   if (!replyId) {
     return null;
   }

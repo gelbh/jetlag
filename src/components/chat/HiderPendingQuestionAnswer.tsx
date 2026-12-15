@@ -125,13 +125,7 @@ export function HiderPendingQuestionAnswer({
             if (!pendingQuestionId || disabled) {
               return;
             }
-            void onAnswerQuestion(
-              pendingQuestionId,
-              message.id,
-              option.id === "null" ? null : option.id,
-              option.id,
-              expired,
-            );
+            void onAnswerQuestion(pendingQuestionId, message.id, option.id, option.id, expired);
           }}
         />
       ) : null}

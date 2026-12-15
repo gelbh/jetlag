@@ -14,6 +14,8 @@ import { matchingAnswerFromReplyId, resolveMatchingPendingQuestion } from "./mat
 import { measuringAnswerFromReplyId, resolveMeasuringPendingQuestion } from "./measuring";
 import { isPhotoPendingQuestion, photoPendingQuestionAnswered } from "./photo";
 import { radarAnswerFromReplyId, resolveRadarPendingQuestion } from "./radar";
+import { replyIdFromPendingAnswer } from "./replyIdFromPendingAnswer";
+import { resolvePendingAnnotationFromReply } from "./resolvePendingAnnotationFromReply";
 import { resolveTentaclePendingQuestion, tentacleAnswerFromReplyId } from "./tentacle";
 import { resolveThermometerPendingQuestion, thermometerAnswerFromReplyId } from "./thermometer";
 
@@ -235,6 +237,44 @@ describe("resolveMatchingPendingQuestion", () => {
     expect(resolved?.metadata.matchingNullAnswer).toBe(true);
     expect(resolved?.metadata.matchingAnswer).toBeUndefined();
     expect(resolved?.metadata.matchingBoundaryJson).toBeUndefined();
+  });
+
+  it("resolves from a stored Null click (JS null answer) via reply id mapping", async () => {
+    const pending = basePending({
+      toolType: "matching",
+      status: "answered",
+      answer: null,
+      replyOptions: [
+        { id: "yes", label: "Yes" },
+        { id: "no", label: "No" },
+        { id: "null", label: "Null (not in play area)" },
+      ],
+      placement: {
+        geometryJson: JSON.stringify({
+          type: "Feature",
+          properties: {},
+          geometry: { type: "Point", coordinates: [-0.15, 51.45] },
+        }),
+        metadata: {
+          matchingNullAnswer: true,
+          matchingFeaturesJson: serializeMatchingFeatures([
+            {
+              id: "outside",
+              name: "Outside Zoo",
+              point: [51.45, -0.18],
+              inPlayArea: false,
+            },
+          ]),
+        },
+      },
+    });
+
+    const replyId = replyIdFromPendingAnswer(pending);
+    expect(replyId).toBe("null");
+    const resolved = await resolvePendingAnnotationFromReply(pending, replyId!, gameArea);
+
+    expect(resolved).not.toBeNull();
+    expect(resolved?.metadata.matchingNullAnswer).toBe(true);
   });
 
   it("keeps a rebuildable matching annotation when elim persist slim fails", async () => {
