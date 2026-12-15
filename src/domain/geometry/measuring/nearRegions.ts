@@ -15,7 +15,6 @@ import {
   type LatLngTuple,
 } from "../gameArea/geometryCore";
 import { featureToGameAreaGeometry } from "../kernel/featureConvert";
-import { shouldUseWasm } from "../kernel/kernelWasmReady";
 import { dispatchNearRegionBatch } from "../kernel/nearRegion/nearRegionKernelRunner";
 import { unionPolygonFeaturesInSlices } from "../progressive/unionSlices";
 import { geoAroundFlatbush } from "./geoAroundFlatbush";
