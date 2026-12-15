@@ -16,7 +16,7 @@ use crate::types::PolygonFeature;
 
 const CHORD_TOLERANCE_M: f64 = 5.0;
 const MIN_POINTS_PER_TURN: usize = 24;
-const COS_EPS: f64 = 1e-12;
+const CONTAINMENT_EPS_M: f64 = 0.05;
 
 #[derive(Clone, Copy)]
 struct Vec3 {
@@ -238,22 +238,26 @@ enum PairClass {
 }
 
 fn classify_pair(a: &Circle, b: &Circle) -> PairClass {
-    let cij = a.center.dot(b.center);
-    let cos_sum = a.cos_rho * b.cos_rho - a.sin_rho * b.sin_rho;
-    let cos_diff = a.cos_rho * b.cos_rho + a.sin_rho * b.sin_rho;
-    if cij <= cos_sum + COS_EPS {
+    let cij = a.center.dot(b.center).clamp(-1.0, 1.0);
+    let normal = a.center.cross(b.center);
+    let sin_d = normal.norm_sq().sqrt();
+    let delta = sin_d.atan2(cij);
+    let rho_a = a.radius_m / EARTH_RADIUS_M;
+    let rho_b = b.radius_m / EARTH_RADIUS_M;
+    let eps = CONTAINMENT_EPS_M / EARTH_RADIUS_M;
+
+    if delta >= rho_a + rho_b - eps {
         return PairClass::Separate;
     }
-    if cij >= cos_diff - COS_EPS {
+    if delta + rho_b <= rho_a + eps || delta + rho_a <= rho_b + eps {
         return PairClass::Engulfed;
     }
 
-    let normal = a.center.cross(b.center);
     let sin2d = normal.norm_sq();
     if sin2d < 1e-18 {
         return PairClass::Separate;
     }
-    let sin_half = (sin2d.sqrt().atan2(cij) / 2.0).sin();
+    let sin_half = (delta / 2.0).sin();
     let one_minus_cos_d = 2.0 * sin_half * sin_half;
     let alpha = (a.cos_rho - b.cos_rho + b.cos_rho * one_minus_cos_d) / sin2d;
     let beta = (b.cos_rho - a.cos_rho + a.cos_rho * one_minus_cos_d) / sin2d;

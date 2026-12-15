@@ -777,6 +777,35 @@ describe("buildMultiPlaceNearRegion antimeridian large-N", () => {
     });
   }
 
+  it("keeps east-only dateline disk centers inside after local lng framing", async () => {
+    vi.resetModules();
+    await mockMeasuringDiskWorkerDelegatingToCore();
+    const { buildMultiPlaceNearRegion } = await import("./nearRegions");
+    const gameArea: GameArea = {
+      type: "Polygon",
+      coordinates: [
+        [
+          [179.5, -0.5],
+          [179.99, -0.5],
+          [179.99, 0.5],
+          [179.5, 0.5],
+          [179.5, -0.5],
+        ],
+      ],
+    };
+    const places: [number, number][] = [
+      [-0.3, 179.95],
+      [0.3, 179.95],
+    ];
+
+    const result = await buildMultiPlaceNearRegion(places, 10_000, gameArea);
+
+    expect(result).not.toBeNull();
+    for (const center of places) {
+      expect(booleanPointInPolygon(turfPoint([center[1], center[0]]), result!)).toBe(true);
+    }
+  });
+
   it("keeps dateline centers inside a large-N antimeridian union and excludes the far side", async () => {
     vi.resetModules();
     await mockMeasuringDiskWorkerDelegatingToCore();

@@ -87,6 +87,63 @@ fn far_point_is_outside() {
 }
 
 #[test]
+fn nearby_equal_radius_disks_keep_exposed_lobe() {
+    let lat_a = 0.0;
+    let lng_a = 0.0;
+    let separation_m = 8.0;
+    let (lat_b, lng_b) = destination_point((lat_a, lng_a), separation_m, 90.0);
+    let feature = union_disks_arc(&[disk(lat_a, lng_a, 500.0), disk(lat_b, lng_b, 500.0)])
+        .expect("nearby equal-radius union");
+    let single = union_disks_arc(&[disk(lat_a, lng_a, 500.0)]).expect("single disk");
+
+    let (exposed_lat, exposed_lng) =
+        destination_point((lat_a, lng_a), 500.0 + separation_m / 2.0, 90.0);
+    assert!(feature_contains_lng_lat(&feature, lng_a, lat_a));
+    assert!(feature_contains_lng_lat(&feature, lng_b, lat_b));
+    assert!(!feature_contains_lng_lat(&single, exposed_lng, exposed_lat));
+    assert!(
+        feature_contains_lng_lat(&feature, exposed_lng, exposed_lat),
+        "exposed lobe of the second disk must remain in the union"
+    );
+}
+
+#[test]
+fn nearby_one_meter_disks_keep_both_centers() {
+    let lat_a = 0.0;
+    let lng_a = 0.0;
+    let (lat_b, lng_b) = destination_point((lat_a, lng_a), 0.8, 90.0);
+    let feature = union_disks_arc(&[disk(lat_a, lng_a, 1.0), disk(lat_b, lng_b, 1.0)])
+        .expect("nearby 1 m union");
+
+    assert!(feature_contains_lng_lat(&feature, lng_a, lat_a));
+    assert!(feature_contains_lng_lat(&feature, lng_b, lat_b));
+}
+
+#[test]
+fn contained_disk_beside_nearby_equal_radius_pair() {
+    let lat_a = 0.0;
+    let lng_a = 0.0;
+    let separation_m = 8.0;
+    let (lat_b, lng_b) = destination_point((lat_a, lng_a), separation_m, 90.0);
+    let (lat_inner, lng_inner) = destination_point((lat_a, lng_a), 50.0, 0.0);
+    let feature = union_disks_arc(&[
+        disk(lat_a, lng_a, 500.0),
+        disk(lat_b, lng_b, 500.0),
+        disk(lat_inner, lng_inner, 100.0),
+    ])
+    .expect("contained beside nearby equals");
+    let single = union_disks_arc(&[disk(lat_a, lng_a, 500.0)]).expect("single disk");
+
+    let (exposed_lat, exposed_lng) =
+        destination_point((lat_a, lng_a), 500.0 + separation_m / 2.0, 90.0);
+    assert!(feature_contains_lng_lat(&feature, lng_a, lat_a));
+    assert!(feature_contains_lng_lat(&feature, lng_b, lat_b));
+    assert!(feature_contains_lng_lat(&feature, lng_inner, lat_inner));
+    assert!(!feature_contains_lng_lat(&single, exposed_lng, exposed_lat));
+    assert!(feature_contains_lng_lat(&feature, exposed_lng, exposed_lat));
+}
+
+#[test]
 fn many_disks_smoke_does_not_panic() {
     let mut disks = Vec::with_capacity(128);
     for i in 0..128 {
