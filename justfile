@@ -1,6 +1,8 @@
 # Jetlag maintainer DX. CI/husky use `npm run <contract>` in package.json.
 # Install: brew install just   then: just --list
 
+set positional-arguments
+
 path_sep := if os() == "windows" { ";" } else { ":" }
 export PATH := justfile_directory() + "/node_modules/.bin" + path_sep + env_var("PATH")
 
@@ -9,8 +11,11 @@ export PATH := justfile_directory() + "/node_modules/.bin" + path_sep + env_var(
 env-pull:
   doppler secrets download --no-file --format env > .env.local
 
-secrets-local cmd *args:
-  node scripts/dev/functions-secret-local.mjs {{cmd}} {{args}}
+secrets-local *args:
+  #!/usr/bin/env bash
+  set -euo pipefail
+  cd "{{justfile_directory()}}"
+  node scripts/dev/functions-secret-local.mjs "$@"
 
 dev-secrets:
   doppler run --config dev -- npm run dev
