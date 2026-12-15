@@ -546,6 +546,7 @@ describe("opsNoticeTemplates upsert", () => {
     assert.deepEqual(Object.keys(write.data).sort(), [
       "active",
       "label",
+      "sortOrder",
       "text",
       "tone",
       "ttlSeconds",
@@ -559,10 +560,10 @@ describe("opsNoticeTemplates upsert", () => {
     assert.equal(stored.text, "new text");
     assert.equal(stored.tone, "warn");
     assert.equal(stored.ttlSeconds, 40);
-    assert.equal(stored.sortOrder, 4);
+    assert.equal(stored.sortOrder, 5);
     assert.equal(stored.legacyNote, "keep");
     assert.equal(result.active, true);
-    assert.equal(result.sortOrder, 4);
+    assert.equal(result.sortOrder, 5);
   });
 
   it("rejects reactivating an archived template when already at the active cap", async () => {

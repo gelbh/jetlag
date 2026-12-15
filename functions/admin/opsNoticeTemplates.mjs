@@ -211,12 +211,14 @@ export async function upsertOpsNoticeTemplate(db, input, adminUid) {
       );
     }
 
+    const sortOrder = existing.active === true ? existing.sortOrder : maxSortOrder + 1;
     const patch = {
       label,
       text,
       tone,
       ttlSeconds,
       active: true,
+      sortOrder,
       updatedAt,
       updatedByUid: adminUid,
     };
@@ -229,7 +231,7 @@ export async function upsertOpsNoticeTemplate(db, input, adminUid) {
         tone,
         ttlSeconds,
         active: true,
-        sortOrder: existing.sortOrder,
+        sortOrder,
         updatedAt,
         updatedByUid: adminUid,
       }),
@@ -282,34 +284,38 @@ export async function reorderOpsNoticeTemplates(db, orderedIds, adminUid) {
   }
 
   const collection = db.collection("opsNoticeTemplates");
-  const snap = await collection.get();
-  const byId = new Map(snap.docs.map((doc) => [doc.id, doc.data()]));
-  const activeCount = snap.docs.filter((doc) => doc.data().active === true).length;
-
-  for (const id of orderedIds) {
-    if (!byId.has(id)) {
-      throw new HttpsError("invalid-argument", "orderedIds includes an unknown template.");
-    }
-  }
-  for (const id of orderedIds) {
-    if (byId.get(id).active !== true) {
-      throw new HttpsError("failed-precondition", "orderedIds includes an archived template.");
-    }
-  }
-  if (orderedIds.length !== activeCount) {
-    throw new HttpsError("failed-precondition", "orderedIds must list every active template once.");
-  }
-
   const updatedAt = new Date().toISOString();
-  const batch = db.batch();
-  for (let index = 0; index < orderedIds.length; index += 1) {
-    batch.update(collection.doc(orderedIds[index]), {
-      sortOrder: index,
-      updatedAt,
-      updatedByUid: adminUid,
-    });
-  }
-  await batch.commit();
 
-  return { ok: true };
+  return db.runTransaction(async (tx) => {
+    const snap = await tx.get(collection);
+    const byId = new Map(snap.docs.map((doc) => [doc.id, doc.data()]));
+    const activeCount = snap.docs.filter((doc) => doc.data().active === true).length;
+
+    for (const id of orderedIds) {
+      if (!byId.has(id)) {
+        throw new HttpsError("invalid-argument", "orderedIds includes an unknown template.");
+      }
+    }
+    for (const id of orderedIds) {
+      if (byId.get(id).active !== true) {
+        throw new HttpsError("failed-precondition", "orderedIds includes an archived template.");
+      }
+    }
+    if (orderedIds.length !== activeCount) {
+      throw new HttpsError(
+        "failed-precondition",
+        "orderedIds must list every active template once.",
+      );
+    }
+
+    for (let index = 0; index < orderedIds.length; index += 1) {
+      tx.update(collection.doc(orderedIds[index]), {
+        sortOrder: index,
+        updatedAt,
+        updatedByUid: adminUid,
+      });
+    }
+
+    return { ok: true };
+  });
 }
