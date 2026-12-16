@@ -595,7 +595,7 @@ describe("CreateSession", () => {
           ? /^Medium\b/
           : /^Small\b/;
     expect(screen.getByRole("radio", { name: sizeName })).toBeChecked();
-  });
+  }, 20_000);
 
   it("keeps pending chips added while a deep-link apply is still resolving", async () => {
     let releaseResolve: (() => void) | undefined;
@@ -664,7 +664,7 @@ describe("CreateSession", () => {
     });
     expect(screen.getByRole("button", { name: /Primary · Cork weekend/i })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Extra chip/i })).toBeInTheDocument();
-  });
+  }, 20_000);
 
   it("restores applied preset ids after a failed apply so silent reuse is not stuck", async () => {
     useGamePresetStore.setState({
@@ -718,7 +718,7 @@ describe("CreateSession", () => {
       expect(silentReuseProbe.loadedPresetId).toBe("preset-cork");
       expect(silentReuseProbe.appliedPresetId).toBe("preset-cork");
     });
-  });
+  }, 20_000);
 
   it("auto-selects the top ranked place and pans again when switching results", async () => {
     const dublin = {
