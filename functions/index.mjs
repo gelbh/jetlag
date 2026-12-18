@@ -4,11 +4,15 @@ if (getApps().length === 0) {
   initializeApp();
 }
 
+export { adminArchiveOpsNoticeTemplate } from "./admin/archiveOpsNoticeTemplate.mjs";
 export { listActiveSessions } from "./admin/listActiveSessions.mjs";
+export { adminListOpsNoticeTemplates } from "./admin/listOpsNoticeTemplates.mjs";
 export { adminListSessionOps } from "./admin/listSessionOps.mjs";
 export { adminModerateSession } from "./admin/moderateSession.mjs";
 export { adminPublishSessionNotice } from "./admin/publishSessionNotice.mjs";
+export { adminReorderOpsNoticeTemplates } from "./admin/reorderOpsNoticeTemplates.mjs";
 export { adminSessionBoardOps } from "./admin/sessionBoardOps.mjs";
+export { adminUpsertOpsNoticeTemplate } from "./admin/upsertOpsNoticeTemplate.mjs";
 export {
   createBillingPortalSession,
   createCheckoutSession,

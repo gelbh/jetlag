@@ -1678,6 +1678,10 @@ service cloud.firestore {
       allow delete: if isAdmin() && docId == 'clientMinVersion';
     }
 
+    match /opsNoticeTemplates/{templateId} {
+      allow read, write: if false;
+    }
+
     match /_rateLimits/{docId} {
       allow read, write: if false;
     }

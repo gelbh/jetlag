@@ -8,6 +8,25 @@ export interface OpsNoticeTemplate {
   ttlSeconds: number;
 }
 
+export const OPS_NOTICE_TEMPLATE_LABEL_MAX = 32;
+export const OPS_NOTICE_TEMPLATE_ACTIVE_MAX = 20;
+
+export interface OpsNoticeTemplateRecord extends OpsNoticeTemplate {
+  active: boolean;
+  sortOrder: number;
+  updatedAt: string;
+  updatedByUid: string;
+}
+
+export function normalizeTemplateLabel(label: unknown): string | null {
+  if (typeof label !== "string") return null;
+  const trimmed = label.trim();
+  if (trimmed.length === 0 || trimmed.length > OPS_NOTICE_TEMPLATE_LABEL_MAX) {
+    return null;
+  }
+  return trimmed;
+}
+
 export const OPS_NOTICE_TEMPLATES: readonly OpsNoticeTemplate[] = [
   {
     id: "pause",
