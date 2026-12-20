@@ -140,6 +140,34 @@ describe("AdminOpsNoticeTemplateManager", () => {
     expect(onTemplatesChanged).toHaveBeenCalled();
   });
 
+  it("shows a rejected save and keeps the form", async () => {
+    const onTemplatesChanged = vi.fn();
+    vi.mocked(adminUpsertOpsNoticeTemplate).mockRejectedValue(
+      new Error("Active template limit is 20."),
+    );
+    renderWithAppUi(<AdminOpsNoticeTemplateManager onTemplatesChanged={onTemplatesChanged} />);
+    expand();
+    await screen.findByRole("list", { name: "Managed templates" });
+
+    fireEvent.change(screen.getByLabelText("Template label"), { target: { value: "Late" } });
+    fireEvent.change(screen.getByLabelText("Template message"), { target: { value: "Late." } });
+    fireEvent.click(screen.getByRole("button", { name: "Add template" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("Active template limit is 20.");
+    expect(screen.getByLabelText("Template label")).toHaveValue("Late");
+    expect(screen.getByRole("button", { name: "Add template" })).toBeEnabled();
+    expect(onTemplatesChanged).not.toHaveBeenCalled();
+  });
+
+  it("shows a list failure instead of loading", async () => {
+    vi.mocked(adminListOpsNoticeTemplates).mockRejectedValue(new Error("offline"));
+    renderWithAppUi(<AdminOpsNoticeTemplateManager onTemplatesChanged={vi.fn()} />);
+    expand();
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("offline");
+    expect(screen.queryByText("Loading templates…")).not.toBeInTheDocument();
+  });
+
   it("disables Add at the active template cap", async () => {
     vi.mocked(adminListOpsNoticeTemplates).mockResolvedValue(
       Array.from({ length: OPS_NOTICE_TEMPLATE_ACTIVE_MAX }, (_, i) => record(`t${i}`, i)),

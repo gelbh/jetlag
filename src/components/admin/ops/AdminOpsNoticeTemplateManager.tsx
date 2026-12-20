@@ -50,6 +50,7 @@ export function AdminOpsNoticeTemplateManager({
   const reload = async () => {
     try {
       setTemplates(await adminListOpsNoticeTemplates({ includeArchived: false }));
+      setError(null);
     } catch (err) {
       setError(errorMessage(err));
     }
@@ -60,15 +61,15 @@ export function AdminOpsNoticeTemplateManager({
     setError(null);
     try {
       await action();
-      await reload();
-      onTemplatesChanged();
-      return true;
     } catch (err) {
       setError(errorMessage(err));
-      return false;
-    } finally {
       setBusy(false);
+      return false;
     }
+    await reload();
+    onTemplatesChanged();
+    setBusy(false);
+    return true;
   };
 
   const toggle = () => {
@@ -132,9 +133,11 @@ export function AdminOpsNoticeTemplateManager({
         <Box style={{ padding: "10px 12px", borderRadius: 12, border: DESK_HAIRLINE }}>
           <Stack gap="sm">
             {templates == null ? (
-              <Text size="sm" c="dimmed" role="status">
-                Loading templates…
-              </Text>
+              error ? null : (
+                <Text size="sm" c="dimmed" role="status">
+                  Loading templates…
+                </Text>
+              )
             ) : (
               <Stack component="ul" gap={6} aria-label="Managed templates" m={0} p={0}>
                 {templates.map((template, index) => (
