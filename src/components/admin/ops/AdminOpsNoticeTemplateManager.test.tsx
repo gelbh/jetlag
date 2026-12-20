@@ -176,6 +176,9 @@ describe("AdminOpsNoticeTemplateManager", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Archive template" }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent("Archive failed.");
+    await waitFor(() =>
+      expect(screen.queryByRole("button", { name: "Archive template" })).not.toBeInTheDocument(),
+    );
     expect(screen.getByLabelText("Template label")).toHaveValue("Alpha");
     expect(screen.getByLabelText("Template message")).toHaveValue("a text");
     expect(screen.getByRole("button", { name: "Save template" })).toBeInTheDocument();
@@ -212,6 +215,24 @@ describe("AdminOpsNoticeTemplateManager", () => {
     expect(screen.getByLabelText("Template label")).toHaveValue("Late");
     expect(screen.getByRole("button", { name: "Add template" })).toBeEnabled();
     await waitFor(() => expect(onTemplatesChanged).toHaveBeenCalled());
+  });
+
+  it("reuses the new template id when Add is retried after a failure", async () => {
+    vi.mocked(adminUpsertOpsNoticeTemplate)
+      .mockRejectedValueOnce(new Error("deadline-exceeded"))
+      .mockResolvedValueOnce(record("c", 2));
+    renderManager();
+    expand();
+
+    fireEvent.change(screen.getByLabelText("Template label"), { target: { value: "Late" } });
+    fireEvent.change(screen.getByLabelText("Template message"), { target: { value: "Late." } });
+    fireEvent.click(screen.getByRole("button", { name: "Add template" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("deadline-exceeded");
+    fireEvent.click(screen.getByRole("button", { name: "Add template" }));
+
+    await waitFor(() => expect(adminUpsertOpsNoticeTemplate).toHaveBeenCalledTimes(2));
+    const [first, second] = vi.mocked(adminUpsertOpsNoticeTemplate).mock.calls;
+    expect(second[0].id).toBe(first[0].id);
   });
 
   it("shows Templates unavailable and disables Add when load failed", () => {

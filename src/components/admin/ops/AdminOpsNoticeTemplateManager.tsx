@@ -1,5 +1,5 @@
 import { Box, Button, Group, NumberInput, Stack, Text, Textarea, TextInput } from "@mantine/core";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   clampNoticeTtlSeconds,
   SESSION_NOTICE_TEXT_MAX,
@@ -56,6 +56,7 @@ export function AdminOpsNoticeTemplateManager({
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState<TemplateForm>(EMPTY_FORM);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const pendingNewId = useRef<string | null>(null);
   const [archiveTarget, setArchiveTarget] = useState<OpsNoticeTemplateRecord | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -78,12 +79,15 @@ export function AdminOpsNoticeTemplateManager({
   const resetForm = () => {
     setForm(EMPTY_FORM);
     setEditingId(null);
+    pendingNewId.current = null;
   };
 
   const save = async () => {
+    if (!editingId && pendingNewId.current == null) pendingNewId.current = crypto.randomUUID();
+    const id = editingId ?? pendingNewId.current ?? crypto.randomUUID();
     const ok = await mutate(() =>
       adminUpsertOpsNoticeTemplate({
-        id: editingId ?? crypto.randomUUID(),
+        id,
         label: form.label,
         text: form.text,
         tone: form.tone,
@@ -312,17 +316,8 @@ export function AdminOpsNoticeTemplateManager({
         onConfirm={async () => {
           if (!archiveTarget) return;
           const { id } = archiveTarget;
-          setBusy(true);
-          try {
-            await adminArchiveOpsNoticeTemplate(id);
-          } catch (err) {
-            onTemplatesChanged();
-            setBusy(false);
-            throw err;
-          }
-          if (editingId === id) resetForm();
-          onTemplatesChanged();
-          setBusy(false);
+          const ok = await mutate(() => adminArchiveOpsNoticeTemplate(id));
+          if (ok && editingId === id) resetForm();
         }}
       />
     </Stack>
