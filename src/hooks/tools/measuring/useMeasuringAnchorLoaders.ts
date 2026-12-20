@@ -3,6 +3,7 @@ import { startTransition, useCallback, useEffect, useRef } from "react";
 import { poiCandidateToMeasuringPlace } from "@/domain/geo/poiCandidateAdapters";
 import type { LatLngTuple } from "@/domain/geometry/gameArea/geometry";
 import { distanceBetweenPoints } from "@/domain/geometry/gameArea/geometry";
+import { MEASURING_ALL_PLACES_SOFT_CAP } from "@/domain/geometry/measuring/measuringPlaceBudget";
 import type { AnnotationRecord, GameArea } from "@/domain/map/annotations";
 import {
   applyMeasuringFromKind,
@@ -16,6 +17,7 @@ import {
   measuringUsesAllPlacesInArea,
 } from "@/domain/questions";
 import type { SessionRulesInput } from "@/domain/session/rules";
+import { ANALYTICS_EVENTS, track } from "@/services/core/analytics/analytics";
 import { isAbortError } from "@/services/core/network/anySignal";
 import {
   OverpassSplitBudgetExceededError,
@@ -337,6 +339,15 @@ export function useMeasuringAnchorLoaders({
         );
 
         task.complete();
+        if (requestId === placesRequestIdRef.current) {
+          const fetchedTotal = placesTotal ?? places.length;
+          track(ANALYTICS_EVENTS.measuring_places_loaded, {
+            category: category.split(":", 1)[0] ?? category,
+            total: fetchedTotal,
+            subsampled: fetchedTotal > MEASURING_ALL_PLACES_SOFT_CAP,
+            cap: MEASURING_ALL_PLACES_SOFT_CAP,
+          });
+        }
         applyAllPlacesResult(requestId, seekerPoint, category, places, 0, placesTotal);
       } catch (error) {
         if (isAbortError(error)) {
