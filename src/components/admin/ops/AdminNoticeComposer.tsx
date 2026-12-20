@@ -8,7 +8,7 @@ import {
   Textarea,
   UnstyledButton,
 } from "@mantine/core";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   clampNoticeTtlSeconds,
   normalizeNoticeText,
@@ -18,6 +18,7 @@ import {
   type SessionNoticeTone,
 } from "@/domain/session/opsNotice";
 import { OPS_NOTICE_TEMPLATES, type OpsNoticeTemplate } from "@/domain/session/opsNoticeTemplates";
+import { adminListOpsNoticeTemplates } from "@/services/admin/adminOpsNoticeTemplates";
 import { adminPublishSessionNotice } from "@/services/admin/adminSessionNotices";
 import { AdminConfirm } from "../shared/AdminConfirm";
 import { AdminSegmented } from "../shared/AdminSegmented";
@@ -43,6 +44,26 @@ export function AdminNoticeComposer({
   const [ttlSeconds, setTtlSeconds] = useState(SESSION_NOTICE_TTL_DEFAULT);
   const [sendOpen, setSendOpen] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
+  const [templateLoadError, setTemplateLoadError] = useState<string | null>(null);
+  const [templates, setTemplates] = useState<readonly OpsNoticeTemplate[]>(OPS_NOTICE_TEMPLATES);
+
+  useEffect(() => {
+    let cancelled = false;
+    adminListOpsNoticeTemplates()
+      .then((records) => {
+        if (cancelled) return;
+        setTemplateLoadError(null);
+        setTemplates(records);
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setTemplates(OPS_NOTICE_TEMPLATES);
+        setTemplateLoadError("Could not load templates. Showing defaults.");
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const preview = () => {
     const normalized = normalizeNoticeText(text);
@@ -79,7 +100,7 @@ export function AdminNoticeComposer({
         </Text>
       )}
       <Group gap={6} role="group" aria-label="Notice templates">
-        {OPS_NOTICE_TEMPLATES.map((template) => (
+        {templates.map((template) => (
           <UnstyledButton
             key={template.id}
             type="button"
@@ -97,6 +118,11 @@ export function AdminNoticeComposer({
           </UnstyledButton>
         ))}
       </Group>
+      {templateLoadError ? (
+        <Text size="sm" c="halt" role="status">
+          {templateLoadError}
+        </Text>
+      ) : null}
       <Textarea
         label="Message"
         description={`Max ${SESSION_NOTICE_TEXT_MAX} characters`}
