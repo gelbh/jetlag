@@ -4,6 +4,8 @@ import {
   clampNoticeTtlSeconds,
   SESSION_NOTICE_TEXT_MAX,
   SESSION_NOTICE_TTL_DEFAULT,
+  SESSION_NOTICE_TTL_MAX,
+  SESSION_NOTICE_TTL_MIN,
   type SessionNoticeTone,
 } from "@/domain/session/opsNotice";
 import {
@@ -13,7 +15,6 @@ import {
 } from "@/domain/session/opsNoticeTemplates";
 import {
   adminArchiveOpsNoticeTemplate,
-  adminListOpsNoticeTemplates,
   adminReorderOpsNoticeTemplates,
   adminUpsertOpsNoticeTemplate,
 } from "@/services/admin/adminOpsNoticeTemplates";
@@ -22,13 +23,22 @@ import { AdminSegmented } from "../shared/AdminSegmented";
 import { DESK_HAIRLINE, DESK_RAISED_BUTTON } from "../shared/adminSurface";
 
 interface AdminOpsNoticeTemplateManagerProps {
+  templates: OpsNoticeTemplateRecord[] | null;
+  loadFailed: boolean;
   onTemplatesChanged: () => void;
 }
 
-const EMPTY_FORM = {
+interface TemplateForm {
+  label: string;
+  text: string;
+  tone: SessionNoticeTone;
+  ttlSeconds: number;
+}
+
+const EMPTY_FORM: TemplateForm = {
   label: "",
   text: "",
-  tone: "info" as SessionNoticeTone,
+  tone: "info",
   ttlSeconds: SESSION_NOTICE_TTL_DEFAULT,
 };
 
@@ -37,44 +47,30 @@ function errorMessage(err: unknown) {
 }
 
 export function AdminOpsNoticeTemplateManager({
+  templates,
+  loadFailed,
   onTemplatesChanged,
 }: AdminOpsNoticeTemplateManagerProps) {
   const [open, setOpen] = useState(false);
-  const [templates, setTemplates] = useState<OpsNoticeTemplateRecord[] | null>(null);
-  const [form, setForm] = useState(EMPTY_FORM);
+  const [form, setForm] = useState<TemplateForm>(EMPTY_FORM);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [archiveTarget, setArchiveTarget] = useState<OpsNoticeTemplateRecord | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const reload = async () => {
-    try {
-      setTemplates(await adminListOpsNoticeTemplates({ includeArchived: false }));
-      setError(null);
-    } catch (err) {
-      setError(errorMessage(err));
-    }
-  };
-
   const mutate = async (action: () => Promise<unknown>) => {
     setBusy(true);
     setError(null);
+    let ok = true;
     try {
       await action();
     } catch (err) {
       setError(errorMessage(err));
-      setBusy(false);
-      return false;
+      ok = false;
     }
-    await reload();
     onTemplatesChanged();
     setBusy(false);
-    return true;
-  };
-
-  const toggle = () => {
-    if (!open && templates == null) void reload();
-    setOpen(!open);
+    return ok;
   };
 
   const resetForm = () => {
@@ -123,7 +119,7 @@ export function AdminOpsNoticeTemplateManager({
           size="xs"
           variant="default"
           aria-expanded={open}
-          onClick={toggle}
+          onClick={() => setOpen(!open)}
           styles={{ root: DESK_RAISED_BUTTON }}
         >
           {open ? "Hide" : "Manage templates"}
@@ -133,11 +129,19 @@ export function AdminOpsNoticeTemplateManager({
         <Box style={{ padding: "10px 12px", borderRadius: 12, border: DESK_HAIRLINE }}>
           <Stack gap="sm">
             {templates == null ? (
-              error ? null : (
+              loadFailed ? (
+                <Text size="sm" c="dimmed">
+                  Templates unavailable.
+                </Text>
+              ) : (
                 <Text size="sm" c="dimmed" role="status">
                   Loading templates…
                 </Text>
               )
+            ) : templates.length === 0 ? (
+              <Text size="sm" c="dimmed">
+                No active templates. Add one below.
+              </Text>
             ) : (
               <Stack component="ul" gap={6} aria-label="Managed templates" m={0} p={0}>
                 {templates.map((template, index) => (
@@ -198,6 +202,7 @@ export function AdminOpsNoticeTemplateManager({
               label="Template label"
               value={form.label}
               maxLength={OPS_NOTICE_TEMPLATE_LABEL_MAX}
+              disabled={busy}
               onChange={(event) => setForm({ ...form, label: event.currentTarget.value })}
             />
             <Textarea
@@ -205,10 +210,15 @@ export function AdminOpsNoticeTemplateManager({
               value={form.text}
               maxLength={SESSION_NOTICE_TEXT_MAX}
               minRows={2}
+              disabled={busy}
               onChange={(event) => setForm({ ...form, text: event.currentTarget.value })}
             />
             <Group align="flex-end" gap="sm" wrap="wrap">
-              <Box style={{ flex: "1 1 160px", minWidth: 140 }}>
+              <Box
+                component="fieldset"
+                disabled={busy}
+                style={{ flex: "1 1 160px", minWidth: 140, border: 0, margin: 0, padding: 0 }}
+              >
                 <AdminSegmented
                   aria-label="Template tone"
                   value={form.tone}
@@ -229,8 +239,9 @@ export function AdminOpsNoticeTemplateManager({
                     ttlSeconds: typeof value === "number" ? value : SESSION_NOTICE_TTL_DEFAULT,
                   })
                 }
-                min={10}
-                max={120}
+                min={SESSION_NOTICE_TTL_MIN}
+                max={SESSION_NOTICE_TTL_MAX}
+                disabled={busy}
                 style={{ flex: "0 0 120px" }}
               />
             </Group>
@@ -248,6 +259,7 @@ export function AdminOpsNoticeTemplateManager({
                   <Button
                     size="sm"
                     variant="default"
+                    disabled={busy}
                     onClick={resetForm}
                     styles={{ root: DESK_RAISED_BUTTON }}
                   >
@@ -255,19 +267,21 @@ export function AdminOpsNoticeTemplateManager({
                   </Button>
                 </>
               ) : (
-                <Button
-                  size="sm"
-                  disabled={busy || atCap || templates == null || formIncomplete}
-                  onClick={() => void save()}
-                >
-                  Add template
-                </Button>
+                <>
+                  <Button
+                    size="sm"
+                    disabled={busy || atCap || templates == null || formIncomplete}
+                    onClick={() => void save()}
+                  >
+                    Add template
+                  </Button>
+                  {atCap ? (
+                    <Text size="xs" c="dimmed">
+                      {OPS_NOTICE_TEMPLATE_ACTIVE_MAX} active max. Archive one to add.
+                    </Text>
+                  ) : null}
+                </>
               )}
-              {atCap && !editingId ? (
-                <Text size="xs" c="dimmed">
-                  {OPS_NOTICE_TEMPLATE_ACTIVE_MAX} active max. Archive one to add.
-                </Text>
-              ) : null}
             </Group>
           </Stack>
         </Box>
@@ -282,10 +296,16 @@ export function AdminOpsNoticeTemplateManager({
         onConfirm={async () => {
           if (!archiveTarget) return;
           const { id } = archiveTarget;
+          setBusy(true);
+          try {
+            await adminArchiveOpsNoticeTemplate(id);
+          } catch (err) {
+            setBusy(false);
+            throw err;
+          }
           if (editingId === id) resetForm();
-          await adminArchiveOpsNoticeTemplate(id);
-          await reload();
           onTemplatesChanged();
+          setBusy(false);
         }}
       />
     </Stack>

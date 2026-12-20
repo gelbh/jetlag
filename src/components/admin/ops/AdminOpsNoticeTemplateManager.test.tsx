@@ -6,7 +6,6 @@ import {
 } from "@/domain/session/opsNoticeTemplates";
 import {
   adminArchiveOpsNoticeTemplate,
-  adminListOpsNoticeTemplates,
   adminReorderOpsNoticeTemplates,
   adminUpsertOpsNoticeTemplate,
 } from "@/services/admin/adminOpsNoticeTemplates";
@@ -14,7 +13,6 @@ import { renderWithAppUi } from "@/test/renderWithAppUi";
 import { AdminOpsNoticeTemplateManager } from "./AdminOpsNoticeTemplateManager";
 
 vi.mock("@/services/admin/adminOpsNoticeTemplates", () => ({
-  adminListOpsNoticeTemplates: vi.fn(),
   adminUpsertOpsNoticeTemplate: vi.fn(),
   adminArchiveOpsNoticeTemplate: vi.fn(),
   adminReorderOpsNoticeTemplates: vi.fn(),
@@ -35,36 +33,55 @@ function record(id: string, sortOrder: number, overrides: Partial<OpsNoticeTempl
   } satisfies OpsNoticeTemplateRecord;
 }
 
+const DEFAULT_TEMPLATES = [record("a", 0), record("b", 1)];
+
+function renderManager({
+  templates = DEFAULT_TEMPLATES,
+  loadFailed = false,
+  onTemplatesChanged = vi.fn(),
+}: {
+  templates?: OpsNoticeTemplateRecord[] | null;
+  loadFailed?: boolean;
+  onTemplatesChanged?: () => void;
+} = {}) {
+  return {
+    onTemplatesChanged,
+    ...renderWithAppUi(
+      <AdminOpsNoticeTemplateManager
+        templates={templates}
+        loadFailed={loadFailed}
+        onTemplatesChanged={onTemplatesChanged}
+      />,
+    ),
+  };
+}
+
 function expand() {
   fireEvent.click(screen.getByRole("button", { name: "Manage templates" }));
 }
 
 describe("AdminOpsNoticeTemplateManager", () => {
   beforeEach(() => {
-    vi.mocked(adminListOpsNoticeTemplates).mockReset();
     vi.mocked(adminUpsertOpsNoticeTemplate).mockReset();
     vi.mocked(adminArchiveOpsNoticeTemplate).mockReset();
     vi.mocked(adminReorderOpsNoticeTemplates).mockReset();
-    vi.mocked(adminListOpsNoticeTemplates).mockResolvedValue([record("a", 0), record("b", 1)]);
   });
 
   it("is collapsed by default", () => {
-    renderWithAppUi(<AdminOpsNoticeTemplateManager onTemplatesChanged={vi.fn()} />);
+    renderManager();
 
     const toggle = screen.getByRole("button", { name: "Manage templates" });
     expect(toggle).toHaveAttribute("aria-expanded", "false");
     expect(screen.queryByRole("list", { name: "Managed templates" })).not.toBeInTheDocument();
-    expect(adminListOpsNoticeTemplates).not.toHaveBeenCalled();
   });
 
-  it("expands to list active templates and collapses with Hide", async () => {
-    renderWithAppUi(<AdminOpsNoticeTemplateManager onTemplatesChanged={vi.fn()} />);
+  it("expands to list active templates and collapses with Hide", () => {
+    renderManager();
     expand();
 
-    const list = await screen.findByRole("list", { name: "Managed templates" });
+    const list = screen.getByRole("list", { name: "Managed templates" });
     expect(within(list).getByText("A")).toBeInTheDocument();
     expect(within(list).getByText("B")).toBeInTheDocument();
-    expect(adminListOpsNoticeTemplates).toHaveBeenCalledWith({ includeArchived: false });
 
     const hide = screen.getByRole("button", { name: "Hide" });
     expect(hide).toHaveAttribute("aria-expanded", "true");
@@ -75,19 +92,13 @@ describe("AdminOpsNoticeTemplateManager", () => {
   it("Add upserts a new template and refreshes", async () => {
     const onTemplatesChanged = vi.fn();
     vi.mocked(adminUpsertOpsNoticeTemplate).mockResolvedValue(record("c", 2));
-    renderWithAppUi(<AdminOpsNoticeTemplateManager onTemplatesChanged={onTemplatesChanged} />);
+    renderManager({ onTemplatesChanged });
     expand();
-    await screen.findByRole("list", { name: "Managed templates" });
 
     fireEvent.change(screen.getByLabelText("Template label"), { target: { value: "Regroup" } });
     fireEvent.change(screen.getByLabelText("Template message"), {
       target: { value: "Regroup at the station." },
     });
-    vi.mocked(adminListOpsNoticeTemplates).mockResolvedValue([
-      record("a", 0),
-      record("b", 1),
-      record("c", 2, { label: "Regroup" }),
-    ]);
     fireEvent.click(screen.getByRole("button", { name: "Add template" }));
 
     await waitFor(() => expect(onTemplatesChanged).toHaveBeenCalled());
@@ -102,14 +113,12 @@ describe("AdminOpsNoticeTemplateManager", () => {
     );
     const upsertId = vi.mocked(adminUpsertOpsNoticeTemplate).mock.calls[0][0].id;
     expect(["a", "b"]).not.toContain(upsertId);
-    expect(await screen.findByText("Regroup")).toBeInTheDocument();
   });
 
   it("Edit upserts the existing id", async () => {
     vi.mocked(adminUpsertOpsNoticeTemplate).mockResolvedValue(record("a", 0, { label: "Alpha" }));
-    renderWithAppUi(<AdminOpsNoticeTemplateManager onTemplatesChanged={vi.fn()} />);
+    renderManager();
     expand();
-    await screen.findByRole("list", { name: "Managed templates" });
 
     fireEvent.click(screen.getByRole("button", { name: "Edit A" }));
     expect(screen.getByLabelText("Template message")).toHaveValue("a text");
@@ -123,21 +132,65 @@ describe("AdminOpsNoticeTemplateManager", () => {
     );
   });
 
-  it("Archive confirms, then removes the row after refresh", async () => {
+  it("returns to Add mode after a successful Save template", async () => {
+    const onTemplatesChanged = vi.fn();
+    vi.mocked(adminUpsertOpsNoticeTemplate).mockResolvedValue(record("a", 0, { label: "Alpha" }));
+    renderManager({ onTemplatesChanged });
+    expand();
+
+    fireEvent.click(screen.getByRole("button", { name: "Edit A" }));
+    fireEvent.change(screen.getByLabelText("Template label"), { target: { value: "Alpha" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save template" }));
+
+    await waitFor(() => expect(onTemplatesChanged).toHaveBeenCalled());
+    expect(screen.getByLabelText("Template label")).toHaveValue("");
+    expect(screen.getByRole("button", { name: "Add template" })).toBeInTheDocument();
+  });
+
+  it("Archive confirms, then calls archive and refreshes", async () => {
     const onTemplatesChanged = vi.fn();
     vi.mocked(adminArchiveOpsNoticeTemplate).mockResolvedValue(record("a", 0, { active: false }));
-    renderWithAppUi(<AdminOpsNoticeTemplateManager onTemplatesChanged={onTemplatesChanged} />);
+    renderManager({ onTemplatesChanged });
     expand();
-    const list = await screen.findByRole("list", { name: "Managed templates" });
+    const list = screen.getByRole("list", { name: "Managed templates" });
 
     fireEvent.click(within(list).getByRole("button", { name: "Archive A" }));
     expect(adminArchiveOpsNoticeTemplate).not.toHaveBeenCalled();
-    vi.mocked(adminListOpsNoticeTemplates).mockResolvedValue([record("b", 1)]);
     fireEvent.click(await screen.findByRole("button", { name: "Archive template" }));
 
     await waitFor(() => expect(adminArchiveOpsNoticeTemplate).toHaveBeenCalledWith("a"));
-    await waitFor(() => expect(within(list).queryByText("A")).not.toBeInTheDocument());
-    expect(onTemplatesChanged).toHaveBeenCalled();
+    await waitFor(() => expect(onTemplatesChanged).toHaveBeenCalled());
+  });
+
+  it("keeps the edit form when archiving that template fails", async () => {
+    vi.mocked(adminArchiveOpsNoticeTemplate).mockRejectedValue(new Error("Archive failed."));
+    renderManager();
+    expand();
+
+    fireEvent.click(screen.getByRole("button", { name: "Edit A" }));
+    fireEvent.change(screen.getByLabelText("Template label"), { target: { value: "Alpha" } });
+    fireEvent.click(screen.getByRole("button", { name: "Archive A" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Archive template" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("Archive failed.");
+    expect(screen.getByLabelText("Template label")).toHaveValue("Alpha");
+    expect(screen.getByLabelText("Template message")).toHaveValue("a text");
+    expect(screen.getByRole("button", { name: "Save template" })).toBeInTheDocument();
+  });
+
+  it("resets the edit form after archiving that template succeeds", async () => {
+    vi.mocked(adminArchiveOpsNoticeTemplate).mockResolvedValue(record("a", 0, { active: false }));
+    renderManager();
+    expand();
+
+    fireEvent.click(screen.getByRole("button", { name: "Edit A" }));
+    fireEvent.change(screen.getByLabelText("Template label"), { target: { value: "Alpha" } });
+    fireEvent.click(screen.getByRole("button", { name: "Archive A" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Archive template" }));
+
+    await waitFor(() => expect(adminArchiveOpsNoticeTemplate).toHaveBeenCalledWith("a"));
+    await waitFor(() => expect(screen.getByLabelText("Template label")).toHaveValue(""));
+    expect(screen.getByRole("button", { name: "Add template" })).toBeInTheDocument();
   });
 
   it("shows a rejected save and keeps the form", async () => {
@@ -145,9 +198,8 @@ describe("AdminOpsNoticeTemplateManager", () => {
     vi.mocked(adminUpsertOpsNoticeTemplate).mockRejectedValue(
       new Error("Active template limit is 20."),
     );
-    renderWithAppUi(<AdminOpsNoticeTemplateManager onTemplatesChanged={onTemplatesChanged} />);
+    renderManager({ onTemplatesChanged });
     expand();
-    await screen.findByRole("list", { name: "Managed templates" });
 
     fireEvent.change(screen.getByLabelText("Template label"), { target: { value: "Late" } });
     fireEvent.change(screen.getByLabelText("Template message"), { target: { value: "Late." } });
@@ -156,25 +208,34 @@ describe("AdminOpsNoticeTemplateManager", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("Active template limit is 20.");
     expect(screen.getByLabelText("Template label")).toHaveValue("Late");
     expect(screen.getByRole("button", { name: "Add template" })).toBeEnabled();
-    expect(onTemplatesChanged).not.toHaveBeenCalled();
+    await waitFor(() => expect(onTemplatesChanged).toHaveBeenCalled());
   });
 
-  it("shows a list failure instead of loading", async () => {
-    vi.mocked(adminListOpsNoticeTemplates).mockRejectedValue(new Error("offline"));
-    renderWithAppUi(<AdminOpsNoticeTemplateManager onTemplatesChanged={vi.fn()} />);
+  it("shows Templates unavailable and disables Add when load failed", () => {
+    renderManager({ templates: null, loadFailed: true });
     expand();
 
-    expect(await screen.findByRole("alert")).toHaveTextContent("offline");
-    expect(screen.queryByText("Loading templates…")).not.toBeInTheDocument();
+    expect(screen.getByText("Templates unavailable.")).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Template label"), { target: { value: "Extra" } });
+    fireEvent.change(screen.getByLabelText("Template message"), { target: { value: "Extra." } });
+    expect(screen.getByRole("button", { name: "Add template" })).toBeDisabled();
   });
 
-  it("disables Add at the active template cap", async () => {
-    vi.mocked(adminListOpsNoticeTemplates).mockResolvedValue(
-      Array.from({ length: OPS_NOTICE_TEMPLATE_ACTIVE_MAX }, (_, i) => record(`t${i}`, i)),
-    );
-    renderWithAppUi(<AdminOpsNoticeTemplateManager onTemplatesChanged={vi.fn()} />);
+  it("shows an empty-state note when there are no active templates", () => {
+    renderManager({ templates: [] });
     expand();
-    await screen.findByRole("list", { name: "Managed templates" });
+
+    expect(screen.getByText("No active templates. Add one below.")).toBeInTheDocument();
+    expect(screen.queryByRole("list", { name: "Managed templates" })).not.toBeInTheDocument();
+  });
+
+  it("disables Add at the active template cap", () => {
+    renderManager({
+      templates: Array.from({ length: OPS_NOTICE_TEMPLATE_ACTIVE_MAX }, (_, i) =>
+        record(`t${i}`, i),
+      ),
+    });
+    expand();
     fireEvent.change(screen.getByLabelText("Template label"), { target: { value: "Extra" } });
     fireEvent.change(screen.getByLabelText("Template message"), { target: { value: "Extra." } });
 
@@ -183,15 +244,10 @@ describe("AdminOpsNoticeTemplateManager", () => {
 
   it("reorders with up and down and sends the new id order", async () => {
     const onTemplatesChanged = vi.fn();
-    vi.mocked(adminListOpsNoticeTemplates).mockResolvedValue([
-      record("a", 0),
-      record("b", 1),
-      record("c", 2),
-    ]);
+    const abc = [record("a", 0), record("b", 1), record("c", 2)];
     vi.mocked(adminReorderOpsNoticeTemplates).mockResolvedValue({ ok: true });
-    renderWithAppUi(<AdminOpsNoticeTemplateManager onTemplatesChanged={onTemplatesChanged} />);
+    const { rerender } = renderManager({ templates: abc, onTemplatesChanged });
     expand();
-    await screen.findByRole("list", { name: "Managed templates" });
 
     expect(screen.getByRole("button", { name: "Move A up" })).toBeDisabled();
     expect(screen.getByRole("button", { name: "Move C down" })).toBeDisabled();
@@ -201,10 +257,36 @@ describe("AdminOpsNoticeTemplateManager", () => {
       expect(adminReorderOpsNoticeTemplates).toHaveBeenCalledWith(["a", "c", "b"]),
     );
 
+    rerender(
+      <AdminOpsNoticeTemplateManager
+        templates={[record("a", 0), record("c", 1), record("b", 2)]}
+        loadFailed={false}
+        onTemplatesChanged={onTemplatesChanged}
+      />,
+    );
     fireEvent.click(screen.getByRole("button", { name: "Move A down" }));
     await waitFor(() =>
-      expect(adminReorderOpsNoticeTemplates).toHaveBeenLastCalledWith(["b", "a", "c"]),
+      expect(adminReorderOpsNoticeTemplates).toHaveBeenLastCalledWith(["c", "a", "b"]),
     );
     expect(onTemplatesChanged).toHaveBeenCalled();
+  });
+
+  it("refreshes and shows the alert when reorder fails", async () => {
+    const onTemplatesChanged = vi.fn();
+    vi.mocked(adminReorderOpsNoticeTemplates).mockRejectedValue(
+      new Error("Reorder must list every active template."),
+    );
+    renderManager({
+      templates: [record("a", 0), record("b", 1), record("c", 2)],
+      onTemplatesChanged,
+    });
+    expand();
+
+    fireEvent.click(screen.getByRole("button", { name: "Move C up" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Reorder must list every active template.",
+    );
+    await waitFor(() => expect(onTemplatesChanged).toHaveBeenCalled());
   });
 });

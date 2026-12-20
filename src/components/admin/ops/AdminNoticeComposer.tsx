@@ -17,7 +17,11 @@ import {
   type SessionNoticeDraft,
   type SessionNoticeTone,
 } from "@/domain/session/opsNotice";
-import { OPS_NOTICE_TEMPLATES, type OpsNoticeTemplate } from "@/domain/session/opsNoticeTemplates";
+import {
+  OPS_NOTICE_TEMPLATES,
+  type OpsNoticeTemplate,
+  type OpsNoticeTemplateRecord,
+} from "@/domain/session/opsNoticeTemplates";
 import { adminListOpsNoticeTemplates } from "@/services/admin/adminOpsNoticeTemplates";
 import { adminPublishSessionNotice } from "@/services/admin/adminSessionNotices";
 import { AdminConfirm } from "../shared/AdminConfirm";
@@ -46,20 +50,19 @@ export function AdminNoticeComposer({
   const [sendOpen, setSendOpen] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [templateLoadError, setTemplateLoadError] = useState<string | null>(null);
-  const [templates, setTemplates] = useState<readonly OpsNoticeTemplate[]>(OPS_NOTICE_TEMPLATES);
+  const [records, setRecords] = useState<OpsNoticeTemplateRecord[] | null>(null);
   const [templatesVersion, setTemplatesVersion] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
     adminListOpsNoticeTemplates()
-      .then((records) => {
+      .then((next) => {
         if (cancelled) return;
         setTemplateLoadError(null);
-        setTemplates(records);
+        setRecords(next);
       })
       .catch(() => {
         if (cancelled) return;
-        setTemplates(OPS_NOTICE_TEMPLATES);
         setTemplateLoadError("Could not load templates. Showing defaults.");
       });
     return () => {
@@ -102,7 +105,7 @@ export function AdminNoticeComposer({
         </Text>
       )}
       <Group gap={6} role="group" aria-label="Notice templates">
-        {templates.map((template) => (
+        {(records ?? OPS_NOTICE_TEMPLATES).map((template) => (
           <UnstyledButton
             key={template.id}
             type="button"
@@ -126,6 +129,8 @@ export function AdminNoticeComposer({
         </Text>
       ) : null}
       <AdminOpsNoticeTemplateManager
+        templates={records}
+        loadFailed={templateLoadError != null}
         onTemplatesChanged={() => setTemplatesVersion((version) => version + 1)}
       />
 
