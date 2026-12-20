@@ -335,6 +335,9 @@ export function useMeasuringAnchorLoaders({
                 if (terminal ? status !== "done" : overdue) {
                   releaseEnrichGate();
                 }
+                if (status === "failed") {
+                  reportPlacesLoaded(0);
+                }
               });
               return enrichTask;
             },

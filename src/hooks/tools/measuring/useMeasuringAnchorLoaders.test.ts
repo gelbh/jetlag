@@ -869,6 +869,31 @@ describe("useMeasuringAnchorLoaders places telemetry", () => {
     });
   });
 
+  it("reports the bundle total when the background enrich fails", async () => {
+    let enrich: LoadTask | undefined;
+    fetchMock.mockImplementation(async (_area, _category, _custom, _pack, fetchOptions) => {
+      enrich = fetchOptions?.createEnrichTask?.();
+      fetchOptions?.onBudget?.({ total: 1, subsampled: false });
+      return [{ id: "pack:1", name: "Bundled", point: [53.35, -6.3] }];
+    });
+    const { result } = renderLoaders();
+
+    await act(async () => {
+      await result.current.loaders.loadAllPlacesAt([53.35, -6.3], "museum");
+    });
+    act(() => {
+      enrich?.fail(new Error("overpass down"));
+    });
+
+    expect(trackMock).toHaveBeenCalledTimes(1);
+    expect(trackMock).toHaveBeenCalledWith(ANALYTICS_EVENTS.measuring_places_loaded, {
+      category: "museum",
+      total: 1,
+      subsampled: false,
+      cap: MEASURING_ALL_PLACES_SOFT_CAP,
+    });
+  });
+
   it("does not report a failed fetch", async () => {
     fetchMock.mockRejectedValue(new Error("boom"));
     const { result } = renderLoaders();
