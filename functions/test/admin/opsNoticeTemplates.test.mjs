@@ -197,6 +197,7 @@ describe("opsNoticeTemplates seed/list", () => {
     const first = await seedOpsNoticeTemplatesIfEmpty(db, "admin-1");
     assert.equal(first.seeded, true);
     assert.equal(db._docs.size, SEED_OPS_NOTICE_TEMPLATES.length);
+    assert.equal(SEED_OPS_NOTICE_TEMPLATES.length, 5);
     assert.deepEqual(SEED_OPS_NOTICE_TEMPLATES, MIRRORED_SEEDS);
 
     for (const [index, seed] of MIRRORED_SEEDS.entries()) {
@@ -434,6 +435,26 @@ describe("opsNoticeTemplates upsert", () => {
     assert.equal(db._docs.size, 0);
   });
 
+  it("rejects a Firestore-reserved id before writing", async () => {
+    const db = createTemplatesDb();
+    await assert.rejects(
+      () =>
+        upsertOpsNoticeTemplate(
+          db,
+          {
+            id: "__example__",
+            label: "Example",
+            text: "Hello board",
+            tone: "info",
+            ttlSeconds: 30,
+          },
+          "admin-1",
+        ),
+      assertHttpsError("invalid-argument"),
+    );
+    assert.equal(db._docs.size, 0);
+  });
+
   it("rejects a create when 20 templates are already active", async () => {
     const entries = Array.from({ length: OPS_NOTICE_TEMPLATE_ACTIVE_MAX }, (_, index) => [
       `id-${index}`,
@@ -633,6 +654,29 @@ describe("opsNoticeTemplates upsert", () => {
 });
 
 describe("opsNoticeTemplates archive", () => {
+  it("returns the record committed inside the archive transaction", async () => {
+    const db = createTemplatesDb(new Map([["pause", templateDoc({ label: "Old", sortOrder: 0 })]]));
+    const run = db.runTransaction.bind(db);
+    db.runTransaction = async (fn) => {
+      db._docs.set("pause", { ...db._docs.get("pause"), label: "New" });
+      return run(fn);
+    };
+
+    const archived = await archiveOpsNoticeTemplate(db, "pause", "admin-1");
+    assert.equal(archived.label, "New");
+    assert.equal(db._docs.get("pause").label, "New");
+    assert.equal(db._docs.get("pause").active, false);
+  });
+
+  it("rejects a Firestore-reserved id", async () => {
+    const db = createTemplatesDb(new Map([["__example__", templateDoc()]]));
+    await assert.rejects(
+      () => archiveOpsNoticeTemplate(db, "__example__", "admin-1"),
+      assertHttpsError("invalid-argument"),
+    );
+    assert.equal(db._docs.get("__example__").active, true);
+  });
+
   it("sets active false and a second archive stays archived", async () => {
     const db = createTemplatesDb(
       new Map([["pause", templateDoc({ label: "Pause", sortOrder: 0 })]]),

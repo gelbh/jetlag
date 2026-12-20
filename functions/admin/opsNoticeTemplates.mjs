@@ -120,6 +120,10 @@ function normalizeTemplateId(id) {
   if (trimmed.includes("/") || trimmed === "." || trimmed === "..") {
     return null;
   }
+  // ponytail: Firestore reserves __*__ document IDs; reject them as input errors, not internal failures.
+  if (/^__.*__$/.test(trimmed)) {
+    return null;
+  }
   return trimmed;
 }
 
@@ -246,29 +250,31 @@ export async function archiveOpsNoticeTemplate(db, templateId, adminUid) {
   }
 
   const ref = db.collection("opsNoticeTemplates").doc(id);
-  const snap = await ref.get();
-  if (!snap.exists) {
-    throw new HttpsError("not-found", "Template not found.");
-  }
+  return db.runTransaction(async (tx) => {
+    const snap = await tx.get(ref);
+    if (!snap.exists) {
+      throw new HttpsError("not-found", "Template not found.");
+    }
 
-  const data = snap.data();
-  if (data.active === false) {
-    return toPublicTemplate({ id, data: () => data });
-  }
+    const data = snap.data();
+    if (data.active === false) {
+      return toPublicTemplate({ id, data: () => data });
+    }
 
-  const updatedAt = new Date().toISOString();
-  const patch = {
-    active: false,
-    updatedAt,
-    updatedByUid: adminUid,
-  };
-  await ref.update(patch);
-  return toPublicTemplate({
-    id,
-    data: () => ({
-      ...data,
-      ...patch,
-    }),
+    const updatedAt = new Date().toISOString();
+    const patch = {
+      active: false,
+      updatedAt,
+      updatedByUid: adminUid,
+    };
+    tx.update(ref, patch);
+    return toPublicTemplate({
+      id,
+      data: () => ({
+        ...data,
+        ...patch,
+      }),
+    });
   });
 }
 
