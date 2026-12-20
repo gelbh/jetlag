@@ -300,6 +300,7 @@ export function AdminOpsNoticeTemplateManager({
           try {
             await adminArchiveOpsNoticeTemplate(id);
           } catch (err) {
+            onTemplatesChanged();
             setBusy(false);
             throw err;
           }
