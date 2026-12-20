@@ -26,7 +26,10 @@ Pack id is a CLI flag, not part of the filename:
 ```bash
 node scripts/geo/fill-pack.mjs --pack switzerland
 node scripts/geo/fill-pack.mjs --pack australia --poi-only
+npm run check:pack-poi
 ```
+
+`check:pack-poi` fails when a `public/geo/<pack>/poi` bundle (or Australia state slice) has only empty `places[]` or unreadable category JSON, or when a poi pack is missing from fill-pack `PACK_DEFS`. Australia state slices come from `node scripts/slice-australia-poi-by-state.mjs` after the national fill. CI runs it in the `node-unit` job.
 
 Co-located tests: `<same-basename>.test.mjs`. Shell scripts use the same rule with `.sh`.
 

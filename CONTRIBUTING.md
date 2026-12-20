@@ -121,6 +121,14 @@ Coverage floors in `vitest.config.ts` (`src/domain/**`, `src/services/**`) must 
 
 ## Transit and geo
 
+### Fill pack POI places
+
+New region packs that ship `public/geo/<pack>/poi/*.json` must not merge with an all-empty `places[]` tree. Per-category empties (for example no mountains) are fine; the pack as a whole needs at least one place after Wikidata fill.
+
+1. Add the pack to `PACK_DEFS` in `scripts/geo/fill-pack-core.mjs`.
+2. Run `node scripts/geo/fill-pack.mjs --pack <id> --poi-only` (or full fill without `--poi-only`). For Australia, follow with `node scripts/slice-australia-poi-by-state.mjs` to refresh the state slices.
+3. Confirm with `npm run check:pack-poi` before opening the PR. CI runs `npm run check:pack-poi` in the `node-unit` job.
+
 ### Discover a GTFS feed
 
 `scripts/geo/discover-transit-feed.mjs` ranks Transitland and Mobility Database feeds for a bbox. It writes `proposal.json` and draft snippets under `.cache/transit-discovery/<metro-id>/` only. Copying a metro into the shipped catalog is a manual step.
