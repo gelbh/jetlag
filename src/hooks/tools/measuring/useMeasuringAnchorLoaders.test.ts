@@ -1,6 +1,8 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
 import type { Feature, LineString } from "geojson";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { MEASURING_ALL_PLACES_SOFT_CAP } from "@/domain/geometry/measuring/measuringPlaceBudget";
+import { ANALYTICS_EVENTS, track } from "@/services/core/analytics/analytics";
 import {
   OverpassSplitBudgetExceededError,
   overpassErrorMessage,
@@ -40,7 +42,13 @@ vi.mock("../measuringToolResolvers", async (importOriginal) => {
   };
 });
 
+vi.mock("@/services/core/analytics/analytics", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/services/core/analytics/analytics")>();
+  return { ...actual, track: vi.fn() };
+});
+
 const fetchMock = vi.mocked(fetchMeasuringPlacesInArea);
+const trackMock = vi.mocked(track);
 const resolveCoastlineCacheMock = vi.mocked(resolveCoastlineContextFromCache);
 const fetchCoastlineMock = vi.mocked(fetchMeasuringCoastlineContext);
 const fetchLinearMock = vi.mocked(fetchMeasuringLinearContext);
@@ -735,5 +743,165 @@ describe("useMeasuringAnchorLoaders split budget", () => {
     expect(overpassErrorMessage(new OverpassSplitBudgetExceededError())).not.toBe(
       PLACES_BUDGET_MESSAGE,
     );
+  });
+});
+
+describe("useMeasuringAnchorLoaders places telemetry", () => {
+  beforeEach(() => {
+    useMapStore.setState({ mapStyle: "standard" });
+    fetchMock.mockReset();
+    trackMock.mockReset();
+  });
+
+  function renderLoaders() {
+    return renderHook(() => {
+      const draft = useMeasuringDraftState([]);
+      const loaders = useMeasuringAnchorLoaders({
+        active: true,
+        gameArea: dublinishArea as never,
+        setMapError: vi.fn(),
+        draft,
+      });
+      return { draft, loaders };
+    });
+  }
+
+  it("reports the fetched total and whether it exceeds the soft cap", async () => {
+    const total = MEASURING_ALL_PLACES_SOFT_CAP + 1000;
+    fetchMock.mockImplementation(async (_area, _category, _custom, _pack, options) => {
+      options?.onBudget?.({ total, subsampled: false });
+      return [{ id: "osm:1", name: "Museum", point: [53.35, -6.3] }];
+    });
+    const { result } = renderLoaders();
+
+    await act(async () => {
+      await result.current.loaders.loadAllPlacesAt([53.35, -6.3], "museum");
+    });
+
+    expect(trackMock).toHaveBeenCalledTimes(1);
+    expect(trackMock).toHaveBeenCalledWith(ANALYTICS_EVENTS.measuring_places_loaded, {
+      category: "museum",
+      total,
+      subsampled: true,
+      cap: MEASURING_ALL_PLACES_SOFT_CAP,
+    });
+  });
+
+  it("reduces custom categories to their prefix and reports under-cap loads", async () => {
+    fetchMock.mockResolvedValue([{ id: "osm:2", name: "Spot", point: [53.35, -6.3] }]);
+    const { result } = renderLoaders();
+
+    await act(async () => {
+      await result.current.loaders.loadAllPlacesAt([53.35, -6.3], "custom:secret-id");
+    });
+
+    expect(trackMock).toHaveBeenCalledWith(ANALYTICS_EVENTS.measuring_places_loaded, {
+      category: "custom",
+      total: 1,
+      subsampled: false,
+      cap: MEASURING_ALL_PLACES_SOFT_CAP,
+    });
+  });
+
+  it("does not report a fetch superseded by a newer load", async () => {
+    let resolveFirst!: (
+      places: Array<{ id: string; name: string; point: [number, number] }>,
+    ) => void;
+    fetchMock
+      .mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            resolveFirst = resolve;
+          }),
+      )
+      .mockResolvedValueOnce([{ id: "osm:3", name: "Newer", point: [53.35, -6.3] }]);
+    const { result } = renderLoaders();
+
+    let first!: Promise<void>;
+    act(() => {
+      first = result.current.loaders.loadAllPlacesAt([53.35, -6.3], "museum");
+    });
+    await act(async () => {
+      await result.current.loaders.loadAllPlacesAt([53.35, -6.3], "library");
+    });
+    await act(async () => {
+      resolveFirst([{ id: "osm:4", name: "Stale", point: [53.35, -6.3] }]);
+      await first;
+    });
+
+    expect(trackMock).toHaveBeenCalledTimes(1);
+    expect(trackMock).toHaveBeenCalledWith(
+      ANALYTICS_EVENTS.measuring_places_loaded,
+      expect.objectContaining({ category: "library" }),
+    );
+  });
+
+  it("reports bundled loads once with the merged total after enrich", async () => {
+    let options: Parameters<typeof fetchMeasuringPlacesInArea>[4];
+    fetchMock.mockImplementation(async (_area, _category, _custom, _pack, fetchOptions) => {
+      options = fetchOptions;
+      fetchOptions?.createEnrichTask?.();
+      fetchOptions?.onBudget?.({ total: 1, subsampled: false });
+      return [{ id: "pack:1", name: "Bundled", point: [53.35, -6.3] }];
+    });
+    const { result } = renderLoaders();
+
+    await act(async () => {
+      await result.current.loaders.loadAllPlacesAt([53.35, -6.3], "museum");
+    });
+    expect(trackMock).not.toHaveBeenCalled();
+
+    const mergedTotal = MEASURING_ALL_PLACES_SOFT_CAP + 1;
+    act(() => {
+      options?.onBudget?.({ total: mergedTotal, subsampled: false });
+      options?.onEnrich?.([
+        { id: "pack:1", name: "Bundled", point: [53.35, -6.3] },
+        { id: "osm:9", name: "Merged", point: [53.351, -6.3] },
+      ]);
+    });
+
+    expect(trackMock).toHaveBeenCalledTimes(1);
+    expect(trackMock).toHaveBeenCalledWith(ANALYTICS_EVENTS.measuring_places_loaded, {
+      category: "museum",
+      total: mergedTotal,
+      subsampled: true,
+      cap: MEASURING_ALL_PLACES_SOFT_CAP,
+    });
+  });
+
+  it("reports the bundle total when the background enrich fails", async () => {
+    let enrich: LoadTask | undefined;
+    fetchMock.mockImplementation(async (_area, _category, _custom, _pack, fetchOptions) => {
+      enrich = fetchOptions?.createEnrichTask?.();
+      fetchOptions?.onBudget?.({ total: 1, subsampled: false });
+      return [{ id: "pack:1", name: "Bundled", point: [53.35, -6.3] }];
+    });
+    const { result } = renderLoaders();
+
+    await act(async () => {
+      await result.current.loaders.loadAllPlacesAt([53.35, -6.3], "museum");
+    });
+    act(() => {
+      enrich?.fail(new Error("overpass down"));
+    });
+
+    expect(trackMock).toHaveBeenCalledTimes(1);
+    expect(trackMock).toHaveBeenCalledWith(ANALYTICS_EVENTS.measuring_places_loaded, {
+      category: "museum",
+      total: 1,
+      subsampled: false,
+      cap: MEASURING_ALL_PLACES_SOFT_CAP,
+    });
+  });
+
+  it("does not report a failed fetch", async () => {
+    fetchMock.mockRejectedValue(new Error("boom"));
+    const { result } = renderLoaders();
+
+    await act(async () => {
+      await result.current.loaders.loadAllPlacesAt([53.35, -6.3], "museum");
+    });
+
+    expect(trackMock).not.toHaveBeenCalled();
   });
 });
