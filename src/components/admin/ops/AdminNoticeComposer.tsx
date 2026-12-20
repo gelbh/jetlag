@@ -23,6 +23,7 @@ import { adminPublishSessionNotice } from "@/services/admin/adminSessionNotices"
 import { AdminConfirm } from "../shared/AdminConfirm";
 import { AdminSegmented } from "../shared/AdminSegmented";
 import { DESK_HAIRLINE, DESK_RAISED_BUTTON, DESK_SELECTED_BG } from "../shared/adminSurface";
+import { AdminOpsNoticeTemplateManager } from "./AdminOpsNoticeTemplateManager";
 
 interface AdminNoticeComposerProps {
   sessionId: string;
@@ -46,6 +47,7 @@ export function AdminNoticeComposer({
   const [formError, setFormError] = useState<string | null>(null);
   const [templateLoadError, setTemplateLoadError] = useState<string | null>(null);
   const [templates, setTemplates] = useState<readonly OpsNoticeTemplate[]>(OPS_NOTICE_TEMPLATES);
+  const [templatesVersion, setTemplatesVersion] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -63,7 +65,7 @@ export function AdminNoticeComposer({
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [templatesVersion]);
 
   const preview = () => {
     const normalized = normalizeNoticeText(text);
@@ -123,6 +125,10 @@ export function AdminNoticeComposer({
           {templateLoadError}
         </Text>
       ) : null}
+      <AdminOpsNoticeTemplateManager
+        onTemplatesChanged={() => setTemplatesVersion((version) => version + 1)}
+      />
+
       <Textarea
         label="Message"
         description={`Max ${SESSION_NOTICE_TEXT_MAX} characters`}

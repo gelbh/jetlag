@@ -1,7 +1,10 @@
-import { fireEvent, screen } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { OPS_NOTICE_TEMPLATES } from "@/domain/session/opsNoticeTemplates";
-import { adminListOpsNoticeTemplates } from "@/services/admin/adminOpsNoticeTemplates";
+import {
+  adminArchiveOpsNoticeTemplate,
+  adminListOpsNoticeTemplates,
+} from "@/services/admin/adminOpsNoticeTemplates";
 import { renderWithAppUi } from "@/test/renderWithAppUi";
 import { AdminNoticeComposer } from "./AdminNoticeComposer";
 
@@ -11,6 +14,9 @@ vi.mock("@/services/admin/adminSessionNotices", () => ({
 
 vi.mock("@/services/admin/adminOpsNoticeTemplates", () => ({
   adminListOpsNoticeTemplates: vi.fn(),
+  adminUpsertOpsNoticeTemplate: vi.fn(),
+  adminArchiveOpsNoticeTemplate: vi.fn(),
+  adminReorderOpsNoticeTemplates: vi.fn(),
 }));
 
 describe("AdminNoticeComposer", () => {
@@ -42,6 +48,39 @@ describe("AdminNoticeComposer", () => {
     expect(
       screen.queryByText("Could not load templates. Showing defaults."),
     ).not.toBeInTheDocument();
+  });
+
+  it("drops an archived chip after managing and keeps typed text", async () => {
+    const custom = {
+      id: "custom",
+      label: "Custom",
+      text: "Custom text",
+      tone: "info" as const,
+      ttlSeconds: 40,
+      active: true,
+      sortOrder: 0,
+      updatedAt: "2026-01-01T00:00:00.000Z",
+      updatedByUid: "admin-1",
+    };
+    vi.mocked(adminListOpsNoticeTemplates).mockResolvedValue([custom]);
+    vi.mocked(adminArchiveOpsNoticeTemplate).mockResolvedValue({ ...custom, active: false });
+
+    renderWithAppUi(
+      <AdminNoticeComposer sessionId="session-1" draft={null} onDraftChange={vi.fn()} />,
+    );
+    const chips = screen.getByRole("group", { name: "Notice templates" });
+    expect(await within(chips).findByRole("button", { name: "Custom" })).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Message"), { target: { value: "Typed by hand" } });
+
+    fireEvent.click(screen.getByRole("button", { name: "Manage templates" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Archive Custom" }));
+    vi.mocked(adminListOpsNoticeTemplates).mockResolvedValue([]);
+    fireEvent.click(await screen.findByRole("button", { name: "Archive template" }));
+
+    await waitFor(() =>
+      expect(within(chips).queryByRole("button", { name: "Custom" })).not.toBeInTheDocument(),
+    );
+    expect(screen.getByLabelText("Message")).toHaveValue("Typed by hand");
   });
 
   it("falls back to constants when list fails", async () => {
