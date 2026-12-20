@@ -836,6 +836,39 @@ describe("useMeasuringAnchorLoaders places telemetry", () => {
     );
   });
 
+  it("reports bundled loads once with the merged total after enrich", async () => {
+    let options: Parameters<typeof fetchMeasuringPlacesInArea>[4];
+    fetchMock.mockImplementation(async (_area, _category, _custom, _pack, fetchOptions) => {
+      options = fetchOptions;
+      fetchOptions?.createEnrichTask?.();
+      fetchOptions?.onBudget?.({ total: 1, subsampled: false });
+      return [{ id: "pack:1", name: "Bundled", point: [53.35, -6.3] }];
+    });
+    const { result } = renderLoaders();
+
+    await act(async () => {
+      await result.current.loaders.loadAllPlacesAt([53.35, -6.3], "museum");
+    });
+    expect(trackMock).not.toHaveBeenCalled();
+
+    const mergedTotal = MEASURING_ALL_PLACES_SOFT_CAP + 1;
+    act(() => {
+      options?.onBudget?.({ total: mergedTotal, subsampled: false });
+      options?.onEnrich?.([
+        { id: "pack:1", name: "Bundled", point: [53.35, -6.3] },
+        { id: "osm:9", name: "Merged", point: [53.351, -6.3] },
+      ]);
+    });
+
+    expect(trackMock).toHaveBeenCalledTimes(1);
+    expect(trackMock).toHaveBeenCalledWith(ANALYTICS_EVENTS.measuring_places_loaded, {
+      category: "museum",
+      total: mergedTotal,
+      subsampled: true,
+      cap: MEASURING_ALL_PLACES_SOFT_CAP,
+    });
+  });
+
   it("does not report a failed fetch", async () => {
     fetchMock.mockRejectedValue(new Error("boom"));
     const { result } = renderLoaders();

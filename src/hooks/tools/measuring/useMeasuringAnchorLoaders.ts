@@ -273,7 +273,20 @@ export function useMeasuringAnchorLoaders({
       // Send freezes this list into the question, so it waits for the background enrich.
       // Overdue (LoadTask ETA factor) also unlocks send: same soft-fail end state as enrich fail.
       let enrichPending = false;
+      let enrichStarted = false;
       let placesTotal: number | undefined;
+      const reportPlacesLoaded = (loadedCount: number) => {
+        if (requestId !== placesRequestIdRef.current) {
+          return;
+        }
+        const fetchedTotal = placesTotal ?? loadedCount;
+        track(ANALYTICS_EVENTS.measuring_places_loaded, {
+          category: category.split(":", 1)[0] ?? category,
+          total: fetchedTotal,
+          subsampled: fetchedTotal > MEASURING_ALL_PLACES_SOFT_CAP,
+          cap: MEASURING_ALL_PLACES_SOFT_CAP,
+        });
+      };
       const releaseEnrichGate = () => {
         if (!enrichPending) {
           return;
@@ -299,6 +312,7 @@ export function useMeasuringAnchorLoaders({
             },
             task,
             createEnrichTask: () => {
+              enrichStarted = true;
               const enrichTask = createLoadTask({
                 label: "Confirming places",
                 signal: requestSignal,
@@ -333,6 +347,7 @@ export function useMeasuringAnchorLoaders({
                 1,
                 placesTotal,
               );
+              reportPlacesLoaded(enrichedPlaces.length);
               releaseEnrichGate();
             },
           },
@@ -340,14 +355,8 @@ export function useMeasuringAnchorLoaders({
 
         task.complete();
         applyAllPlacesResult(requestId, seekerPoint, category, places, 0, placesTotal);
-        if (requestId === placesRequestIdRef.current) {
-          const fetchedTotal = placesTotal ?? places.length;
-          track(ANALYTICS_EVENTS.measuring_places_loaded, {
-            category: category.split(":", 1)[0] ?? category,
-            total: fetchedTotal,
-            subsampled: fetchedTotal > MEASURING_ALL_PLACES_SOFT_CAP,
-            cap: MEASURING_ALL_PLACES_SOFT_CAP,
-          });
+        if (!enrichStarted) {
+          reportPlacesLoaded(places.length);
         }
       } catch (error) {
         if (isAbortError(error)) {
