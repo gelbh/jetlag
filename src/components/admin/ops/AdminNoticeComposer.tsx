@@ -52,6 +52,7 @@ export function AdminNoticeComposer({
   const [templateLoadFailed, setTemplateLoadFailed] = useState(false);
   const [records, setRecords] = useState<OpsNoticeTemplateRecord[] | null>(null);
   const [templatesVersion, setTemplatesVersion] = useState(0);
+  const [templatesRefreshing, setTemplatesRefreshing] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -60,10 +61,12 @@ export function AdminNoticeComposer({
         if (cancelled) return;
         setTemplateLoadFailed(false);
         setRecords(next);
+        setTemplatesRefreshing(false);
       })
       .catch(() => {
         if (cancelled) return;
         setTemplateLoadFailed(true);
+        setTemplatesRefreshing(false);
       });
     return () => {
       cancelled = true;
@@ -133,7 +136,11 @@ export function AdminNoticeComposer({
       <AdminOpsNoticeTemplateManager
         templates={records}
         loadFailed={templateLoadFailed}
-        onTemplatesChanged={() => setTemplatesVersion((version) => version + 1)}
+        refreshing={templatesRefreshing}
+        onTemplatesChanged={() => {
+          setTemplatesRefreshing(true);
+          setTemplatesVersion((version) => version + 1);
+        }}
       />
 
       <Textarea

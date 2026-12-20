@@ -38,10 +38,12 @@ const DEFAULT_TEMPLATES = [record("a", 0), record("b", 1)];
 function renderManager({
   templates = DEFAULT_TEMPLATES,
   loadFailed = false,
+  refreshing = false,
   onTemplatesChanged = vi.fn(),
 }: {
   templates?: OpsNoticeTemplateRecord[] | null;
   loadFailed?: boolean;
+  refreshing?: boolean;
   onTemplatesChanged?: () => void;
 } = {}) {
   return {
@@ -50,6 +52,7 @@ function renderManager({
       <AdminOpsNoticeTemplateManager
         templates={templates}
         loadFailed={loadFailed}
+        refreshing={refreshing}
         onTemplatesChanged={onTemplatesChanged}
       />,
     ),
@@ -221,6 +224,34 @@ describe("AdminOpsNoticeTemplateManager", () => {
     expect(screen.getByRole("button", { name: "Add template" })).toBeDisabled();
   });
 
+  it("offers Retry when load failed", () => {
+    const onTemplatesChanged = vi.fn();
+    renderManager({ templates: null, loadFailed: true, onTemplatesChanged });
+    expand();
+
+    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+    expect(onTemplatesChanged).toHaveBeenCalledTimes(1);
+  });
+
+  it("locks row actions on a stale list after a failed refresh", () => {
+    renderManager({ loadFailed: true });
+    expand();
+
+    expect(screen.getByText("List may be out of date.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Move B up" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Edit A" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Archive A" })).toBeDisabled();
+  });
+
+  it("locks reorder and the form while the list is refreshing", () => {
+    renderManager({ refreshing: true });
+    expand();
+
+    expect(screen.getByRole("button", { name: "Move B up" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Edit A" })).toBeDisabled();
+    expect(screen.getByLabelText("Template label")).toBeDisabled();
+  });
+
   it("shows an empty-state note when there are no active templates", () => {
     renderManager({ templates: [] });
     expand();
@@ -261,6 +292,7 @@ describe("AdminOpsNoticeTemplateManager", () => {
       <AdminOpsNoticeTemplateManager
         templates={[record("a", 0), record("c", 1), record("b", 2)]}
         loadFailed={false}
+        refreshing={false}
         onTemplatesChanged={onTemplatesChanged}
       />,
     );

@@ -25,6 +25,7 @@ import { DESK_HAIRLINE, DESK_RAISED_BUTTON } from "../shared/adminSurface";
 interface AdminOpsNoticeTemplateManagerProps {
   templates: OpsNoticeTemplateRecord[] | null;
   loadFailed: boolean;
+  refreshing: boolean;
   onTemplatesChanged: () => void;
 }
 
@@ -49,6 +50,7 @@ function errorMessage(err: unknown) {
 export function AdminOpsNoticeTemplateManager({
   templates,
   loadFailed,
+  refreshing,
   onTemplatesChanged,
 }: AdminOpsNoticeTemplateManagerProps) {
   const [open, setOpen] = useState(false);
@@ -109,6 +111,8 @@ export function AdminOpsNoticeTemplateManager({
     void mutate(() => adminReorderOpsNoticeTemplates(ids));
   };
 
+  const locked = busy || refreshing;
+  const rowLocked = locked || loadFailed;
   const atCap = (templates?.length ?? 0) >= OPS_NOTICE_TEMPLATE_ACTIVE_MAX;
   const formIncomplete = form.label.trim() === "" || form.text.trim() === "";
 
@@ -128,12 +132,24 @@ export function AdminOpsNoticeTemplateManager({
       {open ? (
         <Box style={{ padding: "10px 12px", borderRadius: 12, border: DESK_HAIRLINE }}>
           <Stack gap="sm">
-            {templates == null ? (
-              loadFailed ? (
+            {loadFailed ? (
+              <Group gap="xs">
                 <Text size="sm" c="dimmed">
-                  Templates unavailable.
+                  {templates == null ? "Templates unavailable." : "List may be out of date."}
                 </Text>
-              ) : (
+                <Button
+                  size="compact-xs"
+                  variant="default"
+                  disabled={refreshing}
+                  onClick={onTemplatesChanged}
+                  styles={{ root: DESK_RAISED_BUTTON }}
+                >
+                  Retry
+                </Button>
+              </Group>
+            ) : null}
+            {templates == null ? (
+              loadFailed ? null : (
                 <Text size="sm" c="dimmed" role="status">
                   Loading templates…
                 </Text>
@@ -162,7 +178,7 @@ export function AdminOpsNoticeTemplateManager({
                       size="compact-xs"
                       variant="default"
                       aria-label={`Move ${template.label} up`}
-                      disabled={busy || index === 0}
+                      disabled={rowLocked || index === 0}
                       onClick={() => move(index, -1)}
                     >
                       ↑
@@ -171,7 +187,7 @@ export function AdminOpsNoticeTemplateManager({
                       size="compact-xs"
                       variant="default"
                       aria-label={`Move ${template.label} down`}
-                      disabled={busy || index === templates.length - 1}
+                      disabled={rowLocked || index === templates.length - 1}
                       onClick={() => move(index, 1)}
                     >
                       ↓
@@ -180,7 +196,7 @@ export function AdminOpsNoticeTemplateManager({
                       size="compact-xs"
                       variant="default"
                       aria-label={`Edit ${template.label}`}
-                      disabled={busy}
+                      disabled={rowLocked}
                       onClick={() => startEdit(template)}
                     >
                       Edit
@@ -189,7 +205,7 @@ export function AdminOpsNoticeTemplateManager({
                       size="compact-xs"
                       variant="default"
                       aria-label={`Archive ${template.label}`}
-                      disabled={busy}
+                      disabled={rowLocked}
                       onClick={() => setArchiveTarget(template)}
                     >
                       Archive
@@ -202,7 +218,7 @@ export function AdminOpsNoticeTemplateManager({
               label="Template label"
               value={form.label}
               maxLength={OPS_NOTICE_TEMPLATE_LABEL_MAX}
-              disabled={busy}
+              disabled={locked}
               onChange={(event) => setForm({ ...form, label: event.currentTarget.value })}
             />
             <Textarea
@@ -210,13 +226,13 @@ export function AdminOpsNoticeTemplateManager({
               value={form.text}
               maxLength={SESSION_NOTICE_TEXT_MAX}
               minRows={2}
-              disabled={busy}
+              disabled={locked}
               onChange={(event) => setForm({ ...form, text: event.currentTarget.value })}
             />
             <Group align="flex-end" gap="sm" wrap="wrap">
               <Box
                 component="fieldset"
-                disabled={busy}
+                disabled={locked}
                 style={{ flex: "1 1 160px", minWidth: 140, border: 0, margin: 0, padding: 0 }}
               >
                 <AdminSegmented
@@ -241,7 +257,7 @@ export function AdminOpsNoticeTemplateManager({
                 }
                 min={SESSION_NOTICE_TTL_MIN}
                 max={SESSION_NOTICE_TTL_MAX}
-                disabled={busy}
+                disabled={locked}
                 style={{ flex: "0 0 120px" }}
               />
             </Group>
@@ -253,13 +269,13 @@ export function AdminOpsNoticeTemplateManager({
             <Group gap="xs">
               {editingId ? (
                 <>
-                  <Button size="sm" disabled={busy || formIncomplete} onClick={() => void save()}>
+                  <Button size="sm" disabled={locked || formIncomplete} onClick={() => void save()}>
                     Save template
                   </Button>
                   <Button
                     size="sm"
                     variant="default"
-                    disabled={busy}
+                    disabled={locked}
                     onClick={resetForm}
                     styles={{ root: DESK_RAISED_BUTTON }}
                   >
@@ -270,7 +286,7 @@ export function AdminOpsNoticeTemplateManager({
                 <>
                   <Button
                     size="sm"
-                    disabled={busy || atCap || templates == null || formIncomplete}
+                    disabled={locked || atCap || templates == null || formIncomplete}
                     onClick={() => void save()}
                   >
                     Add template
