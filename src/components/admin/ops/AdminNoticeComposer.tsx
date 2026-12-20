@@ -49,7 +49,7 @@ export function AdminNoticeComposer({
   const [ttlSeconds, setTtlSeconds] = useState(SESSION_NOTICE_TTL_DEFAULT);
   const [sendOpen, setSendOpen] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
-  const [templateLoadError, setTemplateLoadError] = useState<string | null>(null);
+  const [templateLoadFailed, setTemplateLoadFailed] = useState(false);
   const [records, setRecords] = useState<OpsNoticeTemplateRecord[] | null>(null);
   const [templatesVersion, setTemplatesVersion] = useState(0);
 
@@ -58,12 +58,12 @@ export function AdminNoticeComposer({
     adminListOpsNoticeTemplates()
       .then((next) => {
         if (cancelled) return;
-        setTemplateLoadError(null);
+        setTemplateLoadFailed(false);
         setRecords(next);
       })
       .catch(() => {
         if (cancelled) return;
-        setTemplateLoadError("Could not load templates. Showing defaults.");
+        setTemplateLoadFailed(true);
       });
     return () => {
       cancelled = true;
@@ -123,14 +123,16 @@ export function AdminNoticeComposer({
           </UnstyledButton>
         ))}
       </Group>
-      {templateLoadError ? (
+      {templateLoadFailed ? (
         <Text size="sm" c="halt" role="status">
-          {templateLoadError}
+          {records == null
+            ? "Could not load templates. Showing defaults."
+            : "Could not refresh templates."}
         </Text>
       ) : null}
       <AdminOpsNoticeTemplateManager
         templates={records}
-        loadFailed={templateLoadError != null}
+        loadFailed={templateLoadFailed}
         onTemplatesChanged={() => setTemplatesVersion((version) => version + 1)}
       />
 

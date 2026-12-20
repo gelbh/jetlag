@@ -147,6 +147,39 @@ describe("AdminNoticeComposer", () => {
     expect(screen.getByLabelText("Message")).toBeEnabled();
   });
 
+  it("keeps loaded chips and says refresh failed when a later list fails", async () => {
+    const custom = {
+      id: "custom",
+      label: "Custom",
+      text: "Custom text",
+      tone: "info" as const,
+      ttlSeconds: 40,
+      active: true,
+      sortOrder: 0,
+      updatedAt: "2026-01-01T00:00:00.000Z",
+      updatedByUid: "admin-1",
+    };
+    vi.mocked(adminListOpsNoticeTemplates).mockResolvedValue([custom]);
+    vi.mocked(adminArchiveOpsNoticeTemplate).mockResolvedValue({ ...custom, active: false });
+
+    renderWithAppUi(
+      <AdminNoticeComposer sessionId="session-1" draft={null} onDraftChange={vi.fn()} />,
+    );
+    const chips = screen.getByRole("group", { name: "Notice templates" });
+    expect(await within(chips).findByRole("button", { name: "Custom" })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Manage templates" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Archive Custom" }));
+    vi.mocked(adminListOpsNoticeTemplates).mockRejectedValue(new Error("offline"));
+    fireEvent.click(await screen.findByRole("button", { name: "Archive template" }));
+
+    expect(await screen.findByText("Could not refresh templates.")).toBeInTheDocument();
+    expect(within(chips).getByRole("button", { name: "Custom" })).toBeInTheDocument();
+    expect(
+      screen.queryByText("Could not load templates. Showing defaults."),
+    ).not.toBeInTheDocument();
+  });
+
   it("Preview sets draft and Send stays hidden until then", () => {
     const onDraftChange = vi.fn();
 
