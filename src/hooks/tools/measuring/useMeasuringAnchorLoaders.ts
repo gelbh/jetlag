@@ -339,6 +339,7 @@ export function useMeasuringAnchorLoaders({
         );
 
         task.complete();
+        applyAllPlacesResult(requestId, seekerPoint, category, places, 0, placesTotal);
         if (requestId === placesRequestIdRef.current) {
           const fetchedTotal = placesTotal ?? places.length;
           track(ANALYTICS_EVENTS.measuring_places_loaded, {
@@ -348,7 +349,6 @@ export function useMeasuringAnchorLoaders({
             cap: MEASURING_ALL_PLACES_SOFT_CAP,
           });
         }
-        applyAllPlacesResult(requestId, seekerPoint, category, places, 0, placesTotal);
       } catch (error) {
         if (isAbortError(error)) {
           // The newer load (or the reopened catalog) owns the loading flag now.

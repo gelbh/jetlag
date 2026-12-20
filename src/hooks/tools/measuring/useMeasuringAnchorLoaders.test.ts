@@ -809,11 +809,8 @@ describe("useMeasuringAnchorLoaders places telemetry", () => {
     ) => void;
     fetchMock
       .mockImplementationOnce(
-        (_area, _category, _custom, _pack, options) =>
-          new Promise((resolve, reject) => {
-            options?.task?.signal.addEventListener("abort", () =>
-              reject(new DOMException("Superseded.", "AbortError")),
-            );
+        () =>
+          new Promise((resolve) => {
             resolveFirst = resolve;
           }),
       )
@@ -847,9 +844,6 @@ describe("useMeasuringAnchorLoaders places telemetry", () => {
       await result.current.loaders.loadAllPlacesAt([53.35, -6.3], "museum");
     });
 
-    expect(trackMock).not.toHaveBeenCalledWith(
-      ANALYTICS_EVENTS.measuring_places_loaded,
-      expect.anything(),
-    );
+    expect(trackMock).not.toHaveBeenCalled();
   });
 });
