@@ -105,7 +105,7 @@
     "@firebase/rules-unit-testing": "^6.0.0",
     "@lhci/cli": "^0.17.0",
     "@playwright/test": "^1.66.0",
-    "@posthog/rollup-plugin": "^1.8.1",
+    "@posthog/rollup-plugin": "^2.0.0",
     "@tailwindcss/vite": "~4.3.5",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^8.0.0",
