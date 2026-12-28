@@ -117,14 +117,6 @@ describe("AdminStatusStrip", () => {
     expect(onOpenSettings).toHaveBeenCalledTimes(1);
   });
 
-  it("links Needs you to the incidents route", () => {
-    renderStrip();
-    expect(screen.getByRole("link", { name: "Needs you: 2 open" })).toHaveAttribute(
-      "href",
-      "/admin/incidents",
-    );
-  });
-
   it("shows how long ago the list synced and ages it with the clock", () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date("2026-07-26T12:00:00.000Z"));

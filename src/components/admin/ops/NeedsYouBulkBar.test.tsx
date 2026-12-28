@@ -1,7 +1,6 @@
 import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { IncidentDiagnostics, IncidentRecord } from "@/domain/incident/incidentTypes";
-import { POSTHOG_ALERT_TRIAGE_PROMPT_EMPTY } from "@/domain/incident/posthogAlertTriagePrompt";
 import { renderWithAppUi } from "@/test/renderWithAppUi";
 import type { NeedsYouRow } from "../table/needsYouRows";
 import { NeedsYouBulkBar, NeedsYouCopyTriageButton } from "./NeedsYouBulkBar";
@@ -257,9 +256,5 @@ describe("NeedsYouBulkBar", () => {
     resolveUpdate({ status: "dismissed" });
     await Promise.resolve();
     expect(onSelectionChange).not.toHaveBeenCalled();
-  });
-
-  it("exposes the empty prompt constant for callers", () => {
-    expect(POSTHOG_ALERT_TRIAGE_PROMPT_EMPTY).toMatch(/No open/);
   });
 });

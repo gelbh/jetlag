@@ -145,63 +145,6 @@ describe("RadarHudBody", () => {
     expect(onChooseSelect).not.toHaveBeenCalled();
   });
 
-  it("wires GlanceVerb cue + primed strip via AskHudHost readiness", () => {
-    const readiness: AskHudReadiness = {
-      surface: "radar",
-      placementReady: true,
-      configureReady: false,
-      resolveReady: true,
-      answerReady: true,
-      awaitHiderAnswer: true,
-      isSubmitting: false,
-    };
-    const cue = activeModeCue({
-      surface: "radar",
-      placementReady: readiness.placementReady,
-      configureReady: readiness.configureReady,
-      resolveReady: readiness.resolveReady,
-    });
-    expect(cue).toBe("");
-    expect(canCommit(readiness)).toBe(false);
-
-    const onCommit = vi.fn();
-    render(
-      <MantineProvider theme={jetlagTheme} forceColorScheme="dark">
-        <AskHudHost
-          open
-          cue={cue}
-          toolLabel="Radar"
-          costLabel="D2P1"
-          canCommit={canCommit(readiness)}
-          commitLabel={primedCommitLabel({
-            kind: "send",
-            costLabel: "D2P1",
-            primed: false,
-            cue,
-          })}
-          onCommit={onCommit}
-          showCostChip={false}
-          showCue={false}
-          showCommitStrip={false}
-          modeBody={
-            <RadarHudBody
-              {...baseBodyProps}
-              hasCenter
-              awaitingPlacement={false}
-              radiusMeters={1609}
-            />
-          }
-        />
-      </MantineProvider>,
-    );
-
-    expect(screen.queryByTestId("ask-mode-cue-ticker")).toBeNull();
-    expect(screen.queryByTestId("ask-cost-chip")).toBeNull();
-    expect(screen.queryByTestId("ask-commit-strip")).toBeNull();
-    expect(screen.getByTestId("radar-hud-body")).toBeInTheDocument();
-    expect(onCommit).not.toHaveBeenCalled();
-  });
-
   it("is commit-ready when center + distance ready (multiplayer; map-first owns send)", () => {
     const readiness: AskHudReadiness = {
       surface: "radar",

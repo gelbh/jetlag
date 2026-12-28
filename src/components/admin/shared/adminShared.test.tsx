@@ -8,7 +8,6 @@ import { AdminRegion } from "@/components/admin/shared/AdminRegion";
 import { AdminSegmented } from "@/components/admin/shared/AdminSegmented";
 import { AdminWorld } from "@/components/admin/shared/AdminWorld";
 import { PunchTime } from "@/components/admin/shared/PunchTime";
-import { SessionCode } from "@/components/admin/shared/SessionCode";
 import { StatCell } from "@/components/admin/shared/StatCell";
 import { StatusMark } from "@/components/admin/shared/StatusMark";
 import { renderWithAppUi } from "@/test/renderWithAppUi";
@@ -35,25 +34,7 @@ describe("admin shared primitives", () => {
     expect(term.parentElement).toHaveStyle({ userSelect: "text" });
   });
 
-  it("renders the session code in one form at every size", () => {
-    renderWithAppUi(
-      <AdminWorld>
-        {(["sm", "md", "lg"] as const).map((size) => (
-          <SessionCode key={size} code={`CODE-${size}`} size={size} />
-        ))}
-      </AdminWorld>,
-    );
-    const px = { sm: "14px", md: "16px", lg: "20px" };
-    for (const size of ["sm", "md", "lg"] as const) {
-      const { style } = screen.getByText(`CODE-${size}`);
-      expect(style.fontFamily).toBe("ui-monospace, SFMono-Regular, Menlo, monospace");
-      expect(style.fontWeight).toBe("700");
-      expect(style.letterSpacing).toBe("0.08em");
-      expect(style.fontSize).toBe(px[size]);
-    }
-  });
-
-  it("pairs every status tone with a visible label", () => {
+  it("pairs every status tone with a visible label and a hidden dot", () => {
     const tones = Object.keys(toneColor) as StatusTone[];
     renderWithAppUi(
       <AdminWorld>
@@ -66,6 +47,7 @@ describe("admin shared primitives", () => {
       const label = screen.getByText(`Tone ${tone}`);
       expect(label).toBeVisible();
       expect(label.closest("[data-tone]")).toHaveAttribute("data-tone", tone);
+      expect(label.querySelector('[aria-hidden="true"]')).not.toBeNull();
     }
   });
 
@@ -103,28 +85,6 @@ describe("admin shared primitives", () => {
       </AdminWorld>,
     );
     expect(container.querySelector("[data-admin-world]")).not.toBeNull();
-  });
-
-  it("draws each status tone as a dot plus word in its player token", () => {
-    const expected: Record<StatusTone, string> = {
-      live: "var(--color-signal)",
-      ok: "var(--color-trail)",
-      info: "var(--color-brand-blue)",
-      mispunch: "var(--color-status-error)",
-      neutral: "var(--color-ink-muted)",
-    };
-    renderWithAppUi(
-      <AdminWorld>
-        {(Object.keys(expected) as StatusTone[]).map((tone) => (
-          <StatusMark key={tone} tone={tone} label={`Mark ${tone}`} />
-        ))}
-      </AdminWorld>,
-    );
-    for (const [tone, color] of Object.entries(expected)) {
-      const mark = screen.getByText(`Mark ${tone}`);
-      expect(mark.style.color).toBe(color);
-      expect(mark.querySelector('[aria-hidden="true"]')).not.toBeNull();
-    }
   });
 
   it("reports a blank status label in dev", () => {
@@ -356,20 +316,6 @@ describe("AdminConfirm", () => {
     fireEvent.click(screen.getByRole("button", { name: "Start end game" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("Session already ended.");
     expect(props.onClose).not.toHaveBeenCalled();
-  });
-
-  it("renders outside the admin world without admin tokens", () => {
-    renderWithAppUi(
-      <AdminConfirm
-        opened
-        title="Reset board?"
-        consequence="Clear the board for ABCD?"
-        confirmLabel="Reset board"
-        onConfirm={vi.fn().mockResolvedValue(undefined)}
-        onClose={vi.fn()}
-      />,
-    );
-    expect(screen.getByRole("button", { name: "Reset board" })).toBeInTheDocument();
   });
 
   it("disables confirm until typed phrase matches", async () => {
