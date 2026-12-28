@@ -102,17 +102,12 @@ function renderRail(overrides: Partial<RailProps> = {}) {
 }
 
 describe("AdminMonitorRail", () => {
-  it("renders overview diagnostics by default", () => {
-    const { session } = renderRail();
+  it("renders overview diagnostics by default and switches tabs on click", () => {
+    const { session, onActiveTabChange } = renderRail();
 
     expect(screen.getByText("Live stats")).toBeInTheDocument();
     expect(screen.getByText("Diagnostics")).toBeInTheDocument();
     expect(screen.getByText(session.code!)).toBeInTheDocument();
-  });
-
-  it("switches tabs when a tab button is clicked", () => {
-    const { onActiveTabChange } = renderRail();
-
     expect(screen.getByRole("tab", { name: "Overview" })).toHaveAttribute("aria-selected", "true");
     fireEvent.click(screen.getByRole("tab", { name: "Sync" }));
     expect(onActiveTabChange).toHaveBeenCalledWith("sync");

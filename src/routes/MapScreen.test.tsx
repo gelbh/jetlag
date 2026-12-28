@@ -126,21 +126,13 @@ describe("MapScreen", () => {
     });
   });
 
-  it("renders the tool dock for an active session", () => {
+  it("renders the tool dock for an active session and opens map settings from it", async () => {
     useSessionStore.getState().setSession(createTestSession());
 
     renderWithRouter(<MapScreen />, { route: "/map", resetStores: false });
     dismissMapToolsGuide();
-
     expect(screen.getByRole("button", { name: "Matching" })).toBeInTheDocument();
     expect(screen.getByTestId("map-screen-view")).toBeInTheDocument();
-  });
-
-  it("opens map settings from the tool dock", async () => {
-    useSessionStore.getState().setSession(createTestSession());
-
-    renderWithRouter(<MapScreen />, { route: "/map", resetStores: false });
-    dismissMapToolsGuide();
     fireEvent.click(screen.getByRole("button", { name: "Open settings" }));
 
     await waitFor(() => {

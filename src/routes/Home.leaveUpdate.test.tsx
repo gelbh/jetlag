@@ -98,17 +98,16 @@ function renderHome() {
 }
 
 describe("Home leave session & update", () => {
-  it("shows a compact Update ready callout with Leave & refresh when session and needsRefresh", () => {
+  it("shows a compact Update ready callout whose Leave & refresh requests leave-and-update", () => {
     renderHome();
     expect(screen.getByText(appUpdateCopy.readyTitle)).toBeInTheDocument();
     expect(screen.queryByText(appUpdateCopy.leaveAndUpdateBody)).toBeNull();
     expect(
-      screen.getByRole("button", { name: appUpdateCopy.leaveAndUpdateAction }),
-    ).toBeInTheDocument();
-    expect(
       screen.getByRole("button", { name: /Return to map for session ABCD in Dublin City/i }),
     ).toBeInTheDocument();
     expect(screen.getByText(/Dublin City/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: appUpdateCopy.leaveAndUpdateAction }));
+    expect(requestLeaveAndUpdate).toHaveBeenCalledTimes(1);
   });
 
   it("hides the update callout when needsRefresh is false", () => {
@@ -123,12 +122,6 @@ describe("Home leave session & update", () => {
     continueSession.session = null;
     renderHome();
     expect(screen.queryByRole("button", { name: appUpdateCopy.leaveAndUpdateAction })).toBeNull();
-  });
-
-  it("requests leave-and-update when the leave CTA is clicked", () => {
-    renderHome();
-    fireEvent.click(screen.getByRole("button", { name: appUpdateCopy.leaveAndUpdateAction }));
-    expect(requestLeaveAndUpdate).toHaveBeenCalledTimes(1);
   });
 
   it("shows the in-app confirm sheet when a prompt is open", () => {

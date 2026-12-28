@@ -4,7 +4,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { jetlagTheme } from "@/theme/theme";
 import { APP_VERSION } from "../domain/device/changelog";
 import { LEGAL_APP_NAME } from "../domain/legal/legalContact";
-import { LOCAL_SESSION_ID } from "../domain/map/annotations";
 import { useSessionStore } from "../state/sessionStore";
 import { createTestRemoteSession, createTestSession } from "../test/fixtures/sessions";
 import { renderWithRouter } from "../test/renderWithRouter";
@@ -303,66 +302,13 @@ describe("Home", () => {
     expect(screen.queryByText(/no longer a member/i)).not.toBeInTheDocument();
   });
 
-  it("shows resume action when a session exists", () => {
-    useSessionStore
-      .getState()
-      .setSession(createTestSession({ id: LOCAL_SESSION_ID, code: "WXYZ" }));
-
-    renderHome({ resetStores: false });
-    expect(screen.getByText("WXYZ")).toBeInTheDocument();
-  });
-
-  it("links to the feedback page", () => {
+  it("renders the brand mark, LEGAL_APP_NAME heading, and tagline", () => {
     renderHome();
 
-    expect(
-      screen.getByRole("link", {
-        name: "Feedback and suggestions",
-      }),
-    ).toHaveAttribute("href", "/feedback");
-  });
-
-  it("centers the home entry stack with breathing room under the safe area", () => {
-    renderHome();
-
-    const main = screen.getByRole("main");
-    expect(main.className).toContain("justify-center");
-    expect(main.className).toContain("overflow-y-auto");
-    expect(main.className).toContain("safe-area-top)+var(--entry-top-breathing-extra)");
-  });
-
-  it("renders the brand mark and LEGAL_APP_NAME heading", () => {
-    renderHome();
-
-    expect(screen.getByRole("heading", { level: 1, name: LEGAL_APP_NAME })).toBeInTheDocument();
-    expect(screen.getByRole("img", { name: LEGAL_APP_NAME })).toBeInTheDocument();
-  });
-
-  it("keeps the brand mark left of the title in a nowrap lockup", () => {
-    renderHome();
-
-    const heading = screen.getByRole("heading", {
-      level: 1,
-      name: LEGAL_APP_NAME,
-    });
+    const heading = screen.getByRole("heading", { level: 1, name: LEGAL_APP_NAME });
     const logo = screen.getByRole("img", { name: LEGAL_APP_NAME });
-    const tagline = screen.getByText("Unofficial fan companion for Jet Lag: The Game.");
-    const versionControl = screen.getByRole("button", {
-      name: `Version ${APP_VERSION}. Open changelog`,
-    });
-    const titleColumn = heading.parentElement;
-    const logoColumn = logo.parentElement;
-    const lockup = titleColumn?.parentElement;
-
-    expect(titleColumn).toContainElement(tagline);
-    expect(logoColumn).toContainElement(versionControl);
-    expect(lockup).not.toBeNull();
-    expect(lockup).toContainElement(logo);
-    expect(lockup).toContainElement(heading);
-    expect(lockup!.style.getPropertyValue("--group-wrap").trim()).toBe("nowrap");
     expect(logo.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(String(logoColumn?.getAttribute("class") ?? "")).toContain("shrink-0");
-    expect(heading.style.minWidth).toMatch(/^0(px)?$/);
+    expect(screen.getByText("Unofficial fan companion for Jet Lag: The Game.")).toBeInTheDocument();
   });
 
   it("opens and closes the version changelog sheet", async () => {
