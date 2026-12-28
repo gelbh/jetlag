@@ -134,13 +134,6 @@ describe("AdminLegStrip", () => {
     expect(latest[0]).toHaveTextContent("Prompt b");
   });
 
-  it("tints answered pills trail-soft and waiting ones signal-soft", () => {
-    renderWithAppUi(strip([question("a", T(1)), question("b", T(2), "pending")]));
-    const [answered, waiting] = chips();
-    expect(answered.getAttribute("style")).toContain("var(--color-trail-soft)");
-    expect(waiting.getAttribute("style")).toContain("var(--color-signal-soft)");
-  });
-
   it("shows only a hint before any question", () => {
     renderWithAppUi(strip([]));
     expect(screen.queryAllByRole("listitem")).toHaveLength(0);

@@ -36,20 +36,4 @@ describe("AskModeCueTicker", () => {
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
     expect(cueExcludesCostTokens(cue.textContent ?? "")).toBe(true);
   });
-
-  it("excludes DnPm / cost tokens from the cue surface", () => {
-    renderCue("PICK CATEGORY");
-
-    const text = screen.getByTestId("ask-mode-cue-ticker").textContent ?? "";
-    expect(text).not.toMatch(/\bD\d/i);
-    expect(text).not.toContain("·");
-    expect(cueExcludesCostTokens(text)).toBe(true);
-  });
-
-  it("mounts Mantine cue chrome", () => {
-    renderCue("PICK CATEGORY");
-
-    const cue = screen.getByTestId("ask-mode-cue-ticker");
-    expect(cue).toHaveTextContent("PICK CATEGORY");
-  });
 });

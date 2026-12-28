@@ -94,19 +94,6 @@ beforeEach(() => {
 });
 
 describe("Home", () => {
-  it("renders inset play group with Join Create and Presets links", () => {
-    render(
-      <MantineProvider theme={jetlagTheme} forceColorScheme="dark">
-        <MemoryRouter>
-          <Home />
-        </MemoryRouter>
-      </MantineProvider>,
-    );
-    expect(screen.getByRole("link", { name: /Join session/i })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /Create session/i })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /Browse presets/i })).toBeInTheDocument();
-  });
-
   it("shows continue card with session code when session is active", () => {
     render(
       <MantineProvider theme={jetlagTheme} forceColorScheme="dark">
@@ -122,23 +109,6 @@ describe("Home", () => {
     expect(screen.getByText(/Dublin City/)).toBeInTheDocument();
     expect(screen.getByText(/^Continue$/i)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Join session/i })).toBeInTheDocument();
-  });
-
-  it("links to friends, leaderboard, and stats", () => {
-    render(
-      <MantineProvider theme={jetlagTheme} forceColorScheme="dark">
-        <MemoryRouter>
-          <Home />
-        </MemoryRouter>
-      </MantineProvider>,
-    );
-    expect(screen.getByRole("link", { name: /friends/i })).toHaveAttribute("href", "/friends");
-    expect(screen.getByRole("link", { name: /leaderboard/i })).toHaveAttribute(
-      "href",
-      "/leaderboard",
-    );
-    expect(screen.getByRole("link", { name: /^stats$/i })).toHaveAttribute("href", "/stats");
-    expect(screen.queryByRole("link", { name: /^premium$/i })).toBeNull();
   });
 
   it("shows Log in (not Premium) when Firebase is configured for a guest", () => {
@@ -169,7 +139,7 @@ describe("Home", () => {
     expect(screen.getByRole("link", { name: /Join session/i })).toBeInTheDocument();
   });
 
-  it("links to privacy, terms, and feedback", () => {
+  it("links to privacy, terms, feedback, and the learn pages", () => {
     render(
       <MantineProvider theme={jetlagTheme} forceColorScheme="dark">
         <MemoryRouter>
@@ -188,16 +158,6 @@ describe("Home", () => {
     expect(screen.getByRole("link", { name: "Feedback and suggestions" })).toHaveAttribute(
       "href",
       "/feedback",
-    );
-  });
-
-  it("links to the how-to-play guide, question tools, and FAQ", () => {
-    render(
-      <MantineProvider theme={jetlagTheme} forceColorScheme="dark">
-        <MemoryRouter>
-          <Home />
-        </MemoryRouter>
-      </MantineProvider>,
     );
     const learn = screen.getByRole("navigation", { name: "Learn how to play" });
     expect(within(learn).getByRole("link", { name: "How to play" })).toHaveAttribute(

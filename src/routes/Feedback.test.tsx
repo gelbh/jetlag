@@ -10,7 +10,7 @@ import { renderWithRouter } from "../test/renderWithRouter";
 import { Feedback } from "./Feedback";
 
 describe("Feedback", () => {
-  it("links to GitHub for browsing and submitting feedback", () => {
+  it("links to GitHub for browsing and submitting feedback, and back home", () => {
     renderWithRouter(<Feedback />);
 
     expect(
@@ -28,11 +28,6 @@ describe("Feedback", () => {
       "href",
       githubBugReportUrl(),
     );
-  });
-
-  it("links back to home", () => {
-    renderWithRouter(<Feedback />);
-
     expect(screen.getByRole("link", { name: /Back/i })).toHaveAttribute("href", "/");
   });
 });

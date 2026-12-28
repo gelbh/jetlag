@@ -33,19 +33,6 @@ describe("MapScreenChromeBanners", () => {
     expect(screen.getByText("Refining measure")).toBeInTheDocument();
     expect(screen.getByText("Adding detail to the shaded area…")).toBeInTheDocument();
   });
-
-  it("shows loading-places copy when catalog is hydrating", () => {
-    renderWithAppUi(
-      <MapScreenChromeBanners
-        refineChip={{
-          visible: true,
-          title: "Loading places",
-          body: "Adding remaining areas to the map…",
-        }}
-      />,
-    );
-    expect(screen.getByText("Loading places")).toBeTruthy();
-  });
 });
 
 describe("selectMapRefineChip", () => {

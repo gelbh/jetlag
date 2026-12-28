@@ -321,30 +321,14 @@ describe("HidingZoneMapPlacementChrome", () => {
     expect(onStepChange).toHaveBeenCalledWith("confirm");
   });
 
-  it("backs to method via change-configure when not moveMode", () => {
+  it.each([
+    { name: "create", moveMode: false },
+    { name: "moveMode", moveMode: true },
+  ])("backs to method via change-configure in $name", ({ moveMode }) => {
     const onBackToMethod = vi.fn();
     renderHud(
       <HidingZoneMapPlacementChrome
-        moveMode={false}
-        radiusLabel="200 m"
-        zoneTool={baseZoneTool({
-          methodChosen: true,
-          manualMode: true,
-          hasPlacement: false,
-        })}
-        onBackToMethod={onBackToMethod}
-        onSearchThisArea={vi.fn()}
-      />,
-    );
-    fireEvent.click(screen.getByRole("button", { name: /Change placement method/i }));
-    expect(onBackToMethod).toHaveBeenCalledTimes(1);
-  });
-
-  it("backs to method via change-configure in moveMode", () => {
-    const onBackToMethod = vi.fn();
-    renderHud(
-      <HidingZoneMapPlacementChrome
-        moveMode
+        moveMode={moveMode}
         radiusLabel="200 m"
         zoneTool={baseZoneTool({
           methodChosen: true,

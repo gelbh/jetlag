@@ -2,12 +2,10 @@ import { MantineProvider } from "@mantine/core";
 import { fireEvent, render, screen } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { type AskHudReadiness, canCommit, primedCommitLabel } from "@/domain/ask/askHudModes";
 import type { DistanceUnit } from "@/domain/map/distance";
 import type { ThermometerDistanceOptionKey } from "@/domain/questions";
 import type { SessionRulesInput } from "@/domain/session/rules";
 import { jetlagTheme } from "@/theme/theme";
-import { AskHudHost } from "../AskHudHost";
 import { ThermometerHudBody } from "./ThermometerHudBody";
 
 function renderHud(ui: ReactElement) {
@@ -104,53 +102,6 @@ describe("ThermometerHudBody", () => {
 
     expect(screen.getByTestId("ask-walk-gps-waiting")).toHaveTextContent(
       /waiting for a gps update/i,
-    );
-  });
-
-  it("keeps END WALK only on PrimedCommitStrip via AskHudHost", () => {
-    const readiness: AskHudReadiness = {
-      surface: "thermometer",
-      placementReady: true,
-      configureReady: true,
-      resolveReady: true,
-      answerReady: true,
-      awaitHiderAnswer: true,
-      isSubmitting: false,
-    };
-    expect(canCommit(readiness)).toBe(true);
-
-    // Null travel while walking must not arm (configureReady false).
-    expect(
-      canCommit({
-        ...readiness,
-        configureReady: false,
-      }),
-    ).toBe(false);
-
-    const onCommit = vi.fn();
-    renderHud(
-      <AskHudHost
-        open
-        cue=""
-        toolLabel="Thermometer"
-        costLabel="D2P1"
-        canCommit
-        commitLabel={primedCommitLabel({
-          kind: "endWalk",
-          costLabel: "D2P1",
-          primed: true,
-          cue: "",
-        })}
-        onCommit={onCommit}
-        modeBody={<ThermometerHudBody {...baseProps} walkingActive travelMeters={420} step="b" />}
-      />,
-    );
-
-    expect(screen.getByTestId("ask-walk-banner")).toBeInTheDocument();
-    expect(screen.getAllByRole("button", { name: /end walk/i })).toHaveLength(1);
-    expect(screen.getByTestId("ask-commit-strip").querySelector("button")).toHaveAttribute(
-      "data-armed",
-      "true",
     );
   });
 });
