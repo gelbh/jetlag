@@ -4,13 +4,19 @@ import { enforceAppCheck } from "../lib/appCheck.mjs";
 import { posthogProjectApiKey, withFunctionsExceptionHandler } from "../lib/functionsException.mjs";
 import { haversineMeters } from "../session/castleSiege/haversine.mjs";
 import { requireAdminAuth } from "./adminAccess.mjs";
+import { appendAdminOp } from "./adminOpsLog.mjs";
 
 const VALID_ACTIONS = new Set([
   "listAnnotations",
   "softDeleteAnnotation",
+  "softDeleteAnnotations",
   "restoreAnnotation",
+  "restoreAnnotations",
   "recomputeThermometerFromHide",
 ]);
+
+const MAX_ANNOTATION_IDS = 20;
+const BULK_IDS_MESSAGE = "annotationIds must contain 1 to 20 ids.";
 
 /** Same hotter/colder rule as client `truthThermometer`, without near-edge bailout. */
 export function computeThermometerAnswerFromHide(pointA, pointB, hide) {
@@ -139,6 +145,70 @@ async function restoreAnnotation(db, sessionId, annotationId, adminUid) {
   return { ok: true, annotationId, status: "active" };
 }
 
+function assertAnnotationIds(annotationIds) {
+  if (
+    !Array.isArray(annotationIds) ||
+    annotationIds.length === 0 ||
+    annotationIds.length > MAX_ANNOTATION_IDS
+  ) {
+    throw new HttpsError("invalid-argument", BULK_IDS_MESSAGE);
+  }
+  const seen = new Set();
+  for (const id of annotationIds) {
+    if (typeof id !== "string" || id.length === 0) {
+      throw new HttpsError("invalid-argument", BULK_IDS_MESSAGE);
+    }
+    if (seen.has(id)) {
+      throw new HttpsError("invalid-argument", "Duplicate annotation id.");
+    }
+    seen.add(id);
+  }
+}
+
+async function bulkSetAnnotationStatus(db, sessionId, action, annotationIds, adminUid) {
+  assertAnnotationIds(annotationIds);
+  const deleting = action === "softDeleteAnnotations";
+  const loaded = [];
+  for (const annotationId of annotationIds) {
+    const ref = db
+      .collection("sessions")
+      .doc(sessionId)
+      .collection("annotations")
+      .doc(annotationId);
+    const snap = await ref.get();
+    if (!snap.exists) {
+      throw new HttpsError("not-found", "Annotation not found.");
+    }
+    const data = snap.data() ?? {};
+    if (deleting && data.status === "deleted") {
+      throw new HttpsError("failed-precondition", "Annotation is already deleted.");
+    }
+    if (!deleting && data.status === "active") {
+      throw new HttpsError("failed-precondition", "Annotation is already active.");
+    }
+    loaded.push({ ref, data });
+  }
+
+  const now = new Date().toISOString();
+  const nextStatus = deleting ? "deleted" : "active";
+  const batch = db.batch();
+  for (const item of loaded) {
+    const metadata = {
+      ...(item.data.metadata && typeof item.data.metadata === "object" ? item.data.metadata : {}),
+    };
+    if (deleting) {
+      metadata.opsDeletedAt = now;
+      metadata.opsDeletedByUid = adminUid;
+    } else {
+      metadata.opsRestoredAt = now;
+      metadata.opsRestoredByUid = adminUid;
+    }
+    batch.update(item.ref, { status: nextStatus, updatedAt: now, metadata });
+  }
+  await batch.commit();
+  return { ok: true, annotationIds, status: nextStatus };
+}
+
 async function loadConfirmedHideCenter(db, sessionId) {
   const snapshot = await db.collection("sessions").doc(sessionId).collection("hidingZones").get();
   for (const doc of snapshot.docs) {
@@ -205,28 +275,45 @@ async function recomputeThermometerFromHide(db, sessionId, annotationId, adminUi
   };
 }
 
-export async function runSessionBoardOps(db, sessionId, action, annotationId, adminUid) {
+export async function runSessionBoardOps(
+  db,
+  sessionId,
+  action,
+  annotationId,
+  adminUid,
+  annotationIds,
+) {
   await requireSession(db, sessionId);
 
   if (action === "listAnnotations") {
     return listAnnotations(db, sessionId);
   }
 
-  if (!annotationId) {
+  let result;
+  if (action === "softDeleteAnnotations" || action === "restoreAnnotations") {
+    result = await bulkSetAnnotationStatus(db, sessionId, action, annotationIds, adminUid);
+  } else if (!annotationId) {
     throw new HttpsError("invalid-argument", "annotationId is required.");
+  } else if (action === "softDeleteAnnotation") {
+    result = await softDeleteAnnotation(db, sessionId, annotationId, adminUid);
+  } else if (action === "restoreAnnotation") {
+    result = await restoreAnnotation(db, sessionId, annotationId, adminUid);
+  } else if (action === "recomputeThermometerFromHide") {
+    result = await recomputeThermometerFromHide(db, sessionId, annotationId, adminUid);
+  } else {
+    throw new HttpsError("invalid-argument", "Invalid board ops action.");
   }
 
-  if (action === "softDeleteAnnotation") {
-    return softDeleteAnnotation(db, sessionId, annotationId, adminUid);
-  }
-  if (action === "restoreAnnotation") {
-    return restoreAnnotation(db, sessionId, annotationId, adminUid);
-  }
-  if (action === "recomputeThermometerFromHide") {
-    return recomputeThermometerFromHide(db, sessionId, annotationId, adminUid);
-  }
-
-  throw new HttpsError("invalid-argument", "Invalid board ops action.");
+  const loggedIds = Array.isArray(result.annotationIds)
+    ? result.annotationIds
+    : [result.annotationId];
+  await appendAdminOp(db, sessionId, {
+    kind: "board",
+    action,
+    byUid: adminUid,
+    annotationIds: loggedIds,
+  });
+  return result;
 }
 
 export const adminSessionBoardOps = onCall(
@@ -247,6 +334,13 @@ export const adminSessionBoardOps = onCall(
     }
 
     const db = getFirestore();
-    return runSessionBoardOps(db, sessionId, action, annotationId, request.auth.uid);
+    return runSessionBoardOps(
+      db,
+      sessionId,
+      action,
+      annotationId,
+      request.auth.uid,
+      request.data?.annotationIds,
+    );
   }),
 );

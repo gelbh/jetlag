@@ -2,6 +2,7 @@ import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { LOCAL_SESSION_ID } from "../../domain/map/annotations";
 import { DUBLIN_CITY_GAME_AREA } from "../../test/fixtures/dublinGameArea";
+import { useThermometerTool } from "../tools/useThermometerTool";
 import { useMapScreenTools } from "./useMapScreenTools";
 
 vi.mock("../location/useGeolocation", () => ({
@@ -204,5 +205,76 @@ describe("useMapScreenTools", () => {
       expect(result.current.ensurePointInGameArea([0, 0])).toBe(false);
     });
     expect(result.current.mapError).toBe("That point is outside the play area.");
+  });
+
+  it("passes the play-area map error into the thermometer tool", () => {
+    const { result } = renderHook(() =>
+      useMapScreenTools({
+        session: {
+          id: LOCAL_SESSION_ID,
+          code: "WXYZ",
+          gameArea: DUBLIN_CITY_GAME_AREA,
+          createdAt: "2026-01-01T00:00:00.000Z",
+          memberUids: ["seeker-1"],
+        },
+        uid: "seeker-1",
+        activeTool: "thermometer",
+        setActiveTool: vi.fn(),
+        annotations: [],
+        sessionRules: {},
+        gameArea: DUBLIN_CITY_GAME_AREA,
+        toolGameArea: DUBLIN_CITY_GAME_AREA,
+        pendingQuestions: [],
+        distanceUnit: "imperial",
+        createAnnotation: vi.fn(),
+      }),
+    );
+
+    act(() => {
+      expect(result.current.ensurePointInGameArea([0, 0])).toBe(false);
+    });
+
+    expect(vi.mocked(useThermometerTool)).toHaveBeenCalledWith(
+      expect.objectContaining({
+        mapError: "That point is outside the play area.",
+      }),
+    );
+  });
+
+  it("clears a play-area map error when placement finishes", () => {
+    const setActiveTool = vi.fn();
+    const { result } = renderHook(() =>
+      useMapScreenTools({
+        session: {
+          id: LOCAL_SESSION_ID,
+          code: "WXYZ",
+          gameArea: DUBLIN_CITY_GAME_AREA,
+          createdAt: "2026-01-01T00:00:00.000Z",
+          memberUids: ["seeker-1"],
+        },
+        uid: "seeker-1",
+        activeTool: "radar",
+        setActiveTool,
+        annotations: [],
+        sessionRules: {},
+        gameArea: DUBLIN_CITY_GAME_AREA,
+        toolGameArea: DUBLIN_CITY_GAME_AREA,
+        pendingQuestions: [],
+        distanceUnit: "imperial",
+        createAnnotation: vi.fn(),
+      }),
+    );
+
+    act(() => {
+      expect(result.current.ensurePointInGameArea([0, 0])).toBe(false);
+    });
+    expect(result.current.mapError).toBe("That point is outside the play area.");
+
+    act(() => {
+      result.current.finishPlacement();
+    });
+
+    expect(result.current.mapError).toBeNull();
+    expect(setActiveTool).toHaveBeenCalledWith("none");
   });
 });

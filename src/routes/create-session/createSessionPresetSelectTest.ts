@@ -1,4 +1,4 @@
-import { fireEvent, screen } from "@testing-library/react";
+import { fireEvent, screen, waitFor } from "@testing-library/react";
 
 export async function pickCreateSessionPreset(presetName: RegExp | string) {
   const combobox = screen.getByRole("combobox", { name: /game preset/i });
@@ -6,9 +6,15 @@ export async function pickCreateSessionPreset(presetName: RegExp | string) {
   if (typeof presetName === "string") {
     fireEvent.input(combobox, { target: { value: presetName } });
   }
-  const option = await screen.findByRole("option", {
-    name: presetName,
-    hidden: true,
+  const option = await waitFor(() => {
+    const match = screen.getAllByRole("option", { hidden: true }).find((node) => {
+      const label = (node.textContent ?? "").trim();
+      return typeof presetName === "string" ? label === presetName : presetName.test(label);
+    });
+    if (!match) {
+      throw new Error(`Missing preset option ${String(presetName)}`);
+    }
+    return match;
   });
   fireEvent.click(option);
 }

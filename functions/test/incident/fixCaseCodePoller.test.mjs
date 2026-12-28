@@ -1127,3 +1127,118 @@ test("reconcile is a no-op when healthy code_running has a different codeAgentId
   assert.equal(writes.length, 0);
   assert.equal(sets.length, 0);
 });
+
+function phaseQueryDb(rows) {
+  return {
+    collection() {
+      return {
+        where(_field, _op, phase) {
+          const matched = rows.filter((row) => row.data.fixCase?.phase === phase);
+          return {
+            limit() {
+              return {
+                async get() {
+                  return {
+                    docs: matched.map((row) => ({
+                      id: row.id,
+                      data: () => row.data,
+                    })),
+                  };
+                },
+              };
+            },
+          };
+        },
+      };
+    },
+  };
+}
+
+test("code_pr_open poll upgrades to already_fixed when GitHub reports merged", async () => {
+  const prUrl = "https://github.com/gelbh/jetlag/pull/1180";
+  const writes = [];
+  const results = await pollFixCaseCodeRuns(
+    phaseQueryDb([
+      {
+        id: "inc-merged",
+        data: { fixCase: { phase: "code_pr_open", prUrl } },
+      },
+    ]),
+    {
+      now: () => new Date("2026-12-14T12:00:00Z"),
+      githubToken: "gh-test",
+      fetch: async (url, init) => {
+        assert.equal(url, "https://api.github.com/repos/gelbh/jetlag/pulls/1180");
+        assert.equal(init?.headers?.Authorization, "Bearer gh-test");
+        return {
+          ok: true,
+          json: async () => ({
+            state: "closed",
+            merged_at: "2026-12-14T11:00:00Z",
+            html_url: prUrl,
+          }),
+        };
+      },
+      writeIncident: async (patch) => writes.push(patch),
+      appendSupportMessage: async () => ({ messageId: "m-merged" }),
+    },
+  );
+  const hit = results.find((row) => row.incidentId === "inc-merged");
+  assert.equal(hit?.phase, "already_fixed");
+  assert.equal(writes[0].fixCase.phase, "already_fixed");
+  assert.equal(writes[0].fixCase.prUrl, prUrl);
+});
+
+test("code_pr_open poll blocks when GitHub reports the PR closed unmerged", async () => {
+  const prUrl = "https://github.com/gelbh/jetlag/pull/1181";
+  const writes = [];
+  const results = await pollFixCaseCodeRuns(
+    phaseQueryDb([
+      {
+        id: "inc-closed",
+        data: { fixCase: { phase: "code_pr_open", prUrl } },
+      },
+    ]),
+    {
+      now: () => new Date("2026-12-14T12:00:00Z"),
+      fetch: async () => ({
+        ok: true,
+        json: async () => ({ state: "closed", merged_at: null, html_url: prUrl }),
+      }),
+      writeIncident: async (patch) => writes.push(patch),
+      appendSupportMessage: async () => ({ messageId: "m-closed" }),
+    },
+  );
+  const hit = results.find((row) => row.incidentId === "inc-closed");
+  assert.equal(hit?.phase, "blocked");
+  assert.equal(writes[0].fixCase.phase, "blocked");
+  assert.equal(writes[0].fixCase.blockReason, "pr_closed_unmerged");
+});
+
+test("code_pr_open poll leaves the phase unchanged when the GitHub GET fails", async () => {
+  const writes = [];
+  const results = await pollFixCaseCodeRuns(
+    phaseQueryDb([
+      {
+        id: "inc-retry",
+        data: {
+          fixCase: {
+            phase: "code_pr_open",
+            prUrl: "https://github.com/gelbh/jetlag/pull/1182",
+          },
+        },
+      },
+    ]),
+    {
+      now: () => new Date("2026-12-14T12:00:00Z"),
+      fetch: async () => ({ ok: false, status: 503, json: async () => ({}) }),
+      writeIncident: async (patch) => writes.push(patch),
+      appendSupportMessage: async () => {
+        throw new Error("should not notify when the pull recheck fails");
+      },
+    },
+  );
+  const hit = results.find((row) => row.incidentId === "inc-retry");
+  assert.equal(hit?.phase, "code_pr_open");
+  assert.equal(writes.length, 0);
+});

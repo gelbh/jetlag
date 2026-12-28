@@ -43,15 +43,10 @@ describe("AdminPlayerRoster", () => {
     expect(useAdminMonitorFocus.getState().focusRequest).toBe(1);
   });
 
-  it("follows from the runner button itself", () => {
+  it("follows from the runner button and marks it pressed", () => {
     renderRoster();
     fireEvent.click(screen.getByRole("button", { name: "Follow seeker-u…" }));
     expect(useAdminMonitorFocus.getState().focusRequest).toBe(1);
-  });
-
-  it("marks the followed runner as pressed", () => {
-    renderRoster();
-    fireEvent.click(screen.getByRole("button", { name: "Follow seeker-u…" }));
     expect(screen.getByRole("button", { name: "Follow seeker-u…" })).toHaveAttribute(
       "aria-pressed",
       "true",

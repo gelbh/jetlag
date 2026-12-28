@@ -2,12 +2,6 @@ import { MantineProvider } from "@mantine/core";
 import { fireEvent, render, screen } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import {
-  type AskHudReadiness,
-  activeModeCue,
-  canCommit,
-  primedCommitLabel,
-} from "@/domain/ask/askHudModes";
 import type { DistanceUnit } from "@/domain/map/distance";
 import {
   MATCHING_CATEGORIES,
@@ -16,7 +10,6 @@ import {
 } from "@/domain/questions";
 import { createLoadTask } from "@/services/core/progress/loadTask";
 import { jetlagTheme } from "@/theme/theme";
-import { AskHudHost } from "../AskHudHost";
 import { MatchingHudBody } from "./MatchingHudBody";
 
 const baseProps = {
@@ -189,105 +182,86 @@ describe("MatchingHudBody", () => {
     expect(screen.queryByRole("button", { name: "Continue" })).toBeNull();
   });
 
-  it("wires cue ticker and muted strip until canCommit", () => {
-    const readiness: AskHudReadiness = {
-      surface: "matching",
-      placementReady: true,
-      configureReady: true,
-      resolveReady: false,
-      answerReady: true,
-      awaitHiderAnswer: true,
-      isSubmitting: false,
-    };
-    const cue = activeModeCue({
-      surface: "matching",
-      placementReady: true,
-      configureReady: true,
-      resolveReady: false,
-    });
-    expect(cue).toBe("RESOLVE ON MAP");
-    expect(canCommit(readiness)).toBe(false);
-
+  it("shows a status notice when the anchor is outside the play area", () => {
     renderMatching(
-      <AskHudHost
-        open
-        cue={cue}
-        toolLabel="Matching"
-        costLabel="D3P1"
-        canCommit={false}
-        commitLabel={primedCommitLabel({
-          kind: "send",
-          costLabel: "D3P1",
-          primed: false,
-          cue,
-        })}
-        onCommit={() => {}}
-        modeBody={
-          <MatchingHudBody
-            {...baseProps}
-            categoryChosen
-            categoryId="commercial_airport"
-            hasSeekerPoint
-          />
-        }
+      <MatchingHudBody
+        {...baseProps}
+        categoryChosen
+        categoryId="commercial_airport"
+        hasSeekerPoint
+        anchorOutsidePlayArea
       />,
     );
 
-    expect(screen.getByTestId("ask-mode-cue-ticker")).toHaveTextContent("RESOLVE ON MAP");
-    expect(screen.queryByTestId("ask-commit-strip")).toBeNull();
+    const notice = screen.getByText("Anchor outside play area");
+    expect(notice).toHaveAttribute("role", "status");
+    expect(screen.queryByTestId("ask-inline-error")).toBeNull();
+    expect(screen.queryByRole("alert")).toBeNull();
   });
 
-  it("arms PrimedCommitStrip only when canCommit", () => {
-    const readiness: AskHudReadiness = {
-      surface: "matching",
-      placementReady: true,
-      configureReady: true,
-      resolveReady: true,
-      answerReady: true,
-      awaitHiderAnswer: true,
-      isSubmitting: false,
-    };
-    expect(canCommit(readiness)).toBe(true);
-    const cue = activeModeCue({
-      surface: "matching",
-      placementReady: true,
-      configureReady: true,
-      resolveReady: true,
-    });
-    const onCommit = vi.fn();
-
+  it("shows the outside notice and an existing inline error together", () => {
     renderMatching(
-      <AskHudHost
-        open
-        cue={cue}
-        toolLabel="Matching"
-        costLabel="D3P1"
-        canCommit
-        commitLabel={primedCommitLabel({
-          kind: "send",
-          costLabel: "D3P1",
-          primed: true,
-          cue,
-        })}
-        onCommit={onCommit}
-        modeBody={
-          <MatchingHudBody
-            {...baseProps}
-            categoryChosen
-            categoryId="commercial_airport"
-            hasSeekerPoint
-            nearestFeatureName="Dublin Airport"
-            distanceMeters={1200}
-          />
-        }
+      <MatchingHudBody
+        {...baseProps}
+        categoryChosen
+        categoryId="commercial_airport"
+        hasSeekerPoint
+        anchorOutsidePlayArea
+        error="Timed out while waiting for your location."
       />,
     );
 
-    expect(screen.getByTestId("ask-mode-cue-ticker")).toHaveTextContent("READY TO SEND");
-    const strip = screen.getByRole("button", { name: "SEND · D3P1" });
-    expect(strip).toHaveAttribute("data-armed", "true");
-    fireEvent.click(strip);
-    expect(onCommit).toHaveBeenCalledTimes(1);
+    const notice = screen.getByText("Anchor outside play area");
+    expect(notice).toHaveAttribute("role", "status");
+    expect(screen.getByTestId("ask-inline-error")).toBeInTheDocument();
+    expect(screen.getByRole("alert")).toHaveTextContent("Location timed out");
+  });
+
+  it("hides the outside notice when the anchor is inside the play area", () => {
+    renderMatching(
+      <MatchingHudBody
+        {...baseProps}
+        categoryChosen
+        categoryId="commercial_airport"
+        hasSeekerPoint
+        anchorOutsidePlayArea={false}
+      />,
+    );
+
+    expect(screen.queryByText("Anchor outside play area")).toBeNull();
+  });
+
+  it("does not advertise an outside nearest on the feature summary", () => {
+    renderMatching(
+      <MatchingHudBody
+        {...baseProps}
+        categoryChosen
+        categoryId="zoo"
+        hasSeekerPoint
+        nearestFeatureName="Outside Zoo"
+        distanceMeters={100}
+        nearestOutsidePlayArea
+      />,
+    );
+
+    expect(screen.getByText(/Outside Zoo/)).toBeInTheDocument();
+    expect(screen.queryByText(/outside play area/i)).toBeNull();
+  });
+
+  it("shows null-answer messaging when no in-play-area nearest exists", () => {
+    renderMatching(
+      <MatchingHudBody
+        {...baseProps}
+        categoryChosen
+        categoryId="zoo"
+        hasSeekerPoint
+        nullAnswer
+        featureCount={2}
+        inPlayAreaFeatureCount={0}
+      />,
+    );
+
+    expect(screen.getByText(/No named zoo found in this play area/i)).toBeInTheDocument();
   });
 });
 

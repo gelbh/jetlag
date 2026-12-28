@@ -8,7 +8,8 @@
       "firebase-debug.log",
       "firebase-debug.*.log",
       "node_modules",
-      "test"
+      "test",
+      ".secret.local"
     ]
   },
   "firestore": {

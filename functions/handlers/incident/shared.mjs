@@ -12,6 +12,7 @@ import {
   INCIDENT_RATE_LIMITED,
   INCIDENT_UNAUTHENTICATED,
 } from "../../incident/createIncident.mjs";
+import { CURSOR_CLOUD_AGENT_MODEL } from "../../incident/cursorCloudAgentModel.mjs";
 import {
   HOST_CONFIRM_EXPIRED,
   HOST_CONFIRM_FORBIDDEN,
@@ -81,6 +82,9 @@ export const cursorHotfixRepoUrl = defineString("CURSOR_HOTFIX_REPO_URL", {
 });
 export const cursorHotfixStartingRef = defineString("CURSOR_HOTFIX_STARTING_REF", {
   default: "main",
+});
+export const cursorCloudAgentModelId = defineString("CURSOR_CLOUD_AGENT_MODEL_ID", {
+  default: CURSOR_CLOUD_AGENT_MODEL.id,
 });
 
 export function mapIncidentError(error) {

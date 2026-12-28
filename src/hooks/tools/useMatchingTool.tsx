@@ -15,10 +15,12 @@ import { isAbortError } from "@/services/core/network/anySignal";
 import { createLoadTask, type LoadTask } from "@/services/core/progress/loadTask";
 import { previewBasemapPois } from "@/services/geo/maplibre/previewBasemapPois";
 import { useMapStore } from "@/state/mapStore";
-import type { LatLngTuple } from "../../domain/geometry/gameArea/geometry";
+import { isPointInGameArea, type LatLngTuple } from "../../domain/geometry/gameArea/geometry";
 import { isActive } from "../../domain/map/annotations";
 import { poiPinsForCategory } from "../../domain/map/annotations/poiPinCategories";
 import { formatDistance } from "../../domain/map/distance";
+import { coalesceAskChromeError } from "../../domain/map/tools/coalesceAskChromeError";
+import { isSeekerAnchorOutsidePlayArea } from "../../domain/map/tools/isSeekerAnchorOutsidePlayArea";
 import {
   defaultMatchingCategoryId,
   firstAvailableMatchingCategoryId,
@@ -279,19 +281,38 @@ export function useMatchingTool({
           matchingNearestFeatureIdRef.current,
           matchingNearestFeatureNameRef.current,
         );
-        if (!reconciled) {
+        if (reconciled) {
+          matchingNearestFeatureIdRef.current = reconciled.nearestFeatureId;
+          matchingNearestFeatureNameRef.current = reconciled.nearestFeatureName;
+          setMatchingError(null);
+          setMatchingFeatures(result.features);
+          setMatchingFeatureCount(result.featureCount);
+          setMatchingInPlayAreaFeatureCount(result.inPlayAreaFeatureCount);
+          setMatchingNearestFeatureId(reconciled.nearestFeatureId);
+          setMatchingNearestFeatureName(reconciled.nearestFeatureName);
+          setMatchingNearestFeaturePoint(reconciled.nearestFeaturePoint);
           return;
         }
 
-        matchingNearestFeatureIdRef.current = reconciled.nearestFeatureId;
-        matchingNearestFeatureNameRef.current = reconciled.nearestFeatureName;
-        setMatchingError(null);
-        setMatchingFeatures(result.features);
-        setMatchingFeatureCount(result.featureCount);
-        setMatchingInPlayAreaFeatureCount(result.inPlayAreaFeatureCount);
-        setMatchingNearestFeatureId(reconciled.nearestFeatureId);
-        setMatchingNearestFeatureName(reconciled.nearestFeatureName);
-        setMatchingNearestFeaturePoint(reconciled.nearestFeaturePoint);
+        // Provisional null (no locked nearest) upgraded by enrich to an in-area feature.
+        if (
+          matchingNearestFeatureIdRef.current === null &&
+          result.nearestFeatureId !== null &&
+          result.nullAnswer !== true
+        ) {
+          matchingNearestFeatureIdRef.current = result.nearestFeatureId;
+          matchingNearestFeatureNameRef.current = result.nearestFeatureName;
+          setMatchingError(null);
+          setMatchingFeatures(result.features);
+          setMatchingFeatureCount(result.featureCount);
+          setMatchingInPlayAreaFeatureCount(result.inPlayAreaFeatureCount);
+          setMatchingNearestFeatureId(result.nearestFeatureId);
+          setMatchingNearestFeatureName(result.nearestFeatureName);
+          setMatchingNearestFeaturePoint(result.nearestFeaturePoint);
+          setMatchingDistanceMeters(result.distanceMeters);
+          setMatchingNearestOutsidePlayArea(result.nearestOutsidePlayArea);
+          setMatchingNullAnswer(false);
+        }
         return;
       }
 
@@ -355,7 +376,13 @@ export function useMatchingTool({
           mapStyle: useMapStore.getState().mapStyle,
           categoryIds: [categoryId],
           maxResults: 48,
-        }).map(poiCandidateToMatchingFeature);
+        }).map((candidate) => {
+          const feature = poiCandidateToMatchingFeature(candidate);
+          return {
+            ...feature,
+            inPlayArea: isPointInGameArea(feature.point, gameArea),
+          };
+        });
         if (tilePreview.length > 0) {
           applyResolveResult(
             requestId,
@@ -627,7 +654,7 @@ export function useMatchingTool({
         satelliteBasemap: mapStyle === "satellite",
         gpsLoading,
         matchingAnswer,
-        error: matchingError ?? gpsError ?? mapError,
+        error: coalesceAskChromeError(mapError, matchingError, gpsError),
         awaitHiderAnswer,
         costLabel: catalog.costLabel,
         isSubmitting: session.isBusy,
@@ -685,22 +712,23 @@ export function useMatchingTool({
   });
 
   const mapPlacementActive = Boolean(mapFirstEligible);
+  const anchorOutsidePlayArea = isSeekerAnchorOutsidePlayArea(matchingSeekerPoint, gameArea);
 
-  // Drop stale GPS errors once an anchor exists (map tap or later successful fix).
-  const placementError =
-    matchingError ?? (matchingSeekerPoint === null ? gpsError : null) ?? mapError ?? null;
+  const placementError = coalesceAskChromeError(
+    mapError,
+    matchingError,
+    matchingSeekerPoint === null ? gpsError : null,
+  );
   const categoryDef = matchingCategoryId !== null ? getMatchingCategory(matchingCategoryId) : null;
   const usesContainmentMatching = catalog.matchingUsesContainment;
   const usesLandmassMatching = categoryDef?.resolver === "landmass";
 
   const nearestFeatureSummary = matchingNearestFeatureName
     ? `${matchingNearestFeatureName}${
-        !usesContainmentMatching &&
-        matchingDistanceMeters !== null &&
-        !matchingNearestOutsidePlayArea
+        !usesContainmentMatching && matchingDistanceMeters !== null
           ? ` · ${formatDistance(matchingDistanceMeters, distanceUnit)}`
           : ""
-      }${matchingNearestOutsidePlayArea ? " (outside play area)" : ""}`
+      }`
     : null;
 
   const featureCountLabel =
@@ -783,6 +811,7 @@ export function useMatchingTool({
           onUseGps={() => void handleGps()}
           gpsLoading={gpsLoading}
           error={placementError}
+          anchorOutsidePlayArea={anchorOutsidePlayArea}
           nearestPlaceName={matchingNearestFeatureName}
           awaitHiderAnswer={effectiveAwaitHider}
           nearestSummary={answerNearestSummary}
@@ -819,6 +848,7 @@ export function useMatchingTool({
           featureCount={matchingFeatureCount}
           inPlayAreaFeatureCount={matchingInPlayAreaFeatureCount}
           nearestOutsidePlayArea={matchingNearestOutsidePlayArea}
+          anchorOutsidePlayArea={anchorOutsidePlayArea}
           nullAnswer={matchingNullAnswer}
           loading={matchingLoading}
           loadTask={matchingLoadTask}
@@ -826,7 +856,7 @@ export function useMatchingTool({
           nearestProvisional={nearestProvisional}
           gpsLoading={gpsLoading}
           answer={matchingAnswer}
-          error={matchingError ?? gpsError ?? mapError}
+          error={coalesceAskChromeError(mapError, matchingError, gpsError)}
           onCategoryChange={handleCategoryChange}
           onUseGps={() => void handleGps()}
           onAnswerChange={setMatchingAnswerSynced}

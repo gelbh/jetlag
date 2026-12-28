@@ -44,7 +44,10 @@ export function createMemoryL2Backend() {
 }
 
 function envConfigured() {
-  return OVERPASS_L2_ENV_KEY_LIST.every((key) => Boolean(process.env[key]));
+  return OVERPASS_L2_ENV_KEY_LIST.every((key) => {
+    const value = process.env[key];
+    return Boolean(value) && value !== "local-stub";
+  });
 }
 
 function resolveBackend() {

@@ -29,6 +29,7 @@ export const ANALYTICS_EVENTS = {
   premium_checkout_failed: "premium_checkout_failed",
   premium_purchase_completed: "premium_purchase_completed",
   map_tool_used: "map_tool_used",
+  measuring_places_loaded: "measuring_places_loaded",
   hider_card_played: "hider_card_played",
   analytics_consent_accepted: "analytics_consent_accepted",
   learn_showcase_interacted: "learn_showcase_interacted",
@@ -110,6 +111,12 @@ export type AnalyticsEventProps = {
   };
   map_tool_used: {
     tool: Exclude<MapTool, "none">;
+  };
+  measuring_places_loaded: {
+    category: string;
+    total: number;
+    subsampled: boolean;
+    cap: number;
   };
   hider_card_played: {
     card: PowerUpId | "curse" | "move";

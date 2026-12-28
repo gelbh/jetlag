@@ -1,5 +1,5 @@
-import { Button, Group } from "@mantine/core";
-import { useState } from "react";
+import { Button, Group, Stack, Text } from "@mantine/core";
+import { type ReactNode, useState } from "react";
 import type { IncidentCodingAgentState } from "../../../domain/incident/incidentTypes";
 import {
   type LaunchIncidentCursorAgentResult,
@@ -13,6 +13,22 @@ const launchButton = {
   variant: "default",
 } as const;
 
+function failedCursorBanner(agent: IncidentCodingAgentState | null | undefined) {
+  if (agent?.status !== "failed") {
+    return null;
+  }
+  const message = agent.lastError?.message?.trim() ?? "";
+  if (!message) {
+    return null;
+  }
+  const code = agent.lastError?.code?.trim() ?? "";
+  return (
+    <Text role="alert" size="xs" c="var(--color-status-error)">
+      {code ? `${code}: ${message}` : message}
+    </Text>
+  );
+}
+
 function codingAgentHint(agent: IncidentCodingAgentState | null | undefined): string {
   if (!agent) {
     return "Force-launch a Cursor coding agent into the private hotfix thread.";
@@ -21,7 +37,7 @@ function codingAgentHint(agent: IncidentCodingAgentState | null | undefined): st
     case "launched":
       return agent.forced ? "Cursor agent launched (admin force)." : "Cursor agent launched.";
     case "failed":
-      return "Last launch failed - see the hotfix thread for upstream detail, then retry.";
+      return "Last launch failed - read the banner, then retry.";
     case "misconfigured":
       return "Cursor API is not configured - fix the secret, then retry.";
     default: {
@@ -61,8 +77,8 @@ export function AdminIncidentCursorLaunch({
     typeof effectiveAgent?.cursorAgentUrl === "string" && effectiveAgent.cursorAgentUrl.trim()
       ? effectiveAgent.cursorAgentUrl.trim()
       : null;
-  const hasOpenableAgent = Boolean(effectiveAgent?.cursorAgentId && agentUrl);
   const failed = effectiveAgent?.status === "failed" || effectiveAgent?.status === "misconfigured";
+  const hasOpenableAgent = Boolean(effectiveAgent?.cursorAgentId && agentUrl && !failed);
   const waitingForLink = Boolean(effectiveAgent?.cursorAgentId && !agentUrl && !failed);
 
   const onLaunch = async () => {
@@ -96,11 +112,22 @@ export function AdminIncidentCursorLaunch({
   };
 
   const hint = codingAgentHint(effectiveAgent);
+  const banner = failedCursorBanner(effectiveAgent);
 
   const raised = { ...launchButton, style: actionsDisabled ? undefined : DESK_RAISED_BUTTON };
 
+  const withBanner = (control: ReactNode) =>
+    banner ? (
+      <Stack gap={4}>
+        {banner}
+        {control}
+      </Stack>
+    ) : (
+      control
+    );
+
   if (hasOpenableAgent) {
-    return (
+    return withBanner(
       <Button
         type="button"
         {...raised}
@@ -113,12 +140,12 @@ export function AdminIncidentCursorLaunch({
         }}
       >
         Open agent
-      </Button>
+      </Button>,
     );
   }
 
   if (waitingForLink) {
-    return (
+    return withBanner(
       <Group gap={4} wrap="nowrap">
         <Button type="button" {...launchButton} style={undefined} title={hint} disabled>
           Agent launched, waiting for link
@@ -132,11 +159,11 @@ export function AdminIncidentCursorLaunch({
         >
           {busy ? "Launching…" : "Retry"}
         </Button>
-      </Group>
+      </Group>,
     );
   }
 
-  return (
+  return withBanner(
     <Button
       type="button"
       {...raised}
@@ -146,6 +173,6 @@ export function AdminIncidentCursorLaunch({
       onClick={() => void onLaunch()}
     >
       {busy ? "Launching…" : failed ? "Retry launch" : "Launch agent"}
-    </Button>
+    </Button>,
   );
 }

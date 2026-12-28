@@ -29,6 +29,7 @@ export type MeasuringMapPlacementChromeProps = {
   onUseGps: () => void;
   gpsLoading?: boolean;
   error?: string | null;
+  anchorOutsidePlayArea?: boolean;
   /** Live progress for the resolve shown in the status card. */
   loadTask?: LoadTask | null;
   awaitHiderAnswer?: boolean;
@@ -111,6 +112,7 @@ export function MeasuringMapPlacementChrome({
   onUseGps,
   gpsLoading = false,
   error = null,
+  anchorOutsidePlayArea = false,
   loadTask = null,
   awaitHiderAnswer = false,
   answer = null,
@@ -233,6 +235,7 @@ export function MeasuringMapPlacementChrome({
       showSnapLocation
       isSubmitting={isSubmitting}
       error={error}
+      anchorOutsidePlayArea={anchorOutsidePlayArea}
       statusTitle={statusTitle}
       statusBody={statusBody}
       statusTask={loadTask}

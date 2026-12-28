@@ -7,6 +7,7 @@ import {
   buildPendingPreviewEliminationFeatures,
   pendingQuestionHasResolvedAnnotation,
 } from "../../../domain/questions/overlays/pendingPreviewElimination";
+import { replyIdFromPendingAnswer } from "../../../domain/questions/questionResolution/replyIdFromPendingAnswer";
 import type { PendingQuestionRecord } from "../../../domain/session/activity/sessionChat";
 
 interface UseHiderPendingPreviewEliminationsParams {
@@ -37,12 +38,7 @@ function buildReplyIdMap(
     }
 
     if (pending.status === "answered") {
-      const answeredReplyId =
-        typeof pending.answer === "string"
-          ? pending.answer
-          : pending.answer != null
-            ? String(pending.answer)
-            : null;
+      const answeredReplyId = replyIdFromPendingAnswer(pending);
       if (answeredReplyId) {
         replyIds.set(pending.id, answeredReplyId);
       }

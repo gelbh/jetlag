@@ -186,6 +186,46 @@ describe("performMatchingCommit persist-slim", () => {
   });
 });
 
+describe("performMatchingCommit oracle eligible set", () => {
+  it("sends only in-play-area features to the matching oracle", async () => {
+    const callOracle = vi.fn().mockResolvedValue({ kind: "matching", answer: "yes" });
+    const onOracleReceipt = vi.fn();
+    const outside: MatchingFeature = {
+      id: "outside",
+      name: "Outside Pin",
+      point: [51.46, -0.16],
+      inPlayArea: false,
+    };
+    const inside: MatchingFeature = { ...feature, inPlayArea: true };
+
+    await performMatchingCommit(
+      baseInput({
+        sessionMode: "castleSiege",
+        awaitHiderAnswer: true,
+        matchingAnswer: null,
+        defenderTeamId: "teamA",
+        sessionId: "s1",
+        senderUid: "u1",
+        matchingFeatures: [outside, inside],
+        matchingFeatureCount: 2,
+        matchingNearestFeatureId: "f-0",
+        callOracleAsk: callOracle,
+        onOracleReceipt,
+      }),
+    );
+
+    expect(callOracle).toHaveBeenCalledWith({
+      sessionId: "s1",
+      defenderTeamId: "teamA",
+      ask: {
+        kind: "matching",
+        seekerFeatureId: "f-0",
+        features: [{ id: "f-0", lat: 51.45, lng: -0.15 }],
+      },
+    });
+  });
+});
+
 describeCastleSiegeOracleCommit({
   name: "performMatchingCommit",
   oracleKind: "matching",

@@ -90,6 +90,11 @@ export interface IncidentHotfixState {
 
 export type IncidentCodingAgentStatus = "launched" | "failed" | "misconfigured";
 
+export interface IncidentCodingAgentLastError {
+  code: string;
+  message: string;
+}
+
 export interface IncidentCodingAgentState {
   status: IncidentCodingAgentStatus;
   cursorAgentId?: string | null;
@@ -97,6 +102,7 @@ export interface IncidentCodingAgentState {
   cursorRunId?: string | null;
   error?: string | null;
   upstreamDetail?: string | null;
+  lastError?: IncidentCodingAgentLastError | null;
   forced?: boolean;
   forcedByUid?: string | null;
   launchedAt?: string;

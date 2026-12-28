@@ -7,6 +7,7 @@ describe("questionResolution reply parsers", () => {
   it("parses yes/no matching and radar replies", () => {
     expect(matchingAnswerFromReplyId("yes")).toBe("yes");
     expect(matchingAnswerFromReplyId("no")).toBe("no");
+    expect(matchingAnswerFromReplyId("null")).toBe("null");
     expect(matchingAnswerFromReplyId("maybe")).toBeNull();
     expect(radarAnswerFromReplyId("yes")).toBe("yes");
     expect(radarAnswerFromReplyId("invalid")).toBeNull();

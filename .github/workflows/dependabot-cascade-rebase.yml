@@ -1,0 +1,52 @@
+name: Dependabot cascade rebase
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: Dependabot PR number to consider for rebase
+        required: true
+        type: string
+
+concurrency:
+  group: dependabot-cascade-rebase
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  cascade-rebase:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Rebase BEHIND/DIRTY Dependabot tips
+        env:
+          GH_TOKEN: ${{ secrets.DEPENDABOT_AUTOMERGE_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          DISPATCH_PR: ${{ github.event.inputs.pr_number }}
+        run: |
+          set -euo pipefail
+          if [ -n "${DISPATCH_PR:-}" ]; then
+            mapfile -t PRS < <(printf '%s\n' "$DISPATCH_PR")
+          else
+            mapfile -t PRS < <(gh pr list --repo "$GH_REPO" --author "app/dependabot" --state open --json number --jq '.[].number')
+          fi
+          for num in "${PRS[@]:-}"; do
+            [ -z "$num" ] && continue
+            state=$(gh pr view --repo "$GH_REPO" "$num" --json mergeStateStatus,author -q '{s:.mergeStateStatus,a:.author.login}')
+            author=$(echo "$state" | jq -r .a)
+            status=$(echo "$state" | jq -r .s)
+            if [ "$author" != "app/dependabot" ] && [ "$author" != "dependabot" ]; then
+              echo "Skip #$num author=$author"
+              continue
+            fi
+            if [ "$status" != "BEHIND" ] && [ "$status" != "DIRTY" ]; then
+              echo "Skip #$num mergeStateStatus=$status"
+              continue
+            fi
+            echo "Rebase #$num ($status)"
+            gh pr comment --repo "$GH_REPO" "$num" --body "@dependabot rebase"
+          done

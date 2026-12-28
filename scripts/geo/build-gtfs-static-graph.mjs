@@ -100,7 +100,7 @@ const METROS = [
     id: "paris",
     feedOnestopId: "f-u09-paris~metro~bus~tram",
     feedOnestopIds: ["f-u09-paris~metro~bus~tram"],
-    bbox: { south: 48.8, west: 2.22, north: 48.92, east: 2.46 },
+    bbox: { south: 48.12, west: 1.44, north: 49.25, east: 3.56 },
     keepModes: ["metro", "rail"],
     dropRouteShortNames: ["TER"],
   },

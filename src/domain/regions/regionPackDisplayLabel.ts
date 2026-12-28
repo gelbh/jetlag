@@ -21,7 +21,7 @@ const REGION_PACK_DISPLAY_LABELS: Record<RegionPackId, string> = {
   singapore: "Singapore",
   utrecht: "Utrecht",
   wroclaw: "Wrocław",
-  paris: "Paris",
+  "ile-de-france": "Île-de-France",
 };
 
 export function regionPackDisplayLabel(packId: RegionPackId): string {

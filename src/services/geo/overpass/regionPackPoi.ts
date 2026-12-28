@@ -18,7 +18,11 @@ import {
   isTransientFetchError,
 } from "@/services/core/network/fetchWithTimeout";
 import { isWikidataQid } from "../parseWikidataId";
-import { collapsePoiPlaceName, sanitizeBundledPoiPlaces } from "./bundledPoiHygiene";
+import {
+  BUNDLED_POI_DEDUPE_PROXIMITY_METERS,
+  collapsePoiPlaceName,
+  sanitizeBundledPoiPlaces,
+} from "./bundledPoiHygiene";
 import type { MeasuringPlace } from "./measuringPlaces";
 
 export interface BundledPoiPlace {
@@ -34,6 +38,15 @@ export interface BundledPoiCategory {
   places: BundledPoiPlace[];
 }
 
+type MergeablePlace = {
+  id: string;
+  name: string;
+  wikidataId?: string;
+  lat?: number;
+  lng?: number;
+  point?: LatLngTuple;
+};
+
 const BUNDLED_POI_PACKS = new Set<RegionPackId>(PACK_GEO_PACK_IDS);
 
 const bundleCache = new Map<string, BundledPoiCategory | null>();
@@ -48,7 +61,17 @@ function placeQid(place: { id: string; wikidataId?: string }): string | undefine
   return undefined;
 }
 
-function mergePlacesByIdentity<T extends { id: string; name: string; wikidataId?: string }>(
+function mergePlacePoint(place: MergeablePlace): LatLngTuple | null {
+  if (place.point) {
+    return place.point;
+  }
+  if (typeof place.lat === "number" && typeof place.lng === "number") {
+    return [place.lat, place.lng];
+  }
+  return null;
+}
+
+function mergePlacesByIdentity<T extends MergeablePlace>(
   overpassPlaces: T[],
   bundledPlaces: T[],
 ): T[] {
@@ -60,13 +83,29 @@ function mergePlacesByIdentity<T extends { id: string; name: string; wikidataId?
   }
 
   const seenIds = new Set<string>();
-  const seenNames = new Set<string>();
+  const seenNames: { name: string; point: LatLngTuple }[] = [];
   const seenQids = new Set<string>();
   const merged: T[] = [];
 
+  const hasSeenNameNearby = (place: T): boolean => {
+    const normalizedName = collapsePoiPlaceName(place.name);
+    const point = mergePlacePoint(place);
+    if (!point) {
+      return false;
+    }
+    return seenNames.some(
+      (existing) =>
+        existing.name === normalizedName &&
+        distanceBetweenPoints(existing.point, point) <= BUNDLED_POI_DEDUPE_PROXIMITY_METERS,
+    );
+  };
+
   const markSeen = (place: T, qid?: string) => {
     seenIds.add(place.id);
-    seenNames.add(collapsePoiPlaceName(place.name));
+    const point = mergePlacePoint(place);
+    if (point) {
+      seenNames.push({ name: collapsePoiPlaceName(place.name), point });
+    }
     if (qid) {
       seenQids.add(qid);
     }
@@ -92,8 +131,7 @@ function mergePlacesByIdentity<T extends { id: string; name: string; wikidataId?
       continue;
     }
 
-    const normalizedName = collapsePoiPlaceName(place.name);
-    if (seenNames.has(normalizedName)) {
+    if (hasSeenNameNearby(place)) {
       continue;
     }
 

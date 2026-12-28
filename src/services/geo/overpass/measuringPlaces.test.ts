@@ -247,6 +247,74 @@ describe("measuring places", () => {
     );
   });
 
+  it("drops bus stops when rail_station GTFS filter is all", async () => {
+    const fetchGtfs = vi
+      .spyOn(gtfsPlayAreaStations, "fetchGtfsMeasuringStationsForPlayArea")
+      .mockImplementation(async (_gameArea, query) => {
+        const filter = query?.transitStationFilter ?? "all";
+        const stations = [
+          { id: "bus-1", name: "City Bus", mode: "bus" as const, point: [51.45, -0.16] as const },
+          {
+            id: "rail-1",
+            name: "Central Rail",
+            mode: "rail" as const,
+            point: [51.451, -0.161] as const,
+          },
+        ];
+        const kept =
+          filter === "all" ? stations : stations.filter((station) => filter.includes(station.mode));
+        return kept.map(({ id, name, point }) => ({ id, name, point: [...point] }));
+      });
+
+    const places = await fetchMeasuringPlacesInArea(sampleGameArea, "rail_station", [], undefined, {
+      transitMetroId: "dublin",
+      transitStationFilter: "all",
+    });
+
+    expect(fetchGtfs).toHaveBeenCalledWith(
+      sampleGameArea,
+      expect.objectContaining({
+        transitMetroId: "dublin",
+        transitStationFilter: ["rail", "metro", "tram", "funicular"],
+      }),
+    );
+    expect(places.map((place) => place.name)).toEqual(["Central Rail"]);
+  });
+
+  it("reports the full total for a dense all-places fetch without subsampling", async () => {
+    const count = 500;
+    vi.spyOn(overpassClient, "queryOverpass").mockResolvedValue({
+      elements: Array.from({ length: count }, (_, index) => ({
+        id: index + 1,
+        tags: { name: `Zoo ${index}` },
+        lat: 51.41 + (index % 20) * 0.004,
+        lon: -0.19 + Math.floor(index / 20) * 0.003,
+      })),
+    });
+    const onBudget = vi.fn();
+
+    const places = await fetchMeasuringPlacesInArea(sampleGameArea, "zoo", [], undefined, {
+      onBudget,
+    });
+
+    expect(places).toHaveLength(count);
+    expect(onBudget).toHaveBeenCalledWith({ total: count, subsampled: false });
+  });
+
+  it("reports the unsampled total when the fetch is under the soft cap", async () => {
+    vi.spyOn(overpassClient, "queryOverpass").mockResolvedValue({
+      elements: [{ id: 1, tags: { name: "City Zoo" }, lat: 51.45, lon: -0.16 }],
+    });
+    const onBudget = vi.fn();
+
+    const places = await fetchMeasuringPlacesInArea(sampleGameArea, "zoo", [], undefined, {
+      onBudget,
+    });
+
+    expect(places).toEqual([{ id: "1", name: "City Zoo", point: [51.45, -0.16] }]);
+    expect(onBudget).toHaveBeenCalledWith({ total: 1, subsampled: false });
+  });
+
   it("falls through to Overpass when GTFS measuring stations are empty", async () => {
     vi.spyOn(gtfsPlayAreaStations, "fetchGtfsMeasuringStationsForPlayArea").mockResolvedValue(null);
     const queryOverpass = vi.spyOn(overpassClient, "queryOverpass").mockResolvedValue({

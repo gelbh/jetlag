@@ -426,6 +426,60 @@ describe("usePendingQuestionResolver", () => {
     });
   });
 
+  it("emits Null label for legacy JS null matching answers", async () => {
+    const matchingPending: PendingQuestionRecord = {
+      id: "pq-matching-null",
+      sessionId: "session-1",
+      toolType: "matching",
+      createdByUid: "seeker-1",
+      createdAt: "2026-01-01T00:00:00.000Z",
+      status: "answered",
+      placement: {
+        geometryJson: JSON.stringify({
+          type: "Feature",
+          properties: {},
+          geometry: { type: "Point", coordinates: [-0.15, 51.45] },
+        }),
+        metadata: {
+          matchingNullAnswer: true,
+          matchingFeaturesJson: "[]",
+        },
+      },
+      replyOptions: [
+        { id: "yes", label: "Yes" },
+        { id: "no", label: "No" },
+        { id: "null", label: "Null (not in play area)" },
+      ],
+      promptText: "Matching?",
+      answer: null,
+    };
+
+    updatePendingQuestion.mockResolvedValue(undefined);
+    createAnnotation.mockResolvedValue({
+      id: "pq-matching-null",
+    } as AnnotationRecord);
+
+    renderHook(() =>
+      usePendingQuestionResolver({
+        sessionId: "session-1",
+        enabled: true,
+        pendingQuestions: [matchingPending],
+        createAnnotation,
+        gameArea,
+      }),
+    );
+
+    await waitFor(() => {
+      expect(emitQuestionAnsweredActivity).toHaveBeenCalledTimes(1);
+    });
+
+    expect(emitQuestionAnsweredActivity).toHaveBeenCalledWith(
+      expect.objectContaining({
+        answerSummary: "Null (not in play area)",
+      }),
+    );
+  });
+
   it("cancels pending when resolve throws and does not retry", async () => {
     const radarPending: PendingQuestionRecord = {
       id: "pq-radar-fail",

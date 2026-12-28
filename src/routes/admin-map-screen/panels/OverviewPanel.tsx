@@ -1,9 +1,11 @@
-import { SimpleGrid, Stack, Title } from "@mantine/core";
+import { SimpleGrid, Stack } from "@mantine/core";
 import { StatCell } from "@/components/admin/shared/StatCell";
 import { APP_VERSION } from "@/domain/device/changelog";
 import type { SessionRecord } from "@/domain/map/annotations";
 import type { TimerState } from "@/domain/session/timer/timer";
 import { AdminDiagRow } from "../../../components/admin/shared/AdminDiagRow";
+import { AdminRegion } from "../../../components/admin/shared/AdminRegion";
+import { AdminRegionPad } from "../../../components/admin/shared/AdminRegionPad";
 
 function formatTimestamp(value: string | undefined): string {
   if (!value) {
@@ -68,30 +70,28 @@ export function OverviewPanel({
   ];
 
   return (
-    <Stack gap="md">
-      <Stack component="section" aria-label="Live stats" gap="xs">
-        <Title order={3} size="sm">
-          Live stats
-        </Title>
-        <SimpleGrid cols={2} spacing="sm" verticalSpacing="xs">
-          {stats.map((stat) => (
-            <StatCell key={stat.label} label={stat.label} value={stat.value} />
-          ))}
-        </SimpleGrid>
-      </Stack>
+    <Stack gap={12}>
+      <AdminRegion title="Live stats" scroll={false}>
+        <AdminRegionPad>
+          <SimpleGrid cols={2} spacing="sm" verticalSpacing="xs">
+            {stats.map((stat) => (
+              <StatCell key={stat.label} label={stat.label} value={stat.value} />
+            ))}
+          </SimpleGrid>
+        </AdminRegionPad>
+      </AdminRegion>
 
-      <Stack component="section" aria-label="Session diagnostics" gap="xs">
-        <Title order={3} size="sm">
-          Diagnostics
-        </Title>
-        <Stack component="dl" gap="xs" m={0}>
-          {diagnosticRows.map((row) => (
-            <AdminDiagRow key={row.label} label={row.label}>
-              {row.value}
-            </AdminDiagRow>
-          ))}
-        </Stack>
-      </Stack>
+      <AdminRegion title="Diagnostics" scroll={false}>
+        <AdminRegionPad>
+          <Stack component="dl" gap="xs" m={0}>
+            {diagnosticRows.map((row) => (
+              <AdminDiagRow key={row.label} label={row.label}>
+                {row.value}
+              </AdminDiagRow>
+            ))}
+          </Stack>
+        </AdminRegionPad>
+      </AdminRegion>
     </Stack>
   );
 }

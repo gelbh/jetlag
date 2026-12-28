@@ -752,6 +752,7 @@ describe("AdminOpsDesk", () => {
         "inc-outside1",
         expect.any(Function),
         expect.any(Function),
+        { includeCodingAgent: true },
       );
       const actions = screen.getByRole("complementary", { name: "Incident actions" });
       expect(await within(actions).findByRole("button", { name: "Resolve" })).toBeInTheDocument();
@@ -896,15 +897,25 @@ describe("AdminOpsDesk", () => {
     });
 
     describe("table states", () => {
-      it("defaults Live on and offers Show all sessions when nothing is live", () => {
+      it("defaults Live off and lists idle sessions without Show all", () => {
         sessionListState.sessions = [makeLiveSession({ isLive: false })];
 
         renderDesk("/admin");
 
         expect(screen.getByRole("button", { name: "Live only" })).toHaveAttribute(
           "aria-pressed",
-          "true",
+          "false",
         );
+        expect(screen.getByText("ABCD")).toBeInTheDocument();
+        expect(screen.getByText("Idle")).toBeInTheDocument();
+      });
+
+      it("offers Show all sessions when Live is on and nothing is live", () => {
+        sessionListState.sessions = [makeLiveSession({ isLive: false })];
+
+        renderDesk("/admin");
+        fireEvent.click(screen.getByRole("button", { name: "Live only" }));
+
         expect(screen.getByText("No live games right now")).toBeInTheDocument();
         fireEvent.click(screen.getByRole("button", { name: "Show all sessions" }));
         expect(screen.getByText("ABCD")).toBeInTheDocument();
@@ -915,8 +926,11 @@ describe("AdminOpsDesk", () => {
         sessionListState.sessions = [];
 
         renderDesk("/admin");
-        fireEvent.click(screen.getByRole("button", { name: "Live only" }));
 
+        expect(screen.getByRole("button", { name: "Live only" })).toHaveAttribute(
+          "aria-pressed",
+          "false",
+        );
         expect(screen.getByText("No sessions")).toBeInTheDocument();
       });
 
@@ -961,6 +975,7 @@ describe("AdminOpsDesk", () => {
         sessionListState.sessions = [makeLiveSession({ isLive: false })];
 
         renderDesk("/admin");
+        fireEvent.click(screen.getByRole("button", { name: "Live only" }));
 
         expect(screen.getByText("No live games right now")).toBeInTheDocument();
         fireEvent.click(screen.getByRole("button", { name: "Load more sessions" }));

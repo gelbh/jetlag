@@ -93,7 +93,7 @@ export const TRANSIT_METROS: TransitMetro[] = [
     id: "paris",
     label: "Paris",
     center: [48.8566, 2.3522],
-    radiusKm: 22,
+    radiusKm: 95,
     transitlandFeed: "f-u09-paris~metro~bus~tram",
   },
 ];

@@ -37,6 +37,7 @@ export async function launchFixCaseCode(input, deps = {}) {
       startingRef: deps.startingRef,
       autoCreatePR: deps.autoCreatePR,
       baseUrl: deps.baseUrl,
+      modelId: deps.modelId,
       name: `Incident ${incidentId.slice(0, 8)} hotfix`,
     },
     { fetch: deps.fetch },

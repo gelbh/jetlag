@@ -55,7 +55,7 @@ export function useAdminDeskTables({
 }: Inputs) {
   const nowMs = useFreshnessClock();
   const [query, setQuery] = useState("");
-  const [liveOnly, setLiveOnly] = useState(true);
+  const [liveOnly, setLiveOnly] = useState(false);
   const [phase, setPhase] = useState<AdminSessionPhase | null>(null);
   const [tier, setTier] = useState<AdminSessionSummary["tier"] | null>(null);
   const [hasIncident, setHasIncident] = useState(false);

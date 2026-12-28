@@ -184,6 +184,49 @@ test("finalizeSessionOpsRunIfReady writes canned failure on ERROR", async () => 
   assert.ok([...db.documents.values()].some((data) => data?.text === SESSION_OPS_RUN_FAILURE_TEXT));
 });
 
+test("finalizeSessionOpsRunIfReady fails FINISHED when text is unusable", async (t) => {
+  const samples = [
+    { name: "null text", text: null },
+    { name: "whitespace text", text: "   " },
+  ];
+  for (const sample of samples) {
+    await t.test(sample.name, async () => {
+      const db = createInMemoryFirestore({
+        "incidents/inc-1": {
+          cursorAgentId: "bc-1",
+          triage: { outcome: "agent", reason: "clear_bug" },
+          fixCase: { phase: "live_running", pendingDurable: true, liveAgentId: "bc-1" },
+          supportAgentRun: {
+            runId: "run-1",
+            agentId: "bc-1",
+            status: "working",
+            startedAt: "2026-07-26T00:50:00.000Z",
+          },
+        },
+      });
+      let enqueued = 0;
+      let id = 0;
+      await finalizeSessionOpsRunIfReady(db, "inc-1", db.documents.get("incidents/inc-1"), {
+        apiKey: "k",
+        now: () => new Date("2026-07-26T01:00:00.000Z"),
+        generateId: () => `msg-${(id += 1)}`,
+        getRun: async () => ({ status: "FINISHED", text: sample.text }),
+        maybeEnqueueFixCaseCode: async () => {
+          enqueued += 1;
+          return { enqueued: false };
+        },
+      });
+      const incident = db.documents.get("incidents/inc-1");
+      assert.ok(
+        [...db.documents.values()].some((data) => data?.text === SESSION_OPS_RUN_FAILURE_TEXT),
+      );
+      assert.equal(incident.supportAgentRun.status, "failed");
+      assert.equal(incident.supportAgentRun.terminalStatus, "FINISHED");
+      assert.equal(enqueued, 0);
+    });
+  }
+});
+
 test("finalizeSessionOpsRunIfReady noops while still running", async () => {
   const db = createInMemoryFirestore({
     "incidents/inc-1": {

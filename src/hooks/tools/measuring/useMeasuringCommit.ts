@@ -27,7 +27,11 @@ import type {
 import { resolveAskAnswer } from "@/services/session/tools/castleSiegeOracleAsk";
 import type { SubmitPendingQuestionInput } from "../../sync/usePendingQuestionActions";
 import { buildStoredMeasuringRegionInput, measuringCommitReady } from "./helpers";
-import { buildMeasuringPendingInput } from "./measuringPendingInput";
+import {
+  budgetedMeasuringPlaces,
+  buildMeasuringPendingInput,
+  measuringPlacesJson,
+} from "./measuringPendingInput";
 import type { MeasuringDraftState } from "./useMeasuringDraftState";
 import type { MeasuringPreviews } from "./useMeasuringPreviews";
 
@@ -180,6 +184,9 @@ export function useMeasuringCommit({
 
       const regions = await buildMeasuringRegions({
         ...measuringRegionInput,
+        measuringPlaces: usesAllPlacesInArea
+          ? budgetedMeasuringPlaces(measuringRegionInput.measuringPlaces)
+          : measuringRegionInput.measuringPlaces,
         measuringAnswer: measuringOracleAnswer,
       });
       if (!regions) {
@@ -243,14 +250,7 @@ export function useMeasuringCommit({
       };
 
       if (usesAllPlacesInArea) {
-        metadata.measuringPlacesJson = JSON.stringify(
-          measuringPlaces.map((place) => ({
-            id: place.id,
-            name: place.name,
-            lat: place.point[0],
-            lng: place.point[1],
-          })),
-        );
+        metadata.measuringPlacesJson = measuringPlacesJson(measuringPlaces);
       }
 
       let created: AnnotationRecord;
@@ -327,6 +327,9 @@ export function useMeasuringCommit({
 
     const regions = await buildMeasuringRegions({
       ...measuringRegionInput,
+      measuringPlaces: usesAllPlacesInArea
+        ? budgetedMeasuringPlaces(measuringRegionInput.measuringPlaces)
+        : measuringRegionInput.measuringPlaces,
     });
     if (!regions) {
       setMeasuringError("Couldn't build measure distance regions.");
@@ -389,14 +392,7 @@ export function useMeasuringCommit({
     };
 
     if (usesAllPlacesInArea) {
-      metadata.measuringPlacesJson = JSON.stringify(
-        measuringPlaces.map((place) => ({
-          id: place.id,
-          name: place.name,
-          lat: place.point[0],
-          lng: place.point[1],
-        })),
-      );
+      metadata.measuringPlacesJson = measuringPlacesJson(measuringPlaces);
     }
 
     let created: AnnotationRecord;

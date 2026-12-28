@@ -1,5 +1,4 @@
 import booleanIntersects from "@turf/boolean-intersects";
-import turfCircle from "@turf/circle";
 import turfDistance from "@turf/distance";
 import { point as turfPoint } from "@turf/helpers";
 import intersect from "@turf/intersect";
@@ -16,12 +15,12 @@ import {
   type LatLngTuple,
 } from "../gameArea/geometryCore";
 import { featureToGameAreaGeometry } from "../kernel/featureConvert";
-import { shouldUseWasm } from "../kernel/kernelWasmReady";
 import { dispatchNearRegionBatch } from "../kernel/nearRegion/nearRegionKernelRunner";
-import { unionDiskSpecs } from "../kernel/union/unionDiskSpecs";
 import { unionPolygonFeaturesInSlices } from "../progressive/unionSlices";
 import { geoAroundFlatbush } from "./geoAroundFlatbush";
 import { dispatchGeodesicLineBuffer } from "./geodesicLineBuffer";
+import { buildLocationNearRegion } from "./measuringDiskUnionCore";
+import { unionMeasuringDisksNearRegion } from "./measuringDiskUnionWorkerClient";
 import { resolveLinearNearRegionCoarseDivisions } from "./seaLevel";
 
 type SegmentBoundingBox = {
@@ -467,52 +466,15 @@ export async function buildCoastlineNearRegion(
 }
 
 export { distanceBetweenPoints } from "../gameArea/distance";
+export { buildLocationNearRegion };
 
-const NEAR_REGION_DISK_STEPS = 64;
+export const MEASURING_DISK_WASM_MAX = 64;
 
-export function buildLocationNearRegion(
-  target: LatLngTuple,
-  distanceMeters: number,
-  gameArea: GameArea,
-): Feature<Polygon | MultiPolygon> | null {
-  if (distanceMeters <= 0) {
-    return null;
-  }
-
-  const buffered = turfCircle(turfPoint([target[1], target[0]]), distanceMeters / 1000, {
-    steps: NEAR_REGION_DISK_STEPS,
-    units: "kilometers",
-  });
-
-  if (
-    !buffered ||
-    (buffered.geometry.type !== "Polygon" && buffered.geometry.type !== "MultiPolygon")
-  ) {
-    return null;
-  }
-
-  const gameFeature = gameAreaToPolygon(gameArea);
-  const clipped = intersect({
-    type: "FeatureCollection",
-    features: [gameFeature, buffered as Feature<Polygon | MultiPolygon>],
-  });
-
-  if (
-    !clipped ||
-    (clipped.geometry.type !== "Polygon" && clipped.geometry.type !== "MultiPolygon")
-  ) {
-    return null;
-  }
-
-  return clipped as Feature<Polygon | MultiPolygon>;
-}
-
-/** Sync multi-place disks (Turf); used only when nearRegionBatch wasm is not ready. */
-function buildMultiPlaceNearRegionSync(
+export async function buildMultiPlaceNearRegion(
   places: readonly LatLngTuple[],
   distanceMeters: number,
   gameArea: GameArea,
-): Feature<Polygon | MultiPolygon> | null {
+): Promise<Feature<Polygon | MultiPolygon> | null> {
   if (places.length === 0 || distanceMeters <= 0) {
     return null;
   }
@@ -521,52 +483,5 @@ function buildMultiPlaceNearRegionSync(
     return buildLocationNearRegion(places[0], distanceMeters, gameArea);
   }
 
-  const nearRegion = unionDiskSpecs(
-    places.map((center) => ({
-      center,
-      radiusMeters: distanceMeters,
-    })),
-  );
-
-  if (
-    !nearRegion ||
-    (nearRegion.geometry.type !== "Polygon" && nearRegion.geometry.type !== "MultiPolygon")
-  ) {
-    return null;
-  }
-
-  const gameFeature = gameAreaToPolygon(gameArea);
-  const clipped = intersect({
-    type: "FeatureCollection",
-    features: [gameFeature, nearRegion],
-  });
-
-  if (
-    !clipped ||
-    (clipped.geometry.type !== "Polygon" && clipped.geometry.type !== "MultiPolygon")
-  ) {
-    return null;
-  }
-
-  return clipped as Feature<Polygon | MultiPolygon>;
-}
-
-export async function buildMultiPlaceNearRegion(
-  places: readonly LatLngTuple[],
-  distanceMeters: number,
-  gameArea: GameArea,
-): Promise<Feature<Polygon | MultiPolygon> | null> {
-  if (shouldUseWasm("nearRegionBatch")) {
-    return dispatchNearRegionBatch({
-      segments: [],
-      distanceMeters: 0,
-      disks: places.map((center) => ({
-        center,
-        radiusMeters: distanceMeters,
-      })),
-      gameArea: featureToGameAreaGeometry(gameAreaToFeature(gameArea)),
-    });
-  }
-
-  return buildMultiPlaceNearRegionSync(places, distanceMeters, gameArea);
+  return unionMeasuringDisksNearRegion(places, distanceMeters, gameArea);
 }

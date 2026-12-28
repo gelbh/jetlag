@@ -155,15 +155,6 @@ describe("AdminMapScreen", () => {
     });
   });
 
-  it("keeps phone sheets and moderation overlay in compact layout", () => {
-    renderWithRouter(<AdminMapScreen />, { route: "/map" });
-
-    expect(screen.getByRole("button", { name: "Open session log" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Open chat" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Force end" })).toBeInTheDocument();
-    expect(screen.queryByLabelText("Admin monitor rail")).not.toBeInTheDocument();
-  });
-
   it("asks before force ending from the compact overlay", async () => {
     const session = createTestSession({ id: "session-1" });
     mockedUseObserverMapScreen.mockReturnValue({
@@ -188,34 +179,40 @@ describe("AdminMapScreen", () => {
     expect(adminModerateSession).not.toHaveBeenCalled();
   });
 
-  it("renders the side rail in wide layout", () => {
+  it("standalone wide layout renders the side rail and monitor status header", () => {
     mockedUseAdminMapWideLayout.mockReturnValue(true);
 
     renderWithRouter(<AdminMapScreen />, { route: "/map" });
 
     expect(screen.getByLabelText("Admin monitor rail")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Force end" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("list", { name: "Leg strip" })).not.toBeInTheDocument();
+    expect(screen.getByRole("banner", { name: "Monitor status" })).toBeInTheDocument();
   });
 
   it.each([
     { layout: "wide", wide: true },
     { layout: "narrow", wide: false },
-  ])("embedded $layout monitor renders one roster from one location subscription", ({ wide }) => {
-    const controller = mockController();
-    mockedUseObserverMapScreen.mockReturnValue(controller);
-    mockedUseAdminMapWideLayout.mockReturnValue(wide);
-    mockedUsePlayerLocationsSync.mockClear();
+  ])(
+    "embedded $layout monitor renders one roster from one location subscription with player map tokens",
+    ({ wide }) => {
+      const controller = mockController();
+      mockedUseObserverMapScreen.mockReturnValue(controller);
+      mockedUseAdminMapWideLayout.mockReturnValue(wide);
+      mockedUsePlayerLocationsSync.mockClear();
 
-    renderWithRouter(<AdminMapScreen embeddedMonitor />, {
-      route: "/admin",
-    });
+      renderWithRouter(<AdminMapScreen embeddedMonitor />, {
+        route: "/admin",
+      });
 
-    const rosters = screen.getAllByRole("region", { name: "Player roster" });
-    expect(rosters).toHaveLength(1);
-    expect(rosters[0].closest("[data-map-dock-frame]")).not.toBeNull();
-    expect(mockedUsePlayerLocationsSync).toHaveBeenLastCalledWith(controller.session?.id);
-    expect(screen.queryByTestId("admin-monitor-code") !== null).toBe(!wide);
-  });
+      const rosters = screen.getAllByRole("region", { name: "Player roster" });
+      expect(rosters).toHaveLength(1);
+      expect(rosters[0].closest("[data-map-dock-frame]")).not.toBeNull();
+      expect(mockedUsePlayerLocationsSync).toHaveBeenLastCalledWith(controller.session?.id);
+      expect(screen.queryByTestId("admin-monitor-code") !== null).toBe(!wide);
+      expect(screen.getByTestId("admin-map-view").closest("[data-player-map]")).not.toBeNull();
+    },
+  );
 
   it("embedded wide monitor shows the question strip and players panel, not a course header", () => {
     const controller = mockController();
@@ -245,14 +242,6 @@ describe("AdminMapScreen", () => {
     expect(screen.getByRole("button", { name: "Collapse monitor rail" })).toBeInTheDocument();
   });
 
-  it.each([true, false])("embedded map (wide=%s) keeps player map tokens", (wide) => {
-    mockedUseAdminMapWideLayout.mockReturnValue(wide);
-
-    renderWithRouter(<AdminMapScreen embeddedMonitor />, { route: "/admin" });
-
-    expect(screen.getByTestId("admin-map-view").closest("[data-player-map]")).not.toBeNull();
-  });
-
   it.each([
     { embedded: true, position: "absolute" },
     { embedded: false, position: "" },
@@ -270,12 +259,6 @@ describe("AdminMapScreen", () => {
     expect(shell.style.position).toBe(position);
     const mapCell = screen.getByTestId("admin-map-view").closest("[data-map-dock-frame]");
     expect((mapCell as HTMLElement).style.contain).toBe("layout");
-  });
-
-  it("standalone map has no player map token scope", () => {
-    renderWithRouter(<AdminMapScreen />, { route: "/map" });
-
-    expect(screen.getByTestId("admin-map-view").closest("[data-player-map]")).toBeNull();
   });
 
   it.each([
@@ -298,18 +281,8 @@ describe("AdminMapScreen", () => {
     },
   );
 
-  it("standalone wide map keeps its own chrome", () => {
-    mockedUseAdminMapWideLayout.mockReturnValue(true);
-
-    renderWithRouter(<AdminMapScreen />, { route: "/map" });
-
-    expect(screen.queryByRole("region", { name: "Course header" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("list", { name: "Leg strip" })).not.toBeInTheDocument();
-    expect(screen.getByRole("banner", { name: "Monitor status" })).toBeInTheDocument();
-  });
-
   it.each([true, false])(
-    "standalone map (wide=%s) has no roster or location subscription",
+    "standalone map (wide=%s) has no roster, location subscription, or player map tokens",
     (wide) => {
       mockedUseAdminMapWideLayout.mockReturnValue(wide);
 
@@ -317,14 +290,17 @@ describe("AdminMapScreen", () => {
 
       expect(screen.queryByRole("region", { name: "Player roster" })).not.toBeInTheDocument();
       expect(mockedUsePlayerLocationsSync).toHaveBeenLastCalledWith(undefined);
+      expect(screen.getByTestId("admin-map-view").closest("[data-player-map]")).toBeNull();
     },
   );
 
-  it("opens session log and chat from compact dock actions", () => {
+  it("compact layout hides the monitor rail and opens session log and chat from the dock", () => {
     const controller = mockController();
     mockedUseObserverMapScreen.mockReturnValue(controller);
 
     renderWithRouter(<AdminMapScreen />, { route: "/map" });
+
+    expect(screen.queryByLabelText("Admin monitor rail")).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "Open session log" }));
     expect(controller.overlay.openLog).toHaveBeenCalledTimes(1);

@@ -53,6 +53,7 @@ export function useAdminDeskSelection({
         setFetchedIncident(null);
         setFetchedFor(routeIncidentId);
       },
+      { includeCodingAgent: true },
     );
   }, [enabled, incidentsLoading, listHasSelected, routeIncidentId]);
 

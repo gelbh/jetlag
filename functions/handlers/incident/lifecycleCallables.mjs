@@ -17,6 +17,7 @@ import { consumeRateLimit } from "../../lib/firestoreRateLimit.mjs";
 import { withFunctionsExceptionHandler } from "../../lib/functionsException.mjs";
 import {
   cursorApiKey,
+  cursorCloudAgentModelId,
   cursorHotfixRepoUrl,
   cursorHotfixStartingRef,
   incidentEmailSecret,
@@ -221,6 +222,7 @@ export const launchIncidentCursorAgent = onCall(
             apiKey: cursorApiKey.value(),
             repositoryUrl: cursorHotfixRepoUrl.value(),
             startingRef: cursorHotfixStartingRef.value(),
+            modelId: cursorCloudAgentModelId.value(),
           },
         },
       );

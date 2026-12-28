@@ -36,9 +36,9 @@
       "id": "paris",
       "bundlePath": "/geo/gtfs/paris.json",
       "feedOnestopId": "f-u09-paris~metro~bus~tram",
-      "builtAt": "2026-12-13T12:43:36.300Z",
-      "stopCount": 345,
-      "routeCount": 29
+      "builtAt": "2026-12-13T15:22:49.072Z",
+      "stopCount": 736,
+      "routeCount": 30
     },
     {
       "id": "portland-maine",

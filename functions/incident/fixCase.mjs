@@ -29,6 +29,7 @@ const TRANSITIONS = Object.freeze({
   }),
   already_fixed: Object.freeze({
     deduping: "already_fixed",
+    code_pr_open: "already_fixed",
   }),
   code_started: Object.freeze({
     deduping: "code_running",
@@ -46,6 +47,7 @@ const TRANSITIONS = Object.freeze({
     live_done: "blocked",
     deduping: "blocked",
     code_running: "blocked",
+    code_pr_open: "blocked",
   }),
   closed: Object.freeze({
     idle: "closed",

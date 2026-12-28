@@ -20,6 +20,19 @@ const CENTRAL_PARIS_AREA: GameArea = {
   ],
 };
 
+const MARNE_LA_VALLEE_AREA: GameArea = {
+  type: "Polygon",
+  coordinates: [
+    [
+      [2.76, 48.85],
+      [2.8, 48.85],
+      [2.8, 48.88],
+      [2.76, 48.88],
+      [2.76, 48.85],
+    ],
+  ],
+};
+
 const BLUE_MOUNTAINS_AREA: GameArea = {
   type: "Polygon",
   coordinates: [
@@ -96,5 +109,10 @@ describe("transitCatalog", () => {
   it("infers paris for a central Paris game area", () => {
     expect(inferTransitMetroId(CENTRAL_PARIS_AREA)).toBe("paris");
     expect(resolveTransitMetroId(null, CENTRAL_PARIS_AREA)).toBe("paris");
+  });
+
+  it("infers paris for a Marne-la-Vallée game area inside IDF radius", () => {
+    expect(inferTransitMetroId(MARNE_LA_VALLEE_AREA)).toBe("paris");
+    expect(resolveTransitMetroId(null, MARNE_LA_VALLEE_AREA)).toBe("paris");
   });
 });

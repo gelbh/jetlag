@@ -1245,6 +1245,11 @@ service cloud.firestore {
           && request.resource.data.dismissedBy[request.auth.uid] is string;
       }
 
+      // Intervention history is written by callables. Clients never read or write it.
+      match /adminOps/{opId} {
+        allow read, write: if false;
+      }
+
       match /pendingQuestions/{questionId} {
         allow read: if isSessionMember(sessionId);
         allow create: if isSeekerMember(sessionId)
@@ -1671,6 +1676,10 @@ service cloud.firestore {
           || request.resource.data.updatedAt is string
         );
       allow delete: if isAdmin() && docId == 'clientMinVersion';
+    }
+
+    match /opsNoticeTemplates/{templateId} {
+      allow read, write: if false;
     }
 
     match /_rateLimits/{docId} {

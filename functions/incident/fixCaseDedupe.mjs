@@ -1,6 +1,6 @@
 const PR_URL_RE = /github\.com\/.+\/pull\/\d+/;
 
-function usablePrUrl(value) {
+export function usablePrUrl(value) {
   return typeof value === "string" && PR_URL_RE.test(value) ? value : null;
 }
 
@@ -82,6 +82,66 @@ function readGithubToken(explicit) {
   return "";
 }
 
+function githubHeaders(token) {
+  const headers = {
+    Accept: "application/vnd.github+json",
+    "User-Agent": "jetlag-fix-case",
+  };
+  if (token) {
+    headers.Authorization = `Bearer ${token}`;
+  }
+  return headers;
+}
+
+function pullStateFromPayload(payload) {
+  const mergedAt = payload?.merged_at;
+  if (typeof mergedAt === "string" && mergedAt) {
+    return "merged";
+  }
+  if (payload?.state === "open") {
+    return "open";
+  }
+  if (payload?.state === "closed") {
+    return "closed";
+  }
+  return null;
+}
+
+export async function fetchGithubPullState(input = {}) {
+  const prUrl = usablePrUrl(input.prUrl);
+  if (!prUrl) {
+    return { state: null, prUrl: null };
+  }
+  const match = prUrl.match(/github\.com\/([^/]+)\/([^/]+)\/pull\/(\d+)/);
+  if (!match) {
+    return { state: null, prUrl };
+  }
+  const fetchImpl = input.fetch ?? globalThis.fetch;
+  if (typeof fetchImpl !== "function") {
+    return { state: null, prUrl };
+  }
+  const [, owner, repo, number] = match;
+  let response;
+  try {
+    response = await fetchImpl(
+      `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/pulls/${number}`,
+      { headers: githubHeaders(readGithubToken(input.githubToken)) },
+    );
+  } catch {
+    return { state: null, prUrl };
+  }
+  if (!response?.ok || typeof response.json !== "function") {
+    return { state: null, prUrl };
+  }
+  let payload = null;
+  try {
+    payload = await response.json();
+  } catch {
+    return { state: null, prUrl };
+  }
+  return { state: pullStateFromPayload(payload), prUrl };
+}
+
 function classifySearchItem(item) {
   const prUrl = usablePrUrl(item?.html_url);
   if (!prUrl) {
@@ -111,19 +171,11 @@ export async function findGithubMergedOrOpenFix(input = {}) {
   if (typeof fetchImpl !== "function") {
     throw new Error("fix_case_github_search_failed");
   }
-  const headers = {
-    Accept: "application/vnd.github+json",
-    "User-Agent": "jetlag-fix-case",
-  };
-  const token = readGithubToken(input.githubToken);
-  if (token) {
-    headers.Authorization = `Bearer ${token}`;
-  }
   let response;
   try {
     response = await fetchImpl(
       `https://api.github.com/search/issues?q=${encodeURIComponent(q)}&per_page=10`,
-      { headers },
+      { headers: githubHeaders(readGithubToken(input.githubToken)) },
     );
   } catch {
     throw new Error("fix_case_github_search_failed");
@@ -157,9 +209,26 @@ export async function findGithubMergedOrOpenFix(input = {}) {
 export async function dedupeFixCaseCode(input = {}) {
   const incident = input.incident ?? {};
   const handoff = input.handoff ?? {};
+  let releasedPrUrl = null;
   const existing = existingPrUrl(incident);
   if (existing) {
-    return { action: "skip_in_flight", prUrl: existing, reason: "existing_pr" };
+    const pull = await fetchGithubPullState({
+      prUrl: existing,
+      githubToken: input.githubToken,
+      fetch: input.fetch,
+    });
+    if (pull.state === "merged") {
+      return {
+        action: "skip_already_fixed",
+        prUrl: pull.prUrl || existing,
+        reason: "merged",
+      };
+    }
+    if (pull.state === "closed") {
+      releasedPrUrl = existing;
+    } else {
+      return { action: "skip_in_flight", prUrl: existing, reason: "existing_pr" };
+    }
   }
 
   const incidentId =
@@ -198,12 +267,12 @@ export async function dedupeFixCaseCode(input = {}) {
       usablePrUrl(found?.prUrl) ||
       usablePrUrl(typeof found === "string" ? found : null) ||
       extractCursorBranchPrUrl(found);
-    if (prUrl) {
+    if (prUrl && prUrl !== releasedPrUrl) {
       return { action: "skip_in_flight", prUrl, reason: "cursor_agent" };
     }
   } else {
     const prUrl = extractCursorBranchPrUrl(incident.agent);
-    if (prUrl) {
+    if (prUrl && prUrl !== releasedPrUrl) {
       return { action: "skip_in_flight", prUrl, reason: "cursor_agent" };
     }
   }

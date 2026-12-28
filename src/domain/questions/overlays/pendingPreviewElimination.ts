@@ -3,20 +3,13 @@ import { eliminationFeatureForAnnotation } from "../../geometry/adapter/eliminat
 import type { AnnotationRecord, GameArea } from "../../map/annotations";
 import { isActive } from "../../map/annotations/annotationActive";
 import type { PendingQuestionRecord } from "../../session/activity/sessionChat";
+import { replyIdFromPendingAnswer } from "../questionResolution/replyIdFromPendingAnswer";
 import { resolvePendingAnnotationFromReply } from "../questionResolution/resolvePendingAnnotationFromReply";
 
 export interface PendingPreviewEliminationInput {
   pending: PendingQuestionRecord;
   replyId: string;
   gameArea: GameArea;
-}
-
-function replyIdFromPendingAnswer(pending: PendingQuestionRecord): string | null {
-  if (pending.answer === undefined || pending.answer === null) {
-    return null;
-  }
-
-  return typeof pending.answer === "string" ? pending.answer : String(pending.answer);
 }
 
 export function pendingQuestionHasResolvedAnnotation(

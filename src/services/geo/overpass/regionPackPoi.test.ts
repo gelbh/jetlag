@@ -74,6 +74,45 @@ describe("regionPackPoi", () => {
     ]);
   });
 
+  it("keeps distant same-name museums when merging overpass and bundled", () => {
+    const overpass: MeasuringPlace[] = [
+      {
+        id: "osm-rodin-meudon",
+        name: "Musée Rodin",
+        point: [48.815, 2.233],
+      },
+    ];
+    const bundled: MeasuringPlace[] = [
+      { id: "Q650519", name: "Musée Rodin", point: [48.8553, 2.3158] },
+    ];
+
+    const merged = mergeMeasuringPlaces(overpass, bundled);
+    expect(merged).toHaveLength(2);
+    expect(merged.map((place) => place.id).sort()).toEqual(["Q650519", "osm-rodin-meudon"]);
+  });
+
+  it("drops nearby same-name bundled places when merging", () => {
+    const overpass: MeasuringPlace[] = [
+      {
+        id: "osm-met",
+        name: "Metropolitan Museum of Art",
+        point: [40.7794, -73.9632],
+      },
+    ];
+    const bundled: MeasuringPlace[] = [
+      { id: "Q160236", name: "Metropolitan Museum of Art", point: [40.7795, -73.9633] },
+    ];
+
+    const merged = mergeMeasuringPlaces(overpass, bundled);
+    expect(merged).toEqual([
+      {
+        id: "osm-met",
+        name: "Metropolitan Museum of Art",
+        point: [40.7794, -73.9632],
+      },
+    ]);
+  });
+
   it("loads NYC museum bundle when present", async () => {
     const { fetchBundledMeasuringPlaces, clearBundledPoiCacheForTests } = await import(
       "./regionPackPoi"

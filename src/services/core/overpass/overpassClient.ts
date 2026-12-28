@@ -44,9 +44,20 @@ export class OverpassPayloadTooLargeError extends Error {
   }
 }
 
+export class OverpassSplitBudgetExceededError extends Error {
+  constructor(options?: { cause?: unknown }) {
+    super("Overpass query split budget exceeded.", options);
+    this.name = "OverpassSplitBudgetExceededError";
+  }
+}
+
 export function overpassErrorMessage(error: unknown, fallback = "Map data didn't load."): string {
   if (error instanceof OverpassUnavailableError) {
     return error.message;
+  }
+
+  if (error instanceof OverpassSplitBudgetExceededError) {
+    return fallback;
   }
 
   if (error instanceof Error) {

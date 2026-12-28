@@ -12,20 +12,37 @@ function stationNameLengthFeatureName(name: string): string {
   return `${stationNameLength(name)} characters (${name})`;
 }
 
+function preferStationBucketWinner(
+  station: MatchingFeature,
+  existing: MatchingFeature | undefined,
+): boolean {
+  if (!existing) {
+    return true;
+  }
+  const stationIn = station.inPlayArea === true;
+  const existingIn = existing.inPlayArea === true;
+  if (stationIn !== existingIn) {
+    return stationIn;
+  }
+  return station.name.localeCompare(existing.name) < 0;
+}
+
 export function buildStationNameLengthFeatures(stations: MatchingFeature[]): MatchingFeature[] {
   const byLength = new Map<string, MatchingFeature>();
 
   for (const station of stations) {
     const id = stationNameLengthFeatureId(station.name);
     const existing = byLength.get(id);
-
-    if (!existing || station.name.localeCompare(existing.name) < 0) {
-      byLength.set(id, {
-        id,
-        name: stationNameLengthFeatureName(station.name),
-        point: station.point,
-      });
+    if (!preferStationBucketWinner(station, existing)) {
+      continue;
     }
+
+    byLength.set(id, {
+      id,
+      name: stationNameLengthFeatureName(station.name),
+      point: station.point,
+      inPlayArea: station.inPlayArea === true || existing?.inPlayArea === true,
+    });
   }
 
   return [...byLength.values()];
@@ -50,14 +67,16 @@ export function buildStationFirstLetterFeatures(stations: MatchingFeature[]): Ma
   for (const station of stations) {
     const id = stationFirstLetterFeatureId(station.name);
     const existing = byLetter.get(id);
-
-    if (!existing || station.name.localeCompare(existing.name) < 0) {
-      byLetter.set(id, {
-        id,
-        name: stationFirstLetterFeatureName(station.name),
-        point: station.point,
-      });
+    if (!preferStationBucketWinner(station, existing)) {
+      continue;
     }
+
+    byLetter.set(id, {
+      id,
+      name: stationFirstLetterFeatureName(station.name),
+      point: station.point,
+      inPlayArea: station.inPlayArea === true || existing?.inPlayArea === true,
+    });
   }
 
   return [...byLetter.values()];
@@ -86,6 +105,7 @@ export function buildLetterZoneFeatures(divisions: AdminDivisionFeature[]): Matc
         name: letterZoneFeatureName(division.name),
         point: division.representativePoint,
         boundary: division.boundary,
+        inPlayArea: true,
       });
     }
   }

@@ -65,11 +65,21 @@ export function pickNearestMatchingFeature(
   return nearest;
 }
 
+export function matchingFeaturesEligibleForNearest(features: MatchingFeature[]): MatchingFeature[] {
+  const hasFlag = features.some((feature) => feature.inPlayArea !== undefined);
+  if (!hasFlag) {
+    return features;
+  }
+  return features.filter((feature) => feature.inPlayArea === true);
+}
+
 export function nearestMatchingFeatureIdForPoint(
   anchor: LatLngTuple,
   features: MatchingFeature[],
 ): string | null {
-  return pickNearestMatchingFeature(anchor, features)?.id ?? null;
+  return (
+    pickNearestMatchingFeature(anchor, matchingFeaturesEligibleForNearest(features))?.id ?? null
+  );
 }
 
 export function serializeMatchingFeatures(features: MatchingFeature[]): string {

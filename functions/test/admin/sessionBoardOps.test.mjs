@@ -1,10 +1,151 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import { HttpsError } from "firebase-functions/v2/https";
 import {
   computeThermometerAnswerFromHide,
   parseThermometerEndpoints,
+  runSessionBoardOps,
   summarizeAnnotation,
 } from "../../admin/sessionBoardOps.mjs";
+
+const SESSION_ID = "session-1";
+const ADMIN_UID = "mod-1";
+const BULK_IDS_MESSAGE = "annotationIds must contain 1 to 20 ids.";
+
+function clone(value) {
+  return JSON.parse(JSON.stringify(value));
+}
+
+function createBoardDb(annotations, options = {}) {
+  const docs = new Map(Object.entries(annotations).map(([id, data]) => [id, clone(data)]));
+  const adminOps = [];
+  let writeCount = 0;
+
+  function annotationDoc(id) {
+    return {
+      async get() {
+        if (!docs.has(id)) {
+          return { exists: false, data: () => undefined };
+        }
+        return { exists: true, data: () => clone(docs.get(id)) };
+      },
+      async update(patch) {
+        writeCount += 1;
+        const current = docs.get(id);
+        if (!current) {
+          throw new Error(`write to missing annotation ${id}`);
+        }
+        docs.set(id, { ...current, ...clone(patch) });
+      },
+    };
+  }
+
+  return {
+    writeCount: () => writeCount,
+    annotations: () => clone(Object.fromEntries(docs)),
+    adminOps: () => clone(adminOps),
+    collection(name) {
+      if (name !== "sessions") {
+        throw new Error(`unexpected collection ${name}`);
+      }
+      return {
+        doc(sessionId) {
+          return {
+            async get() {
+              return { exists: sessionId === SESSION_ID };
+            },
+            collection(sub) {
+              if (sub === "annotations") {
+                return {
+                  doc(id) {
+                    return annotationDoc(id);
+                  },
+                  async get() {
+                    return {
+                      docs: [...docs.entries()].map(([id, data]) => ({
+                        id,
+                        data: () => clone(data),
+                      })),
+                    };
+                  },
+                };
+              }
+              if (sub === "hidingZones") {
+                const zones = options.hidingZones ?? [];
+                return {
+                  async get() {
+                    return {
+                      docs: zones.map((data, index) => ({
+                        id: `zone-${index}`,
+                        data: () => clone(data),
+                      })),
+                    };
+                  },
+                };
+              }
+              if (sub === "adminOps") {
+                return {
+                  async add(data) {
+                    if (options.adminOpsThrows) {
+                      throw new Error("adminOps write failed");
+                    }
+                    adminOps.push(clone(data));
+                  },
+                };
+              }
+              throw new Error(`unexpected subcollection ${sub}`);
+            },
+          };
+        },
+      };
+    },
+    batch() {
+      const ops = [];
+      return {
+        update(ref, patch) {
+          ops.push(() => ref.update(patch));
+        },
+        async commit() {
+          for (const op of ops) {
+            await op();
+          }
+        },
+      };
+    },
+  };
+}
+
+function activeAnnotation(label) {
+  return {
+    type: "thermometer",
+    status: "active",
+    metadata: { createdAt: "2026-11-07T17:00:00.000Z", label },
+  };
+}
+
+function deletedAnnotation(label) {
+  return {
+    type: "radar",
+    status: "deleted",
+    metadata: {
+      createdAt: "2026-11-07T17:00:00.000Z",
+      label,
+      opsDeletedAt: "2026-11-07T18:00:00.000Z",
+      opsDeletedByUid: "mod-earlier",
+    },
+  };
+}
+
+function assertBoardError(error, code, message) {
+  assert.ok(error instanceof HttpsError);
+  assert.equal(error.code, code);
+  assert.equal(error.message, message);
+  return true;
+}
+
+async function runBulk(db, action, annotationIds) {
+  return runSessionBoardOps(db, SESSION_ID, action, "", ADMIN_UID, annotationIds);
+}
 
 describe("sessionBoardOps pure helpers", () => {
   it("computes colder when hide is closer to A than B", () => {
@@ -82,5 +223,264 @@ describe("sessionBoardOps pure helpers", () => {
       }).answerSummary,
       "inside",
     );
+  });
+});
+
+describe("sessionBoardOps bulk actions", () => {
+  it("soft-deletes three active annotations with per-id delete metadata", async () => {
+    const db = createBoardDb({
+      a1: activeAnnotation("a1"),
+      a2: activeAnnotation("a2"),
+      a3: activeAnnotation("a3"),
+    });
+
+    const result = await runBulk(db, "softDeleteAnnotations", ["a1", "a2", "a3"]);
+
+    assert.deepEqual(result, {
+      ok: true,
+      annotationIds: ["a1", "a2", "a3"],
+      status: "deleted",
+    });
+    const stored = db.annotations();
+    const stampedAt = stored.a1.metadata.opsDeletedAt;
+    assert.match(stampedAt, /^\d{4}-\d{2}-\d{2}T/);
+    for (const id of ["a1", "a2", "a3"]) {
+      assert.equal(stored[id].status, "deleted");
+      assert.equal(stored[id].updatedAt, stampedAt);
+      assert.equal(stored[id].metadata.createdAt, "2026-11-07T17:00:00.000Z");
+      assert.equal(stored[id].metadata.label, id);
+      assert.equal(stored[id].metadata.opsDeletedAt, stampedAt);
+      assert.equal(stored[id].metadata.opsDeletedByUid, ADMIN_UID);
+    }
+    assert.equal(db.writeCount(), 3);
+  });
+
+  it("restores deleted annotations with per-id restore metadata", async () => {
+    const db = createBoardDb({
+      b1: deletedAnnotation("b1"),
+      b2: deletedAnnotation("b2"),
+    });
+
+    const result = await runBulk(db, "restoreAnnotations", ["b1", "b2"]);
+
+    assert.deepEqual(result, {
+      ok: true,
+      annotationIds: ["b1", "b2"],
+      status: "active",
+    });
+    const stored = db.annotations();
+    const stampedAt = stored.b1.metadata.opsRestoredAt;
+    assert.match(stampedAt, /^\d{4}-\d{2}-\d{2}T/);
+    for (const id of ["b1", "b2"]) {
+      assert.equal(stored[id].status, "active");
+      assert.equal(stored[id].updatedAt, stampedAt);
+      assert.equal(stored[id].metadata.opsDeletedAt, "2026-11-07T18:00:00.000Z");
+      assert.equal(stored[id].metadata.opsDeletedByUid, "mod-earlier");
+      assert.equal(stored[id].metadata.opsRestoredAt, stampedAt);
+      assert.equal(stored[id].metadata.opsRestoredByUid, ADMIN_UID);
+    }
+    assert.equal(db.writeCount(), 2);
+  });
+
+  it("rejects more than 20 annotation ids", async () => {
+    const db = createBoardDb({ a1: activeAnnotation("a1") });
+    const annotationIds = Array.from({ length: 21 }, (_, index) => `id-${index}`);
+
+    await assert.rejects(
+      () => runBulk(db, "softDeleteAnnotations", annotationIds),
+      (error) => assertBoardError(error, "invalid-argument", BULK_IDS_MESSAGE),
+    );
+    assert.equal(db.writeCount(), 0);
+    assert.equal(db.annotations().a1.status, "active");
+  });
+
+  it("accepts exactly 20 annotation ids", async () => {
+    const annotationIds = Array.from({ length: 20 }, (_, index) => `n${index}`);
+    const db = createBoardDb(
+      Object.fromEntries(annotationIds.map((id) => [id, activeAnnotation(id)])),
+    );
+
+    const result = await runBulk(db, "softDeleteAnnotations", annotationIds);
+
+    assert.equal(result.ok, true);
+    assert.equal(result.status, "deleted");
+    assert.deepEqual(result.annotationIds, annotationIds);
+    assert.equal(db.writeCount(), 20);
+    assert.equal(db.annotations().n0.status, "deleted");
+    assert.equal(db.annotations().n19.status, "deleted");
+    assert.equal(db.annotations().n19.metadata.opsDeletedByUid, ADMIN_UID);
+  });
+
+  it("rejects an empty annotationIds list", async () => {
+    const db = createBoardDb({ a1: activeAnnotation("a1") });
+
+    await assert.rejects(
+      () => runBulk(db, "restoreAnnotations", []),
+      (error) => assertBoardError(error, "invalid-argument", BULK_IDS_MESSAGE),
+    );
+    assert.equal(db.writeCount(), 0);
+    assert.equal(db.annotations().a1.status, "active");
+  });
+
+  it("rejects a missing annotation id without writing", async () => {
+    const db = createBoardDb({
+      a1: activeAnnotation("a1"),
+      a2: activeAnnotation("a2"),
+    });
+    const before = db.annotations();
+
+    await assert.rejects(
+      () => runBulk(db, "softDeleteAnnotations", ["a1", "missing", "a2"]),
+      (error) => assertBoardError(error, "not-found", "Annotation not found."),
+    );
+    assert.equal(db.writeCount(), 0);
+    assert.deepEqual(db.annotations(), before);
+  });
+
+  it("rejects soft-delete when any id is already deleted without writing", async () => {
+    const db = createBoardDb({
+      a1: activeAnnotation("a1"),
+      a2: deletedAnnotation("a2"),
+      a3: activeAnnotation("a3"),
+    });
+    const before = db.annotations();
+
+    await assert.rejects(
+      () => runBulk(db, "softDeleteAnnotations", ["a1", "a2", "a3"]),
+      (error) => assertBoardError(error, "failed-precondition", "Annotation is already deleted."),
+    );
+    assert.equal(db.writeCount(), 0);
+    assert.deepEqual(db.annotations(), before);
+  });
+
+  it("rejects restore when any id is already active without writing", async () => {
+    const db = createBoardDb({
+      b1: deletedAnnotation("b1"),
+      b2: activeAnnotation("b2"),
+    });
+    const before = db.annotations();
+
+    await assert.rejects(
+      () => runBulk(db, "restoreAnnotations", ["b1", "b2"]),
+      (error) => assertBoardError(error, "failed-precondition", "Annotation is already active."),
+    );
+    assert.equal(db.writeCount(), 0);
+    assert.deepEqual(db.annotations(), before);
+  });
+
+  it("rejects a blank annotation id", async () => {
+    const db = createBoardDb({ a1: activeAnnotation("a1") });
+    const before = db.annotations();
+
+    await assert.rejects(
+      () => runBulk(db, "softDeleteAnnotations", ["a1", ""]),
+      (error) => assertBoardError(error, "invalid-argument", BULK_IDS_MESSAGE),
+    );
+    assert.equal(db.writeCount(), 0);
+    assert.deepEqual(db.annotations(), before);
+  });
+
+  it("rejects a duplicate annotation id without writing", async () => {
+    const db = createBoardDb({
+      a1: activeAnnotation("a1"),
+      a2: activeAnnotation("a2"),
+    });
+    const before = db.annotations();
+
+    await assert.rejects(
+      () => runBulk(db, "softDeleteAnnotations", ["a1", "a2", "a1"]),
+      (error) => assertBoardError(error, "invalid-argument", "Duplicate annotation id."),
+    );
+    assert.equal(db.writeCount(), 0);
+    assert.deepEqual(db.annotations(), before);
+  });
+});
+
+describe("sessionBoardOps adminOps", () => {
+  const thermometerLine = JSON.stringify({
+    type: "Feature",
+    properties: {},
+    geometry: {
+      type: "LineString",
+      coordinates: [
+        [-73.99, 40.738],
+        [-73.985, 40.744],
+      ],
+    },
+  });
+
+  function assertBoardOp(op, action, annotationIds) {
+    assert.equal(op.kind, "board");
+    assert.equal(op.action, action);
+    assert.equal(op.byUid, ADMIN_UID);
+    assert.match(op.at, /^\d{4}-\d{2}-\d{2}T/);
+    assert.deepEqual(op.annotationIds, annotationIds);
+    assert.equal(op.noticeId, undefined);
+    assert.equal(op.summary, undefined);
+  }
+
+  it("appends one adminOps doc after each successful board mutate", async () => {
+    const db = createBoardDb(
+      {
+        active1: activeAnnotation("active1"),
+        deleted1: deletedAnnotation("deleted1"),
+        bulkActive: activeAnnotation("bulkActive"),
+        bulkDeleted: deletedAnnotation("bulkDeleted"),
+        thermo: {
+          type: "thermometer",
+          status: "active",
+          geometryJson: thermometerLine,
+          metadata: { createdAt: "2026-11-07T17:00:00.000Z" },
+        },
+      },
+      {
+        hidingZones: [{ status: "confirmed", center: { lat: 40.745, lng: -73.984 } }],
+      },
+    );
+
+    await runSessionBoardOps(db, SESSION_ID, "softDeleteAnnotation", "active1", ADMIN_UID);
+    await runSessionBoardOps(db, SESSION_ID, "restoreAnnotation", "deleted1", ADMIN_UID);
+    await runSessionBoardOps(db, SESSION_ID, "softDeleteAnnotations", "", ADMIN_UID, [
+      "bulkActive",
+    ]);
+    await runSessionBoardOps(db, SESSION_ID, "restoreAnnotations", "", ADMIN_UID, ["bulkDeleted"]);
+    await runSessionBoardOps(db, SESSION_ID, "recomputeThermometerFromHide", "thermo", ADMIN_UID);
+
+    const ops = db.adminOps();
+    assert.equal(ops.length, 5);
+    assertBoardOp(ops[0], "softDeleteAnnotation", ["active1"]);
+    assertBoardOp(ops[1], "restoreAnnotation", ["deleted1"]);
+    assertBoardOp(ops[2], "softDeleteAnnotations", ["bulkActive"]);
+    assertBoardOp(ops[3], "restoreAnnotations", ["bulkDeleted"]);
+    assertBoardOp(ops[4], "recomputeThermometerFromHide", ["thermo"]);
+  });
+
+  it("does not append adminOps for a list or a rejected mutate", async () => {
+    const db = createBoardDb({
+      active1: activeAnnotation("active1"),
+      deleted1: deletedAnnotation("deleted1"),
+    });
+
+    await runSessionBoardOps(db, SESSION_ID, "listAnnotations", "", ADMIN_UID);
+    await assert.rejects(
+      () => runSessionBoardOps(db, SESSION_ID, "softDeleteAnnotation", "deleted1", ADMIN_UID),
+      (error) => assertBoardError(error, "failed-precondition", "Annotation is already deleted."),
+    );
+    assert.equal(db.adminOps().length, 0);
+    assert.equal(db.annotations().active1.status, "active");
+  });
+
+  it("returns the board mutate when the adminOps append fails", async () => {
+    const db = createBoardDb({ active1: activeAnnotation("active1") }, { adminOpsThrows: true });
+    const result = await runSessionBoardOps(
+      db,
+      SESSION_ID,
+      "softDeleteAnnotation",
+      "active1",
+      ADMIN_UID,
+    );
+    assert.equal(result.status, "deleted");
+    assert.equal(db.annotations().active1.status, "deleted");
+    assert.equal(db.adminOps().length, 0);
   });
 });

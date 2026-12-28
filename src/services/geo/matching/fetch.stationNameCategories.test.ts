@@ -82,6 +82,7 @@ describe("station name categories use Transit Line station set", () => {
         id: "station-name-length:18",
         name: "18 characters (34 St-Penn Station)",
         point: [-73.9935, 40.7506],
+        inPlayArea: true,
       },
     ]);
   });
@@ -133,6 +134,7 @@ describe("station name categories use Transit Line station set", () => {
         id: "station-first-letter:3",
         name: "Letter 3 (34 St-Penn Station)",
         point: [-73.9935, 40.7506],
+        inPlayArea: true,
       },
     ]);
   });

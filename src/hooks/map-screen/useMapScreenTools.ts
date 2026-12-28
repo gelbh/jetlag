@@ -87,6 +87,7 @@ export function useMapScreenTools({
   const finishPlacement = useCallback(() => {
     setActiveTool("none");
     setAwaitingPlacement(false);
+    setMapError(null);
   }, [setActiveTool]);
 
   const ensurePointInGameArea = useCallback(
@@ -241,6 +242,7 @@ export function useMapScreenTools({
     distanceUnit,
     finishPlacement,
     setMapError,
+    mapError,
     gpsLoading,
     gpsError,
     refreshGps: refresh,

@@ -8,7 +8,7 @@
  */
 
 import { randomUUID } from "node:crypto";
-import { CURSOR_CLOUD_AGENT_MODEL } from "./cursorCloudAgentModel.mjs";
+import { resolveCursorCloudAgentModel } from "./cursorCloudAgentModel.mjs";
 import { TRIAGE_OUTCOME_AGENT, triageIncidentDiagnostics } from "./incidentTriage.mjs";
 
 export const CURSOR_API_DEFAULT_BASE_URL = "https://api.cursor.com";
@@ -35,6 +35,41 @@ function cursorHotfixFailed(detail) {
     error.upstreamDetail = detail;
   }
   return error;
+}
+
+/**
+ * @param {string} code
+ * @returns {{ code: string, message: string }}
+ */
+export function cannedCursorLaunchLastError(code) {
+  return {
+    code,
+    message: `Coding agent launch failed (${code}).`,
+  };
+}
+
+/**
+ * @param {unknown} error
+ * @returns {typeof CURSOR_HOTFIX_FAILED | typeof CURSOR_HOTFIX_MISCONFIGURED}
+ */
+export function resolveCursorLaunchFailureCode(error) {
+  return error instanceof Error && error.message === CURSOR_HOTFIX_MISCONFIGURED
+    ? CURSOR_HOTFIX_MISCONFIGURED
+    : CURSOR_HOTFIX_FAILED;
+}
+
+/**
+ * Sanitized admin-facing error for a Cursor HTTP create failure.
+ * Ignores arbitrary thrown text so secrets in a raw message are not stored.
+ *
+ * @param {unknown} error
+ * @returns {{ code: string, message: string } | null}
+ */
+export function cursorHttpFailureLastError(error) {
+  if (!(error instanceof Error) || error.message !== CURSOR_HOTFIX_FAILED) {
+    return null;
+  }
+  return cannedCursorLaunchLastError(CURSOR_HOTFIX_FAILED);
 }
 
 function orDash(value) {
@@ -175,7 +210,7 @@ export async function createCursorCloudAgent(input, deps = {}) {
 
   const body = {
     prompt: { text: promptText },
-    model: CURSOR_CLOUD_AGENT_MODEL,
+    model: resolveCursorCloudAgentModel({ modelId: input?.modelId }),
     repos: [
       {
         url: repositoryUrl,
@@ -348,6 +383,7 @@ async function executeCursorHotfixLaunch(db, ctx, deps = {}) {
           updatedAt: nowIso,
           ...extras,
           upstreamDetail: null,
+          lastError: null,
         },
         updatedAt: nowIso,
       },
@@ -382,19 +418,18 @@ async function executeCursorHotfixLaunch(db, ctx, deps = {}) {
         startingRef: deps.startingRef,
         autoCreatePR: deps.autoCreatePR,
         baseUrl: deps.baseUrl,
+        modelId: deps.modelId,
         name: `Incident ${incidentId.slice(0, 8)} hotfix`,
       },
       { fetch: deps.fetch },
     );
   } catch (error) {
-    const code =
-      error instanceof Error && error.message === CURSOR_HOTFIX_MISCONFIGURED
-        ? CURSOR_HOTFIX_MISCONFIGURED
-        : CURSOR_HOTFIX_FAILED;
+    const code = resolveCursorLaunchFailureCode(error);
     const upstreamDetail =
       error instanceof Error && typeof error.upstreamDetail === "string"
         ? error.upstreamDetail
         : "";
+    const lastError = cannedCursorLaunchLastError(code);
     await appendHotfixThreadMessage(
       db,
       incidentId,
@@ -416,7 +451,11 @@ async function executeCursorHotfixLaunch(db, ctx, deps = {}) {
           error: code,
           updatedAt: nowIso,
           ...extras,
+          cursorAgentId: null,
+          cursorAgentUrl: null,
+          cursorRunId: null,
           upstreamDetail: null,
+          lastError,
         },
         updatedAt: nowIso,
       },
@@ -464,6 +503,7 @@ async function executeCursorHotfixLaunch(db, ctx, deps = {}) {
         ...extras,
         upstreamDetail: null,
         error: null,
+        lastError: null,
       },
       updatedAt: nowIso,
     },

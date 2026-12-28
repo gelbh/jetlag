@@ -20,7 +20,9 @@ import {
   matchingFeatureCountLabel,
   matchingNullAnswerMessage,
   parseMatchingFeatures,
+  pickMatchingFeatureForAnchor,
 } from "./index";
+import { buildStationNameLengthFeatures } from "./specialized";
 
 const sampleGameArea: GameArea = {
   type: "Polygon",
@@ -563,6 +565,33 @@ describe("matching features", () => {
     ).toBeNull();
   });
 
+  it("does not remap locked nearest onto an outside same-name pin", () => {
+    expect(
+      reconcileLockedMatchingNearest(
+        [
+          {
+            id: "outside",
+            name: "City Zoo",
+            point: [51.46, -0.16],
+            inPlayArea: false,
+          },
+          {
+            id: "inside",
+            name: "City  Zoo",
+            point: [51.45, -0.15],
+            inPlayArea: true,
+          },
+        ],
+        "pack-zoo",
+        "City Zoo",
+      ),
+    ).toEqual({
+      nearestFeatureId: "inside",
+      nearestFeatureName: "City  Zoo",
+      nearestFeaturePoint: [51.45, -0.15],
+    });
+  });
+
   it("accepts english fallback names when name is missing", () => {
     const features = parseMatchingFeatures(
       [
@@ -942,6 +971,60 @@ describe("matching features", () => {
     );
 
     expect(nearest?.id).toBe("a");
+  });
+
+  it("picks in-play-area nearest and ignores closer outside features", () => {
+    const nearest = pickMatchingFeatureForAnchor(
+      [51.45, -0.16],
+      [
+        {
+          id: "outside-close",
+          name: "Outside",
+          point: [51.4501, -0.1601],
+          inPlayArea: false,
+        },
+        {
+          id: "inside-far",
+          name: "Inside",
+          point: [51.451, -0.162],
+          inPlayArea: true,
+        },
+      ],
+      "zoo",
+    );
+
+    expect(nearest?.id).toBe("inside-far");
+  });
+
+  it("returns null for distance pick when no in-play-area features exist", () => {
+    const nearest = pickMatchingFeatureForAnchor(
+      [51.45, -0.16],
+      [
+        {
+          id: "outside-only",
+          name: "Outside",
+          point: [51.4501, -0.1601],
+          inPlayArea: false,
+        },
+      ],
+      "zoo",
+    );
+
+    expect(nearest).toBeNull();
+  });
+
+  it("preserves inPlayArea through station name length aggregation", () => {
+    const features = buildStationNameLengthFeatures([
+      {
+        id: "s1",
+        name: "Central",
+        point: [51.45, -0.16],
+        inPlayArea: true,
+      },
+    ]);
+
+    expect(features).toHaveLength(1);
+    expect(features[0]?.inPlayArea).toBe(true);
   });
 
   it("round-trips serialized feature lists", () => {

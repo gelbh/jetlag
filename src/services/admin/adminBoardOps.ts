@@ -1,11 +1,15 @@
 import { httpsCallable } from "firebase/functions";
+import { BULK_BOARD_OP_CAP } from "@/domain/admin/applyBoardOpPreview";
 import { getFirebaseFunctions, isFirebaseConfigured } from "../core/firebase/firebase";
+
+export type AdminBoardBulkAction = "softDeleteAnnotations" | "restoreAnnotations";
 
 export type AdminBoardOpsAction =
   | "listAnnotations"
   | "softDeleteAnnotation"
   | "restoreAnnotation"
-  | "recomputeThermometerFromHide";
+  | "recomputeThermometerFromHide"
+  | AdminBoardBulkAction;
 
 export interface AdminBoardAnnotationSummary {
   id: string;
@@ -35,6 +39,18 @@ interface MutateAnnotationResponse {
   hotterTowards?: string;
 }
 
+interface BulkBoardOpsRequest {
+  sessionId: string;
+  action: AdminBoardBulkAction;
+  annotationIds: string[];
+}
+
+interface BulkBoardOpsResponse {
+  ok: true;
+  annotationIds: string[];
+  status: string;
+}
+
 export async function adminListBoardAnnotations(
   sessionId: string,
 ): Promise<AdminBoardAnnotationSummary[]> {
@@ -54,7 +70,7 @@ export async function adminListBoardAnnotations(
 
 export async function adminSessionBoardOps(
   sessionId: string,
-  action: Exclude<AdminBoardOpsAction, "listAnnotations">,
+  action: Exclude<AdminBoardOpsAction, "listAnnotations" | AdminBoardBulkAction>,
   annotationId: string,
 ): Promise<MutateAnnotationResponse> {
   if (!isFirebaseConfigured()) {
@@ -68,5 +84,30 @@ export async function adminSessionBoardOps(
   );
 
   const result = await callable({ sessionId, action, annotationId });
+  return result.data;
+}
+
+export async function adminBulkSessionBoardOps(
+  sessionId: string,
+  action: AdminBoardBulkAction,
+  annotationIds: readonly string[],
+): Promise<BulkBoardOpsResponse> {
+  if (annotationIds.length < 1 || annotationIds.length > BULK_BOARD_OP_CAP) {
+    throw new Error("annotationIds must contain 1 to 20 ids.");
+  }
+  if (!isFirebaseConfigured()) {
+    throw new Error("Firebase is not configured.");
+  }
+
+  const functions = await getFirebaseFunctions();
+  const callable = httpsCallable<BulkBoardOpsRequest, BulkBoardOpsResponse>(
+    functions,
+    "adminSessionBoardOps",
+  );
+  const result = await callable({
+    sessionId,
+    action,
+    annotationIds: [...annotationIds],
+  });
   return result.data;
 }

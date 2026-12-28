@@ -25,7 +25,7 @@ export type RegionPackId =
   | "singapore"
   | "utrecht"
   | "wroclaw"
-  | "paris";
+  | "ile-de-france";
 
 export const REGION_PACK_IDS: readonly RegionPackId[] = [
   "amsterdam",
@@ -48,11 +48,11 @@ export const REGION_PACK_IDS: readonly RegionPackId[] = [
   "singapore",
   "utrecht",
   "wroclaw",
-  "paris",
+  "ile-de-france",
 ] as const;
 
 /** Bump when bundled boundary or POI assets change to bust in-memory and Firestore session caches. */
-export const BUNDLED_REGION_PACK_GEO_REVISION = 25;
+export const BUNDLED_REGION_PACK_GEO_REVISION = 26;
 
 /** @deprecated Use subregionId on presets. Dublin council ids remain valid subregion values. */
 export type DublinCouncilFilter = "dcc" | "fingal" | "sdcc" | "dlr";

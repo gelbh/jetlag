@@ -26,6 +26,7 @@ export interface CompleteThermometerWalkLocalInput {
     cardKeep?: number;
   }) => Promise<void>;
   patchConfig: (patch: Partial<ThermometerSessionConfig>) => void;
+  setMapError: (message: string | null) => void;
   onRemoteSuccess: () => void;
 }
 
@@ -44,6 +45,7 @@ export async function completeThermometerWalkStep(
     cardKeep,
     completeThermometerWalk,
     patchConfig,
+    setMapError,
     onRemoteSuccess,
   } = input;
 
@@ -53,6 +55,7 @@ export async function completeThermometerWalkStep(
       localWalkingQuestionId: null,
       panelError: null,
     });
+    setMapError(null);
     if (sessionId) {
       emitThermometerWalkSeparatedActivity({
         sessionId,
@@ -88,6 +91,7 @@ export async function completeThermometerWalkStep(
       cardKeep,
     });
   } catch (error) {
+    setMapError(null);
     patchConfig({
       panelError:
         error instanceof Error ? error.message : "Thermometer walk could not finish. Try again.",
@@ -95,6 +99,7 @@ export async function completeThermometerWalkStep(
     return;
   }
 
+  setMapError(null);
   patchConfig({
     localWalkingQuestionId: null,
     localThermoA: null,

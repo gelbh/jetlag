@@ -1,6 +1,9 @@
 import type { Feature, Polygon as GeoPolygon, MultiPolygon, Point } from "geojson";
 import { yesNoAnswerOptions } from "@/components/tools/shared/answers/binaryAnswerOptions";
-import { serializeMatchingFeatures } from "@/domain/geo/matchingAdapters";
+import {
+  matchingFeaturesEligibleForNearest,
+  serializeMatchingFeatures,
+} from "@/domain/geo/matchingAdapters";
 import type { LatLngTuple } from "@/domain/geometry/gameArea/geometry";
 import {
   buildMatchingEliminationRegion,
@@ -172,7 +175,7 @@ export async function performMatchingCommit(input: CommitMatchingInput): Promise
       const ask: CastleSiegeOracleAskPayload = {
         kind: "matching",
         seekerFeatureId: matchingNearestFeatureId ?? "",
-        features: matchingFeatures.map((feature) => ({
+        features: matchingFeaturesEligibleForNearest(matchingFeatures).map((feature) => ({
           id: feature.id,
           lat: feature.point[0],
           lng: feature.point[1],

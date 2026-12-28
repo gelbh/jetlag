@@ -3,6 +3,7 @@ import { startTransition, useCallback, useEffect, useRef } from "react";
 import { poiCandidateToMeasuringPlace } from "@/domain/geo/poiCandidateAdapters";
 import type { LatLngTuple } from "@/domain/geometry/gameArea/geometry";
 import { distanceBetweenPoints } from "@/domain/geometry/gameArea/geometry";
+import { MEASURING_ALL_PLACES_SOFT_CAP } from "@/domain/geometry/measuring/measuringPlaceBudget";
 import type { AnnotationRecord, GameArea } from "@/domain/map/annotations";
 import {
   applyMeasuringFromKind,
@@ -16,8 +17,12 @@ import {
   measuringUsesAllPlacesInArea,
 } from "@/domain/questions";
 import type { SessionRulesInput } from "@/domain/session/rules";
+import { ANALYTICS_EVENTS, track } from "@/services/core/analytics/analytics";
 import { isAbortError } from "@/services/core/network/anySignal";
-import { overpassErrorMessage } from "@/services/core/overpass/overpassClient";
+import {
+  OverpassSplitBudgetExceededError,
+  overpassErrorMessage,
+} from "@/services/core/overpass/overpassClient";
 import { createLoadTask, type LoadTask } from "@/services/core/progress/loadTask";
 import { previewBasemapPois } from "@/services/geo/maplibre/previewBasemapPois";
 import { resolveCoastlineContextFromCache } from "@/services/geo/overpass/coastline";
@@ -76,6 +81,7 @@ export function useMeasuringAnchorLoaders({
     setMeasuringLoadTask,
     setMeasuringError,
     setMeasuringPlaces,
+    setMeasuringPlacesTotal,
     setMeasuringDistanceMeters,
     setMeasuringTargetPoint,
     setMeasuringTargetPlaceName,
@@ -99,6 +105,9 @@ export function useMeasuringAnchorLoaders({
   } = draft;
 
   const measuringAnswerRef = useRef(measuringAnswer);
+  const measuringTargetPlaceRef = useRef<{ id: string; name: string; point: LatLngTuple } | null>(
+    null,
+  );
   useEffect(() => {
     measuringAnswerRef.current = measuringAnswer;
   }, [measuringAnswer]);
@@ -153,6 +162,7 @@ export function useMeasuringAnchorLoaders({
       category: MeasuringLocationCategory,
       fetchedPlaces: Awaited<ReturnType<typeof fetchMeasuringPlacesInArea>>,
       phase: 0 | 1,
+      total?: number,
     ) => {
       if (requestId !== placesRequestIdRef.current) {
         return;
@@ -164,6 +174,10 @@ export function useMeasuringAnchorLoaders({
       }
       placesApplyPhaseRef.current.set(requestId, phase);
 
+      const placesTotal = total ?? fetchedPlaces.length;
+      setMeasuringPlacesTotal(placesTotal);
+
+      const answerLocked = measuringAnswerRef.current !== null;
       const target = resolveAllPlacesTarget({
         seekerPoint,
         fetched: fetchedPlaces,
@@ -172,10 +186,12 @@ export function useMeasuringAnchorLoaders({
         category,
         kind: measureFromKind,
         session: sessionRules ?? { gameSize: "medium" },
+        placesTotal,
+        mustKeep: answerLocked ? (measuringTargetPlaceRef.current ?? undefined) : undefined,
       });
 
       // Keep seeker answer + nearest target stable once chosen; enrich only refreshes the list.
-      if (measuringAnswerRef.current !== null) {
+      if (answerLocked) {
         if (target) {
           setMeasuringError(null);
           setMeasuringPlaces(target.places);
@@ -201,6 +217,15 @@ export function useMeasuringAnchorLoaders({
         return;
       }
 
+      const chosen = target.places.find((place) => place.id === target.targetPlaceId);
+      if (chosen) {
+        measuringTargetPlaceRef.current = {
+          id: chosen.id,
+          name: chosen.name,
+          point: chosen.point,
+        };
+      }
+
       setMeasuringError(null);
       setMeasuringPlaces(target.places);
       setMeasuringDistanceMeters(target.distanceMeters);
@@ -218,6 +243,7 @@ export function useMeasuringAnchorLoaders({
       setMeasuringError,
       setMeasuringLoading,
       setMeasuringPlaces,
+      setMeasuringPlacesTotal,
       setMeasuringTargetPlaceName,
       setMeasuringTargetPoint,
       setUnavailableMeasuringFromKinds,
@@ -247,6 +273,20 @@ export function useMeasuringAnchorLoaders({
       // Send freezes this list into the question, so it waits for the background enrich.
       // Overdue (LoadTask ETA factor) also unlocks send: same soft-fail end state as enrich fail.
       let enrichPending = false;
+      let enrichStarted = false;
+      let placesTotal: number | undefined;
+      const reportPlacesLoaded = (loadedCount: number) => {
+        if (requestId !== placesRequestIdRef.current) {
+          return;
+        }
+        const fetchedTotal = placesTotal ?? loadedCount;
+        track(ANALYTICS_EVENTS.measuring_places_loaded, {
+          category: category.split(":", 1)[0] ?? category,
+          total: fetchedTotal,
+          subsampled: fetchedTotal > MEASURING_ALL_PLACES_SOFT_CAP,
+          cap: MEASURING_ALL_PLACES_SOFT_CAP,
+        });
+      };
       const releaseEnrichGate = () => {
         if (!enrichPending) {
           return;
@@ -267,8 +307,12 @@ export function useMeasuringAnchorLoaders({
             subregionId: sessionRules?.regionPackSubregionId,
             transitMetroId: sessionRules?.transitMetroId,
             transitStationFilter: sessionRules?.transitStationFilter,
+            onBudget: (meta) => {
+              placesTotal = meta.total;
+            },
             task,
             createEnrichTask: () => {
+              enrichStarted = true;
               const enrichTask = createLoadTask({
                 label: "Confirming places",
                 signal: requestSignal,
@@ -291,18 +335,32 @@ export function useMeasuringAnchorLoaders({
                 if (terminal ? status !== "done" : overdue) {
                   releaseEnrichGate();
                 }
+                if (status === "failed") {
+                  reportPlacesLoaded(0);
+                }
               });
               return enrichTask;
             },
             onEnrich: (enrichedPlaces) => {
-              applyAllPlacesResult(requestId, seekerPoint, category, enrichedPlaces, 1);
+              applyAllPlacesResult(
+                requestId,
+                seekerPoint,
+                category,
+                enrichedPlaces,
+                1,
+                placesTotal,
+              );
+              reportPlacesLoaded(enrichedPlaces.length);
               releaseEnrichGate();
             },
           },
         );
 
         task.complete();
-        applyAllPlacesResult(requestId, seekerPoint, category, places, 0);
+        applyAllPlacesResult(requestId, seekerPoint, category, places, 0, placesTotal);
+        if (!enrichStarted) {
+          reportPlacesLoaded(places.length);
+        }
       } catch (error) {
         if (isAbortError(error)) {
           // The newer load (or the reopened catalog) owns the loading flag now.
@@ -312,9 +370,14 @@ export function useMeasuringAnchorLoaders({
         task.fail(error);
         if (requestId === placesRequestIdRef.current) {
           setMeasuringPlaces([]);
+          setMeasuringPlacesTotal(0);
           setMeasuringDistanceMeters(null);
           setMeasuringTargetPlaceName(null);
-          setMeasuringError(overpassErrorMessage(error, "Places in the play area didn't load."));
+          setMeasuringError(
+            error instanceof OverpassSplitBudgetExceededError
+              ? "Places in the play area didn't load. Try again or pick another category."
+              : overpassErrorMessage(error, "Places in the play area didn't load."),
+          );
         }
       }
       if (!enrichPending && requestId === placesRequestIdRef.current) {
@@ -334,6 +397,7 @@ export function useMeasuringAnchorLoaders({
       setMeasuringLoadTask,
       setMeasuringLoading,
       setMeasuringPlaces,
+      setMeasuringPlacesTotal,
       setMeasuringTargetPlaceName,
     ],
   );
@@ -807,6 +871,7 @@ export function useMeasuringAnchorLoaders({
       setMeasuringSeaLevelEdgeCase(null);
       setMeasuringSeaLevelNote(null);
       setMeasuringPlaces([]);
+      setMeasuringPlacesTotal(0);
     },
     [
       measureFromKind,
@@ -821,6 +886,7 @@ export function useMeasuringAnchorLoaders({
       setMeasuringError,
       setMeasuringLoading,
       setMeasuringPlaces,
+      setMeasuringPlacesTotal,
       setMeasuringSeaLevelEdgeCase,
       setMeasuringSeaLevelNearRegion,
       setMeasuringSeaLevelNote,

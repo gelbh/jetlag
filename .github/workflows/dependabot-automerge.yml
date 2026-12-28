@@ -29,6 +29,25 @@ jobs:
 
       # Grouped patch/minor only. Singletons and majors stay manual / weekly batch.
       # GitHub still waits on main ruleset required checks before merging.
+      # Approve clears REVIEW_REQUIRED / unattributed-review lag for the same gate.
+      - name: Approve grouped patch/minor
+        if: >-
+          steps.metadata.outputs.dependency-group != '' &&
+          (
+            steps.metadata.outputs.package-ecosystem == 'npm_and_yarn' ||
+            steps.metadata.outputs.package-ecosystem == 'npm' ||
+            steps.metadata.outputs.package-ecosystem == 'github_actions'
+          ) &&
+          (
+            steps.metadata.outputs.update-type == 'version-update:semver-patch' ||
+            steps.metadata.outputs.update-type == 'version-update:semver-minor'
+          )
+        run: gh pr review --repo "$GH_REPO" --approve "$PR_URL"
+        env:
+          GH_TOKEN: ${{ secrets.DEPENDABOT_AUTOMERGE_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+
       - name: Enable squash auto-merge for grouped patch/minor
         if: >-
           steps.metadata.outputs.dependency-group != '' &&

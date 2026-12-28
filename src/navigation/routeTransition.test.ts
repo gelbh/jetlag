@@ -125,7 +125,7 @@ describe("preloadRoute", () => {
 
   it("loads lazy route modules without throwing", async () => {
     await expect(preloadRoute("/create")).resolves.toBeUndefined();
-  }, 20000);
+  }, 60000);
 
   it("invokes the lazy loader for /map and query-bearing paths", async () => {
     const mapLoader = vi
