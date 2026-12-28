@@ -9,6 +9,228 @@
   },
   "places": [
     {
+      "id": "Q29223926",
+      "name": "baptismal font",
+      "lat": 49.14286,
+      "lng": 2.021945
+    },
+    {
+      "id": "Q104903360",
+      "name": "Baptismal font de l'église Saint-Béat d'Épône",
+      "lat": 48.9518,
+      "lng": 1.8141
+    },
+    {
+      "id": "Q133804137",
+      "name": "Baptismal font Notre-Dame-de-la-Nativité de Meigneux (Seine-et-Marne)",
+      "lat": 48.51135,
+      "lng": 3.103631
+    },
+    {
+      "id": "Q29218678",
+      "name": "Baptismal font of Église Notre-Dame (Bougival)",
+      "lat": 48.8634,
+      "lng": 2.14027
+    },
+    {
+      "id": "Q29218259",
+      "name": "Baptismal font of église Saint-Aubin de Limay",
+      "lat": 48.9946,
+      "lng": 1.731961
+    },
+    {
+      "id": "Q134892279",
+      "name": "Baptismal font of Église Saint-Martin (Meudon)",
+      "lat": 48.807117,
+      "lng": 2.236383
+    },
+    {
+      "id": "Q98002794",
+      "name": "Baptismal font of Église Saint-Martin (Triel-sur-Seine)",
+      "lat": 48.9826,
+      "lng": 2.0028
+    },
+    {
+      "id": "Q98000083",
+      "name": "Baptismal font of église Saint-Michel de Juziers",
+      "lat": 48.9924,
+      "lng": 1.8603
+    },
+    {
+      "id": "Q29218446",
+      "name": "Baptismal font of église Saint-Pierre de Chavenay",
+      "lat": 48.85401,
+      "lng": 1.98639
+    },
+    {
+      "id": "Q27777805",
+      "name": "Baptismal font of Église Saint-Pierre-Saint-Paul de Jouy-sur-Morin",
+      "lat": 48.794667,
+      "lng": 3.272083
+    },
+    {
+      "id": "Q133467821",
+      "name": "Baptismal font of Église Sainte-Croix (Bray-sur-Seine)",
+      "lat": 48.4152,
+      "lng": 3.2371
+    },
+    {
+      "id": "Q133847787",
+      "name": "Baptismal font of Église Sainte-Eugénie (Marnes-la-Coquette)",
+      "lat": 48.8302,
+      "lng": 2.177881
+    },
+    {
+      "id": "Q123314981",
+      "name": "Baptismal font of Notre-Dame (Aulnoy)",
+      "lat": 48.840842,
+      "lng": 3.096514
+    },
+    {
+      "id": "Q29375398",
+      "name": "Baptismal font of Notre-Dame (Champagne-sur-Oise)",
+      "lat": 49.133441,
+      "lng": 2.230799
+    },
+    {
+      "id": "Q27661272",
+      "name": "Baptismal font of Notre-Dame de l'Assomption",
+      "lat": 49.029142,
+      "lng": 2.361786
+    },
+    {
+      "id": "Q27572219",
+      "name": "Baptismal font of Notre-Dame-de-l'Assomption (Frémécourt)",
+      "lat": 49.119778,
+      "lng": 2.001556
+    },
+    {
+      "id": "Q133574669",
+      "name": "Baptismal font of Notre-Dame-de-l'Assomption (Guercheville)",
+      "lat": 48.2611,
+      "lng": 2.5594
+    },
+    {
+      "id": "Q133802852",
+      "name": "Baptismal font of Notre-Dame-de-l'Assomption (Lesches)",
+      "lat": 48.908489,
+      "lng": 2.77975
+    },
+    {
+      "id": "Q123476431",
+      "name": "Baptismal font of Saint-Bonnet (Argentières)",
+      "lat": 48.65487,
+      "lng": 2.869747
+    },
+    {
+      "id": "Q123347715",
+      "name": "Baptismal font of Saint-Christophe (Aubepierre)",
+      "lat": 48.630813,
+      "lng": 2.886595
+    },
+    {
+      "id": "Q133808785",
+      "name": "Baptismal font of Saint-Edme (Soisy-Bouy)",
+      "lat": 48.511128,
+      "lng": 3.279472
+    },
+    {
+      "id": "Q133574687",
+      "name": "Baptismal font of Saint-Jacques-le-Mineur (Guignes)",
+      "lat": 48.6371,
+      "lng": 2.7976
+    },
+    {
+      "id": "Q133807902",
+      "name": "Baptismal font of Saint-Jean-Baptiste (Rebais)",
+      "lat": 48.846369,
+      "lng": 3.232811
+    },
+    {
+      "id": "Q133658105",
+      "name": "Baptismal font of Saint-Loup-de-Sens (La Croix-en-Brie)",
+      "lat": 48.5932,
+      "lng": 3.0763
+    },
+    {
+      "id": "Q29288485",
+      "name": "Baptismal font of Saint-Martin (Belle-Église)",
+      "lat": 49.191944,
+      "lng": 2.218102
+    },
+    {
+      "id": "Q133804847",
+      "name": "Baptismal font of Saint-Martin (Nanteau-sur-Essonne)",
+      "lat": 48.31595,
+      "lng": 2.420319
+    },
+    {
+      "id": "Q133808563",
+      "name": "Baptismal font of Saint-Martin (Sablonnières)",
+      "lat": 48.8755,
+      "lng": 3.2955
+    },
+    {
+      "id": "Q133574382",
+      "name": "Baptismal font of Saint-Médard (Grisy-sur-Seine)",
+      "lat": 48.43925,
+      "lng": 3.318561
+    },
+    {
+      "id": "Q133804914",
+      "name": "Baptismal font of Saint-Michel (Nonville)",
+      "lat": 48.282069,
+      "lng": 2.794111
+    },
+    {
+      "id": "Q133809419",
+      "name": "Baptismal font of Saint-Pierre (Voulangis)",
+      "lat": 48.85105,
+      "lng": 2.898431
+    },
+    {
+      "id": "Q123320954",
+      "name": "Baptismal font of Saint-Pierre d'Avon (Seine-et-Marne)",
+      "lat": 48.4052,
+      "lng": 2.72112
+    },
+    {
+      "id": "Q133574101",
+      "name": "Baptismal font of Saint-Rémy (Ferrières-en-Brie)",
+      "lat": 48.8212,
+      "lng": 2.704231
+    },
+    {
+      "id": "Q123367499",
+      "name": "Baptismal font of Sainte-Anne (Baby)",
+      "lat": 48.394161,
+      "lng": 3.342286
+    },
+    {
+      "id": "Q133575412",
+      "name": "Baptismal font of Sainte-Geneviève (Jossigny)",
+      "lat": 48.83845,
+      "lng": 2.75275
+    },
+    {
+      "id": "Q133804062",
+      "name": "Baptismal font of Sainte-Geneviève (Magny-le-Hongre)",
+      "lat": 48.86435,
+      "lng": 2.813989
+    },
+    {
+      "id": "Q133809245",
+      "name": "Baptismal font of Sainte-Geneviève (Trilbardou)",
+      "lat": 48.942811,
+      "lng": 2.805669
+    },
+    {
+      "id": "Q133808597",
+      "name": "Baptismal font of St-Barthélemy (Saint-Barthélemy)",
+      "lat": 48.816717,
+      "lng": 3.361053
+    },
+    {
       "id": "Q136075529",
       "name": "bassin de la Sourderie",
       "lat": 48.766713,
@@ -27,16 +249,70 @@
       "lng": 2.352072
     },
     {
+      "id": "Q29216624",
+      "name": "bénitier à Brie-Comte-Robert",
+      "lat": 48.69025,
+      "lng": 2.6085
+    },
+    {
+      "id": "Q3591637",
+      "name": "Étang Colbert",
+      "lat": 48.7851,
+      "lng": 2.27116
+    },
+    {
       "id": "Q142196974",
       "name": "Étang d'Arcy",
       "lat": 48.795304,
       "lng": 2.045713
     },
     {
+      "id": "Q21551429",
+      "name": "Étang de Guiperreux",
+      "lat": 48.6625,
+      "lng": 1.708889
+    },
+    {
+      "id": "Q3591729",
+      "name": "Étang de l'Épinoche",
+      "lat": 48.92,
+      "lng": 2.125
+    },
+    {
+      "id": "Q99553783",
+      "name": "étang de la Galiotte",
+      "lat": 48.933616,
+      "lng": 2.026204
+    },
+    {
+      "id": "Q3591731",
+      "name": "Étang de la Geneste",
+      "lat": 48.77646,
+      "lng": 2.11354
+    },
+    {
+      "id": "Q21427237",
+      "name": "Étang de la Grenouillère",
+      "lat": 48.6649,
+      "lng": 1.84365
+    },
+    {
       "id": "Q140173419",
       "name": "étang de la Plaine",
       "lat": 48.765516,
       "lng": 1.807382
+    },
+    {
+      "id": "Q3591738",
+      "name": "Étang de la Tour",
+      "lat": 48.6582,
+      "lng": 1.8827
+    },
+    {
+      "id": "Q99600190",
+      "name": "étang de la Vieille ferme",
+      "lat": 48.940147,
+      "lng": 2.007703
     },
     {
       "id": "Q49316661",
@@ -57,16 +333,160 @@
       "lng": 2.0097
     },
     {
+      "id": "Q123822377",
+      "name": "étang des Hautes-Bornes",
+      "lat": 48.94012,
+      "lng": 2.31932
+    },
+    {
+      "id": "Q20947797",
+      "name": "Étang des Noës",
+      "lat": 48.7535,
+      "lng": 1.9623
+    },
+    {
+      "id": "Q124979412",
+      "name": "étang du Corra",
+      "lat": 48.976998,
+      "lng": 2.091527
+    },
+    {
+      "id": "Q21512618",
+      "name": "Étang du Coupe-Gorge",
+      "lat": 48.678,
+      "lng": 1.8125
+    },
+    {
+      "id": "Q124655917",
+      "name": "Étang du Gallardon",
+      "lat": 48.985985,
+      "lng": 1.979845
+    },
+    {
+      "id": "Q21427238",
+      "name": "Étang du Gruyer",
+      "lat": 48.67132,
+      "lng": 1.83052
+    },
+    {
+      "id": "Q28496766",
+      "name": "Étang du Moulin Neuf",
+      "lat": 48.719735,
+      "lng": 1.934789
+    },
+    {
       "id": "Q21427239",
       "name": "Étang du Perray",
       "lat": 48.69573,
       "lng": 1.8623
     },
     {
+      "id": "Q17354487",
+      "name": "Étang du Val Favry",
+      "lat": 48.74111,
+      "lng": 1.92734
+    },
+    {
+      "id": "Q142636611",
+      "name": "étang Long et réservoir Gobert",
+      "lat": 48.795333,
+      "lng": 2.131747
+    },
+    {
+      "id": "Q28493788",
+      "name": "Étang Neuf",
+      "lat": 48.772111,
+      "lng": 1.705694
+    },
+    {
+      "id": "Q288983",
+      "name": "Étangs de Commelles",
+      "lat": 49.1573,
+      "lng": 2.49465
+    },
+    {
+      "id": "Q3591779",
+      "name": "Étangs de Corot",
+      "lat": 48.8205,
+      "lng": 2.1818
+    },
+    {
       "id": "Q288985",
       "name": "Étangs de Hollande",
       "lat": 48.726944,
       "lng": 1.803889
+    },
+    {
+      "id": "Q3591780",
+      "name": "Étangs de La Minière",
+      "lat": 48.7804,
+      "lng": 2.091
+    },
+    {
+      "id": "Q3591781",
+      "name": "étangs de Saclay",
+      "lat": 48.7421,
+      "lng": 2.16512
+    },
+    {
+      "id": "Q3075990",
+      "name": "Fontaine",
+      "lat": 48.8906,
+      "lng": 2.2425
+    },
+    {
+      "id": "Q27897569",
+      "name": "fonts baptismaux",
+      "lat": 49.129067,
+      "lng": 2.169714
+    },
+    {
+      "id": "Q29377265",
+      "name": "Fonts baptismaux (cuve baptismale à infusion) à Plailly",
+      "lat": 49.1029,
+      "lng": 2.5845
+    },
+    {
+      "id": "Q29218998",
+      "name": "fonts baptismaux (cuve baptismale à infusion) à Saint-Arnoult-en-Yvelines",
+      "lat": 48.5716,
+      "lng": 1.94025
+    },
+    {
+      "id": "Q29218379",
+      "name": "fonts baptismaux à Feucherolles",
+      "lat": 48.8727,
+      "lng": 1.9723
+    },
+    {
+      "id": "Q29219204",
+      "name": "fonts baptismaux à Maurepas",
+      "lat": 48.773188,
+      "lng": 1.920982
+    },
+    {
+      "id": "Q29219165",
+      "name": "fonts baptismaux à Montchauvet",
+      "lat": 48.89222,
+      "lng": 1.63158
+    },
+    {
+      "id": "Q29217014",
+      "name": "Fonts baptismaux de l'Église Saint-Maurice de Blandy-les-Tours",
+      "lat": 48.5678,
+      "lng": 2.7811
+    },
+    {
+      "id": "Q98059298",
+      "name": "fonts baptismaux de Meulan-en-Yvelines",
+      "lat": 49.006267,
+      "lng": 1.90818
+    },
+    {
+      "id": "Q29219202",
+      "name": "fonts baptismaux, dits des rois de France à Médan",
+      "lat": 48.95501,
+      "lng": 1.99551
     },
     {
       "id": "Q2262676",
@@ -183,10 +603,82 @@
       "lng": 2.384584
     },
     {
+      "id": "Q113318862",
+      "name": "Large pond in the Luxembourg garden",
+      "lat": 48.84691,
+      "lng": 2.3372
+    },
+    {
+      "id": "Q124664804",
+      "name": "mare aux Fées",
+      "lat": 48.358249,
+      "lng": 2.710406
+    },
+    {
+      "id": "Q136085720",
+      "name": "mare aux Pigeons",
+      "lat": 48.405731,
+      "lng": 2.634148
+    },
+    {
+      "id": "Q130537182",
+      "name": "mare aux Salamandres",
+      "lat": 48.378294,
+      "lng": 2.67584
+    },
+    {
+      "id": "Q140008844",
+      "name": "mare d'Occident",
+      "lat": 48.392006,
+      "lng": 2.62966
+    },
+    {
+      "id": "Q129485965",
+      "name": "mare de Bouligny",
+      "lat": 48.383725,
+      "lng": 2.707909
+    },
+    {
+      "id": "Q136084521",
+      "name": "mare de Franchard",
+      "lat": 48.408742,
+      "lng": 2.629835
+    },
+    {
+      "id": "Q141974506",
+      "name": "mare de l'Hautil",
+      "lat": 49.008044,
+      "lng": 2.005304
+    },
+    {
+      "id": "Q133034737",
+      "name": "Mare de la Boissière",
+      "lat": 48.456594,
+      "lng": 2.730608
+    },
+    {
+      "id": "Q133034607",
+      "name": "Mare du Marchais",
+      "lat": 48.453664,
+      "lng": 2.729805
+    },
+    {
+      "id": "Q129485524",
+      "name": "mare Lebaudy",
+      "lat": 48.383779,
+      "lng": 2.706485
+    },
+    {
       "id": "Q21323557",
       "name": "Montmartre reservoir",
       "lat": 48.88624,
       "lng": 2.3423
+    },
+    {
+      "id": "Q21332454",
+      "name": "Moulinet pond",
+      "lat": 48.663,
+      "lng": 1.84
     },
     {
       "id": "Q139502786",
@@ -201,6 +693,24 @@
       "lng": 2.28953
     },
     {
+      "id": "Q141181553",
+      "name": "pond of Parc Monceau",
+      "lat": 48.880113,
+      "lng": 2.310667
+    },
+    {
+      "id": "Q18155894",
+      "name": "Rectangular north basin",
+      "lat": 48.8637,
+      "lng": 2.3279
+    },
+    {
+      "id": "Q18155895",
+      "name": "Rectangular south basin",
+      "lat": 48.8631,
+      "lng": 2.3275
+    },
+    {
       "id": "Q3457718",
       "name": "Réservoir de l'hôpital Saint-Louis",
       "lat": 48.8742,
@@ -213,16 +723,70 @@
       "lng": 2.333333
     },
     {
+      "id": "Q142636612",
+      "name": "réservoirs de Montbauron",
+      "lat": 48.80322,
+      "lng": 2.138138
+    },
+    {
       "id": "Q131674551",
       "name": "réservoirs des Deux Portes et dépendances",
       "lat": 48.855807,
       "lng": 2.1037
     },
     {
+      "id": "Q3591775",
+      "name": "Rompu pond",
+      "lat": 48.738101,
+      "lng": 1.775427
+    },
+    {
       "id": "Q3215546",
       "name": "Saulx-les-Chartreux lake",
       "lat": 48.6984,
       "lng": 2.27719
+    },
+    {
+      "id": "Q133574000",
+      "name": "Stoup of Église Sainte-Osmanne (Féricy)",
+      "lat": 48.4598,
+      "lng": 2.8001
+    },
+    {
+      "id": "Q134892303",
+      "name": "Stoup of Saint-Aubin de Limay",
+      "lat": 48.9946,
+      "lng": 1.731961
+    },
+    {
+      "id": "Q29216696",
+      "name": "Stoup of Saint-Denis (Beton-Bazoches)",
+      "lat": 48.702,
+      "lng": 3.2451
+    },
+    {
+      "id": "Q132583067",
+      "name": "Stoup of Saint-Étienne (Brie-Comte-Robert)",
+      "lat": 48.69025,
+      "lng": 2.6085
+    },
+    {
+      "id": "Q134892615",
+      "name": "Stoup of Saint-Germain-d'Auxerre (Dourdan)",
+      "lat": 48.529211,
+      "lng": 2.011658
+    },
+    {
+      "id": "Q29290350",
+      "name": "Stoup of Saint-Josse (Parnes)",
+      "lat": 49.2036,
+      "lng": 1.73749
+    },
+    {
+      "id": "Q29377283",
+      "name": "Stoup of Sainte-Félicité (Montagny-Sainte-Félicité)",
+      "lat": 49.125522,
+      "lng": 2.742666
     }
   ]
 }

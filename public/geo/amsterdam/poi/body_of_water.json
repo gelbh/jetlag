@@ -45,10 +45,28 @@
       "lng": 5.048046
     },
     {
+      "id": "Q141279760",
+      "name": "Groot Kinderbad",
+      "lat": 52.316944,
+      "lng": 4.823333
+    },
+    {
       "id": "Q18042494",
       "name": "Grote Poel",
       "lat": 52.298333,
       "lng": 4.839722
+    },
+    {
+      "id": "Q111334809",
+      "name": "IJburg Harbour",
+      "lat": 52.353333,
+      "lng": 5.005
+    },
+    {
+      "id": "Q49380244",
+      "name": "Ĳburgbaai",
+      "lat": 52.35815,
+      "lng": 5.00479
     },
     {
       "id": "Q1653947",
@@ -113,8 +131,14 @@
     {
       "id": "Q2041641",
       "name": "Ouderkerkerplas",
-      "lat": 52.290833,
-      "lng": 4.931667
+      "lat": 52.290278,
+      "lng": 4.931944
+    },
+    {
+      "id": "Q18088614",
+      "name": "Schellingwouderbreek",
+      "lat": 52.388361,
+      "lng": 4.952108
     },
     {
       "id": "Q2677308",
@@ -127,6 +151,18 @@
       "name": "Spiegel- en Blijkpolderplas",
       "lat": 52.26833,
       "lng": 5.06667
+    },
+    {
+      "id": "Q124709314",
+      "name": "Vierbuizenmeertje",
+      "lat": 52.335833,
+      "lng": 4.785
+    },
+    {
+      "id": "Q18813203",
+      "name": "waterpartij Sloterhof",
+      "lat": 52.35863,
+      "lng": 4.83046
     }
   ]
 }

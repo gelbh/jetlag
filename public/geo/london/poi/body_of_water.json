@@ -27,6 +27,12 @@
       "lng": -0.035
     },
     {
+      "id": "Q138605191",
+      "name": "Baron's Pond, Gunnesbury",
+      "lat": 51.501117,
+      "lng": -0.287908
+    },
+    {
       "id": "Q24677104",
       "name": "Battersea Park Lake",
       "lat": 51.47798,
@@ -63,10 +69,22 @@
       "lng": -0.247
     },
     {
+      "id": "Q64690898",
+      "name": "Carshalton Ponds",
+      "lat": 51.365462,
+      "lng": -0.163642
+    },
+    {
       "id": "Q5101017",
       "name": "Chingford Reservoirs",
       "lat": 51.6389,
       "lng": -0.021944
+    },
+    {
+      "id": "Q5125915",
+      "name": "Clapton Pond",
+      "lat": 51.5561,
+      "lng": -0.055
     },
     {
       "id": "Q24677552",
@@ -93,6 +111,12 @@
       "lng": -0.454
     },
     {
+      "id": "Q26668710",
+      "name": "Formal Lily Pond To The East Of Raf Headley Court",
+      "lat": 51.286311,
+      "lng": -0.284066
+    },
+    {
       "id": "Q130557593",
       "name": "Garden Lake, Osterley Park",
       "lat": 51.489084,
@@ -103,6 +127,12 @@
       "name": "Glassmill Pond",
       "lat": 51.402485,
       "lng": 0.0109
+    },
+    {
+      "id": "Q113628917",
+      "name": "Hampstead Number 2 Pond",
+      "lat": 51.559,
+      "lng": -0.165
     },
     {
       "id": "Q5755927",
@@ -145,6 +175,12 @@
       "name": "Kew Gardens Lake",
       "lat": 51.477,
       "lng": -0.3
+    },
+    {
+      "id": "Q124791051",
+      "name": "Kew Gardens Pond",
+      "lat": 51.4793,
+      "lng": -0.2913
     },
     {
       "id": "Q6411660",
@@ -201,6 +237,24 @@
       "lng": -0.3887
     },
     {
+      "id": "Q26550215",
+      "name": "Otford Pond",
+      "lat": 51.312711,
+      "lng": 0.190639
+    },
+    {
+      "id": "Q23301450",
+      "name": "Park Road Pond",
+      "lat": 51.5508,
+      "lng": -0.4704
+    },
+    {
+      "id": "Q15267452",
+      "name": "Pools on the Park",
+      "lat": 51.4652,
+      "lng": -0.3059
+    },
+    {
       "id": "Q24677630",
       "name": "Pynesfield Lake",
       "lat": 51.60988,
@@ -217,6 +271,18 @@
       "name": "Queen Mary Reservoir",
       "lat": 51.416667,
       "lng": -0.45
+    },
+    {
+      "id": "Q120006396",
+      "name": "Reflection Pool in 25 Cannon Street Gardens",
+      "lat": 51.513124,
+      "lng": -0.095996
+    },
+    {
+      "id": "Q7371114",
+      "name": "Round Pond",
+      "lat": 51.5058,
+      "lng": -0.183333
     },
     {
       "id": "Q12067731",
@@ -283,6 +349,12 @@
       "name": "Tumbling Bay",
       "lat": 51.61482,
       "lng": -0.4987
+    },
+    {
+      "id": "Q23301452",
+      "name": "Uxbridge College Pond",
+      "lat": 51.550745,
+      "lng": -0.468997
     },
     {
       "id": "Q7349298",

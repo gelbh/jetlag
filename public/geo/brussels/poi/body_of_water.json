@@ -9,6 +9,24 @@
   },
   "places": [
     {
+      "id": "Q42432769",
+      "name": "étang \"Floréal\" ou \"de Gerlache\"",
+      "lat": 50.808111,
+      "lng": 4.426378
+    },
+    {
+      "id": "Q124037415",
+      "name": "Étang Clémentine",
+      "lat": 50.885765,
+      "lng": 4.343593
+    },
+    {
+      "id": "Q3591734",
+      "name": "étang de la Patte d'Oie",
+      "lat": 50.7628,
+      "lng": 4.43
+    },
+    {
       "id": "Q1073360",
       "name": "Ixelles Ponds",
       "lat": 50.823611,
@@ -19,6 +37,24 @@
       "name": "lake in Bois de la Cambre",
       "lat": 50.804008,
       "lng": 4.383016
+    },
+    {
+      "id": "Q124037418",
+      "name": "Pond",
+      "lat": 50.846843,
+      "lng": 4.379026
+    },
+    {
+      "id": "Q120829624",
+      "name": "pond in Thurn and Taxis",
+      "lat": 50.866509,
+      "lng": 4.347085
+    },
+    {
+      "id": "Q124037404",
+      "name": "Rigoletto",
+      "lat": 50.849719,
+      "lng": 4.346032
     }
   ]
 }

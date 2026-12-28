@@ -32,7 +32,10 @@ const CLOSED_FILTERS = `
 const CATEGORIES = {
   amusement_park: { types: ["Q194195"] },
   aquarium: { types: ["Q19760", "Q2281788"] },
-  body_of_water: { types: ["Q23397"] },
+  body_of_water: {
+    types: ["Q23397", "Q12719646", "Q39594"],
+    extra: "FILTER NOT EXISTS { wd:Q44782 ^wdt:P279*/^wdt:P31 ?item . }",
+  },
   commercial_airport: { types: ["Q1248784"] },
   foreign_consulate: { types: ["Q7843791", "Q3917681"] },
   golf_course: { types: ["Q1048525"] },
@@ -50,7 +53,7 @@ const CATEGORIES = {
 };
 
 /**
- * @typedef {"country" | "country-closed" | "box-closed"} PackQueryMode
+ * @typedef {"country" | "box-closed"} PackQueryMode
  *
  * @typedef {{
  *   ua: string,
@@ -80,7 +83,7 @@ const PACK_DEFS = {
   southampton: {
     ua: "JetlagSouthamptonPoiFill/1.0 (https://github.com/gelbh/jetlag; southampton pack fill)",
     countryQid: "Q145",
-    queryMode: "country-closed",
+    queryMode: "box-closed",
     labelLangs: ["en", "mul"],
   },
   australia: {
@@ -217,6 +220,9 @@ export async function fillPack({ packId, root, args }) {
   const { REGION_PACK_REFERENCE_BBOXES } = jiti(
     path.join(root, "src/domain/regions/packGeoManifest.ts"),
   );
+  const { REGION_PACK_SUBREGION_REFERENCE_BBOXES } = jiti(
+    path.join(root, "src/domain/regions/subregionReferenceBboxes.ts"),
+  );
   const { PACK_SEA_LEVEL_SEED_DIVISIONS } = jiti(
     path.join(root, "src/domain/geometry/measuring/seaLevel.ts"),
   );
@@ -255,23 +261,32 @@ export async function fillPack({ packId, root, args }) {
 
   async function fetchCategoryPlaces(category, config) {
     const byId = new Map();
+    const queryBoxes =
+      packId === "australia"
+        ? Object.entries(REGION_PACK_SUBREGION_REFERENCE_BBOXES.australia ?? {})
+        : [[null, packBbox]];
+    if (queryBoxes.length === 0) {
+      throw new Error("REGION_PACK_SUBREGION_REFERENCE_BBOXES.australia missing");
+    }
     for (const typeQid of config.types) {
-      process.stdout.write(`  WDQS ${category} ← ${typeQid}… `);
-      const data = await sparql(buildCategoryQuery(def, packBbox, typeQid, config.extra ?? ""));
       let added = 0;
-      for (const row of data.results.bindings) {
-        const id = row.item.value.split("/").pop();
-        if (!id || !/^Q\d+$/.test(id)) continue;
-        const point = parseWktPoint(row.coord?.value ?? "");
-        if (!point || !inBbox(point.lat, point.lng, packBbox)) continue;
-        const name = row.label?.value?.trim() ?? id;
-        if (!byId.has(id)) {
-          byId.set(id, { id, name, lat: point.lat, lng: point.lng });
-          added += 1;
+      for (const [sliceId, queryBbox] of queryBoxes) {
+        process.stdout.write(`  WDQS ${category} ← ${typeQid}${sliceId ? ` ${sliceId}` : ""}… `);
+        const data = await sparql(buildCategoryQuery(def, queryBbox, typeQid, config.extra ?? ""));
+        for (const row of data.results.bindings) {
+          const id = row.item.value.split("/").pop();
+          if (!id || !/^Q\d+$/.test(id)) continue;
+          const point = parseWktPoint(row.coord?.value ?? "");
+          if (!point || !inBbox(point.lat, point.lng, packBbox)) continue;
+          const name = row.label?.value?.trim() ?? id;
+          if (!byId.has(id)) {
+            byId.set(id, { id, name, lat: point.lat, lng: point.lng });
+            added += 1;
+          }
         }
+        await sleep(800);
       }
       console.log(`${added} new (${byId.size} total)`);
-      await sleep(800);
     }
 
     const missing = [...byId.values()].filter((p) => p.name === p.id).map((p) => p.id);

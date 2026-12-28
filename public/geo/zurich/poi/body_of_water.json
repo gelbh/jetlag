@@ -27,6 +27,18 @@
       "lng": 8.95149
     },
     {
+      "id": "Q95470783",
+      "name": "Amtweiher I",
+      "lat": 47.62524,
+      "lng": 8.70012
+    },
+    {
+      "id": "Q95470793",
+      "name": "Amtweiher II",
+      "lat": 47.62561,
+      "lng": 8.69781
+    },
+    {
       "id": "Q141689388",
       "name": "Äntenweier",
       "lat": 47.44607,
@@ -79,6 +91,12 @@
       "name": "Birriweiher",
       "lat": 47.27764,
       "lng": 8.37616
+    },
+    {
+      "id": "Q57658136",
+      "name": "Bollweiher",
+      "lat": 47.377005,
+      "lng": 8.425216
     },
     {
       "id": "Q141686695",
@@ -135,16 +153,46 @@
       "lng": 8.68855
     },
     {
+      "id": "Q56875478",
+      "name": "Dättnauerweiher",
+      "lat": 47.488219,
+      "lng": 8.687069
+    },
+    {
+      "id": "Q141690949",
+      "name": "Egelsee",
+      "lat": 47.55833,
+      "lng": 8.86094
+    },
+    {
+      "id": "Q141691035",
+      "name": "Egelsee",
+      "lat": 47.65235,
+      "lng": 8.85012
+    },
+    {
       "id": "Q664630",
       "name": "Egelsee",
       "lat": 47.2578,
       "lng": 8.81667
     },
     {
+      "id": "Q668051",
+      "name": "Egelsee",
+      "lat": 47.40059,
+      "lng": 8.35965
+    },
+    {
       "id": "Q141690191",
       "name": "Entenweier",
       "lat": 47.47228,
       "lng": 8.66492
+    },
+    {
+      "id": "Q76901204",
+      "name": "Europuddle",
+      "lat": 47.37927,
+      "lng": 8.53152
     },
     {
       "id": "Q141690152",
@@ -169,6 +217,18 @@
       "name": "Flachsee",
       "lat": 47.328056,
       "lng": 8.369444
+    },
+    {
+      "id": "Q63715939",
+      "name": "Fountain in old botanical garden",
+      "lat": 47.370627,
+      "lng": 8.53449
+    },
+    {
+      "id": "Q64213962",
+      "name": "Fountain Museum Rietberg",
+      "lat": 47.358637,
+      "lng": 8.530288
     },
     {
       "id": "Q1450467",
@@ -225,6 +285,12 @@
       "lng": 8.70862
     },
     {
+      "id": "Q56437583",
+      "name": "Hedinger Weiher",
+      "lat": 47.295469,
+      "lng": 8.45463
+    },
+    {
       "id": "Q141691670",
       "name": "Heinrichensee",
       "lat": 47.60464,
@@ -259,6 +325,12 @@
       "name": "Horgener Bergweiher",
       "lat": 47.242681,
       "lng": 8.598281
+    },
+    {
+      "id": "Q141691660",
+      "name": "Hugiweiher",
+      "lat": 47.57154,
+      "lng": 8.85805
     },
     {
       "id": "Q141691662",
@@ -303,6 +375,12 @@
       "lng": 8.90672
     },
     {
+      "id": "Q59586378",
+      "name": "Katastrophenbucht",
+      "lat": 47.169889,
+      "lng": 8.513917
+    },
+    {
       "id": "Q672290",
       "name": "Katzensee",
       "lat": 47.4325,
@@ -313,6 +391,12 @@
       "name": "Kemptweier",
       "lat": 47.46966,
       "lng": 8.70394
+    },
+    {
+      "id": "Q56871622",
+      "name": "Kemptweiher",
+      "lat": 47.469669,
+      "lng": 8.70385
     },
     {
       "id": "Q141690820",
@@ -393,10 +477,34 @@
       "lng": 8.89765
     },
     {
+      "id": "Q141686629",
+      "name": "Müliweier",
+      "lat": 47.29109,
+      "lng": 8.77235
+    },
+    {
+      "id": "Q141686664",
+      "name": "Müliweier",
+      "lat": 47.48231,
+      "lng": 8.45058
+    },
+    {
+      "id": "Q141686668",
+      "name": "Müliweier",
+      "lat": 47.56727,
+      "lng": 8.94819
+    },
+    {
       "id": "Q141687597",
       "name": "Nägelsee",
       "lat": 47.61607,
       "lng": 8.8913
+    },
+    {
+      "id": "Q141687603",
+      "name": "Nägelsee",
+      "lat": 47.69645,
+      "lng": 8.6636
     },
     {
       "id": "Q2309428",
@@ -441,6 +549,12 @@
       "lng": 8.78
     },
     {
+      "id": "Q64513158",
+      "name": "Pond Rietberg Museum",
+      "lat": 47.358637,
+      "lng": 8.530288
+    },
+    {
       "id": "Q141691438",
       "name": "Räubrichsee",
       "lat": 47.61297,
@@ -477,6 +591,12 @@
       "lng": 8.59442
     },
     {
+      "id": "Q26156182",
+      "name": "Schützenweiher",
+      "lat": 47.51911,
+      "lng": 8.716576
+    },
+    {
       "id": "Q5823683",
       "name": "Seeweidsee",
       "lat": 47.256944,
@@ -487,6 +607,12 @@
       "name": "Siessenweier",
       "lat": 47.2456,
       "lng": 8.93407
+    },
+    {
+      "id": "Q55170450",
+      "name": "Springbrunnenbecken im Park Villa Rosenbühl",
+      "lat": 47.365149,
+      "lng": 8.551401
     },
     {
       "id": "Q33216150",
@@ -505,6 +631,12 @@
       "name": "Staldenweiher",
       "lat": 47.39536,
       "lng": 8.76283
+    },
+    {
+      "id": "Q141691286",
+      "name": "Sternenweiher",
+      "lat": 47.47457,
+      "lng": 8.71972
     },
     {
       "id": "Q492672",
@@ -555,6 +687,12 @@
       "lng": 8.80247
     },
     {
+      "id": "Q141691422",
+      "name": "Tobelweier",
+      "lat": 47.53989,
+      "lng": 8.84414
+    },
+    {
       "id": "Q676682",
       "name": "Türlersee",
       "lat": 47.268333,
@@ -565,6 +703,12 @@
       "name": "Wäbereggweiher",
       "lat": 47.28811,
       "lng": 8.93509
+    },
+    {
+      "id": "Q56642170",
+      "name": "Walcheweier",
+      "lat": 47.514344,
+      "lng": 8.729089
     },
     {
       "id": "Q141691655",
