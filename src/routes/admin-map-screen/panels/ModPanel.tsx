@@ -47,6 +47,9 @@ export function ModPanel({
   moderationReceipt = null,
 }: ModPanelProps) {
   const [receipt, setReceipt] = useState<ModerationReceiptPulse | null>(null);
+  const [historyReload, setHistoryReload] = useState(0);
+  const [boardReload, setBoardReload] = useState(0);
+  const pendingUndo = pendingBoardOp?.action === "undoSessionOp" ? pendingBoardOp : null;
   const bumpReceipt = (text: string) => setReceipt({ text, key: Date.now() });
 
   const confirmedHide = useMemo(() => {
@@ -102,9 +105,13 @@ export function ModPanel({
             liveAnnotations={liveAnnotations}
             confirmedHide={confirmedHide}
             pendingOp={pendingBoardOp?.action === "undoSessionOp" ? null : pendingBoardOp}
+            reloadToken={boardReload}
             onPreview={onBoardPreview}
             onClearPreview={onClearBoardPreview}
-            onExecuted={bumpReceipt}
+            onExecuted={(text) => {
+              bumpReceipt(text);
+              setHistoryReload((value) => value + 1);
+            }}
             embedded
           />
         </AdminRegionPad>
@@ -124,7 +131,19 @@ export function ModPanel({
 
       <AdminRegion title="Recent interventions" scroll={false}>
         <AdminRegionPad>
-          <AdminOpsHistory sessionId={sessionId} />
+          <AdminOpsHistory
+            sessionId={sessionId}
+            liveAnnotations={liveAnnotations}
+            pendingUndo={pendingUndo}
+            onPreview={onBoardPreview}
+            onClearPreview={onClearBoardPreview}
+            reloadToken={historyReload}
+            onUndone={(text) => {
+              bumpReceipt(text);
+              setHistoryReload((value) => value + 1);
+              setBoardReload((value) => value + 1);
+            }}
+          />
         </AdminRegionPad>
       </AdminRegion>
 

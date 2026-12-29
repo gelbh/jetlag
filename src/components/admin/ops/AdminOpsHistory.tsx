@@ -1,8 +1,13 @@
 import { Box, Button, Group, Stack, Text } from "@mantine/core";
 import { useEffect, useRef, useState } from "react";
+import type { UndoBoardOpPreview } from "@/domain/admin/applyBoardOpPreview";
+import type { AnnotationRecord } from "@/domain/map/annotations";
+import { adminUndoSessionOp } from "@/services/admin/adminBoardOps";
 import { type AdminSessionOp, adminListSessionOps } from "@/services/admin/adminSessionOps";
+import { AdminConfirm } from "../shared/AdminConfirm";
 import { AdminEmptyState } from "../shared/AdminEmptyState";
 import { DESK_HAIRLINE, DESK_RAISED_BUTTON } from "../shared/adminSurface";
+import { ModCommitShelf } from "./ModCommitShelf";
 
 const ACTION_VERBS: Record<string, string> = {
   softDeleteAnnotation: "Soft-deleted",
@@ -14,6 +19,7 @@ const ACTION_VERBS: Record<string, string> = {
   end: "Ended session",
   resetBoard: "Reset board",
   cleanupCode: "Cleaned up code",
+  undo: "Undid",
 };
 
 function actionVerb(action: string): string {
@@ -44,12 +50,38 @@ function formatOpTime(iso: string): string {
   });
 }
 
-export function AdminOpsHistory({ sessionId }: { sessionId: string }) {
+interface AdminOpsHistoryProps {
+  sessionId: string;
+  liveAnnotations?: readonly AnnotationRecord[];
+  pendingUndo?: UndoBoardOpPreview | null;
+  onPreview?: (op: UndoBoardOpPreview) => void;
+  onClearPreview?: () => void;
+  onUndone?: (summary: string) => void;
+  reloadToken?: number;
+}
+
+function undoBlockedReason(op: AdminSessionOp, liveIds: ReadonlySet<string>): string | null {
+  if (op.undoState === "stale") return op.undoBlockedReason ?? "Cannot undo.";
+  if ((op.before ?? []).some((entry) => !liveIds.has(entry.id))) return "Not loaded on the map.";
+  return null;
+}
+
+export function AdminOpsHistory({
+  sessionId,
+  liveAnnotations = [],
+  pendingUndo = null,
+  onPreview,
+  onClearPreview,
+  onUndone,
+  reloadToken = 0,
+}: AdminOpsHistoryProps) {
   const [ops, setOps] = useState<AdminSessionOp[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
-  const [reloadToken, setReloadToken] = useState(0);
+  const [manualReload, setManualReload] = useState(0);
+  const [confirmOpen, setConfirmOpen] = useState(false);
   const loadedSessionIdRef = useRef(sessionId);
+  const liveIds = new Set(liveAnnotations.map((annotation) => annotation.id));
 
   useEffect(() => {
     let cancelled = false;
@@ -73,7 +105,7 @@ export function AdminOpsHistory({ sessionId }: { sessionId: string }) {
     return () => {
       cancelled = true;
     };
-  }, [sessionId, reloadToken]);
+  }, [sessionId, manualReload, reloadToken]);
 
   return (
     <Stack gap="sm" data-testid="admin-ops-history">
@@ -83,7 +115,7 @@ export function AdminOpsHistory({ sessionId }: { sessionId: string }) {
           variant="default"
           loading={loading}
           aria-label="Refresh interventions"
-          onClick={() => setReloadToken((value) => value + 1)}
+          onClick={() => setManualReload((value) => value + 1)}
           styles={{ root: DESK_RAISED_BUTTON }}
         >
           Refresh
@@ -133,6 +165,36 @@ export function AdminOpsHistory({ sessionId }: { sessionId: string }) {
                       {op.byUid.slice(0, 8)}
                     </Text>
                   ) : null}
+                  {op.undoState === "undone" ? (
+                    <Text size="xs" c="dimmed">
+                      Undone
+                    </Text>
+                  ) : null}
+                  {onPreview && (op.undoState === "available" || op.undoState === "stale") ? (
+                    <Group gap="xs">
+                      <Button
+                        size="compact-xs"
+                        variant="default"
+                        disabled={undoBlockedReason(op, liveIds) != null}
+                        onClick={() =>
+                          onPreview({
+                            action: "undoSessionOp",
+                            opId: op.id,
+                            annotationIds: (op.before ?? []).map((entry) => entry.id),
+                            before: op.before ?? [],
+                          })
+                        }
+                        styles={{ root: DESK_RAISED_BUTTON }}
+                      >
+                        Undo
+                      </Button>
+                      {undoBlockedReason(op, liveIds) ? (
+                        <Text size="xs" c="dimmed">
+                          {undoBlockedReason(op, liveIds)}
+                        </Text>
+                      ) : null}
+                    </Group>
+                  ) : null}
                 </Stack>
                 <Text
                   component="time"
@@ -148,6 +210,27 @@ export function AdminOpsHistory({ sessionId }: { sessionId: string }) {
           ))}
         </Box>
       ) : null}
+
+      {pendingUndo ? (
+        <ModCommitShelf
+          statusText="Undo preview - not saved"
+          onExecute={() => setConfirmOpen(true)}
+          onCancel={() => onClearPreview?.()}
+        />
+      ) : null}
+      <AdminConfirm
+        opened={confirmOpen && pendingUndo != null}
+        title="Undo this board action?"
+        consequence={`Put ${pendingUndo?.annotationIds.length ?? 0} annotation(s) back to how they were before.`}
+        confirmLabel="Undo action"
+        onClose={() => setConfirmOpen(false)}
+        onConfirm={async () => {
+          if (!pendingUndo) return;
+          await adminUndoSessionOp(sessionId, pendingUndo.opId);
+          onClearPreview?.();
+          onUndone?.("Undid board action");
+        }}
+      />
     </Stack>
   );
 }
