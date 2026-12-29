@@ -14,7 +14,22 @@ export type BoardOpPreviewAction =
   | "restoreAnnotation"
   | "recomputeThermometerFromHide"
   | "softDeleteAnnotations"
-  | "restoreAnnotations";
+  | "restoreAnnotations"
+  | "undoSessionOp";
+
+export interface BoardReceiptEntry {
+  id: string;
+  status: AnnotationRecord["status"];
+  thermometerAnswer: ThermometerAnswer | null;
+  hotterTowards: "a" | "b" | null;
+}
+
+export interface UndoBoardOpPreview {
+  action: "undoSessionOp";
+  opId: string;
+  annotationIds: readonly string[];
+  before: readonly BoardReceiptEntry[];
+}
 
 export type BoardOpPreview =
   | {
@@ -29,7 +44,10 @@ export type BoardOpPreview =
   | {
       action: "softDeleteAnnotations" | "restoreAnnotations";
       annotationIds: readonly string[];
-    };
+    }
+  | UndoBoardOpPreview;
+
+export type PanelBoardOpPreview = Exclude<BoardOpPreview, UndoBoardOpPreview>;
 
 /**
  * Ops recompute: same A/B hotter rule as `truthThermometer` (end = B), without the
@@ -108,6 +126,16 @@ export function applyBoardOpPreview(
             hotterTowards,
           },
         };
+      }
+      case "undoSessionOp": {
+        const entry = op.before.find((item) => item.id === annotation.id);
+        if (!entry) return annotation;
+        const metadata = { ...annotation.metadata };
+        delete metadata.thermometerAnswer;
+        delete metadata.hotterTowards;
+        if (entry.thermometerAnswer) metadata.thermometerAnswer = entry.thermometerAnswer;
+        if (entry.hotterTowards) metadata.hotterTowards = entry.hotterTowards;
+        return { ...annotation, status: entry.status, metadata };
       }
       default: {
         const _exhaustive: never = op;

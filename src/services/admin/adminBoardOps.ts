@@ -111,3 +111,17 @@ export async function adminBulkSessionBoardOps(
   });
   return result.data;
 }
+
+export async function adminUndoSessionOp(sessionId: string, opId: string) {
+  if (!isFirebaseConfigured()) {
+    throw new Error("Firebase is not configured.");
+  }
+
+  const functions = await getFirebaseFunctions();
+  const callable = httpsCallable<
+    { sessionId: string; action: "undoSessionOp"; opId: string },
+    { ok: true; opId: string; annotationIds: string[] }
+  >(functions, "adminSessionBoardOps");
+  const result = await callable({ sessionId, action: "undoSessionOp", opId });
+  return result.data;
+}

@@ -1,6 +1,10 @@
 import { Box, Button, Checkbox, Group, Stack, Text, UnstyledButton } from "@mantine/core";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { type BoardOpPreview, BULK_BOARD_OP_CAP } from "@/domain/admin/applyBoardOpPreview";
+import {
+  type BoardOpPreview,
+  BULK_BOARD_OP_CAP,
+  type PanelBoardOpPreview,
+} from "@/domain/admin/applyBoardOpPreview";
 import type { AnnotationRecord } from "@/domain/map/annotations";
 import {
   type AdminBoardAnnotationSummary,
@@ -25,16 +29,17 @@ interface AdminBoardPanelProps {
   sessionCode?: string | null;
   liveAnnotations: readonly AnnotationRecord[];
   confirmedHide: { lat: number; lng: number } | null;
-  pendingOp: BoardOpPreview | null;
+  pendingOp: PanelBoardOpPreview | null;
   onPreview: (op: BoardOpPreview) => void;
   onClearPreview: () => void;
   onExecuted?: (summary: string) => void;
   embedded?: boolean;
+  reloadToken?: number;
 }
 
 type StatusFilter = "all" | "active" | "deleted";
 
-function confirmCopy(op: BoardOpPreview, sessionCode: string | null | undefined) {
+function confirmCopy(op: PanelBoardOpPreview, sessionCode: string | null | undefined) {
   const code = sessionCode?.trim() || "this session";
   switch (op.action) {
     case "softDeleteAnnotation":
@@ -78,7 +83,7 @@ function confirmCopy(op: BoardOpPreview, sessionCode: string | null | undefined)
   }
 }
 
-function pendingIdsFor(op: BoardOpPreview | null): readonly string[] {
+function pendingIdsFor(op: PanelBoardOpPreview | null): readonly string[] {
   if (!op) return [];
   if ("annotationIds" in op) {
     return op.annotationIds;
@@ -133,6 +138,7 @@ export function AdminBoardPanel({
   onClearPreview,
   onExecuted,
   embedded = false,
+  reloadToken = 0,
 }: AdminBoardPanelProps) {
   const [rows, setRows] = useState<AdminBoardAnnotationSummary[]>([]);
   const [loading, setLoading] = useState(false);
@@ -156,7 +162,7 @@ export function AdminBoardPanel({
 
   useEffect(() => {
     void refresh();
-  }, [refresh]);
+  }, [refresh, reloadToken]);
 
   const types = useMemo(() => {
     const set = new Set(rows.map((row) => row.type));

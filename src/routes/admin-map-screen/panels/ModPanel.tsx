@@ -101,7 +101,7 @@ export function ModPanel({
             sessionCode={sessionCode}
             liveAnnotations={liveAnnotations}
             confirmedHide={confirmedHide}
-            pendingOp={pendingBoardOp}
+            pendingOp={pendingBoardOp?.action === "undoSessionOp" ? null : pendingBoardOp}
             onPreview={onBoardPreview}
             onClearPreview={onClearBoardPreview}
             onExecuted={bumpReceipt}
