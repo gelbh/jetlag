@@ -243,6 +243,13 @@ describe("moderateSession adminOps", () => {
     }
   });
 
+  it("still moderates when the adminOps append fails", async () => {
+    const db = createModerateDb({ adminOpsThrows: true });
+    await moderateSession(db, SESSION_ID, "end", ADMIN_UID);
+    assert.equal(db.updateCount(), 1);
+    assert.equal(db.adminOps().length, 0);
+  });
+
   it("does not append adminOps when the session is missing", async () => {
     const db = createModerateDb({ exists: false });
     await assert.rejects(

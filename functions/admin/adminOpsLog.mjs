@@ -28,3 +28,28 @@ export async function appendAdminOp(db, sessionId, op) {
     });
   }
 }
+
+export function boardState(id, data) {
+  const metadata = data.metadata && typeof data.metadata === "object" ? data.metadata : {};
+  return {
+    id,
+    status: typeof data.status === "string" ? data.status : "active",
+    thermometerAnswer: metadata.thermometerAnswer ?? null,
+    hotterTowards: metadata.hotterTowards ?? null,
+  };
+}
+
+export function buildBoardReceipt({ action, byUid, at, before, after, summary, undoOfOpId }) {
+  const doc = {
+    kind: "board",
+    action,
+    at,
+    byUid,
+    annotationIds: before.map((entry) => entry.id),
+    before,
+    after,
+  };
+  if (summary) doc.summary = summary;
+  if (undoOfOpId) doc.undoOfOpId = undoOfOpId;
+  return doc;
+}

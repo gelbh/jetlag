@@ -16,18 +16,28 @@ function clone(value) {
   return JSON.parse(JSON.stringify(value));
 }
 
+function assertNoUndefined(value, path = "doc") {
+  if (value === undefined) throw new Error(`undefined at ${path}`);
+  if (value && typeof value === "object") {
+    for (const [key, child] of Object.entries(value)) assertNoUndefined(child, `${path}.${key}`);
+  }
+}
+
 function createBoardDb(annotations, options = {}) {
   const docs = new Map(Object.entries(annotations).map(([id, data]) => [id, clone(data)]));
   const adminOps = [];
   let writeCount = 0;
+  const opIds = [];
+  let opSeq = 0;
 
   function annotationDoc(id) {
     return {
+      id,
       async get() {
         if (!docs.has(id)) {
-          return { exists: false, data: () => undefined };
+          return { id, exists: false, data: () => undefined };
         }
-        return { exists: true, data: () => clone(docs.get(id)) };
+        return { id, exists: true, data: () => clone(docs.get(id)) };
       },
       async update(patch) {
         writeCount += 1;
@@ -40,10 +50,85 @@ function createBoardDb(annotations, options = {}) {
     };
   }
 
+  function adminOpDoc(id = `op-${++opSeq}`) {
+    return {
+      id,
+      async get() {
+        const index = opIds.indexOf(id);
+        return index < 0
+          ? { id, exists: false, data: () => undefined }
+          : { id, exists: true, data: () => clone(adminOps[index]) };
+      },
+      async set(data) {
+        if (options.adminOpsThrows) throw new Error("adminOps write failed");
+        opIds.push(id);
+        adminOps.push(clone(data));
+      },
+      async update(patch) {
+        const index = opIds.indexOf(id);
+        if (index < 0) throw new Error(`update of missing adminOps ${id}`);
+        adminOps[index] = { ...adminOps[index], ...clone(patch) };
+      },
+    };
+  }
+
+  function adminOpsQuery(filter = () => true, desc = false, max = Infinity) {
+    return {
+      doc: adminOpDoc,
+      where(field, op, value) {
+        assert.equal(op, ">=");
+        return adminOpsQuery((row) => row[field] >= value, desc, max);
+      },
+      orderBy(_field, direction) {
+        return adminOpsQuery(filter, direction === "desc", max);
+      },
+      limit(count) {
+        return adminOpsQuery(filter, desc, count);
+      },
+      async get() {
+        const rows = adminOps
+          .map((data, index) => ({ id: opIds[index], data }))
+          .filter((row) => filter(row.data))
+          .sort((a, b) => (desc ? -1 : 1) * a.data.at.localeCompare(b.data.at))
+          .slice(0, max);
+        return { docs: rows.map((row) => ({ id: row.id, data: () => clone(row.data) })) };
+      },
+    };
+  }
+
   return {
     writeCount: () => writeCount,
     annotations: () => clone(Object.fromEntries(docs)),
     adminOps: () => clone(adminOps),
+    adminOpIds: () => [...opIds],
+    patchAnnotation: (id, patch) => docs.set(id, { ...docs.get(id), ...patch }),
+    dropAnnotation: (id) => docs.delete(id),
+    async getAll(...refs) {
+      assert.ok(refs.length > 0, "getAll needs refs");
+      return Promise.all(refs.map(async (ref) => ({ ...(await ref.get()), id: ref.id })));
+    },
+    async runTransaction(fn) {
+      const pending = [];
+      const tx = {
+        async get(target) {
+          if (pending.length > 0)
+            throw new Error("Firestore transactions require all reads before writes");
+          return target.get();
+        },
+        update(ref, patch) {
+          assertNoUndefined(patch);
+          pending.push(() => ref.update(patch));
+        },
+        set(ref, data) {
+          assertNoUndefined(data);
+          pending.push(() => ref.set(data));
+        },
+      };
+      const result = await fn(tx);
+      if (options.adminOpsThrows && pending.length > 0) throw new Error("adminOps write failed");
+      for (const write of pending) await write();
+      return result;
+    },
     collection(name) {
       if (name !== "sessions") {
         throw new Error(`unexpected collection ${name}`);
@@ -52,7 +137,10 @@ function createBoardDb(annotations, options = {}) {
         doc(sessionId) {
           return {
             async get() {
-              return { exists: sessionId === SESSION_ID };
+              return {
+                exists: sessionId === SESSION_ID,
+                data: () => ({ sessionResetAt: options.sessionResetAt }),
+              };
             },
             collection(sub) {
               if (sub === "annotations") {
@@ -84,31 +172,11 @@ function createBoardDb(annotations, options = {}) {
                 };
               }
               if (sub === "adminOps") {
-                return {
-                  async add(data) {
-                    if (options.adminOpsThrows) {
-                      throw new Error("adminOps write failed");
-                    }
-                    adminOps.push(clone(data));
-                  },
-                };
+                return adminOpsQuery();
               }
               throw new Error(`unexpected subcollection ${sub}`);
             },
           };
-        },
-      };
-    },
-    batch() {
-      const ops = [];
-      return {
-        update(ref, patch) {
-          ops.push(() => ref.update(patch));
-        },
-        async commit() {
-          for (const op of ops) {
-            await op();
-          }
         },
       };
     },
@@ -470,17 +538,115 @@ describe("sessionBoardOps adminOps", () => {
     assert.equal(db.annotations().active1.status, "active");
   });
 
-  it("returns the board mutate when the adminOps append fails", async () => {
-    const db = createBoardDb({ active1: activeAnnotation("active1") }, { adminOpsThrows: true });
-    const result = await runSessionBoardOps(
-      db,
-      SESSION_ID,
-      "softDeleteAnnotation",
-      "active1",
-      ADMIN_UID,
+  it("records before and after state on each receipt", async () => {
+    const db = createBoardDb(
+      {
+        thermo: {
+          type: "thermometer",
+          status: "deleted",
+          geometryJson: thermometerLine,
+          metadata: {},
+        },
+      },
+      { hidingZones: [{ status: "confirmed", center: { lat: 40.745, lng: -73.984 } }] },
     );
-    assert.equal(result.status, "deleted");
-    assert.equal(db.annotations().active1.status, "deleted");
+    await runSessionBoardOps(db, SESSION_ID, "recomputeThermometerFromHide", "thermo", ADMIN_UID);
+    const [op] = db.adminOps();
+    assert.deepEqual(op.before, [
+      { id: "thermo", status: "deleted", thermometerAnswer: null, hotterTowards: null },
+    ]);
+    assert.deepEqual(op.after, [
+      { id: "thermo", status: "active", thermometerAnswer: "hotter", hotterTowards: "b" },
+    ]);
+  });
+
+  it("records a missing status as active", async () => {
+    const db = createBoardDb({ legacy: { type: "radar", metadata: {} } });
+    await runSessionBoardOps(db, SESSION_ID, "softDeleteAnnotation", "legacy", ADMIN_UID);
+    assert.equal(db.adminOps()[0].before[0].status, "active");
+  });
+
+  it("leaves the annotation unchanged when the receipt cannot commit", async () => {
+    const db = createBoardDb({ active1: activeAnnotation("active1") }, { adminOpsThrows: true });
+    await assert.rejects(() =>
+      runSessionBoardOps(db, SESSION_ID, "softDeleteAnnotation", "active1", ADMIN_UID),
+    );
+    assert.equal(db.annotations().active1.status, "active");
     assert.equal(db.adminOps().length, 0);
+  });
+
+  it("keeps single-id responses, stamps, and other metadata", async () => {
+    const db = createBoardDb(
+      {
+        a: activeAnnotation("a"),
+        t: {
+          type: "thermometer",
+          status: "active",
+          geometryJson: thermometerLine,
+          metadata: { label: "t" },
+        },
+      },
+      { hidingZones: [{ status: "confirmed", center: { lat: 40.745, lng: -73.984 } }] },
+    );
+    assert.deepEqual(
+      await runSessionBoardOps(db, SESSION_ID, "softDeleteAnnotation", "a", ADMIN_UID),
+      { ok: true, annotationId: "a", status: "deleted" },
+    );
+    assert.equal(db.annotations().a.metadata.opsDeletedByUid, ADMIN_UID);
+    assert.deepEqual(
+      await runSessionBoardOps(db, SESSION_ID, "restoreAnnotation", "a", ADMIN_UID),
+      { ok: true, annotationId: "a", status: "active" },
+    );
+    assert.equal(db.annotations().a.metadata.opsRestoredByUid, ADMIN_UID);
+    assert.equal(db.annotations().a.metadata.label, "a");
+    assert.deepEqual(
+      await runSessionBoardOps(db, SESSION_ID, "recomputeThermometerFromHide", "t", ADMIN_UID),
+      {
+        ok: true,
+        annotationId: "t",
+        status: "active",
+        thermometerAnswer: "hotter",
+        hotterTowards: "b",
+      },
+    );
+    assert.equal(db.annotations().t.metadata.opsRecomputedByUid, ADMIN_UID);
+    assert.equal(db.annotations().t.metadata.label, "t");
+  });
+
+  it("keeps single-id errors", async () => {
+    const db = createBoardDb({
+      a: activeAnnotation("a"),
+      r: deletedAnnotation("r"),
+      t: { type: "thermometer", status: "active", geometryJson: thermometerLine, metadata: {} },
+    });
+    const cases = [
+      ["softDeleteAnnotation", "missing", "not-found", "Annotation not found."],
+      ["restoreAnnotation", "a", "failed-precondition", "Annotation is already active."],
+      [
+        "recomputeThermometerFromHide",
+        "r",
+        "failed-precondition",
+        "Annotation is not a thermometer.",
+      ],
+      [
+        "recomputeThermometerFromHide",
+        "a",
+        "failed-precondition",
+        "Thermometer geometry is invalid.",
+      ],
+      [
+        "recomputeThermometerFromHide",
+        "t",
+        "failed-precondition",
+        "No confirmed hiding zone center.",
+      ],
+    ];
+    for (const [action, id, code, message] of cases) {
+      await assert.rejects(
+        () => runSessionBoardOps(db, SESSION_ID, action, id, ADMIN_UID),
+        (error) => assertBoardError(error, code, message),
+      );
+    }
+    assert.equal(db.writeCount(), 0);
   });
 });
