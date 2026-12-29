@@ -1,4 +1,4 @@
-# Local wrangler dev / typegen only. Copy to .dev.vars and fill real values.
+# Local wrangler dev only. Copy to .dev.vars and fill real values.
 # Production secrets: wrangler secret put (never commit values).
 RESEND_API_KEY=re_replace_me
 INCIDENT_EMAIL_SECRET=replace_me

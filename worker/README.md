@@ -34,12 +34,14 @@ Handlers run in this order (first match wins for early returns):
 
 Injected at runtime via `wrangler secret put` (prod) or `.dev.vars` (local). Never commit real values.
 
-| Binding                 | Required        | Purpose                                      |
-| ----------------------- | --------------- | -------------------------------------------- |
-| `RESEND_API_KEY`        | yes (for email) | Resend API key                               |
-| `INCIDENT_EMAIL_SECRET` | yes (for email) | Bearer shared with Cloud Function            |
-| `INCIDENT_ADMIN_EMAIL`  | no              | Admin recipient (code default if unset)      |
-| `INCIDENT_EMAIL_FROM`   | no              | Verified Resend From (code default if unset) |
+| Binding                 | Required        | Purpose                           |
+| ----------------------- | --------------- | --------------------------------- |
+| `RESEND_API_KEY`        | yes (for email) | Resend API key                    |
+| `INCIDENT_EMAIL_SECRET` | yes (for email) | Bearer shared with Cloud Function |
+| `INCIDENT_ADMIN_EMAIL`  | yes (for email) | Admin recipient                   |
+| `INCIDENT_EMAIL_FROM`   | yes (for email) | Verified Resend From              |
+
+All four are listed in `secrets.required` in `wrangler.jsonc`, so a deploy fails when one is missing.
 
 Copy `.dev.vars.example` → `.dev.vars` for `just preview-worker`.
 
@@ -53,7 +55,7 @@ Copy `.dev.vars.example` → `.dev.vars` for `just preview-worker`.
 
 - `assets.run_worker_first: true` so HTML nonce CSP and `/api/*` (csp-report, incident-email) run before static Assets. Do not narrow back to path lists without a CSP + latency proof.
 - Config SoT: `wrangler.jsonc` (not TOML).
-- Regenerate types with `just cf-typegen` (uses `.dev.vars.example`). Do **not** run typegen under `doppler run` / a shell full of `VITE_*` client keys; that pollutes `Env` in `worker-configuration.d.ts`.
+- Regenerate types with `just cf-typegen`. Secret names come from `secrets.required` in `wrangler.jsonc`.
 
 ## Tests
 

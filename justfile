@@ -56,7 +56,7 @@ preview-worker:
   npm run build && wrangler dev
 
 cf-typegen:
-  wrangler types --env-file .dev.vars.example
+  wrangler types --strict-vars=false
 
 # --- release helpers ---
 
