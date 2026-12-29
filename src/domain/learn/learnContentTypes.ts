@@ -3,13 +3,7 @@ import type { LearnRoutePath } from "@/domain/seo/learnRoutePaths";
 export type LearnLinkPath = LearnRoutePath | "/premium" | "/privacy";
 
 export type LearnShowcaseId =
-  | "radar"
-  | "thermometer"
-  | "matching"
-  | "measuring"
-  | "tentacles"
-  | "photo"
-  | "tools-hub";
+  "radar" | "thermometer" | "matching" | "measuring" | "tentacles" | "photo" | "tools-hub";
 
 export type LearnBlock =
   | { kind: "paragraph"; text: string }

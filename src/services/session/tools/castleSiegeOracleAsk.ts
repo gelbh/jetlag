@@ -60,8 +60,7 @@ export async function answerCastleSiegeOracleAsk(
 }
 
 export type ResolveAskAnswerResult<THonor> =
-  | { path: "honor"; value: THonor }
-  | { path: "oracle"; receipt: CastleSiegeOracleReceipt };
+  { path: "honor"; value: THonor } | { path: "oracle"; receipt: CastleSiegeOracleReceipt };
 
 export async function resolveAskAnswer<THonor>(input: {
   mode: SessionMode | null | undefined;

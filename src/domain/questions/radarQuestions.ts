@@ -28,9 +28,7 @@ export const RADAR_CHOOSE_LABEL = "CHOOSE";
 export type RadarAnswer = "yes" | "no";
 
 export type RadarDistanceOptionKey =
-  | (typeof RADAR_DISTANCE_MILES)[number]
-  | (typeof METRIC_RADAR_PRESET_METERS)[number]
-  | "choose";
+  (typeof RADAR_DISTANCE_MILES)[number] | (typeof METRIC_RADAR_PRESET_METERS)[number] | "choose";
 
 const RADAR_PROMPT_TEMPLATE = "Are you within [DISTANCE] of me?";
 

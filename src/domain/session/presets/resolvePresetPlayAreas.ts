@@ -3,8 +3,7 @@ import { loadRegionPackSessionBoundaries } from "@/services/geo/matching/regionP
 import { type GamePreset, gamePresetToCreateSessionDraft } from "./gamePreset";
 
 export type ResolvePresetPlayAreasResult =
-  | { ok: true; areas: GameArea[] }
-  | { ok: false; presetId: string; message: string };
+  { ok: true; areas: GameArea[] } | { ok: false; presetId: string; message: string };
 
 export async function resolvePresetPlayAreas(
   presetsById: ReadonlyMap<string, GamePreset>,

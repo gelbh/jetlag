@@ -66,9 +66,7 @@ interface UseHiderZoneToolParams {
 }
 
 type StationLoadOutcome =
-  | { status: "loaded"; stations: TransitStation[] }
-  | { status: "cancelled" }
-  | { status: "failed" };
+  { status: "loaded"; stations: TransitStation[] } | { status: "cancelled" } | { status: "failed" };
 
 /**
  * Runs the station search under `task` and never rejects. Kept outside the hook

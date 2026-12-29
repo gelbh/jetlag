@@ -10,11 +10,7 @@ export type AskHudSurface =
 
 /** Single mode body under GlanceVerb — never stack rail + chips + walk. */
 export type AskHudModeBody =
-  | "chipIsland"
-  | "catalogRail"
-  | "walkBanner"
-  | "methodChipIsland"
-  | "none";
+  "chipIsland" | "catalogRail" | "walkBanner" | "methodChipIsland" | "none";
 
 export type AskHudCommitKind = "send" | "ask" | "confirm" | "endWalk";
 

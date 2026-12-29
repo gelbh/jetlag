@@ -3,8 +3,7 @@ import { callWithResilience } from "../../core/firebase/callWithResilience";
 import { isFirebaseConfigured } from "../../core/firebase/firebase";
 
 export type LeaveHostSessionResult =
-  | { action: "promoted"; newHostUid: string }
-  | { action: "ended" };
+  { action: "promoted"; newHostUid: string } | { action: "ended" };
 
 export async function leaveHostSession(sessionId: string): Promise<LeaveHostSessionResult> {
   if (!isFirebaseConfigured()) {
@@ -19,8 +18,7 @@ export async function leaveHostSession(sessionId: string): Promise<LeaveHostSess
 }
 
 export type RepairGhostHostResult =
-  | { action: "repaired"; newHostUid: string }
-  | { action: "noop"; hostUid: string };
+  { action: "repaired"; newHostUid: string } | { action: "noop"; hostUid: string };
 
 export async function repairGhostHost(sessionId: string): Promise<RepairGhostHostResult> {
   if (!isFirebaseConfigured()) {

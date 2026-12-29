@@ -272,8 +272,7 @@ export async function searchPlaces(
 }
 
 export type SearchPlacesSettled =
-  | { ok: true; places: GeocodedPlace[] }
-  | { ok: false; message: string };
+  { ok: true; places: GeocodedPlace[] } | { ok: false; message: string };
 
 export async function searchPlacesSettled(
   query: string,
