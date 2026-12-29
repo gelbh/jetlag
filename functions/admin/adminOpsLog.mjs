@@ -53,3 +53,51 @@ export function buildBoardReceipt({ action, byUid, at, before, after, summary, u
   if (undoOfOpId) doc.undoOfOpId = undoOfOpId;
   return doc;
 }
+
+const UNDOABLE_ACTIONS = new Set([
+  "softDeleteAnnotation",
+  "softDeleteAnnotations",
+  "restoreAnnotation",
+  "restoreAnnotations",
+  "recomputeThermometerFromHide",
+]);
+
+export function isUndoableOp(op) {
+  return (
+    op.kind === "board" &&
+    UNDOABLE_ACTIONS.has(op.action) &&
+    Array.isArray(op.before) &&
+    Array.isArray(op.after) &&
+    op.before.length > 0 &&
+    op.before.length === op.after.length
+  );
+}
+
+function sameState(left, right) {
+  return (
+    left.status === right.status &&
+    left.thermometerAnswer === right.thermometerAnswer &&
+    left.hotterTowards === right.hotterTowards
+  );
+}
+
+export function undoBlocker(op, { sessionResetAt, targets, laterOps }) {
+  if (typeof sessionResetAt === "string" && sessionResetAt >= op.at) {
+    return "The board was reset after this action.";
+  }
+  for (const expected of op.after) {
+    const data = targets.get(expected.id);
+    if (!data) return `Annotation ${expected.id} no longer exists.`;
+    if (!sameState(boardState(expected.id, data), expected)) {
+      return `Annotation ${expected.id} changed after this action.`;
+    }
+  }
+  const ids = new Set(op.after.map((entry) => entry.id));
+  for (const later of laterOps) {
+    if (later.id === op.id || later.kind !== "board" || later.at < op.at) continue;
+    if (later.undoneAt || later.action === "undo") continue;
+    const shared = (later.annotationIds ?? []).find((id) => ids.has(id));
+    if (shared) return `Annotation ${shared} has a later board action.`;
+  }
+  return null;
+}

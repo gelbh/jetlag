@@ -4,7 +4,7 @@ import { enforceAppCheck } from "../lib/appCheck.mjs";
 import { posthogProjectApiKey, withFunctionsExceptionHandler } from "../lib/functionsException.mjs";
 import { haversineMeters } from "../session/castleSiege/haversine.mjs";
 import { requireAdminAuth } from "./adminAccess.mjs";
-import { boardState, buildBoardReceipt } from "./adminOpsLog.mjs";
+import { boardState, buildBoardReceipt, isUndoableOp, undoBlocker } from "./adminOpsLog.mjs";
 
 const VALID_ACTIONS = new Set([
   "listAnnotations",
@@ -13,6 +13,7 @@ const VALID_ACTIONS = new Set([
   "restoreAnnotation",
   "restoreAnnotations",
   "recomputeThermometerFromHide",
+  "undoSessionOp",
 ]);
 
 const MAX_ANNOTATION_IDS = 20;
@@ -256,6 +257,68 @@ async function recomputeThermometerFromHide(db, sessionId, annotationId, adminUi
   return { ok: true, annotationId, status: "active", ...item.next.result };
 }
 
+async function undoSessionOp(db, sessionId, opId, adminUid) {
+  if (typeof opId !== "string" || opId.length === 0 || opId.includes("/")) {
+    throw new HttpsError("invalid-argument", "opId is required.");
+  }
+  const sessionRef = db.collection("sessions").doc(sessionId);
+  const ops = sessionRef.collection("adminOps");
+  const annotations = sessionRef.collection("annotations");
+
+  return db.runTransaction(async (tx) => {
+    const sessionSnap = await tx.get(sessionRef);
+    const opRef = ops.doc(opId);
+    const opSnap = await tx.get(opRef);
+    if (!opSnap.exists) throw new HttpsError("not-found", "Intervention not found.");
+    const op = { ...opSnap.data(), id: opId };
+    if (!isUndoableOp(op)) {
+      throw new HttpsError("failed-precondition", "This intervention cannot be undone.");
+    }
+    if (op.undoneAt) {
+      throw new HttpsError("failed-precondition", "This intervention was already undone.");
+    }
+
+    const targets = new Map();
+    for (const { id } of op.after) {
+      const snap = await tx.get(annotations.doc(id));
+      targets.set(id, snap.exists ? (snap.data() ?? {}) : null);
+    }
+    const laterSnap = await tx.get(ops.where("at", ">=", op.at));
+    const blocker = undoBlocker(op, {
+      sessionResetAt: sessionSnap.data()?.sessionResetAt,
+      targets,
+      laterOps: laterSnap.docs.map((doc) => ({ ...doc.data(), id: doc.id })),
+    });
+    if (blocker) throw new HttpsError("failed-precondition", blocker);
+
+    const now = new Date().toISOString();
+    for (const entry of op.before) {
+      const metadata = metadataOf(targets.get(entry.id));
+      for (const field of ["thermometerAnswer", "hotterTowards"]) {
+        if (entry[field] == null) delete metadata[field];
+        else metadata[field] = entry[field];
+      }
+      metadata.opsUndoneAt = now;
+      metadata.opsUndoneByUid = adminUid;
+      tx.update(annotations.doc(entry.id), { status: entry.status, updatedAt: now, metadata });
+    }
+    tx.update(opRef, { undoneAt: now, undoneByUid: adminUid });
+    tx.set(
+      ops.doc(),
+      buildBoardReceipt({
+        action: "undo",
+        byUid: adminUid,
+        at: now,
+        before: op.after,
+        after: op.before,
+        summary: `${op.action} · ${op.before.length}`,
+        undoOfOpId: opId,
+      }),
+    );
+    return { ok: true, opId, annotationIds: op.before.map((entry) => entry.id) };
+  });
+}
+
 export async function runSessionBoardOps(
   db,
   sessionId,
@@ -263,11 +326,15 @@ export async function runSessionBoardOps(
   annotationId,
   adminUid,
   annotationIds,
+  opId,
 ) {
   await requireSession(db, sessionId);
 
   if (action === "listAnnotations") {
     return listAnnotations(db, sessionId);
+  }
+  if (action === "undoSessionOp") {
+    return undoSessionOp(db, sessionId, opId, adminUid);
   }
   if (action === "softDeleteAnnotations" || action === "restoreAnnotations") {
     const status = await setAnnotationStatus(db, sessionId, action, annotationIds, adminUid);
@@ -311,6 +378,7 @@ export const adminSessionBoardOps = onCall(
       annotationId,
       request.auth.uid,
       request.data?.annotationIds,
+      request.data?.opId,
     );
   }),
 );

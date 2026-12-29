@@ -650,3 +650,101 @@ describe("sessionBoardOps adminOps", () => {
     assert.equal(db.writeCount(), 0);
   });
 });
+
+describe("undoSessionOp", () => {
+  const line = JSON.stringify({
+    type: "LineString",
+    coordinates: [
+      [-73.99, 40.738],
+      [-73.985, 40.744],
+    ],
+  });
+  const hide = [{ status: "confirmed", center: { lat: 40.745, lng: -73.984 } }];
+  const undo = (db, opId) =>
+    runSessionBoardOps(db, SESSION_ID, "undoSessionOp", "", ADMIN_UID, undefined, opId);
+  const tick = () => new Promise((resolve) => setTimeout(resolve, 2));
+
+  it("restores status, marks the original, and writes one undo row", async () => {
+    const db = createBoardDb({ a: activeAnnotation("a") });
+    await runSessionBoardOps(db, SESSION_ID, "softDeleteAnnotation", "a", ADMIN_UID);
+    const [opId] = db.adminOpIds();
+    assert.deepEqual(await undo(db, opId), { ok: true, opId, annotationIds: ["a"] });
+    const a = db.annotations().a;
+    assert.equal(a.status, "active");
+    assert.equal(a.metadata.label, "a");
+    assert.equal(a.metadata.opsUndoneByUid, ADMIN_UID);
+    const [original, undoRow] = db.adminOps();
+    assert.equal(original.undoneByUid, ADMIN_UID);
+    assert.equal(undoRow.action, "undo");
+    assert.equal(undoRow.undoOfOpId, opId);
+    assert.deepEqual(undoRow.before, original.after);
+    assert.deepEqual(undoRow.after, original.before);
+    assert.match(undoRow.summary, /softDeleteAnnotation/);
+    assert.equal(db.adminOps().length, 2);
+  });
+
+  it("removes thermometer fields that were absent before a recompute", async () => {
+    const db = createBoardDb(
+      { t: { type: "thermometer", status: "deleted", geometryJson: line, metadata: {} } },
+      { hidingZones: hide },
+    );
+    await runSessionBoardOps(db, SESSION_ID, "recomputeThermometerFromHide", "t", ADMIN_UID);
+    await undo(db, db.adminOpIds()[0]);
+    const t = db.annotations().t;
+    assert.equal(t.status, "deleted");
+    assert.equal("thermometerAnswer" in t.metadata, false);
+    assert.equal("hotterTowards" in t.metadata, false);
+  });
+
+  it("rejects a second undo and an undo of an undo", async () => {
+    const db = createBoardDb({ a: activeAnnotation("a") });
+    await runSessionBoardOps(db, SESSION_ID, "softDeleteAnnotation", "a", ADMIN_UID);
+    await undo(db, db.adminOpIds()[0]);
+    for (const opId of db.adminOpIds()) {
+      await assert.rejects(() => undo(db, opId), { code: "failed-precondition" });
+    }
+    assert.equal(db.adminOps().length, 2);
+  });
+
+  it("rejects invalid and unknown op ids", async () => {
+    const db = createBoardDb({});
+    await assert.rejects(() => undo(db, undefined), { code: "invalid-argument" });
+    await assert.rejects(() => undo(db, "a/b"), { code: "invalid-argument" });
+    await assert.rejects(() => undo(db, "nope"), { code: "not-found" });
+  });
+
+  it("rejects a changed or missing target without writing", async () => {
+    const db = createBoardDb({ a: activeAnnotation("a"), b: activeAnnotation("b") });
+    await runBulk(db, "softDeleteAnnotations", ["a", "b"]);
+    db.patchAnnotation("b", { status: "active" });
+    const writes = db.writeCount();
+    await assert.rejects(() => undo(db, db.adminOpIds()[0]), { message: /b/ });
+    db.dropAnnotation("b");
+    await assert.rejects(() => undo(db, db.adminOpIds()[0]), { code: "failed-precondition" });
+    assert.equal(db.writeCount(), writes);
+  });
+
+  it("rejects an op from before a reset", async () => {
+    const db = createBoardDb(
+      { a: activeAnnotation("a") },
+      { sessionResetAt: "2999-01-01T00:00:00.000Z" },
+    );
+    await runSessionBoardOps(db, SESSION_ID, "softDeleteAnnotation", "a", ADMIN_UID);
+    await assert.rejects(() => undo(db, db.adminOpIds()[0]), { code: "failed-precondition" });
+  });
+
+  it("blocks on a later op and frees the earlier one once that is undone", async () => {
+    const db = createBoardDb(
+      { t: { type: "thermometer", status: "active", geometryJson: line, metadata: {} } },
+      { hidingZones: hide },
+    );
+    await runSessionBoardOps(db, SESSION_ID, "recomputeThermometerFromHide", "t", ADMIN_UID);
+    await tick();
+    await runSessionBoardOps(db, SESSION_ID, "recomputeThermometerFromHide", "t", ADMIN_UID);
+    const [first, second] = db.adminOpIds();
+    await assert.rejects(() => undo(db, first), { code: "failed-precondition" });
+    await undo(db, second);
+    await undo(db, first);
+    assert.equal("thermometerAnswer" in db.annotations().t.metadata, false);
+  });
+});
