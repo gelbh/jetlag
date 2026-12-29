@@ -3,7 +3,7 @@ import { HttpsError, onCall } from "firebase-functions/v2/https";
 import { enforceAppCheck } from "../lib/appCheck.mjs";
 import { posthogProjectApiKey, withFunctionsExceptionHandler } from "../lib/functionsException.mjs";
 import { requireAdminAuth } from "./adminAccess.mjs";
-import { isUndoableOp, undoBlocker } from "./adminOpsLog.mjs";
+import { undoEligibility, undoTargetIds, undoTargetsFromSnapshots } from "./adminOpsLog.mjs";
 
 const ADMIN_OPS_PAGE = 30;
 
@@ -16,31 +16,24 @@ export async function listSessionOps(db, sessionId) {
     .get();
   const ops = snap.docs.map((doc) => ({ ...doc.data(), id: doc.id }));
 
-  const candidates = ops.filter((op) => isUndoableOp(op) && !op.undoneAt);
-  const targets = new Map();
+  const ids = undoTargetIds(ops);
+  let targets = new Map();
   let sessionResetAt;
-  if (candidates.length > 0) {
-    const ids = [...new Set(candidates.flatMap((op) => op.after.map((entry) => entry.id)))];
+  if (ids.length > 0) {
     const annotations = sessionRef.collection("annotations");
     const [sessionSnap, ...snaps] = await db.getAll(
       sessionRef,
       ...ids.map((id) => annotations.doc(id)),
     );
     sessionResetAt = sessionSnap.data()?.sessionResetAt;
-    snaps.forEach((target, index) => {
-      targets.set(ids[index], target.exists ? (target.data() ?? {}) : null);
-    });
+    targets = undoTargetsFromSnapshots(ids, snaps);
   }
 
   return {
-    ops: ops.map((op) => {
-      if (!isUndoableOp(op)) return { ...op, undoState: "none" };
-      if (op.undoneAt) return { ...op, undoState: "undone" };
-      const blocker = undoBlocker(op, { sessionResetAt, targets, laterOps: ops });
-      return blocker
-        ? { ...op, undoState: "stale", undoBlockedReason: blocker }
-        : { ...op, undoState: "available" };
-    }),
+    ops: ops.map((op) => ({
+      ...op,
+      ...undoEligibility(op, { sessionResetAt, targets, laterOps: ops }),
+    })),
   };
 }
 

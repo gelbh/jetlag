@@ -4,7 +4,13 @@ import { enforceAppCheck } from "../lib/appCheck.mjs";
 import { posthogProjectApiKey, withFunctionsExceptionHandler } from "../lib/functionsException.mjs";
 import { haversineMeters } from "../session/castleSiege/haversine.mjs";
 import { requireAdminAuth } from "./adminAccess.mjs";
-import { boardState, buildBoardReceipt, isUndoableOp, undoBlocker } from "./adminOpsLog.mjs";
+import {
+  boardState,
+  buildBoardReceipt,
+  undoEligibility,
+  undoTargetIds,
+  undoTargetsFromSnapshots,
+} from "./adminOpsLog.mjs";
 
 const VALID_ACTIONS = new Set([
   "listAnnotations",
@@ -149,22 +155,25 @@ async function loadConfirmedHideCenter(tx, sessionRef) {
   return null;
 }
 
-async function commitBoardOp(db, sessionId, { action, annotationIds, adminUid, needsHide }, apply) {
-  const sessionRef = db.collection("sessions").doc(sessionId);
+async function loadAnnotations(tx, sessionRef, annotationIds) {
   const annotations = sessionRef.collection("annotations");
-  return db.runTransaction(async (tx) => {
-    const loaded = [];
-    for (const id of annotationIds) {
-      const ref = annotations.doc(id);
-      const snap = await tx.get(ref);
-      if (!snap.exists) {
-        throw new HttpsError("not-found", "Annotation not found.");
-      }
-      loaded.push({ id, ref, data: snap.data() ?? {} });
+  const loaded = [];
+  for (const id of annotationIds) {
+    const ref = annotations.doc(id);
+    const snap = await tx.get(ref);
+    if (!snap.exists) {
+      throw new HttpsError("not-found", "Annotation not found.");
     }
-    const hide = needsHide ? await loadConfirmedHideCenter(tx, sessionRef) : null;
+    loaded.push({ id, ref, data: snap.data() ?? {} });
+  }
+  return loaded;
+}
+
+async function commitBoardOp(db, sessionId, { action, adminUid }, plan) {
+  const sessionRef = db.collection("sessions").doc(sessionId);
+  return db.runTransaction(async (tx) => {
     const now = new Date().toISOString();
-    const applied = loaded.map((item) => ({ ...item, next: apply(item, { now, hide }) }));
+    const applied = await plan(tx, sessionRef, now);
     for (const { ref, next } of applied) {
       tx.update(ref, { status: next.status, updatedAt: now, metadata: next.metadata });
     }
@@ -186,22 +195,25 @@ async function setAnnotationStatus(db, sessionId, action, annotationIds, adminUi
   assertAnnotationIds(annotationIds);
   const deleting = action.startsWith("softDelete");
   const status = deleting ? "deleted" : "active";
-  await commitBoardOp(db, sessionId, { action, annotationIds, adminUid }, ({ data }, { now }) => {
-    if (deleting && data.status === "deleted") {
-      throw new HttpsError("failed-precondition", "Annotation is already deleted.");
-    }
-    if (!deleting && data.status === "active") {
-      throw new HttpsError("failed-precondition", "Annotation is already active.");
-    }
-    const metadata = metadataOf(data);
-    if (deleting) {
-      metadata.opsDeletedAt = now;
-      metadata.opsDeletedByUid = adminUid;
-    } else {
-      metadata.opsRestoredAt = now;
-      metadata.opsRestoredByUid = adminUid;
-    }
-    return { status, metadata };
+  await commitBoardOp(db, sessionId, { action, adminUid }, async (tx, sessionRef, now) => {
+    const loaded = await loadAnnotations(tx, sessionRef, annotationIds);
+    return loaded.map((item) => {
+      if (deleting && item.data.status === "deleted") {
+        throw new HttpsError("failed-precondition", "Annotation is already deleted.");
+      }
+      if (!deleting && item.data.status === "active") {
+        throw new HttpsError("failed-precondition", "Annotation is already active.");
+      }
+      const metadata = metadataOf(item.data);
+      if (deleting) {
+        metadata.opsDeletedAt = now;
+        metadata.opsDeletedByUid = adminUid;
+      } else {
+        metadata.opsRestoredAt = now;
+        metadata.opsRestoredByUid = adminUid;
+      }
+      return { ...item, next: { status, metadata } };
+    });
   });
   return status;
 }
@@ -231,7 +243,6 @@ function recomputedThermometer(data, endpoints, { now, hide }, adminUid) {
       opsRecomputedAt: now,
       opsRecomputedByUid: adminUid,
     },
-    result: { thermometerAnswer: answer, hotterTowards },
   };
 }
 
@@ -239,22 +250,27 @@ async function recomputeThermometerFromHide(db, sessionId, annotationId, adminUi
   const [item] = await commitBoardOp(
     db,
     sessionId,
-    {
-      action: "recomputeThermometerFromHide",
-      annotationIds: [annotationId],
-      adminUid,
-      needsHide: true,
-    },
-    ({ data }, context) => {
-      const { endpoints, reason } = thermometerEndpointsOrReason(data);
+    { action: "recomputeThermometerFromHide", adminUid },
+    async (tx, sessionRef, now) => {
+      const [loaded] = await loadAnnotations(tx, sessionRef, [annotationId]);
+      const { endpoints, reason } = thermometerEndpointsOrReason(loaded.data);
       if (reason) throw new HttpsError("failed-precondition", reason);
-      if (!context.hide) {
+      const hide = await loadConfirmedHideCenter(tx, sessionRef);
+      if (!hide) {
         throw new HttpsError("failed-precondition", "No confirmed hiding zone center.");
       }
-      return recomputedThermometer(data, endpoints, context, adminUid);
+      return [
+        { ...loaded, next: recomputedThermometer(loaded.data, endpoints, { now, hide }, adminUid) },
+      ];
     },
   );
-  return { ok: true, annotationId, status: "active", ...item.next.result };
+  return {
+    ok: true,
+    annotationId,
+    status: "active",
+    thermometerAnswer: item.next.metadata.thermometerAnswer,
+    hotterTowards: item.next.metadata.hotterTowards,
+  };
 }
 
 async function undoSessionOp(db, sessionId, opId, adminUid) {
@@ -271,25 +287,33 @@ async function undoSessionOp(db, sessionId, opId, adminUid) {
     const opSnap = await tx.get(opRef);
     if (!opSnap.exists) throw new HttpsError("not-found", "Intervention not found.");
     const op = { ...opSnap.data(), id: opId };
-    if (!isUndoableOp(op)) {
-      throw new HttpsError("failed-precondition", "This intervention cannot be undone.");
+    const ids = undoTargetIds([op]);
+    const snaps = [];
+    for (const id of ids) {
+      snaps.push(await tx.get(annotations.doc(id)));
     }
-    if (op.undoneAt) {
-      throw new HttpsError("failed-precondition", "This intervention was already undone.");
-    }
-
-    const targets = new Map();
-    for (const { id } of op.after) {
-      const snap = await tx.get(annotations.doc(id));
-      targets.set(id, snap.exists ? (snap.data() ?? {}) : null);
-    }
-    const laterSnap = await tx.get(ops.where("at", ">=", op.at));
-    const blocker = undoBlocker(op, {
+    const laterOps =
+      ids.length === 0
+        ? []
+        : (await tx.get(ops.where("at", ">=", op.at))).docs.map((doc) => ({
+            ...doc.data(),
+            id: doc.id,
+          }));
+    const targets = undoTargetsFromSnapshots(ids, snaps);
+    const { undoState, undoBlockedReason } = undoEligibility(op, {
       sessionResetAt: sessionSnap.data()?.sessionResetAt,
       targets,
-      laterOps: laterSnap.docs.map((doc) => ({ ...doc.data(), id: doc.id })),
+      laterOps,
     });
-    if (blocker) throw new HttpsError("failed-precondition", blocker);
+    if (undoState !== "available") {
+      const message =
+        undoState === "none"
+          ? "This intervention cannot be undone."
+          : undoState === "undone"
+            ? "This intervention was already undone."
+            : undoBlockedReason;
+      throw new HttpsError("failed-precondition", message);
+    }
 
     const now = new Date().toISOString();
     for (const entry of op.before) {

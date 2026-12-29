@@ -747,6 +747,36 @@ describe("undoSessionOp", () => {
     await undo(db, first);
     assert.equal("thermometerAnswer" in db.annotations().t.metadata, false);
   });
+
+  it("puts a restored annotation back to deleted", async () => {
+    const db = createBoardDb({ r: deletedAnnotation("r") });
+    await runSessionBoardOps(db, SESSION_ID, "restoreAnnotation", "r", ADMIN_UID);
+    assert.equal(db.annotations().r.status, "active");
+    await undo(db, db.adminOpIds()[0]);
+    assert.equal(db.annotations().r.status, "deleted");
+  });
+
+  it("writes back earlier thermometer values after undoing a recompute", async () => {
+    const db = createBoardDb(
+      {
+        t: {
+          type: "thermometer",
+          status: "active",
+          geometryJson: line,
+          metadata: { thermometerAnswer: "colder", hotterTowards: "a" },
+        },
+      },
+      { hidingZones: hide },
+    );
+    await runSessionBoardOps(db, SESSION_ID, "recomputeThermometerFromHide", "t", ADMIN_UID);
+    const recomputed = db.annotations().t;
+    assert.equal(recomputed.metadata.thermometerAnswer, "hotter");
+    assert.equal(recomputed.metadata.hotterTowards, "b");
+    await undo(db, db.adminOpIds()[0]);
+    const restored = db.annotations().t;
+    assert.equal(restored.metadata.thermometerAnswer, "colder");
+    assert.equal(restored.metadata.hotterTowards, "a");
+  });
 });
 
 describe("listSessionOps undoState", () => {

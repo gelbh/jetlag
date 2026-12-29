@@ -54,18 +54,11 @@ export function buildBoardReceipt({ action, byUid, at, before, after, summary, u
   return doc;
 }
 
-const UNDOABLE_ACTIONS = new Set([
-  "softDeleteAnnotation",
-  "softDeleteAnnotations",
-  "restoreAnnotation",
-  "restoreAnnotations",
-  "recomputeThermometerFromHide",
-]);
-
-export function isUndoableOp(op) {
+function hasUndoableReceipt(op) {
   return (
     op.kind === "board" &&
-    UNDOABLE_ACTIONS.has(op.action) &&
+    op.action !== "undo" &&
+    !op.undoOfOpId &&
     Array.isArray(op.before) &&
     Array.isArray(op.after) &&
     op.before.length > 0 &&
@@ -81,7 +74,7 @@ function sameState(left, right) {
   );
 }
 
-export function undoBlocker(op, { sessionResetAt, targets, laterOps }) {
+function undoBlocker(op, { sessionResetAt, targets, laterOps }) {
   if (typeof sessionResetAt === "string" && sessionResetAt >= op.at) {
     return "The board was reset after this action.";
   }
@@ -100,4 +93,34 @@ export function undoBlocker(op, { sessionResetAt, targets, laterOps }) {
     if (shared) return `Annotation ${shared} has a later board action.`;
   }
   return null;
+}
+
+export function undoTargetIds(ops) {
+  const ids = [];
+  const seen = new Set();
+  for (const op of ops) {
+    if (!hasUndoableReceipt(op) || op.undoneAt) continue;
+    for (const { id } of op.after) {
+      if (seen.has(id)) continue;
+      seen.add(id);
+      ids.push(id);
+    }
+  }
+  return ids;
+}
+
+export function undoTargetsFromSnapshots(ids, snapshots) {
+  const targets = new Map();
+  snapshots.forEach((snap, index) => {
+    targets.set(ids[index], snap.exists ? (snap.data() ?? {}) : null);
+  });
+  return targets;
+}
+
+export function undoEligibility(op, { sessionResetAt, targets, laterOps }) {
+  if (!hasUndoableReceipt(op)) return { undoState: "none" };
+  if (op.undoneAt) return { undoState: "undone" };
+  const undoBlockedReason = undoBlocker(op, { sessionResetAt, targets, laterOps });
+  if (undoBlockedReason) return { undoState: "stale", undoBlockedReason };
+  return { undoState: "available" };
 }
