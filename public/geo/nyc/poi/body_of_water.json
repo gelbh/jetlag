@@ -9,10 +9,70 @@
   },
   "places": [
     {
+      "id": "Q142141780",
+      "name": "Arbutus Lake",
+      "lat": 40.52297,
+      "lng": -74.17815
+    },
+    {
+      "id": "Q124895473",
+      "name": "Aurora Pond",
+      "lat": 40.77315,
+      "lng": -73.744735
+    },
+    {
+      "id": "Q34639521",
+      "name": "Bannister Bay",
+      "lat": 40.604167,
+      "lng": -73.731389
+    },
+    {
+      "id": "Q34639542",
+      "name": "Barbadoes Basin",
+      "lat": 40.5925,
+      "lng": -73.806667
+    },
+    {
+      "id": "Q34639860",
+      "name": "Barretto Cove",
+      "lat": 40.802778,
+      "lng": -73.882778
+    },
+    {
       "id": "Q18708243",
       "name": "Beaver Pond",
       "lat": 40.701051,
       "lng": -73.799631
+    },
+    {
+      "id": "Q4891491",
+      "name": "Bergen Basin",
+      "lat": 40.65955,
+      "lng": -73.82263
+    },
+    {
+      "id": "Q4950926",
+      "name": "Bowery Bay",
+      "lat": 40.7783,
+      "lng": -73.8881
+    },
+    {
+      "id": "Q34646132",
+      "name": "Brosewere Bay",
+      "lat": 40.61,
+      "lng": -73.700833
+    },
+    {
+      "id": "Q34647404",
+      "name": "Bushwick Inlet",
+      "lat": 40.725278,
+      "lng": -73.959722
+    },
+    {
+      "id": "Q5123251",
+      "name": "City Island Harbor",
+      "lat": 40.849592,
+      "lng": -73.776797
     },
     {
       "id": "Q34651404",
@@ -23,8 +83,14 @@
     {
       "id": "Q5146020",
       "name": "Collect Pond",
-      "lat": 40.71639,
-      "lng": -74.00167
+      "lat": 40.716389,
+      "lng": -74.001667
+    },
+    {
+      "id": "Q5163141",
+      "name": "Conservatory Water",
+      "lat": 40.77418,
+      "lng": -73.96747
     },
     {
       "id": "Q5188981",
@@ -33,10 +99,64 @@
       "lng": -73.9825
     },
     {
+      "id": "Q5245221",
+      "name": "Dead Horse Bay",
+      "lat": 40.58233,
+      "lng": -73.89875
+    },
+    {
+      "id": "Q49376086",
+      "name": "Deep Creek",
+      "lat": 40.585278,
+      "lng": -73.901389
+    },
+    {
+      "id": "Q49376850",
+      "name": "East Mill Basin",
+      "lat": 40.611944,
+      "lng": -73.903889
+    },
+    {
+      "id": "Q18922890",
+      "name": "Echo Bay",
+      "lat": 40.904722,
+      "lng": -73.766944
+    },
+    {
+      "id": "Q5462910",
+      "name": "Flushing Bay",
+      "lat": 40.778889,
+      "lng": -73.856667
+    },
+    {
+      "id": "Q49378260",
+      "name": "Gowanus Bay",
+      "lat": 40.662778,
+      "lng": -74.015833
+    },
+    {
+      "id": "Q34676417",
+      "name": "Grassy Bay",
+      "lat": 40.635556,
+      "lng": -73.807778
+    },
+    {
+      "id": "Q34676892",
+      "name": "Gravesend Bay",
+      "lat": 40.591389,
+      "lng": -74.010556
+    },
+    {
       "id": "Q5637240",
       "name": "Hackensack Water Company Complex",
       "lat": 40.7733,
       "lng": -74.0203
+    },
+    {
+      "id": "Q34678213",
+      "name": "Hallets Cove",
+      "lat": 40.770833,
+      "lng": -73.936111
     },
     {
       "id": "Q3508849",
@@ -45,10 +165,34 @@
       "lng": -73.9517
     },
     {
+      "id": "Q34679403",
+      "name": "Harsimus Cove",
+      "lat": 40.726944,
+      "lng": -74.030833
+    },
+    {
+      "id": "Q34680112",
+      "name": "Hawtree Basin",
+      "lat": 40.65,
+      "lng": -73.830556
+    },
+    {
+      "id": "Q49379233",
+      "name": "Head of Bay",
+      "lat": 40.628333,
+      "lng": -73.756111
+    },
+    {
       "id": "Q34889656",
       "name": "Hendricks Pond",
       "lat": 40.790278,
       "lng": -74.173611
+    },
+    {
+      "id": "Q49379373",
+      "name": "Hendrix Creek",
+      "lat": 40.650556,
+      "lng": -73.876389
     },
     {
       "id": "Q5757847",
@@ -63,10 +207,22 @@
       "lng": -73.8692
     },
     {
+      "id": "Q19876375",
+      "name": "Horseshoe Harbor",
+      "lat": 40.916944,
+      "lng": -73.746944
+    },
+    {
       "id": "Q1190219",
       "name": "Jacqueline Kennedy Onassis Reservoir",
       "lat": 40.785089,
       "lng": -73.960475
+    },
+    {
+      "id": "Q1679819",
+      "name": "Jamaica Bay",
+      "lat": 40.617778,
+      "lng": -73.8425
     },
     {
       "id": "Q6182872",
@@ -93,16 +249,172 @@
       "lng": -73.700953
     },
     {
+      "id": "Q49383077",
+      "name": "Little Bay",
+      "lat": 40.598889,
+      "lng": -73.779722
+    },
+    {
+      "id": "Q49383081",
+      "name": "Little Bay",
+      "lat": 40.7925,
+      "lng": -73.788333
+    },
+    {
+      "id": "Q6651112",
+      "name": "Little Neck Bay",
+      "lat": 40.793,
+      "lng": -73.763
+    },
+    {
+      "id": "Q1294277",
+      "name": "Lower New York Bay",
+      "lat": 40.516667,
+      "lng": -74.049444
+    },
+    {
+      "id": "Q6749208",
+      "name": "Manhasset Bay",
+      "lat": 40.829008,
+      "lng": -73.714571
+    },
+    {
+      "id": "Q34694244",
+      "name": "Maspeth Creek",
+      "lat": 40.723889,
+      "lng": -73.9225
+    },
+    {
+      "id": "Q34696781",
+      "name": "Mill Basin",
+      "lat": 40.604444,
+      "lng": -73.902222
+    },
+    {
+      "id": "Q49385648",
+      "name": "Motts Basin",
+      "lat": 40.611944,
+      "lng": -73.760556
+    },
+    {
+      "id": "Q109827702",
+      "name": "National September 11 Memorial North Pool",
+      "lat": 40.712137,
+      "lng": -74.013186
+    },
+    {
+      "id": "Q109827704",
+      "name": "National September 11 Memorial South Pool",
+      "lat": 40.711084,
+      "lng": -74.013023
+    },
+    {
+      "id": "Q18922908",
+      "name": "New Rochelle Harbor",
+      "lat": 40.8957,
+      "lng": -73.7768
+    },
+    {
+      "id": "Q1190104",
+      "name": "New York Bay",
+      "lat": 40.64,
+      "lng": -74.05
+    },
+    {
+      "id": "Q1138301",
+      "name": "New York Harbor",
+      "lat": 40.668333,
+      "lng": -74.045556
+    },
+    {
+      "id": "Q2617172",
+      "name": "Newark Bay",
+      "lat": 40.679597,
+      "lng": -74.131451
+    },
+    {
+      "id": "Q49386797",
+      "name": "Norton Basin",
+      "lat": 40.604722,
+      "lng": -73.7725
+    },
+    {
+      "id": "Q7124107",
+      "name": "Paerdegat basin",
+      "lat": 40.6271,
+      "lng": -73.9077
+    },
+    {
+      "id": "Q7161346",
+      "name": "Pelham Bay",
+      "lat": 40.865974,
+      "lng": -73.790044
+    },
+    {
       "id": "Q34705978",
       "name": "Pelham Lake",
       "lat": 40.913056,
       "lng": -73.813611
     },
     {
+      "id": "Q49388513",
+      "name": "Port Newark",
+      "lat": 40.694167,
+      "lng": -74.1325
+    },
+    {
+      "id": "Q49388733",
+      "name": "Pot Cove",
+      "lat": 40.777222,
+      "lng": -73.929444
+    },
+    {
+      "id": "Q49388780",
+      "name": "Powell Cove",
+      "lat": 40.793056,
+      "lng": -73.833333
+    },
+    {
+      "id": "Q49388854",
+      "name": "Princes Bay",
+      "lat": 40.510833,
+      "lng": -74.204444
+    },
+    {
+      "id": "Q2907148",
+      "name": "Raritan Bay",
+      "lat": 40.521667,
+      "lng": -74.0925
+    },
+    {
       "id": "Q7332868",
       "name": "Ridgewood Reservoir",
       "lat": 40.6889,
       "lng": -73.8869
+    },
+    {
+      "id": "Q136686606",
+      "name": "Sheepshead Bay",
+      "lat": 40.582335,
+      "lng": -73.941435
+    },
+    {
+      "id": "Q34715942",
+      "name": "Shellbank Basin",
+      "lat": 40.654444,
+      "lng": -73.837222
+    },
+    {
+      "id": "Q49392494",
+      "name": "Sommerville Basin",
+      "lat": 40.6,
+      "lng": -73.787778
+    },
+    {
+      "id": "Q34718610",
+      "name": "South Cove",
+      "lat": 40.7075,
+      "lng": -74.018611
     },
     {
       "id": "Q20858390",
@@ -117,10 +429,76 @@
       "lng": -73.9725
     },
     {
+      "id": "Q104485131",
+      "name": "The Pond",
+      "lat": 40.7657,
+      "lng": -73.9741
+    },
+    {
+      "id": "Q49393874",
+      "name": "Thurston Basin",
+      "lat": 40.641944,
+      "lng": -73.746944
+    },
+    {
+      "id": "Q34726251",
+      "name": "Turtle Cove",
+      "lat": 40.858333,
+      "lng": -73.805833
+    },
+    {
+      "id": "Q3542406",
+      "name": "Turtle Pond",
+      "lat": 40.779722,
+      "lng": -73.968056
+    },
+    {
+      "id": "Q17194274",
+      "name": "Udalls Cove",
+      "lat": 40.772814,
+      "lng": -73.744541
+    },
+    {
+      "id": "Q1064776",
+      "name": "Upper New York Bay",
+      "lat": 40.669444,
+      "lng": -74.045
+    },
+    {
+      "id": "Q49394573",
+      "name": "Vernam Basin",
+      "lat": 40.594722,
+      "lng": -73.803889
+    },
+    {
+      "id": "Q1781545",
+      "name": "Wallabout Bay",
+      "lat": 40.705,
+      "lng": -73.975
+    },
+    {
+      "id": "Q34728270",
+      "name": "Wallabout Channel",
+      "lat": 40.706667,
+      "lng": -73.97
+    },
+    {
+      "id": "Q7979376",
+      "name": "Weehawken Cove",
+      "lat": 40.7564,
+      "lng": -74.0251
+    },
+    {
       "id": "Q49315587",
       "name": "Weequahic Lake",
       "lat": 40.701389,
       "lng": -74.204167
+    },
+    {
+      "id": "Q49394859",
+      "name": "Weir Creek",
+      "lat": 40.825833,
+      "lng": -73.811667
     },
     {
       "id": "Q8021141",

@@ -9,6 +9,18 @@
   },
   "places": [
     {
+      "id": "Q55049497",
+      "name": "Balbriggan Harbour",
+      "lat": 53.61227,
+      "lng": -6.1781
+    },
+    {
+      "id": "Q4850462",
+      "name": "Baldoyle Bay",
+      "lat": 53.401,
+      "lng": -6.1245
+    },
+    {
       "id": "Q883906",
       "name": "Blessington Street Basin",
       "lat": 53.357262,
@@ -21,16 +33,82 @@
       "lng": -6.4535
     },
     {
+      "id": "Q4996986",
+      "name": "Bullock Harbour",
+      "lat": 53.28533,
+      "lng": -6.10785
+    },
+    {
+      "id": "Q26716957",
+      "name": "Doldrum Bay",
+      "lat": 53.361111,
+      "lng": -6.066667
+    },
+    {
+      "id": "Q148621",
+      "name": "Dublin Bay",
+      "lat": 53.333333,
+      "lng": -6.116667
+    },
+    {
+      "id": "Q55049740",
+      "name": "Howth Harbour",
+      "lat": 53.39147,
+      "lng": -6.06406
+    },
+    {
+      "id": "Q26717072",
+      "name": "Killiney Bay",
+      "lat": 53.260278,
+      "lng": -6.0925
+    },
+    {
       "id": "Q33282210",
       "name": "Lough Bray Lower",
       "lat": 53.184444,
       "lng": -6.301111
     },
     {
+      "id": "Q55049536",
+      "name": "Loughshinny Pier",
+      "lat": 53.54619,
+      "lng": -6.07933
+    },
+    {
       "id": "Q34918419",
       "name": "Rathmines and Rathgar Waterworks",
       "lat": 53.233333,
       "lng": -6.35
+    },
+    {
+      "id": "Q55049569",
+      "name": "Rush Harbour",
+      "lat": 53.52355,
+      "lng": -6.08224
+    },
+    {
+      "id": "Q26716945",
+      "name": "Saltpan Bay",
+      "lat": 53.497222,
+      "lng": -6.016667
+    },
+    {
+      "id": "Q26717066",
+      "name": "Scotsmans Bay",
+      "lat": 53.2925,
+      "lng": -6.1075
+    },
+    {
+      "id": "Q55049510",
+      "name": "Skerries Harbour",
+      "lat": 53.58522,
+      "lng": -6.10709
+    },
+    {
+      "id": "Q26716949",
+      "name": "Talbots Bay",
+      "lat": 53.484722,
+      "lng": -6.033333
     }
   ]
 }

@@ -90,6 +90,33 @@ describe("bundledPoiHygiene", () => {
     expect(reject("Aquarium de Paris")).toBe(false);
   });
 
+  it("rejects wading pools, historical inlets, and Pools on the Park", () => {
+    expect(
+      isEligibleBundledPoi(
+        { id: "Q1", name: "Wynnum Wading Pool", lat: -27.44, lng: 153.17 },
+        "body_of_water",
+      ),
+    ).toBe(false);
+    expect(
+      isEligibleBundledPoi(
+        { id: "Q2", name: "Baxter Creek Inlet (historical)", lat: -38.2, lng: 145.1 },
+        "body_of_water",
+      ),
+    ).toBe(false);
+    expect(
+      isEligibleBundledPoi(
+        { id: "Q15267452", name: "Pools on the Park", lat: 51.45, lng: -0.19 },
+        "body_of_water",
+      ),
+    ).toBe(false);
+    expect(
+      isEligibleBundledPoi(
+        { id: "Q3", name: "Round Pond", lat: 51.505, lng: -0.184 },
+        "body_of_water",
+      ),
+    ).toBe(true);
+  });
+
   it("rejects known closed museum QIDs", () => {
     expect(
       isEligibleBundledPoi(

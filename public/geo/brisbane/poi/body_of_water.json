@@ -15,6 +15,12 @@
       "lng": 153.416667
     },
     {
+      "id": "Q21924991",
+      "name": "Blue Hole",
+      "lat": -27.32106,
+      "lng": 153.39307
+    },
+    {
       "id": "Q21919410",
       "name": "Blue Lagoon",
       "lat": -27.08709,
@@ -31,6 +37,18 @@
       "name": "Brown Lake",
       "lat": -27.49,
       "lng": 153.4325
+    },
+    {
+      "id": "Q21924648",
+      "name": "Deanbillb Bay",
+      "lat": -27.516667,
+      "lng": 153.4
+    },
+    {
+      "id": "Q21913720",
+      "name": "Deception Bay",
+      "lat": -27.149167,
+      "lng": 153.092222
     },
     {
       "id": "Q107132221",
@@ -63,6 +81,12 @@
       "lng": 153.435005
     },
     {
+      "id": "Q21909479",
+      "name": "Horseshoe Bay",
+      "lat": -27.507222,
+      "lng": 153.3625
+    },
+    {
       "id": "Q21910201",
       "name": "Lake Karboora",
       "lat": -27.483333,
@@ -93,10 +117,28 @@
       "lng": 152.9
     },
     {
+      "id": "Q21924990",
+      "name": "Mays Hole",
+      "lat": -27.36201,
+      "lng": 153.42217
+    },
+    {
+      "id": "Q1947589",
+      "name": "Moreton Bay",
+      "lat": -27.25,
+      "lng": 153.25
+    },
+    {
       "id": "Q6920310",
       "name": "Mount Crosby Weir",
       "lat": -27.5373,
       "lng": 152.7979
+    },
+    {
+      "id": "Q21960717",
+      "name": "South Tangalooma Road",
+      "lat": -27.222222,
+      "lng": 153.371944
     },
     {
       "id": "Q21923541",
@@ -105,16 +147,34 @@
       "lng": 153.45479
     },
     {
+      "id": "Q21960716",
+      "name": "Tangalooma Road",
+      "lat": -27.181944,
+      "lng": 153.366667
+    },
+    {
       "id": "Q21954531",
       "name": "Tingalpa Reservoir",
       "lat": -27.53507,
       "lng": 153.17168
     },
     {
+      "id": "Q16258688",
+      "name": "Toondah Harbour",
+      "lat": -27.533333,
+      "lng": 153.283333
+    },
+    {
       "id": "Q21972052",
       "name": "Weisby Lagoons",
       "lat": -27.43776,
       "lng": 153.44971
+    },
+    {
+      "id": "Q21960715",
+      "name": "Yule Road",
+      "lat": -27.078889,
+      "lng": 153.346111
     }
   ]
 }

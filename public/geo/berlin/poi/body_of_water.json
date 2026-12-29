@@ -9,6 +9,12 @@
   },
   "places": [
     {
+      "id": "Q121006174",
+      "name": "Ahés Pfuhl",
+      "lat": 52.453333,
+      "lng": 13.750833
+    },
+    {
       "id": "Q624895",
       "name": "Aradosee",
       "lat": 52.3875,
@@ -29,8 +35,14 @@
     {
       "id": "Q15392080",
       "name": "Bauersee",
-      "lat": 52.452778,
-      "lng": 13.759722
+      "lat": 52.45301,
+      "lng": 13.75954
+    },
+    {
+      "id": "Q59924255",
+      "name": "Bauersee",
+      "lat": 52.42706,
+      "lng": 13.68675
     },
     {
       "id": "Q26333989",
@@ -43,6 +55,12 @@
       "name": "Blakesee",
       "lat": 52.566667,
       "lng": 13.666667
+    },
+    {
+      "id": "Q117765431",
+      "name": "Blümelteich",
+      "lat": 52.44268,
+      "lng": 13.38883
     },
     {
       "id": "Q19636338",
@@ -63,6 +81,12 @@
       "lng": 13.59125
     },
     {
+      "id": "Q142184874",
+      "name": "Carp Pond in the Charlottenburg Palace Gardens",
+      "lat": 52.525138,
+      "lng": 13.29504
+    },
+    {
       "id": "Q1269642",
       "name": "Dämeritzsee",
       "lat": 52.422778,
@@ -81,10 +105,22 @@
       "lng": 13.268334
     },
     {
+      "id": "Q33207215",
+      "name": "Dominikusteich",
+      "lat": 52.621704,
+      "lng": 13.294258
+    },
+    {
       "id": "Q33639165",
       "name": "Döringsee",
       "lat": 52.62275,
       "lng": 13.63472
+    },
+    {
+      "id": "Q59786223",
+      "name": "Eckernpfuhl",
+      "lat": 52.4412,
+      "lng": 13.3943
     },
     {
       "id": "Q26271493",
@@ -97,6 +133,18 @@
       "name": "Entenpfuhl",
       "lat": 52.555961,
       "lng": 13.330301
+    },
+    {
+      "id": "Q115471087",
+      "name": "Ententeich",
+      "lat": 52.48296,
+      "lng": 13.34145
+    },
+    {
+      "id": "Q115756993",
+      "name": "Ententeich",
+      "lat": 52.6226,
+      "lng": 13.46263
     },
     {
       "id": "Q1394216",
@@ -115,6 +163,18 @@
       "name": "Fauler See",
       "lat": 52.5144,
       "lng": 13.3407
+    },
+    {
+      "id": "Q1398421",
+      "name": "Fauler See",
+      "lat": 52.55439,
+      "lng": 13.49284
+    },
+    {
+      "id": "Q1398426",
+      "name": "Fauler See",
+      "lat": 52.5206,
+      "lng": 13.2155
     },
     {
       "id": "Q59924987",
@@ -141,6 +201,18 @@
       "lng": 13.283333
     },
     {
+      "id": "Q131311158",
+      "name": "Fontänenteich",
+      "lat": 52.448173,
+      "lng": 13.334001
+    },
+    {
+      "id": "Q59786224",
+      "name": "Francketeich",
+      "lat": 52.461,
+      "lng": 13.3897
+    },
+    {
       "id": "Q16801800",
       "name": "Freseteich",
       "lat": 52.408173,
@@ -159,6 +231,12 @@
       "lng": 13.0911
     },
     {
+      "id": "Q113604366",
+      "name": "Goldfischteich",
+      "lat": 52.554781,
+      "lng": 13.456011
+    },
+    {
       "id": "Q896125",
       "name": "Griebnitzsee",
       "lat": 52.3975,
@@ -173,8 +251,20 @@
     {
       "id": "Q882857",
       "name": "Groß Glienicker See",
-      "lat": 52.465278,
-      "lng": 13.111111
+      "lat": 52.465914,
+      "lng": 13.110822
+    },
+    {
+      "id": "Q1548245",
+      "name": "Große Krampe",
+      "lat": 52.3975,
+      "lng": 13.655278
+    },
+    {
+      "id": "Q1548786",
+      "name": "Großer Malchsee",
+      "lat": 52.59,
+      "lng": 13.264167
     },
     {
       "id": "Q15111868",
@@ -187,6 +277,12 @@
       "name": "Großer Wannsee",
       "lat": 52.4275,
       "lng": 13.173056
+    },
+    {
+      "id": "Q15111873",
+      "name": "Großes Fenster",
+      "lat": 52.451583,
+      "lng": 13.190887
     },
     {
       "id": "Q895938",
@@ -213,16 +309,16 @@
       "lng": 13.2811
     },
     {
+      "id": "Q15114169",
+      "name": "Haussee",
+      "lat": 52.62535,
+      "lng": 13.67489
+    },
+    {
       "id": "Q32054340",
       "name": "Haussee",
       "lat": 52.55,
       "lng": 13.633333
-    },
-    {
-      "id": "Q15114169",
-      "name": "Haussee (Seefeld-Löhme)",
-      "lat": 52.6252,
-      "lng": 13.6733
     },
     {
       "id": "Q1595216",
@@ -243,16 +339,52 @@
       "lng": 13.2761
     },
     {
+      "id": "Q131873314",
+      "name": "Herthateich",
+      "lat": 52.380439,
+      "lng": 13.426484
+    },
+    {
+      "id": "Q59875666",
+      "name": "Hoheheideteich",
+      "lat": 52.57614,
+      "lng": 13.16472
+    },
+    {
       "id": "Q1616489",
       "name": "Hubertussee",
       "lat": 52.486301,
       "lng": 13.28007
     },
     {
+      "id": "Q1633640",
+      "name": "Hubertussee",
+      "lat": 52.6575,
+      "lng": 13.3067
+    },
+    {
       "id": "Q1263106",
       "name": "Hundekehlesee",
       "lat": 52.4822,
       "lng": 13.2589
+    },
+    {
+      "id": "Q112842575",
+      "name": "Hüttenteich Grunewald",
+      "lat": 52.46951,
+      "lng": 13.23881
+    },
+    {
+      "id": "Q115756975",
+      "name": "Inselteich",
+      "lat": 52.6243,
+      "lng": 13.4615
+    },
+    {
+      "id": "Q63887019",
+      "name": "Jungfernheideteich",
+      "lat": 52.54388,
+      "lng": 13.27848
     },
     {
       "id": "Q181494",
@@ -265,6 +397,12 @@
       "name": "Kalksee",
       "lat": 52.458056,
       "lng": 13.769167
+    },
+    {
+      "id": "Q115841414",
+      "name": "Karpfenteich",
+      "lat": 52.58409,
+      "lng": 13.1645
     },
     {
       "id": "Q1623939",
@@ -297,6 +435,18 @@
       "lng": 13.3412
     },
     {
+      "id": "Q137900919",
+      "name": "Klarensee",
+      "lat": 52.463008,
+      "lng": 13.383079
+    },
+    {
+      "id": "Q1746491",
+      "name": "Kleine Malche",
+      "lat": 52.5592,
+      "lng": 13.2358
+    },
+    {
       "id": "Q32579887",
       "name": "Kleiner Müggelsee",
       "lat": 52.429444,
@@ -307,6 +457,18 @@
       "name": "Kleiner See",
       "lat": 52.479167,
       "lng": 13.118889
+    },
+    {
+      "id": "Q131311159",
+      "name": "Kleiner Stadtparkteich",
+      "lat": 52.449193,
+      "lng": 13.334908
+    },
+    {
+      "id": "Q115842615",
+      "name": "Kleiner Teufelssee",
+      "lat": 52.57792,
+      "lng": 13.20914
     },
     {
       "id": "Q453692",
@@ -325,6 +487,18 @@
       "name": "Koenigssee",
       "lat": 52.4883,
       "lng": 13.2714
+    },
+    {
+      "id": "Q110655293",
+      "name": "Kreuzpfuhl",
+      "lat": 52.55296,
+      "lng": 13.45269
+    },
+    {
+      "id": "Q115843613",
+      "name": "Kreuztränke",
+      "lat": 52.58521,
+      "lng": 13.16543
     },
     {
       "id": "Q16216455",
@@ -349,6 +523,12 @@
       "name": "Krummer See",
       "lat": 52.580185,
       "lng": 13.632927
+    },
+    {
+      "id": "Q32068383",
+      "name": "Krummer See",
+      "lat": 52.583333,
+      "lng": 13.683333
     },
     {
       "id": "Q104215543",
@@ -381,10 +561,22 @@
       "lng": 13.161922
     },
     {
+      "id": "Q131873367",
+      "name": "Lauenburgteich",
+      "lat": 52.461566,
+      "lng": 13.338604
+    },
+    {
       "id": "Q131873128",
       "name": "Lichtenrader Dorfteich",
       "lat": 52.390579,
       "lng": 13.410439
+    },
+    {
+      "id": "Q1824253",
+      "name": "Lieper Bucht",
+      "lat": 52.4704,
+      "lng": 13.1959
     },
     {
       "id": "Q258569",
@@ -405,6 +597,18 @@
       "lng": 13.4883
     },
     {
+      "id": "Q84245567",
+      "name": "Maselake-Bucht",
+      "lat": 52.55655,
+      "lng": 13.2165
+    },
+    {
+      "id": "Q59875690",
+      "name": "Mittelheidesee",
+      "lat": 52.57751,
+      "lng": 13.1597
+    },
+    {
       "id": "Q108449394",
       "name": "Möwensee",
       "lat": 52.55378,
@@ -415,6 +619,12 @@
       "name": "Müggelsee",
       "lat": 52.433333,
       "lng": 13.65
+    },
+    {
+      "id": "Q122914893",
+      "name": "Mühlenteich",
+      "lat": 52.443333,
+      "lng": 13.765278
     },
     {
       "id": "Q73364635",
@@ -435,6 +645,12 @@
       "lng": 13.211111
     },
     {
+      "id": "Q59875593",
+      "name": "Niederheidesee",
+      "lat": 52.56912,
+      "lng": 13.18665
+    },
+    {
       "id": "Q1991313",
       "name": "Nikolassee",
       "lat": 52.4241,
@@ -451,6 +667,12 @@
       "name": "Orankesee",
       "lat": 52.548889,
       "lng": 13.4825
+    },
+    {
+      "id": "Q120969731",
+      "name": "Paddenpfuhl",
+      "lat": 52.456667,
+      "lng": 13.725278
     },
     {
       "id": "Q59873908",
@@ -489,16 +711,34 @@
       "lng": 13.15
     },
     {
+      "id": "Q133875781",
+      "name": "pond in the Weberwiese",
+      "lat": 52.515552,
+      "lng": 13.443626
+    },
+    {
       "id": "Q59616382",
       "name": "Rainwater retention basins in the district of Marzahn-Hellersdorf",
       "lat": 52.545,
       "lng": 13.585
     },
     {
+      "id": "Q131311156",
+      "name": "Restaurantteich",
+      "lat": 52.4475,
+      "lng": 13.337038
+    },
+    {
       "id": "Q48261223",
       "name": "Rohrpfuhl",
       "lat": 52.5142,
       "lng": 13.61458
+    },
+    {
+      "id": "Q131877827",
+      "name": "Röthepfuhl",
+      "lat": 52.40416,
+      "lng": 13.374154
     },
     {
       "id": "Q2202929",
@@ -513,10 +753,16 @@
       "lng": 13.4795
     },
     {
+      "id": "Q134546303",
+      "name": "Runder Pfuhl",
+      "lat": 52.406579,
+      "lng": 13.509209
+    },
+    {
       "id": "Q464562",
       "name": "Sacrower See",
-      "lat": 52.440538,
-      "lng": 13.097324
+      "lat": 52.441667,
+      "lng": 13.097778
     },
     {
       "id": "Q2258294",
@@ -535,6 +781,12 @@
       "name": "Schilfteich",
       "lat": 52.51456,
       "lng": 13.55613
+    },
+    {
+      "id": "Q115756997",
+      "name": "Schilfteich Karower Teiche",
+      "lat": 52.62007,
+      "lng": 13.46048
     },
     {
       "id": "Q896095",
@@ -565,6 +817,12 @@
       "name": "Septimerbecken",
       "lat": 52.565977,
       "lng": 13.341732
+    },
+    {
+      "id": "Q63284050",
+      "name": "Spandauer See",
+      "lat": 52.5442,
+      "lng": 13.2173
     },
     {
       "id": "Q108457984",
@@ -621,16 +879,40 @@
       "lng": 13.0792
     },
     {
+      "id": "Q131192370",
+      "name": "Venusbassin",
+      "lat": 52.514502,
+      "lng": 13.370689
+    },
+    {
+      "id": "Q79845990",
+      "name": "Village pond in Glienicke/Nordbahn",
+      "lat": 52.631128,
+      "lng": 13.315066
+    },
+    {
       "id": "Q106778863",
       "name": "Waldsee",
       "lat": 52.442,
       "lng": 13.23635
     },
     {
+      "id": "Q1236813",
+      "name": "Waldsee",
+      "lat": 52.6239,
+      "lng": 13.3172
+    },
+    {
       "id": "Q14537598",
       "name": "Weidensee",
       "lat": 52.4826,
       "lng": 13.6886
+    },
+    {
+      "id": "Q115757005",
+      "name": "Weidenteich Karower Teiche",
+      "lat": 52.62131,
+      "lng": 13.45893
     },
     {
       "id": "Q58099803",
@@ -649,6 +931,12 @@
       "name": "Wernsdorfer See",
       "lat": 52.38575,
       "lng": 13.71616
+    },
+    {
+      "id": "Q59786232",
+      "name": "Wilhelmsteich",
+      "lat": 52.4642,
+      "lng": 13.3828
     },
     {
       "id": "Q1670887",
