@@ -17,9 +17,7 @@ export type MajorGroupNode = {
 };
 
 export type ChangelogNode =
-  | { kind: "version"; entry: ChangelogEntry }
-  | MinorGroupNode
-  | MajorGroupNode;
+  { kind: "version"; entry: ChangelogEntry } | MinorGroupNode | MajorGroupNode;
 
 type VersionParts = {
   major: number;

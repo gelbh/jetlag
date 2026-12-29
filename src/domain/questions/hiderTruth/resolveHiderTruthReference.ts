@@ -4,10 +4,7 @@ import { isEndGameActive, type SessionRecord } from "../../map/annotations";
 export type { EndGameTruthAnchor } from "../../session/hiding/endGameTruthAnchors";
 
 export type HiderTruthReferenceMode =
-  | "hidingZoneCenter"
-  | "endGameFreeze"
-  | "noHidingZone"
-  | "unavailable";
+  "hidingZoneCenter" | "endGameFreeze" | "noHidingZone" | "unavailable";
 
 export interface ResolveHiderTruthReferenceInput {
   hiderUid: string;

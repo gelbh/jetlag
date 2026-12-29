@@ -1,13 +1,7 @@
 import { useCallback, useMemo, useState } from "react";
 
 export type MapSheetOverlay =
-  | "chat"
-  | "settings"
-  | "log"
-  | "codes"
-  | "map-tools-guide"
-  | "report-problem"
-  | "curse-reference";
+  "chat" | "settings" | "log" | "codes" | "map-tools-guide" | "report-problem" | "curse-reference";
 
 export type MapSheetOverlayOrNone = MapSheetOverlay | "none";
 

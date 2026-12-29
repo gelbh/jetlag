@@ -14,8 +14,7 @@ const RESERVED_USERNAMES: ReadonlySet<string> = new Set([
 ]);
 
 export type ValidateUsernameResult =
-  | { ok: true; username: string; normalized: string }
-  | { ok: false; error: string };
+  { ok: true; username: string; normalized: string } | { ok: false; error: string };
 
 export function normalizeUsername(raw: string): string {
   return raw.trim().toLowerCase();

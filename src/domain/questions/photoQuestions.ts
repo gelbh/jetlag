@@ -36,9 +36,7 @@ export interface PhotoCategoryDefinition {
 }
 
 export type PhotoAnswer =
-  | { kind: "photo"; storagePath: string }
-  | { kind: "cannot_answer" }
-  | { kind: "sent_externally" };
+  { kind: "photo"; storagePath: string } | { kind: "cannot_answer" } | { kind: "sent_externally" };
 
 export const PHOTO_CANNOT_ANSWER_ID = "cannot_answer";
 export const PHOTO_CANNOT_ANSWER_LABEL = "I cannot answer the question";

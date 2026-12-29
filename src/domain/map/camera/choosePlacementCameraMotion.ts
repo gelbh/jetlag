@@ -1,9 +1,7 @@
 import { MOTION_MAP_CAMERA_FLY_MS, MOTION_MAP_CAMERA_MS } from "../../device/motion/motionTokens";
 
 export type PlacementCameraMotion =
-  | { kind: "jump" }
-  | { kind: "fly"; durationMs: number }
-  | { kind: "ease"; durationMs: number };
+  { kind: "jump" } | { kind: "fly"; durationMs: number } | { kind: "ease"; durationMs: number };
 
 export function choosePlacementCameraMotion(args: {
   animate: boolean;

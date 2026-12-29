@@ -37,11 +37,7 @@ export type MatchingCategoryId =
   | `pack:${string}`;
 
 export type MatchingCategoryGroupId =
-  | "transit"
-  | "administrative_divisions"
-  | "natural"
-  | "places_of_interest"
-  | "public_utilities";
+  "transit" | "administrative_divisions" | "natural" | "places_of_interest" | "public_utilities";
 
 export interface MatchingCategoryDefinition {
   id: MatchingCategoryId;

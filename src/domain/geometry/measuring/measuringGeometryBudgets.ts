@@ -12,8 +12,7 @@ export const MEASURING_PERSIST_OVER_BUDGET_MESSAGE =
   "Couldn't save this measure — geometry is too large to store. Try a shorter distance.";
 
 export type MeasuringOutputSoftenResult =
-  | { ok: true; feature: Feature<Polygon | MultiPolygon> }
-  | { ok: false; message: string };
+  { ok: true; feature: Feature<Polygon | MultiPolygon> } | { ok: false; message: string };
 
 export function persistSlimMeasuringGeometry(
   feature: Feature<Polygon | MultiPolygon>,

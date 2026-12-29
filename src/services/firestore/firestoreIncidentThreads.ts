@@ -4,11 +4,7 @@ import { getFirestoreDb } from "../core/firebase/firebase";
 export type IncidentThreadId = "support" | "hotfix";
 
 export type IncidentThreadMessageSender =
-  | "player"
-  | "admin"
-  | "ops_agent"
-  | "system"
-  | "hotfix_agent";
+  "player" | "admin" | "ops_agent" | "system" | "hotfix_agent";
 
 export type IncidentThreadMessageKind =
   | "chat"

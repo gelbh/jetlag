@@ -1,9 +1,5 @@
 export type ThermometerSendBlockReason =
-  | "open_question"
-  | "distance_unavailable"
-  | "distance_used"
-  | "travel_too_short"
-  | "gps_waiting";
+  "open_question" | "distance_unavailable" | "distance_used" | "travel_too_short" | "gps_waiting";
 
 export const THERMOMETER_SEND_BLOCK_MESSAGES: Record<ThermometerSendBlockReason, string> = {
   open_question: "Finish the open question before starting another.",

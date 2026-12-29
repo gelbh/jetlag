@@ -15,8 +15,7 @@ export {
 } from "./polygonMetrics";
 
 export type PersistSlimPolygonResult =
-  | { ok: true; feature: Feature<Polygon | MultiPolygon> }
-  | { ok: false; message: string };
+  { ok: true; feature: Feature<Polygon | MultiPolygon> } | { ok: false; message: string };
 
 const PERSIST_SIMPLIFY_TOLERANCES = [0.000012, 0.00005, 0.0002, 0.001] as const;
 

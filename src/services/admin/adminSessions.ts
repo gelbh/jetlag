@@ -19,11 +19,7 @@ function compareSessionsByLastActivity(
 }
 
 export type AdminSessionPhase =
-  | "waiting"
-  | "hiding"
-  | "seek"
-  | "end-game-pending"
-  | "end-game-active";
+  "waiting" | "hiding" | "seek" | "end-game-pending" | "end-game-active";
 
 export type AdminSessionMode = "singleplayer" | "multiplayer";
 

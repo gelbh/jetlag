@@ -17,8 +17,7 @@ export type FairSplitManualPath = {
 };
 
 export type FairSplitProposalPath =
-  | { kind: "proposal"; result: ProposeFairSplitOk }
-  | FairSplitManualPath;
+  { kind: "proposal"; result: ProposeFairSplitOk } | FairSplitManualPath;
 
 export type FairSplitLockArgs = {
   isHost: boolean;
@@ -36,8 +35,7 @@ export type FairSplitLockPatch = {
 };
 
 export type FairSplitLockResult =
-  | { ok: true; patch: FairSplitLockPatch }
-  | { ok: false; reason: "notHost" | "illegalCut" };
+  { ok: true; patch: FairSplitLockPatch } | { ok: false; reason: "notHost" | "illegalCut" };
 
 export type FairSplitNudge = {
   translateLng?: number;
