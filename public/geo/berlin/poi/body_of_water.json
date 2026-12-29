@@ -27,30 +27,6 @@
       "lng": 13.411111
     },
     {
-      "id": "Q140019104",
-      "name": "baptismal font from the Wenigsen Monastery in the Harz Mountains",
-      "lat": 52.414011,
-      "lng": 13.094597
-    },
-    {
-      "id": "Q134489438",
-      "name": "Baptismal font of Marienkirche (Berlin-Mitte)",
-      "lat": 52.520644,
-      "lng": 13.407058
-    },
-    {
-      "id": "Q134487237",
-      "name": "Baptismal font of Nikolaikirche (Berlin)",
-      "lat": 52.516806,
-      "lng": 13.4075
-    },
-    {
-      "id": "Q135427227",
-      "name": "Baptismal font of St. Nikolai (Spandau)",
-      "lat": 52.5384,
-      "lng": 13.2053
-    },
-    {
       "id": "Q16830574",
       "name": "Barssee",
       "lat": 52.477338,
@@ -59,8 +35,8 @@
     {
       "id": "Q15392080",
       "name": "Bauersee",
-      "lat": 52.452778,
-      "lng": 13.759722
+      "lat": 52.45301,
+      "lng": 13.75954
     },
     {
       "id": "Q59924255",
@@ -275,14 +251,14 @@
     {
       "id": "Q882857",
       "name": "Groß Glienicker See",
-      "lat": 52.465278,
-      "lng": 13.111111
+      "lat": 52.465914,
+      "lng": 13.110822
     },
     {
       "id": "Q1548245",
       "name": "Große Krampe",
-      "lat": 52.396,
-      "lng": 13.655
+      "lat": 52.3975,
+      "lng": 13.655278
     },
     {
       "id": "Q1548786",
@@ -335,8 +311,8 @@
     {
       "id": "Q15114169",
       "name": "Haussee",
-      "lat": 52.6252,
-      "lng": 13.6733
+      "lat": 52.62535,
+      "lng": 13.67489
     },
     {
       "id": "Q32054340",
@@ -785,8 +761,8 @@
     {
       "id": "Q464562",
       "name": "Sacrower See",
-      "lat": 52.440538,
-      "lng": 13.097324
+      "lat": 52.441667,
+      "lng": 13.097778
     },
     {
       "id": "Q2258294",

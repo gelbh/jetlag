@@ -34,7 +34,7 @@ const CATEGORIES = {
   aquarium: { types: ["Q19760", "Q2281788"] },
   body_of_water: {
     types: ["Q23397", "Q12719646", "Q39594"],
-    extra: "FILTER NOT EXISTS { wd:Q44782 ^wdt:P279*/^wdt:P31 ?item . }",
+    excludeTypes: ["Q44782", "Q21550623", "Q1501", "Q2098314", "Q1521187"],
   },
   commercial_airport: { types: ["Q1248784"] },
   foreign_consulate: { types: ["Q7843791", "Q3917681"] },
@@ -156,6 +156,30 @@ function inBbox(lat, lng, bbox) {
   return lat >= bbox.south && lat <= bbox.north && lng >= bbox.west && lng <= bbox.east;
 }
 
+function buildSeedCells(bbox, divisions) {
+  const latStep = (bbox.north - bbox.south) / divisions;
+  const lngStep = (bbox.east - bbox.west) / divisions;
+  const cells = [];
+  for (let row = 0; row < divisions; row += 1) {
+    for (let col = 0; col < divisions; col += 1) {
+      const south = bbox.south + row * latStep;
+      const north = bbox.south + (row + 1) * latStep;
+      const west = bbox.west + col * lngStep;
+      const east = bbox.west + (col + 1) * lngStep;
+      cells.push({
+        point: [(south + north) / 2, (west + east) / 2],
+        south,
+        west,
+        north,
+        east,
+        row,
+        col,
+      });
+    }
+  }
+  return cells;
+}
+
 /**
  * @param {PackDef} def
  * @param {{ south: number, west: number, north: number, east: number }} bbox
@@ -220,9 +244,6 @@ export async function fillPack({ packId, root, args }) {
   const { REGION_PACK_REFERENCE_BBOXES } = jiti(
     path.join(root, "src/domain/regions/packGeoManifest.ts"),
   );
-  const { REGION_PACK_SUBREGION_REFERENCE_BBOXES } = jiti(
-    path.join(root, "src/domain/regions/subregionReferenceBboxes.ts"),
-  );
   const { PACK_SEA_LEVEL_SEED_DIVISIONS } = jiti(
     path.join(root, "src/domain/geometry/measuring/seaLevel.ts"),
   );
@@ -263,11 +284,11 @@ export async function fillPack({ packId, root, args }) {
     const byId = new Map();
     const queryBoxes =
       packId === "australia"
-        ? Object.entries(REGION_PACK_SUBREGION_REFERENCE_BBOXES.australia ?? {})
+        ? buildSeedCells(packBbox, 3).map((cell) => [
+            `r${cell.row}c${cell.col}`,
+            { south: cell.south, west: cell.west, north: cell.north, east: cell.east },
+          ])
         : [[null, packBbox]];
-    if (queryBoxes.length === 0) {
-      throw new Error("REGION_PACK_SUBREGION_REFERENCE_BBOXES.australia missing");
-    }
     for (const typeQid of config.types) {
       let added = 0;
       for (const [sliceId, queryBbox] of queryBoxes) {
@@ -287,6 +308,30 @@ export async function fillPack({ packId, root, args }) {
         await sleep(800);
       }
       console.log(`${added} new (${byId.size} total)`);
+    }
+
+    if (config.excludeTypes?.length) {
+      const ids = [...byId.keys()];
+      const excludedValues = config.excludeTypes.map((qid) => `wd:${qid}`).join(" ");
+      let excluded = 0;
+      for (let i = 0; i < ids.length; i += 200) {
+        const batch = ids.slice(i, i + 200);
+        const values = batch.map((qid) => `wd:${qid}`).join(" ");
+        const query = `
+SELECT DISTINCT ?item WHERE {
+  VALUES ?item { ${values} }
+  VALUES ?excluded { ${excludedValues} }
+  ?item wdt:P31/wdt:P279* ?excluded .
+}
+`.trim();
+        const data = await sparql(query);
+        for (const row of data.results.bindings) {
+          const id = row.item.value.split("/").pop();
+          if (id && byId.delete(id)) excluded += 1;
+        }
+        await sleep(500);
+      }
+      console.log(`  excluded ${excluded} by type`);
     }
 
     const missing = [...byId.values()].filter((p) => p.name === p.id).map((p) => p.id);
@@ -355,30 +400,6 @@ SELECT ?item ?label WHERE {
       const next = await writePoiCategory(category, places);
       console.log(`sanitize ${category}: ${before} → ${next.places.length}`);
     }
-  }
-
-  function buildSeedCells(bbox, divisions) {
-    const latStep = (bbox.north - bbox.south) / divisions;
-    const lngStep = (bbox.east - bbox.west) / divisions;
-    const cells = [];
-    for (let row = 0; row < divisions; row += 1) {
-      for (let col = 0; col < divisions; col += 1) {
-        const south = bbox.south + row * latStep;
-        const north = bbox.south + (row + 1) * latStep;
-        const west = bbox.west + col * lngStep;
-        const east = bbox.west + (col + 1) * lngStep;
-        cells.push({
-          point: [(south + north) / 2, (west + east) / 2],
-          south,
-          west,
-          north,
-          east,
-          row,
-          col,
-        });
-      }
-    }
-    return cells;
   }
 
   async function fetchElevations(points) {

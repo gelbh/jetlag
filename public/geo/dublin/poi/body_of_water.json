@@ -27,12 +27,6 @@
       "lng": -6.270813
     },
     {
-      "id": "Q137943253",
-      "name": "Bray baptismal font",
-      "lat": 53.196949,
-      "lng": -6.11262
-    },
-    {
       "id": "Q116922455",
       "name": "Brittas Pond",
       "lat": 53.2424,
@@ -43,18 +37,6 @@
       "name": "Bullock Harbour",
       "lat": 53.28533,
       "lng": -6.10785
-    },
-    {
-      "id": "Q131543428",
-      "name": "Clondalkin baptismal font",
-      "lat": 53.321947,
-      "lng": -6.394741
-    },
-    {
-      "id": "Q141700469",
-      "name": "Curraha baptismal font",
-      "lat": 53.537385,
-      "lng": -6.442967
     },
     {
       "id": "Q26716957",
@@ -69,24 +51,6 @@
       "lng": -6.116667
     },
     {
-      "id": "Q141700503",
-      "name": "Dunboyne baptismal font",
-      "lat": 53.419214,
-      "lng": -6.478492
-    },
-    {
-      "id": "Q141700545",
-      "name": "Dunshaughlin baptismal font",
-      "lat": 53.514365,
-      "lng": -6.539623
-    },
-    {
-      "id": "Q137943330",
-      "name": "Fassaroe baptismal font",
-      "lat": 53.195977,
-      "lng": -6.140532
-    },
-    {
       "id": "Q55049740",
       "name": "Howth Harbour",
       "lat": 53.39147,
@@ -97,24 +61,6 @@
       "name": "Killiney Bay",
       "lat": 53.260278,
       "lng": -6.0925
-    },
-    {
-      "id": "Q131545158",
-      "name": "Killiney Church Font",
-      "lat": 53.254704,
-      "lng": -6.116313
-    },
-    {
-      "id": "Q131543895",
-      "name": "Kilmactalway baptismal font",
-      "lat": 53.311114,
-      "lng": -6.459333
-    },
-    {
-      "id": "Q131545087",
-      "name": "Kilmasantan Font",
-      "lat": 53.232103,
-      "lng": -6.351338
     },
     {
       "id": "Q33282210",
@@ -141,12 +87,6 @@
       "lng": -6.08224
     },
     {
-      "id": "Q131543497",
-      "name": "Saggart font",
-      "lat": 53.280916,
-      "lng": -6.442139
-    },
-    {
       "id": "Q26716945",
       "name": "Saltpan Bay",
       "lat": 53.497222,
@@ -165,28 +105,10 @@
       "lng": -6.10709
     },
     {
-      "id": "Q130246697",
-      "name": "St. Audoen's Church font",
-      "lat": 53.343731,
-      "lng": -6.274177
-    },
-    {
       "id": "Q26716949",
       "name": "Talbots Bay",
       "lat": 53.484722,
       "lng": -6.033333
-    },
-    {
-      "id": "Q131543366",
-      "name": "Tallaght baptismal font",
-      "lat": 53.289255,
-      "lng": -6.364768
-    },
-    {
-      "id": "Q141702156",
-      "name": "Timoole baptismal font",
-      "lat": 53.627764,
-      "lng": -6.533351
     }
   ]
 }

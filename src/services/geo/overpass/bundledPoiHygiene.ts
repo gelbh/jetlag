@@ -12,7 +12,7 @@ export interface BundledPoiPlaceLike {
 
 export const BUNDLED_POI_DEDUPE_PROXIMITY_METERS = 150;
 
-const REJECTED_BUNDLED_POI_QIDS = new Set(["Q3062726"]);
+const REJECTED_BUNDLED_POI_QIDS = new Set(["Q3062726", "Q15267452"]);
 
 const TYPO_FIXES: readonly [RegExp, string][] = [[/\bsqaure\b/g, "square"]];
 
@@ -75,7 +75,12 @@ const AQUARIUM_EXCLUSIONS: readonly RegExp[] = [THEATER_VENUE_NAME, /\bdolphinar
 
 const AMUSEMENT_PARK_EXCLUSIONS: readonly RegExp[] = [THEATER_VENUE_NAME, /\bdolphinarium\b/];
 
-const BODY_OF_WATER_EXCLUSIONS: readonly RegExp[] = [/\baqueduc\b/, /\beaux de\b/];
+const BODY_OF_WATER_EXCLUSIONS: readonly RegExp[] = [
+  /\baqueduc\b/,
+  /\beaux de\b/,
+  /\bwading pool\b/,
+  /\(historical\)/,
+];
 
 export function collapsePoiPlaceName(name: string): string {
   let collapsed = name.trim().toLowerCase().replace(/\s+/g, " ");
