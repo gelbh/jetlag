@@ -1,8 +1,31 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+import type { ComponentProps } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { AnnotationRecord } from "@/domain/map/annotations";
 import { renderWithAppUi } from "@/test/renderWithAppUi";
 import { AdminOpsHistory } from "./AdminOpsHistory";
+
+function renderHistory(overrides: Partial<ComponentProps<typeof AdminOpsHistory>> = {}) {
+  const ui = (next: Partial<ComponentProps<typeof AdminOpsHistory>> = {}) => (
+    <AdminOpsHistory
+      sessionId="session-1"
+      liveAnnotations={[]}
+      pendingUndo={null}
+      onPreview={vi.fn()}
+      onClearPreview={vi.fn()}
+      onUndone={vi.fn()}
+      {...overrides}
+      {...next}
+    />
+  );
+  const view = renderWithAppUi(ui());
+  const rerenderView = view.rerender;
+  return {
+    rerender: (next: Partial<ComponentProps<typeof AdminOpsHistory>> = {}) => {
+      rerenderView(ui(next));
+    },
+  };
+}
 
 const listMock = vi.fn();
 const undoMock = vi.fn();
@@ -53,7 +76,7 @@ describe("AdminOpsHistory", () => {
   });
 
   it("shows an empty state when no interventions are logged", async () => {
-    renderWithAppUi(<AdminOpsHistory sessionId="session-1" />);
+    renderHistory();
 
     expect(await screen.findByText("No interventions logged yet.")).toBeInTheDocument();
     expect(listMock).toHaveBeenCalledWith("session-1");
@@ -71,7 +94,7 @@ describe("AdminOpsHistory", () => {
       },
     ]);
 
-    renderWithAppUi(<AdminOpsHistory sessionId="session-1" />);
+    renderHistory();
 
     expect(await screen.findByText("Published notice")).toBeInTheDocument();
     expect(screen.getByText("Pause play")).toBeInTheDocument();
@@ -97,10 +120,10 @@ describe("AdminOpsHistory", () => {
       return new Promise(() => {});
     });
 
-    const view = renderWithAppUi(<AdminOpsHistory sessionId="session-1" />);
+    const view = renderHistory();
     expect(await screen.findByText("Old session notice")).toBeInTheDocument();
 
-    view.rerender(<AdminOpsHistory sessionId="session-2" />);
+    view.rerender({ sessionId: "session-2" });
 
     await waitFor(() => {
       expect(screen.queryByText("Old session notice")).not.toBeInTheDocument();
@@ -111,9 +134,7 @@ describe("AdminOpsHistory", () => {
   it("stages an undo preview without writing", async () => {
     listMock.mockResolvedValue([boardOp]);
     const onPreview = vi.fn();
-    renderWithAppUi(
-      <AdminOpsHistory sessionId="session-1" liveAnnotations={[live]} onPreview={onPreview} />,
-    );
+    renderHistory({ liveAnnotations: [live], onPreview });
     fireEvent.click(await screen.findByRole("button", { name: "Undo" }));
     expect(onPreview).toHaveBeenCalledWith(pendingUndo);
     expect(undoMock).not.toHaveBeenCalled();
@@ -128,9 +149,7 @@ describe("AdminOpsHistory", () => {
       },
       { ...boardOp, id: "op-2", annotationIds: ["zz"], before: [{ ...before[0], id: "zz" }] },
     ]);
-    renderWithAppUi(
-      <AdminOpsHistory sessionId="session-1" liveAnnotations={[live]} onPreview={vi.fn()} />,
-    );
+    renderHistory({ liveAnnotations: [live] });
     expect(await screen.findByText("Annotation a1 changed after this action.")).toBeInTheDocument();
     expect(screen.getByText("Not loaded on the map.")).toBeInTheDocument();
     for (const button of screen.getAllByRole("button", { name: "Undo" })) {
@@ -143,9 +162,7 @@ describe("AdminOpsHistory", () => {
       { ...boardOp, undoState: "undone" },
       { ...boardOp, id: "op-2", action: "undo", undoOfOpId: "op-1", undoState: "none" },
     ]);
-    renderWithAppUi(
-      <AdminOpsHistory sessionId="session-1" liveAnnotations={[live]} onPreview={vi.fn()} />,
-    );
+    renderHistory({ liveAnnotations: [live] });
     expect(await screen.findByText("Undone")).toBeInTheDocument();
     expect(screen.getByText("Undid")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Undo" })).not.toBeInTheDocument();
@@ -155,16 +172,11 @@ describe("AdminOpsHistory", () => {
     listMock.mockResolvedValue([boardOp]);
     undoMock.mockRejectedValueOnce(new Error("The board was reset after this action."));
     const onUndone = vi.fn();
-    renderWithAppUi(
-      <AdminOpsHistory
-        sessionId="session-1"
-        liveAnnotations={[live]}
-        pendingUndo={pendingUndo}
-        onPreview={vi.fn()}
-        onClearPreview={vi.fn()}
-        onUndone={onUndone}
-      />,
-    );
+    renderHistory({
+      liveAnnotations: [live],
+      pendingUndo,
+      onUndone,
+    });
     fireEvent.click(await screen.findByTestId("admin-board-execute"));
     fireEvent.click(
       within(await screen.findByRole("dialog")).getByRole("button", { name: "Undo action" }),
@@ -185,15 +197,10 @@ describe("AdminOpsHistory", () => {
         after: [{ ...before[0], id: "a2", status: "deleted" }],
       },
     ]);
-    renderWithAppUi(
-      <AdminOpsHistory
-        sessionId="session-1"
-        liveAnnotations={[live, live2]}
-        pendingUndo={pendingUndo}
-        onPreview={vi.fn()}
-        onClearPreview={vi.fn()}
-      />,
-    );
+    renderHistory({
+      liveAnnotations: [live, live2],
+      pendingUndo,
+    });
 
     expect(await screen.findByText("a1")).toBeInTheDocument();
     expect(screen.getByText("a2")).toBeInTheDocument();

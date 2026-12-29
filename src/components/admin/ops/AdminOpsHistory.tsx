@@ -52,11 +52,11 @@ function formatOpTime(iso: string): string {
 
 interface AdminOpsHistoryProps {
   sessionId: string;
-  liveAnnotations?: readonly AnnotationRecord[];
-  pendingUndo?: UndoBoardOpPreview | null;
-  onPreview?: (op: UndoBoardOpPreview) => void;
-  onClearPreview?: () => void;
-  onUndone?: (summary: string) => void;
+  liveAnnotations: readonly AnnotationRecord[];
+  pendingUndo: UndoBoardOpPreview | null;
+  onPreview: (op: UndoBoardOpPreview) => void;
+  onClearPreview: () => void;
+  onUndone: (summary: string) => void;
   reloadToken?: number;
 }
 
@@ -68,8 +68,8 @@ function undoBlockedReason(op: AdminSessionOp, liveIds: ReadonlySet<string>): st
 
 export function AdminOpsHistory({
   sessionId,
-  liveAnnotations = [],
-  pendingUndo = null,
+  liveAnnotations,
+  pendingUndo,
   onPreview,
   onClearPreview,
   onUndone,
@@ -171,7 +171,7 @@ export function AdminOpsHistory({
                       Undone
                     </Text>
                   ) : null}
-                  {onPreview && (op.undoState === "available" || op.undoState === "stale") ? (
+                  {op.undoState === "available" || op.undoState === "stale" ? (
                     <Group gap="xs">
                       <Button
                         size="compact-xs"
@@ -211,7 +211,7 @@ export function AdminOpsHistory({
                 <ModCommitShelf
                   statusText="Undo preview - not saved"
                   onExecute={() => setConfirmOpen(true)}
-                  onCancel={() => onClearPreview?.()}
+                  onCancel={() => onClearPreview()}
                 />
               ) : null}
             </Box>
@@ -223,7 +223,7 @@ export function AdminOpsHistory({
         <ModCommitShelf
           statusText="Undo preview - not saved"
           onExecute={() => setConfirmOpen(true)}
-          onCancel={() => onClearPreview?.()}
+          onCancel={() => onClearPreview()}
         />
       ) : null}
       <AdminConfirm
@@ -235,8 +235,8 @@ export function AdminOpsHistory({
         onConfirm={async () => {
           if (!pendingUndo) return;
           await adminUndoSessionOp(sessionId, pendingUndo.opId);
-          onClearPreview?.();
-          onUndone?.("Undid board action");
+          onClearPreview();
+          onUndone("Undid board action");
         }}
       />
     </Stack>
