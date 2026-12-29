@@ -172,4 +172,46 @@ describe("AdminOpsHistory", () => {
     expect(await screen.findByText("The board was reset after this action.")).toBeInTheDocument();
     expect(onUndone).not.toHaveBeenCalled();
   });
+
+  it("renders the undo shelf inside the selected history row", async () => {
+    const live2 = { ...live, id: "a2" };
+    listMock.mockResolvedValue([
+      boardOp,
+      {
+        ...boardOp,
+        id: "op-2",
+        annotationIds: ["a2"],
+        before: [{ ...before[0], id: "a2" }],
+        after: [{ ...before[0], id: "a2", status: "deleted" }],
+      },
+    ]);
+    renderWithAppUi(
+      <AdminOpsHistory
+        sessionId="session-1"
+        liveAnnotations={[live, live2]}
+        pendingUndo={pendingUndo}
+        onPreview={vi.fn()}
+        onClearPreview={vi.fn()}
+      />,
+    );
+
+    expect(await screen.findByText("a1")).toBeInTheDocument();
+    expect(screen.getByText("a2")).toBeInTheDocument();
+    const shelves = screen.getAllByTestId("mod-commit-shelf");
+    expect(shelves).toHaveLength(1);
+
+    const selectedRow = historyRowFor("a1");
+    const otherRow = historyRowFor("a2");
+    expect(selectedRow).toContainElement(shelves[0]);
+    expect(otherRow).not.toContainElement(shelves[0]);
+  });
 });
+
+function historyRowFor(target: string): HTMLElement {
+  let node: HTMLElement | null = screen.getByText(target);
+  while (node) {
+    if (node.parentElement?.style.overflow === "hidden") return node;
+    node = node.parentElement;
+  }
+  throw new Error(`history row not found for ${target}`);
+}

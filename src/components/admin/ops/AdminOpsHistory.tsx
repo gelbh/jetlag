@@ -82,6 +82,7 @@ export function AdminOpsHistory({
   const [confirmOpen, setConfirmOpen] = useState(false);
   const loadedSessionIdRef = useRef(sessionId);
   const liveIds = new Set(liveAnnotations.map((annotation) => annotation.id));
+  const pendingUndoListed = pendingUndo != null && ops.some((op) => op.id === pendingUndo.opId);
 
   useEffect(() => {
     let cancelled = false;
@@ -206,12 +207,19 @@ export function AdminOpsHistory({
                   {formatOpTime(op.at)}
                 </Text>
               </Group>
+              {pendingUndo?.opId === op.id ? (
+                <ModCommitShelf
+                  statusText="Undo preview - not saved"
+                  onExecute={() => setConfirmOpen(true)}
+                  onCancel={() => onClearPreview?.()}
+                />
+              ) : null}
             </Box>
           ))}
         </Box>
       ) : null}
 
-      {pendingUndo ? (
+      {pendingUndo && !pendingUndoListed && !(loading && ops.length === 0) ? (
         <ModCommitShelf
           statusText="Undo preview - not saved"
           onExecute={() => setConfirmOpen(true)}
