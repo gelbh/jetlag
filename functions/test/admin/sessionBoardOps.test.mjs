@@ -748,3 +748,24 @@ describe("undoSessionOp", () => {
     assert.equal("thermometerAnswer" in db.annotations().t.metadata, false);
   });
 });
+
+describe("listSessionOps undoState", () => {
+  it("reports available, stale, and undone rows", async () => {
+    const { listSessionOps } = await import("../../admin/listSessionOps.mjs");
+    const db = createBoardDb({ a: activeAnnotation("a"), b: activeAnnotation("b") });
+    await runSessionBoardOps(db, SESSION_ID, "softDeleteAnnotation", "a", ADMIN_UID);
+    await runSessionBoardOps(db, SESSION_ID, "softDeleteAnnotation", "b", ADMIN_UID);
+    const [aOp, bOp] = db.adminOpIds();
+    db.patchAnnotation("b", { status: "active" });
+
+    let byId = new Map((await listSessionOps(db, SESSION_ID)).ops.map((op) => [op.id, op]));
+    assert.equal(byId.get(aOp).undoState, "available");
+    assert.equal(byId.get(bOp).undoState, "stale");
+    assert.match(byId.get(bOp).undoBlockedReason, /b/);
+
+    await runSessionBoardOps(db, SESSION_ID, "undoSessionOp", "", ADMIN_UID, undefined, aOp);
+    byId = new Map((await listSessionOps(db, SESSION_ID)).ops.map((op) => [op.id, op]));
+    assert.equal(byId.get(aOp).undoState, "undone");
+    assert.equal(byId.get(db.adminOpIds()[2]).undoState, "none");
+  });
+});

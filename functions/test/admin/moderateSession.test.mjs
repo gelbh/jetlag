@@ -284,6 +284,7 @@ describe("adminListSessionOps", () => {
       result.ops.some((op) => op.id === "op-0"),
       false,
     );
+    assert.equal(result.ops[0].undoState, "none");
   });
 
   it("rejects a non-admin list", async () => {
