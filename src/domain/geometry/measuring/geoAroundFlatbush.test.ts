@@ -20,4 +20,20 @@ describe("geoAroundFlatbush", () => {
     expect(index.neighbors(0, 70, 32).includes(0)).toBe(false);
     expect(geoAroundFlatbush(index, 0, 70, 32)[0]).toBe(0);
   });
+
+  it("returns every box nearest first across repeated queries", () => {
+    const count = 500;
+    const index = new Flatbush(count);
+    for (let i = 0; i < count; i++) {
+      const lng = ((i * 37) % count) / 10;
+      index.add(lng, 0, lng, 0);
+    }
+    index.finish();
+    const byDistance = Array.from({ length: count }, (_, i) => i).sort(
+      (a, b) => ((a * 37) % count) - ((b * 37) % count),
+    );
+
+    expect(geoAroundFlatbush(index, 0, 0, 32)).toEqual(byDistance.slice(0, 32));
+    expect(geoAroundFlatbush(index, 0, 0)).toEqual(byDistance);
+  });
 });
