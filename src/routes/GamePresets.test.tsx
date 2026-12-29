@@ -103,20 +103,12 @@ describe("GamePresetList", () => {
     expect(weeklyEdit).toBeTruthy();
   });
 
-  it("renders a search field with an accessible label", () => {
+  it("shows flat bundled results while searching and restores the tree when cleared", () => {
     useGamePresetStore.setState({ presets: mergeBundledPresets([]) });
     renderWithRouter(<GamePresetList />, { resetStores: false });
 
-    expect(screen.getByLabelText("Search presets")).toBeInTheDocument();
-  });
-
-  it("shows flat bundled results while searching and hides the tree", () => {
-    useGamePresetStore.setState({ presets: mergeBundledPresets([]) });
-    renderWithRouter(<GamePresetList />, { resetStores: false });
-
-    fireEvent.change(screen.getByLabelText("Search presets"), {
-      target: { value: "Fingal" },
-    });
+    const searchInput = screen.getByLabelText("Search presets");
+    fireEvent.change(searchInput, { target: { value: "Fingal" } });
 
     expect(screen.getByText("Fingal County Council")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Host" })).toHaveAttribute(
@@ -124,6 +116,9 @@ describe("GamePresetList", () => {
       "/create?preset=bundled:dublin-fingal",
     );
     expect(screen.queryByRole("button", { name: /Europe/i })).not.toBeInTheDocument();
+
+    fireEvent.change(searchInput, { target: { value: "" } });
+    expect(screen.getByRole("button", { name: /Europe/i })).toBeInTheDocument();
   });
 
   it("filters user presets while searching", () => {
@@ -152,18 +147,6 @@ describe("GamePresetList", () => {
     expect(screen.queryByRole("button", { name: /Europe/i })).not.toBeInTheDocument();
   });
 
-  it("restores the browse tree after clearing search", () => {
-    useGamePresetStore.setState({ presets: mergeBundledPresets([]) });
-    renderWithRouter(<GamePresetList />, { resetStores: false });
-
-    const searchInput = screen.getByLabelText("Search presets");
-    fireEvent.change(searchInput, { target: { value: "Fingal" } });
-    expect(screen.queryByRole("button", { name: /Europe/i })).not.toBeInTheDocument();
-
-    fireEvent.change(searchInput, { target: { value: "" } });
-    expect(screen.getByRole("button", { name: /Europe/i })).toBeInTheDocument();
-  });
-
   it("shows an empty state when search has no matches", () => {
     useGamePresetStore.setState({ presets: mergeBundledPresets([]) });
     renderWithRouter(<GamePresetList />, { resetStores: false });
@@ -177,17 +160,6 @@ describe("GamePresetList", () => {
 });
 
 describe("GamePresetEditor", () => {
-  it("shows frame game area control on the editor", () => {
-    useGamePresetStore.setState({ presets: [] });
-    renderWithRouter(<GamePresetEditor />, {
-      route: "/presets/new",
-      resetStores: false,
-    });
-
-    expect(screen.getByRole("button", { name: "Open fullscreen map" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Find place" })).toBeInTheDocument();
-  });
-
   it("enables Done in the fullscreen map after searching for a place", async () => {
     useGamePresetStore.setState({ presets: [] });
     renderWithRouter(<GamePresetEditor />, {

@@ -27,16 +27,64 @@
       "lng": 2.352072
     },
     {
+      "id": "Q3591637",
+      "name": "Étang Colbert",
+      "lat": 48.7851,
+      "lng": 2.27116
+    },
+    {
       "id": "Q142196974",
       "name": "Étang d'Arcy",
       "lat": 48.795304,
       "lng": 2.045713
     },
     {
+      "id": "Q21551429",
+      "name": "Étang de Guiperreux",
+      "lat": 48.6625,
+      "lng": 1.708889
+    },
+    {
+      "id": "Q3591729",
+      "name": "Étang de l'Épinoche",
+      "lat": 48.92,
+      "lng": 2.125
+    },
+    {
+      "id": "Q99553783",
+      "name": "étang de la Galiotte",
+      "lat": 48.933616,
+      "lng": 2.026204
+    },
+    {
+      "id": "Q3591731",
+      "name": "Étang de la Geneste",
+      "lat": 48.77646,
+      "lng": 2.11354
+    },
+    {
+      "id": "Q21427237",
+      "name": "Étang de la Grenouillère",
+      "lat": 48.6649,
+      "lng": 1.84365
+    },
+    {
       "id": "Q140173419",
       "name": "étang de la Plaine",
       "lat": 48.765516,
       "lng": 1.807382
+    },
+    {
+      "id": "Q3591738",
+      "name": "Étang de la Tour",
+      "lat": 48.6582,
+      "lng": 1.8827
+    },
+    {
+      "id": "Q99600190",
+      "name": "étang de la Vieille ferme",
+      "lat": 48.940147,
+      "lng": 2.007703
     },
     {
       "id": "Q49316661",
@@ -57,16 +105,106 @@
       "lng": 2.0097
     },
     {
+      "id": "Q123822377",
+      "name": "étang des Hautes-Bornes",
+      "lat": 48.94012,
+      "lng": 2.31932
+    },
+    {
+      "id": "Q20947797",
+      "name": "Étang des Noës",
+      "lat": 48.7535,
+      "lng": 1.9623
+    },
+    {
+      "id": "Q124979412",
+      "name": "étang du Corra",
+      "lat": 48.976998,
+      "lng": 2.091527
+    },
+    {
+      "id": "Q21512618",
+      "name": "Étang du Coupe-Gorge",
+      "lat": 48.678,
+      "lng": 1.8125
+    },
+    {
+      "id": "Q124655917",
+      "name": "Étang du Gallardon",
+      "lat": 48.985985,
+      "lng": 1.979845
+    },
+    {
+      "id": "Q21427238",
+      "name": "Étang du Gruyer",
+      "lat": 48.67132,
+      "lng": 1.83052
+    },
+    {
+      "id": "Q28496766",
+      "name": "Étang du Moulin Neuf",
+      "lat": 48.719735,
+      "lng": 1.934789
+    },
+    {
       "id": "Q21427239",
       "name": "Étang du Perray",
       "lat": 48.69573,
       "lng": 1.8623
     },
     {
+      "id": "Q17354487",
+      "name": "Étang du Val Favry",
+      "lat": 48.74111,
+      "lng": 1.92734
+    },
+    {
+      "id": "Q142636611",
+      "name": "étang Long et réservoir Gobert",
+      "lat": 48.795333,
+      "lng": 2.131747
+    },
+    {
+      "id": "Q28493788",
+      "name": "Étang Neuf",
+      "lat": 48.772111,
+      "lng": 1.705694
+    },
+    {
+      "id": "Q288983",
+      "name": "Étangs de Commelles",
+      "lat": 49.1573,
+      "lng": 2.49465
+    },
+    {
+      "id": "Q3591779",
+      "name": "Étangs de Corot",
+      "lat": 48.8205,
+      "lng": 2.1818
+    },
+    {
       "id": "Q288985",
       "name": "Étangs de Hollande",
       "lat": 48.726944,
       "lng": 1.803889
+    },
+    {
+      "id": "Q3591780",
+      "name": "Étangs de La Minière",
+      "lat": 48.7804,
+      "lng": 2.091
+    },
+    {
+      "id": "Q3591781",
+      "name": "étangs de Saclay",
+      "lat": 48.7421,
+      "lng": 2.16512
+    },
+    {
+      "id": "Q3075990",
+      "name": "Fontaine",
+      "lat": 48.8906,
+      "lng": 2.2425
     },
     {
       "id": "Q2262676",
@@ -183,10 +321,82 @@
       "lng": 2.384584
     },
     {
+      "id": "Q113318862",
+      "name": "Large pond in the Luxembourg garden",
+      "lat": 48.84691,
+      "lng": 2.3372
+    },
+    {
+      "id": "Q124664804",
+      "name": "mare aux Fées",
+      "lat": 48.358249,
+      "lng": 2.710406
+    },
+    {
+      "id": "Q136085720",
+      "name": "mare aux Pigeons",
+      "lat": 48.405731,
+      "lng": 2.634148
+    },
+    {
+      "id": "Q130537182",
+      "name": "mare aux Salamandres",
+      "lat": 48.378294,
+      "lng": 2.67584
+    },
+    {
+      "id": "Q140008844",
+      "name": "mare d'Occident",
+      "lat": 48.392006,
+      "lng": 2.62966
+    },
+    {
+      "id": "Q129485965",
+      "name": "mare de Bouligny",
+      "lat": 48.383725,
+      "lng": 2.707909
+    },
+    {
+      "id": "Q136084521",
+      "name": "mare de Franchard",
+      "lat": 48.408742,
+      "lng": 2.629835
+    },
+    {
+      "id": "Q141974506",
+      "name": "mare de l'Hautil",
+      "lat": 49.008044,
+      "lng": 2.005304
+    },
+    {
+      "id": "Q133034737",
+      "name": "Mare de la Boissière",
+      "lat": 48.456594,
+      "lng": 2.730608
+    },
+    {
+      "id": "Q133034607",
+      "name": "Mare du Marchais",
+      "lat": 48.453664,
+      "lng": 2.729805
+    },
+    {
+      "id": "Q129485524",
+      "name": "mare Lebaudy",
+      "lat": 48.383779,
+      "lng": 2.706485
+    },
+    {
       "id": "Q21323557",
       "name": "Montmartre reservoir",
       "lat": 48.88624,
       "lng": 2.3423
+    },
+    {
+      "id": "Q21332454",
+      "name": "Moulinet pond",
+      "lat": 48.663,
+      "lng": 1.84
     },
     {
       "id": "Q139502786",
@@ -201,6 +411,24 @@
       "lng": 2.28953
     },
     {
+      "id": "Q141181553",
+      "name": "pond of Parc Monceau",
+      "lat": 48.880113,
+      "lng": 2.310667
+    },
+    {
+      "id": "Q18155894",
+      "name": "Rectangular north basin",
+      "lat": 48.8637,
+      "lng": 2.3279
+    },
+    {
+      "id": "Q18155895",
+      "name": "Rectangular south basin",
+      "lat": 48.8631,
+      "lng": 2.3275
+    },
+    {
       "id": "Q3457718",
       "name": "Réservoir de l'hôpital Saint-Louis",
       "lat": 48.8742,
@@ -213,10 +441,22 @@
       "lng": 2.333333
     },
     {
+      "id": "Q142636612",
+      "name": "réservoirs de Montbauron",
+      "lat": 48.80322,
+      "lng": 2.138138
+    },
+    {
       "id": "Q131674551",
       "name": "réservoirs des Deux Portes et dépendances",
       "lat": 48.855807,
       "lng": 2.1037
+    },
+    {
+      "id": "Q3591775",
+      "name": "Rompu pond",
+      "lat": 48.738101,
+      "lng": 1.775427
     },
     {
       "id": "Q3215546",

@@ -236,9 +236,6 @@ describe("column picker", () => {
     fireEvent.change(screen.getByRole("textbox", { name: "Find a column" }), {
       target: { value: "annot" },
     });
-    expect(
-      screen.getAllByRole("checkbox").map((c) => c.getAttribute("aria-label") ?? ""),
-    ).toBeDefined();
     expect(screen.queryByRole("checkbox", { name: "Code" })).toBeNull();
     expect(screen.getByRole("checkbox", { name: "Last annotation" })).toBeInTheDocument();
     fireEvent.change(screen.getByRole("textbox", { name: "Find a column" }), {

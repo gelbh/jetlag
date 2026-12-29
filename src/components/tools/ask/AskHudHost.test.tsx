@@ -39,16 +39,7 @@ beforeEach(() => {
 });
 
 describe("AskHudHost", () => {
-  it("presents SheetHost dialog when mounted", async () => {
-    renderHost(<AskHudHost {...hostProps} modeBody={<div>Mode body</div>} />);
-
-    await waitFor(() => {
-      expect(screen.getByTestId("ask-hud-host")).toBeInTheDocument();
-      expect(screen.getByRole("dialog")).toBeVisible();
-    });
-  });
-
-  it("mounts iOS SheetHost drawer", async () => {
+  it("mounts iOS SheetHost drawer as a visible dialog", async () => {
     renderHost(<AskHudHost {...hostProps} modeBody={<div>Mode body</div>} />);
 
     const host = screen.getByTestId("ask-hud-host");
@@ -56,6 +47,7 @@ describe("AskHudHost", () => {
     expect(host.getAttribute("data-survey")).toBeNull();
     await waitFor(() => {
       expect(screen.getByTestId("mantine-drawer-sheet")).toBeInTheDocument();
+      expect(screen.getByRole("dialog")).toBeVisible();
     });
     expect(screen.getByText("Mode body")).toBeInTheDocument();
     expect(screen.getByTestId("ask-commit-strip")).toBeInTheDocument();

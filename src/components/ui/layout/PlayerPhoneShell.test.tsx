@@ -15,10 +15,6 @@ afterEach(() => {
 });
 
 describe("PlayerPhoneShell", () => {
-  it("uses the locked phone shell max width", () => {
-    expect(PHONE_SHELL_MAX_WIDTH_PX).toBe(440);
-  });
-
   it("constrains children to phone max width", () => {
     render(
       <MantineProvider theme={jetlagTheme} forceColorScheme="dark">

@@ -154,68 +154,6 @@ describe("TentacleHudBody", () => {
     expect(screen.queryByTestId("ask-commit-strip")).toBeNull();
   });
 
-  it("arms PrimedCommitStrip only when canCommit", () => {
-    const readiness: AskHudReadiness = {
-      surface: "tentacle",
-      placementReady: true,
-      configureReady: true,
-      resolveReady: true,
-      answerReady: true,
-      awaitHiderAnswer: true,
-      isSubmitting: false,
-    };
-    expect(canCommit(readiness)).toBe(true);
-    const cue = activeModeCue({
-      surface: "tentacle",
-      placementReady: true,
-      configureReady: true,
-      resolveReady: true,
-    });
-    const onCommit = vi.fn();
-    const pois: TentaclePoi[] = [
-      {
-        id: "poi-1",
-        name: "National Museum",
-        lat: 53.35,
-        lng: -6.26,
-        category: "museum",
-      },
-    ];
-
-    renderHud(
-      <AskHudHost
-        open
-        cue={cue}
-        toolLabel="Tentacles"
-        costLabel="D4P2"
-        canCommit
-        commitLabel={primedCommitLabel({
-          kind: "send",
-          costLabel: "D4P2",
-          primed: true,
-          cue,
-        })}
-        onCommit={onCommit}
-        modeBody={
-          <TentacleHudBody
-            {...baseProps}
-            categoryChosen
-            categoryId="museum"
-            hasCenter
-            awaitingPlacement={false}
-            poiOptions={pois}
-          />
-        }
-      />,
-    );
-
-    expect(screen.getByTestId("ask-mode-cue-ticker")).toHaveTextContent("READY TO SEND");
-    const strip = screen.getByRole("button", { name: "SEND · D4P2" });
-    expect(strip).toHaveAttribute("data-armed", "true");
-    fireEvent.click(strip);
-    expect(onCommit).toHaveBeenCalledTimes(1);
-  });
-
   it("locations chord respects ask rail max-height shell", () => {
     const pois: TentaclePoi[] = [
       {

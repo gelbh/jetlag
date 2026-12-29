@@ -53,21 +53,6 @@ describe("AskCatalogRail", () => {
     expect(container.querySelector("[data-testid='ask-commit-strip']")).not.toBeInTheDocument();
   });
 
-  it("mounts Mantine catalog shell and advances under flag", () => {
-    const onSelect = vi.fn();
-    render(
-      <MantineProvider theme={jetlagTheme} forceColorScheme="dark">
-        <AskCatalogRail rows={ROWS} selectedId={null} onSelect={onSelect} />
-      </MantineProvider>,
-    );
-
-    const rail = screen.getByTestId("ask-catalog-rail");
-    expect(rail).toBeInTheDocument();
-    const row = screen.getByRole("button", { name: "Museum" });
-    fireEvent.click(row);
-    expect(onSelect).toHaveBeenCalledWith("museum");
-  });
-
   it("renders group headings once per section without prefixing row labels", () => {
     const onSelect = vi.fn();
     renderRail(

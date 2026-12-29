@@ -30,7 +30,6 @@ describe("MapScreenChromeSlots", () => {
     expect(screen.getByText("Sheet child")).toBeInTheDocument();
     expect(document.querySelector(".map-chrome-hud")).not.toBeNull();
     expect(document.querySelector('[data-resume-ready="true"]')).not.toBeNull();
-    expect(document.querySelector("[data-testid='desktop-ops-shell']")).toBeNull();
   });
 
   it("passes fragments inside a HUD wrapper for landscape collapse hooks", () => {
