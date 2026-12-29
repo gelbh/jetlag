@@ -15,10 +15,46 @@
       "lng": 8.623229
     },
     {
+      "id": "Q141691440",
+      "name": "Aalte liswäier",
+      "lat": 47.69096,
+      "lng": 8.60783
+    },
+    {
+      "id": "Q141691260",
+      "name": "Aaltewäier",
+      "lat": 47.73756,
+      "lng": 8.69278
+    },
+    {
+      "id": "Q141687743",
+      "name": "Aatalweier",
+      "lat": 47.23986,
+      "lng": 8.95149
+    },
+    {
+      "id": "Q141691238",
+      "name": "Äbnetweier",
+      "lat": 47.04753,
+      "lng": 8.36654
+    },
+    {
       "id": "Q29573919",
       "name": "Accumulation Basin SFR",
       "lat": 46.10914,
       "lng": 7.00546
+    },
+    {
+      "id": "Q141688586",
+      "name": "Acqua Fredda",
+      "lat": 46.42735,
+      "lng": 8.54424
+    },
+    {
+      "id": "Q141687572",
+      "name": "Adligeweier",
+      "lat": 47.09079,
+      "lng": 8.28541
     },
     {
       "id": "Q96000325",
@@ -39,6 +75,12 @@
       "lng": 8.616111
     },
     {
+      "id": "Q141687475",
+      "name": "Al Laghétt di Salèi",
+      "lat": 46.22036,
+      "lng": 8.55163
+    },
+    {
       "id": "Q680252",
       "name": "Albigna lake",
       "lat": 46.327742,
@@ -49,6 +91,18 @@
       "name": "Albulasee",
       "lat": 46.584139,
       "lng": 9.848333
+    },
+    {
+      "id": "Q141690853",
+      "name": "Allmendweiher",
+      "lat": 47.30539,
+      "lng": 7.84357
+    },
+    {
+      "id": "Q141691291",
+      "name": "Alpler See",
+      "lat": 46.90042,
+      "lng": 8.79157
     },
     {
       "id": "Q382503",
@@ -69,10 +123,34 @@
       "lng": 8.306389
     },
     {
+      "id": "Q141689382",
+      "name": "Älprigensee",
+      "lat": 46.62835,
+      "lng": 8.48312
+    },
+    {
+      "id": "Q141692445",
+      "name": "Alpstegwijer",
+      "lat": 46.97833,
+      "lng": 9.09033
+    },
+    {
+      "id": "Q141691450",
+      "name": "Alte Weier",
+      "lat": 47.519,
+      "lng": 9.23796
+    },
+    {
       "id": "Q436526",
       "name": "Alteinsee",
       "lat": 46.7509,
       "lng": 9.70091
+    },
+    {
+      "id": "Q141692287",
+      "name": "Altmannenweier",
+      "lat": 47.42217,
+      "lng": 9.39456
     },
     {
       "id": "Q474544",
@@ -87,10 +165,58 @@
       "lng": 7.576944
     },
     {
+      "id": "Q95470783",
+      "name": "Amtweiher I",
+      "lat": 47.62524,
+      "lng": 8.70012
+    },
+    {
+      "id": "Q95470793",
+      "name": "Amtweiher II",
+      "lat": 47.62561,
+      "lng": 8.69781
+    },
+    {
       "id": "Q115142453",
       "name": "Änggelaueneseeli",
       "lat": 46.89548,
       "lng": 8.06174
+    },
+    {
+      "id": "Q141687297",
+      "name": "Ängiseeli",
+      "lat": 46.93074,
+      "lng": 9.07384
+    },
+    {
+      "id": "Q141690895",
+      "name": "Ängiwäier",
+      "lat": 47.70213,
+      "lng": 8.60748
+    },
+    {
+      "id": "Q141689388",
+      "name": "Äntenweier",
+      "lat": 47.44607,
+      "lng": 8.75145
+    },
+    {
+      "id": "Q141691472",
+      "name": "Änteweier",
+      "lat": 47.16764,
+      "lng": 7.56165
+    },
+    {
+      "id": "Q141686688",
+      "name": "Antseeuwen",
+      "lat": 46.6561,
+      "lng": 8.09323
+    },
+    {
+      "id": "Q141686690",
+      "name": "Antseeuwen",
+      "lat": 46.65539,
+      "lng": 8.09627
     },
     {
       "id": "Q2386062",
@@ -99,10 +225,34 @@
       "lng": 8.643056
     },
     {
+      "id": "Q141691545",
+      "name": "Arniseeli",
+      "lat": 46.79053,
+      "lng": 8.08576
+    },
+    {
+      "id": "Q141690131",
+      "name": "Arveseeli",
+      "lat": 46.44372,
+      "lng": 7.63596
+    },
+    {
+      "id": "Q141692325",
+      "name": "Aspisee",
+      "lat": 47.20714,
+      "lng": 7.81656
+    },
+    {
       "id": "Q95986489",
       "name": "Atzenholzweiher",
       "lat": 47.4995,
       "lng": 9.33934
+    },
+    {
+      "id": "Q141687522",
+      "name": "Augstbergseeli",
+      "lat": 46.87969,
+      "lng": 10.029
     },
     {
       "id": "Q22698258",
@@ -117,16 +267,88 @@
       "lng": 8.021359
     },
     {
+      "id": "Q141688693",
+      "name": "Bächlisee",
+      "lat": 46.58485,
+      "lng": 8.30215
+    },
+    {
+      "id": "Q141690180",
+      "name": "Bachtelweier",
+      "lat": 47.2958,
+      "lng": 8.89828
+    },
+    {
+      "id": "Q141691228",
+      "name": "Bacino di Palagnedra",
+      "lat": 46.15459,
+      "lng": 8.61387
+    },
+    {
       "id": "Q4838989",
       "name": "Bacino di Val Malvaglia",
       "lat": 46.42566,
       "lng": 9.026513
     },
     {
+      "id": "Q141690184",
+      "name": "Badweier",
+      "lat": 47.52082,
+      "lng": 8.87931
+    },
+    {
+      "id": "Q141691682",
+      "name": "Baggilla",
+      "lat": 46.30774,
+      "lng": 7.77529
+    },
+    {
+      "id": "Q141687635",
+      "name": "Baholzerweier",
+      "lat": 47.55564,
+      "lng": 8.99943
+    },
+    {
+      "id": "Q141689957",
+      "name": "Baigne aux Chevaux",
+      "lat": 46.42922,
+      "lng": 6.23481
+    },
+    {
+      "id": "Q141690772",
+      "name": "Balgerweier",
+      "lat": 47.50967,
+      "lng": 9.35157
+    },
+    {
+      "id": "Q141691680",
+      "name": "Balmahornsee",
+      "lat": 46.13745,
+      "lng": 8.0693
+    },
+    {
       "id": "Q4856863",
       "name": "Bannalpsee",
       "lat": 46.868333,
       "lng": 8.428889
+    },
+    {
+      "id": "Q141687810",
+      "name": "Banngrabeweier",
+      "lat": 47.07211,
+      "lng": 7.35992
+    },
+    {
+      "id": "Q141687623",
+      "name": "Bänzlouwiseewleni",
+      "lat": 46.68984,
+      "lng": 8.28782
+    },
+    {
+      "id": "Q141687631",
+      "name": "Bänzlouwiseewleni",
+      "lat": 46.69279,
+      "lng": 8.28637
     },
     {
       "id": "Q60522663",
@@ -159,6 +381,18 @@
       "lng": 7.480833
     },
     {
+      "id": "Q141691522",
+      "name": "Bergemer Weier",
+      "lat": 47.56683,
+      "lng": 8.73391
+    },
+    {
+      "id": "Q141691540",
+      "name": "Bergetenseeli",
+      "lat": 46.93734,
+      "lng": 8.96265
+    },
+    {
       "id": "Q72091679",
       "name": "Bergseeli",
       "lat": 46.50725,
@@ -169,6 +403,12 @@
       "name": "Bettenauer Weiher",
       "lat": 47.43,
       "lng": 9.103333
+    },
+    {
+      "id": "Q141688416",
+      "name": "Bettenweiher",
+      "lat": 47.63899,
+      "lng": 9.04806
     },
     {
       "id": "Q2900219",
@@ -183,10 +423,142 @@
       "lng": 8.900278
     },
     {
+      "id": "Q141690903",
+      "name": "Bidmerseewji",
+      "lat": 46.42696,
+      "lng": 8.24585
+    },
+    {
+      "id": "Q141690874",
+      "name": "Bidmisee",
+      "lat": 46.74452,
+      "lng": 8.21799
+    },
+    {
+      "id": "Q141687793",
+      "name": "Biesshofer Weier",
+      "lat": 47.54057,
+      "lng": 9.24749
+    },
+    {
+      "id": "Q141690129",
+      "name": "Bignielsee",
+      "lat": 46.69923,
+      "lng": 9.39419
+    },
+    {
+      "id": "Q141691049",
+      "name": "Binzerliweier",
+      "lat": 47.4226,
+      "lng": 8.40277
+    },
+    {
+      "id": "Q141691577",
+      "name": "Birriweiher",
+      "lat": 47.27764,
+      "lng": 8.37616
+    },
+    {
+      "id": "Q141691445",
+      "name": "Bischolasee",
+      "lat": 46.70639,
+      "lng": 9.35795
+    },
+    {
+      "id": "Q141691041",
+      "name": "Blaus Seewji",
+      "lat": 46.41614,
+      "lng": 8.21617
+    },
+    {
+      "id": "Q141691043",
+      "name": "Blaus Seewji",
+      "lat": 46.18087,
+      "lng": 8.04188
+    },
+    {
       "id": "Q105170350",
       "name": "Blausee",
       "lat": 46.771146,
       "lng": 8.254173
+    },
+    {
+      "id": "Q140635337",
+      "name": "Blausee",
+      "lat": 46.3905,
+      "lng": 8.0444
+    },
+    {
+      "id": "Q689873",
+      "name": "Blausee",
+      "lat": 46.5325,
+      "lng": 7.664722
+    },
+    {
+      "id": "Q141691465",
+      "name": "Blauseeli",
+      "lat": 46.6147,
+      "lng": 8.51128
+    },
+    {
+      "id": "Q141687747",
+      "name": "Blawe See",
+      "lat": 46.21518,
+      "lng": 7.95051
+    },
+    {
+      "id": "Q141691562",
+      "name": "Blaws Seelin",
+      "lat": 46.45606,
+      "lng": 7.83342
+    },
+    {
+      "id": "Q141686606",
+      "name": "Bleisseeli",
+      "lat": 46.86338,
+      "lng": 9.62195
+    },
+    {
+      "id": "Q141691675",
+      "name": "Blindseeli",
+      "lat": 46.92203,
+      "lng": 8.28866
+    },
+    {
+      "id": "Q141687716",
+      "name": "Bocktesee",
+      "lat": 46.69901,
+      "lng": 9.89547
+    },
+    {
+      "id": "Q141690186",
+      "name": "Bodelose Weier",
+      "lat": 47.47253,
+      "lng": 8.9938
+    },
+    {
+      "id": "Q141691182",
+      "name": "Bola Rossa",
+      "lat": 46.42019,
+      "lng": 8.75217
+    },
+    {
+      "id": "Q141690908",
+      "name": "Bolletina Lunga",
+      "lat": 46.16805,
+      "lng": 8.7414
+    },
+    {
+      "id": "Q141690911",
+      "name": "Bolletina Lunga",
+      "lat": 46.16713,
+      "lng": 8.73978
+    },
+    {
+      "id": "Q57658136",
+      "name": "Bollweiher",
+      "lat": 47.377005,
+      "lng": 8.425216
     },
     {
       "id": "Q4940891",
@@ -201,10 +573,22 @@
       "lng": 7.844167
     },
     {
+      "id": "Q141689427",
+      "name": "Bööniweier",
+      "lat": 47.67185,
+      "lng": 9.01894
+    },
+    {
       "id": "Q4946740",
       "name": "Bortelsee",
       "lat": 46.2875,
       "lng": 8.108333
+    },
+    {
+      "id": "Q141686695",
+      "name": "Brändliweier",
+      "lat": 47.23719,
+      "lng": 8.84994
     },
     {
       "id": "Q63681617",
@@ -225,10 +609,70 @@
       "lng": 8.69237
     },
     {
+      "id": "Q141690827",
+      "name": "Bruedersee",
+      "lat": 47.76193,
+      "lng": 8.70673
+    },
+    {
+      "id": "Q141691493",
+      "name": "Brugghooweier",
+      "lat": 47.6486,
+      "lng": 9.07702
+    },
+    {
+      "id": "Q141691548",
+      "name": "Bruuneweier",
+      "lat": 47.49824,
+      "lng": 9.26283
+    },
+    {
+      "id": "Q141687826",
+      "name": "Bucketensee",
+      "lat": 47.60466,
+      "lng": 8.6944
+    },
+    {
+      "id": "Q141687679",
+      "name": "Buecher Weier",
+      "lat": 47.56459,
+      "lng": 8.7438
+    },
+    {
+      "id": "Q141687383",
+      "name": "Bürgensee",
+      "lat": 46.82787,
+      "lng": 10.05666
+    },
+    {
+      "id": "Q141687558",
+      "name": "Burgseeli",
+      "lat": 46.6589,
+      "lng": 7.97874
+    },
+    {
+      "id": "Q141687564",
+      "name": "Burgseeli",
+      "lat": 46.65815,
+      "lng": 7.98119
+    },
+    {
       "id": "Q5818835",
       "name": "Burgseewli",
       "lat": 46.697778,
       "lng": 7.885556
+    },
+    {
+      "id": "Q141691546",
+      "name": "Büselweier",
+      "lat": 47.44403,
+      "lng": 8.18566
+    },
+    {
+      "id": "Q141691538",
+      "name": "Canalsee",
+      "lat": 46.51661,
+      "lng": 9.10429
     },
     {
       "id": "Q870259",
@@ -237,10 +681,46 @@
       "lng": 9.450833
     },
     {
+      "id": "Q141687407",
+      "name": "Carschinasee",
+      "lat": 46.98918,
+      "lng": 9.82417
+    },
+    {
       "id": "Q692270",
       "name": "Caumasee",
       "lat": 46.820278,
       "lng": 9.295833
+    },
+    {
+      "id": "Q141687298",
+      "name": "Chaltwassersee",
+      "lat": 46.25848,
+      "lng": 8.07819
+    },
+    {
+      "id": "Q141690162",
+      "name": "Chammseeli",
+      "lat": 46.93098,
+      "lng": 9.0773
+    },
+    {
+      "id": "Q141690167",
+      "name": "Chammseeli",
+      "lat": 47.03154,
+      "lng": 9.18575
+    },
+    {
+      "id": "Q141690171",
+      "name": "Chammseeli",
+      "lat": 47.00464,
+      "lng": 9.26036
+    },
+    {
+      "id": "Q141690804",
+      "name": "Chänzeliweier",
+      "lat": 47.10269,
+      "lng": 8.33708
     },
     {
       "id": "Q5073159",
@@ -249,10 +729,82 @@
       "lng": 9.381556
     },
     {
+      "id": "Q141688683",
+      "name": "Chatzenweier",
+      "lat": 47.64711,
+      "lng": 8.6327
+    },
+    {
+      "id": "Q141687374",
+      "name": "Chernensee",
+      "lat": 47.52133,
+      "lng": 8.49251
+    },
+    {
+      "id": "Q141691458",
+      "name": "Chessisee",
+      "lat": 46.8257,
+      "lng": 10.04293
+    },
+    {
+      "id": "Q141686600",
+      "name": "Chlei Seewji",
+      "lat": 46.2188,
+      "lng": 7.68216
+    },
+    {
+      "id": "Q141691318",
+      "name": "Chli Dürrseeli",
+      "lat": 46.90237,
+      "lng": 8.76279
+    },
+    {
+      "id": "Q141691427",
+      "name": "Chli See",
+      "lat": 46.69797,
+      "lng": 8.5603
+    },
+    {
+      "id": "Q141690193",
+      "name": "Chlisee",
+      "lat": 47.33836,
+      "lng": 8.77746
+    },
+    {
+      "id": "Q141691236",
+      "name": "Chliweier",
+      "lat": 47.5423,
+      "lng": 9.25641
+    },
+    {
+      "id": "Q141690588",
+      "name": "Chloosterweier",
+      "lat": 47.4129,
+      "lng": 8.97064
+    },
+    {
+      "id": "Q141690610",
+      "name": "Cholgruebsee",
+      "lat": 47.612,
+      "lng": 8.68855
+    },
+    {
+      "id": "Q141686676",
+      "name": "Chriziweier",
+      "lat": 47.19114,
+      "lng": 7.54436
+    },
+    {
       "id": "Q664691",
       "name": "Chüebodensee",
       "lat": 46.936389,
       "lng": 9.134444
+    },
+    {
+      "id": "Q141687379",
+      "name": "Chummetjisee",
+      "lat": 46.24655,
+      "lng": 7.74068
     },
     {
       "id": "Q676804",
@@ -261,16 +813,52 @@
       "lng": 7.322778
     },
     {
+      "id": "Q1418839",
+      "name": "Constance Hopper",
+      "lat": 47.658333,
+      "lng": 9.191667
+    },
+    {
       "id": "Q663139",
       "name": "Crestasee",
       "lat": 46.831667,
       "lng": 9.321111
     },
     {
+      "id": "Q141691418",
+      "name": "Cröter See",
+      "lat": 46.4645,
+      "lng": 9.46395
+    },
+    {
+      "id": "Q56875478",
+      "name": "Dättnauerweiher",
+      "lat": 47.488219,
+      "lng": 8.687069
+    },
+    {
       "id": "Q672064",
       "name": "Daubensee",
       "lat": 46.413889,
       "lng": 7.620556
+    },
+    {
+      "id": "Q56670558",
+      "name": "decorative fountain Botanical Garden",
+      "lat": 46.95337,
+      "lng": 7.44515
+    },
+    {
+      "id": "Q56678957",
+      "name": "decorative pond Bundesterrasse",
+      "lat": 46.94601,
+      "lng": 7.44309
+    },
+    {
+      "id": "Q27479787",
+      "name": "decorative pond Burgerspittel im Viererfeld",
+      "lat": 46.96062,
+      "lng": 7.43765
     },
     {
       "id": "Q5282929",
@@ -285,10 +873,70 @@
       "lng": 7.533611
     },
     {
+      "id": "Q141690143",
+      "name": "Dritte See",
+      "lat": 46.23065,
+      "lng": 8.11598
+    },
+    {
+      "id": "Q141687496",
+      "name": "Dürrseeli",
+      "lat": 46.36379,
+      "lng": 7.30755
+    },
+    {
+      "id": "Q141692392",
+      "name": "Eetelweier",
+      "lat": 47.5452,
+      "lng": 8.35801
+    },
+    {
+      "id": "Q141690949",
+      "name": "Egelsee",
+      "lat": 47.55833,
+      "lng": 8.86094
+    },
+    {
+      "id": "Q141691035",
+      "name": "Egelsee",
+      "lat": 47.65235,
+      "lng": 8.85012
+    },
+    {
+      "id": "Q141691036",
+      "name": "Egelsee",
+      "lat": 47.43329,
+      "lng": 9.08184
+    },
+    {
+      "id": "Q141691038",
+      "name": "Egelsee",
+      "lat": 47.2507,
+      "lng": 9.49429
+    },
+    {
       "id": "Q5347747",
       "name": "Egelsee",
       "lat": 46.94447,
       "lng": 7.46487
+    },
+    {
+      "id": "Q664630",
+      "name": "Egelsee",
+      "lat": 47.2578,
+      "lng": 8.81667
+    },
+    {
+      "id": "Q668051",
+      "name": "Egelsee",
+      "lat": 47.40059,
+      "lng": 8.35965
+    },
+    {
+      "id": "Q141690140",
+      "name": "Eggerweier",
+      "lat": 47.28341,
+      "lng": 8.35036
     },
     {
       "id": "Q1298144",
@@ -303,16 +951,130 @@
       "lng": 7.999
     },
     {
+      "id": "Q141687546",
+      "name": "Eichweier",
+      "lat": 47.42277,
+      "lng": 9.39236
+    },
+    {
+      "id": "Q141689429",
+      "name": "Eisee",
+      "lat": 46.79068,
+      "lng": 8.06531
+    },
+    {
+      "id": "Q141690864",
+      "name": "Elsigsee",
+      "lat": 46.51468,
+      "lng": 7.63139
+    },
+    {
+      "id": "Q141691180",
+      "name": "Emerzerweier",
+      "lat": 47.59635,
+      "lng": 9.21812
+    },
+    {
+      "id": "Q141691565",
+      "name": "Engiputz",
+      "lat": 46.4065,
+      "lng": 8.20025
+    },
+    {
+      "id": "Q141691506",
+      "name": "Engisee",
+      "lat": 46.85351,
+      "lng": 9.95036
+    },
+    {
       "id": "Q366275",
       "name": "Engstlensee",
       "lat": 46.772778,
       "lng": 8.356944
     },
     {
+      "id": "Q141690197",
+      "name": "Entenseeli",
+      "lat": 47.21676,
+      "lng": 8.98615
+    },
+    {
+      "id": "Q130443870",
+      "name": "Ententeich Bremgartenwald",
+      "lat": 46.96147,
+      "lng": 7.422
+    },
+    {
+      "id": "Q141690191",
+      "name": "Entenweier",
+      "lat": 47.47228,
+      "lng": 8.66492
+    },
+    {
+      "id": "Q141687730",
+      "name": "Erschte See",
+      "lat": 46.22765,
+      "lng": 8.11229
+    },
+    {
+      "id": "Q141691539",
+      "name": "Eselschwanzweier",
+      "lat": 47.46894,
+      "lng": 9.61003
+    },
+    {
+      "id": "Q141690913",
+      "name": "Etang Avale",
+      "lat": 46.29148,
+      "lng": 6.95921
+    },
+    {
+      "id": "Q141691403",
+      "name": "Etang d'Arnex",
+      "lat": 46.68268,
+      "lng": 6.50655
+    },
+    {
+      "id": "Q141687303",
+      "name": "Etang d'Arvige",
+      "lat": 46.26372,
+      "lng": 7.35428
+    },
+    {
       "id": "Q108486794",
       "name": "Etang de Bollement",
       "lat": 47.29555,
       "lng": 7.12488
+    },
+    {
+      "id": "Q141689422",
+      "name": "Etang de Botyre",
+      "lat": 46.28219,
+      "lng": 7.3965
+    },
+    {
+      "id": "Q141691407",
+      "name": "Etang de Bouleyres",
+      "lat": 46.60757,
+      "lng": 7.08269
+    },
+    {
+      "id": "Q141690149",
+      "name": "Etang de Cholandan",
+      "lat": 46.26041,
+      "lng": 7.34531
+    },
+    {
+      "id": "Q16507850",
+      "name": "Etang de la Bressonne",
+      "lat": 46.5728,
+      "lng": 6.7
+    },
+    {
+      "id": "Q141686607",
+      "name": "Etang de la Coula",
+      "lat": 46.81391,
+      "lng": 6.92138
     },
     {
       "id": "Q288984",
@@ -327,10 +1089,64 @@
       "lng": 7.172222
     },
     {
+      "id": "Q141690229",
+      "name": "Etang de la Motone",
+      "lat": 46.25941,
+      "lng": 7.34692
+    },
+    {
       "id": "Q5402429",
       "name": "Etang de la Moubra",
       "lat": 46.3043,
       "lng": 7.4781
+    },
+    {
+      "id": "Q141690146",
+      "name": "Étang de la Réselle",
+      "lat": 47.40492,
+      "lng": 7.37537
+    },
+    {
+      "id": "Q141687761",
+      "name": "Etang de la Tourbière",
+      "lat": 46.28051,
+      "lng": 7.38356
+    },
+    {
+      "id": "Q141686698",
+      "name": "Etang de la Tuilerie",
+      "lat": 46.75542,
+      "lng": 7.01206
+    },
+    {
+      "id": "Q141687789",
+      "name": "Etang de Lombardon",
+      "lat": 46.28758,
+      "lng": 7.40106
+    },
+    {
+      "id": "Q141691186",
+      "name": "Etang de Lucelle",
+      "lat": 47.41874,
+      "lng": 7.24547
+    },
+    {
+      "id": "Q141691473",
+      "name": "Etang de Pouche",
+      "lat": 47.43177,
+      "lng": 7.14836
+    },
+    {
+      "id": "Q141686597",
+      "name": "Etang de Revouire",
+      "lat": 46.26385,
+      "lng": 7.38865
+    },
+    {
+      "id": "Q141688681",
+      "name": "Etang de Saxonna",
+      "lat": 46.28297,
+      "lng": 7.39804
     },
     {
       "id": "Q5402426",
@@ -339,10 +1155,106 @@
       "lng": 7.281111
     },
     {
+      "id": "Q141687509",
+      "name": "Etang de Vendlincourt",
+      "lat": 47.45213,
+      "lng": 7.16392
+    },
+    {
+      "id": "Q141691504",
+      "name": "Etang de Versvey",
+      "lat": 46.33867,
+      "lng": 6.92746
+    },
+    {
+      "id": "Q137216988",
+      "name": "Étang des Bouvières",
+      "lat": 46.1854,
+      "lng": 6.02358
+    },
+    {
+      "id": "Q141691275",
+      "name": "Etang des Bugnons",
+      "lat": 46.65667,
+      "lng": 7.00901
+    },
+    {
+      "id": "Q141691237",
+      "name": "Etang des Coeudres",
+      "lat": 47.47232,
+      "lng": 7.11178
+    },
+    {
+      "id": "Q141689366",
+      "name": "Etang des Lavoirs",
+      "lat": 47.36227,
+      "lng": 7.24288
+    },
+    {
       "id": "Q105086841",
       "name": "Etang des Miriouges",
       "lat": 46.291972,
       "lng": 7.459444
+    },
+    {
+      "id": "Q141691046",
+      "name": "Etang des Mouchys",
+      "lat": 46.25304,
+      "lng": 7.32329
+    },
+    {
+      "id": "Q140999608",
+      "name": "Étang des Mouilles",
+      "lat": 46.19293,
+      "lng": 6.08237
+    },
+    {
+      "id": "Q141689399",
+      "name": "Etang des Rochés",
+      "lat": 46.26251,
+      "lng": 7.35454
+    },
+    {
+      "id": "Q141689432",
+      "name": "Etang des Royes",
+      "lat": 47.25117,
+      "lng": 7.02815
+    },
+    {
+      "id": "Q137733772",
+      "name": "Étang des Tritons",
+      "lat": 46.21794,
+      "lng": 6.10593
+    },
+    {
+      "id": "Q20127526",
+      "name": "Étang du Bois Neuf",
+      "lat": 46.609904,
+      "lng": 6.605312
+    },
+    {
+      "id": "Q141691401",
+      "name": "Etang du Buron",
+      "lat": 46.6846,
+      "lng": 6.62001
+    },
+    {
+      "id": "Q141687959",
+      "name": "Etang du Dévin",
+      "lat": 46.65219,
+      "lng": 6.99893
+    },
+    {
+      "id": "Q135236711",
+      "name": "Etang du Duzillet",
+      "lat": 46.29147,
+      "lng": 6.95924
+    },
+    {
+      "id": "Q141691179",
+      "name": "Etang Go d'Améré",
+      "lat": 47.34303,
+      "lng": 7.21277
     },
     {
       "id": "Q2721193",
@@ -357,10 +1269,28 @@
       "lng": 7.467833
     },
     {
+      "id": "Q141689614",
+      "name": "Etang Long",
+      "lat": 46.28162,
+      "lng": 7.38333
+    },
+    {
+      "id": "Q140043465",
+      "name": "Étang Sous-Marlia",
+      "lat": 46.18677,
+      "lng": 6.03124
+    },
+    {
       "id": "Q5818565",
       "name": "Etangs de Bonfol",
       "lat": 47.470278,
       "lng": 7.163333
+    },
+    {
+      "id": "Q141690928",
+      "name": "Etangs du Dinosaure",
+      "lat": 47.41093,
+      "lng": 7.06047
     },
     {
       "id": "Q5408352",
@@ -369,10 +1299,28 @@
       "lng": 8.390528
     },
     {
+      "id": "Q76901204",
+      "name": "Europuddle",
+      "lat": 47.37927,
+      "lng": 8.53152
+    },
+    {
       "id": "Q130861545",
       "name": "Fa Stausee",
       "lat": 46.128286,
       "lng": 8.095719
+    },
+    {
+      "id": "Q141690152",
+      "name": "Fabrikweier",
+      "lat": 47.23561,
+      "lng": 8.96577
+    },
+    {
+      "id": "Q141691302",
+      "name": "Fäldbachsee",
+      "lat": 46.40657,
+      "lng": 8.25335
     },
     {
       "id": "Q870273",
@@ -381,16 +1329,130 @@
       "lng": 9.417078
     },
     {
+      "id": "Q141690876",
+      "name": "Falkensteinweiher",
+      "lat": 47.3968,
+      "lng": 7.93637
+    },
+    {
+      "id": "Q141691204",
+      "name": "Fanellsee",
+      "lat": 46.54195,
+      "lng": 9.13157
+    },
+    {
+      "id": "Q141689609",
+      "name": "Fellsee",
+      "lat": 46.16778,
+      "lng": 7.96465
+    },
+    {
+      "id": "Q141688674",
+      "name": "Fessis-Seeli",
+      "lat": 47.01899,
+      "lng": 9.13896
+    },
+    {
+      "id": "Q141690868",
+      "name": "Feuerweiher",
+      "lat": 47.13398,
+      "lng": 7.50328
+    },
+    {
+      "id": "Q141688607",
+      "name": "Findletällisee",
+      "lat": 46.20724,
+      "lng": 7.94368
+    },
+    {
+      "id": "Q141689953",
+      "name": "Fischbächlerweier",
+      "lat": 47.63935,
+      "lng": 9.05596
+    },
+    {
+      "id": "Q141688724",
+      "name": "Fischbachweiher",
+      "lat": 47.32943,
+      "lng": 8.46707
+    },
+    {
+      "id": "Q59773582",
+      "name": "Fisherman / Decorative pond",
+      "lat": 46.93221,
+      "lng": 7.46697
+    },
+    {
+      "id": "Q141690835",
+      "name": "Fistelweiher",
+      "lat": 47.32735,
+      "lng": 8.91906
+    },
+    {
       "id": "Q672769",
       "name": "Flachsee",
       "lat": 47.328056,
       "lng": 8.369444
     },
     {
-      "id": "Q5824551",
-      "name": "former Tschingelsee",
-      "lat": 46.55168,
-      "lng": 7.74279
+      "id": "Q141691250",
+      "name": "Fleschsee",
+      "lat": 46.33435,
+      "lng": 8.20549
+    },
+    {
+      "id": "Q141689412",
+      "name": "Fluebergweiher",
+      "lat": 47.17317,
+      "lng": 7.88241
+    },
+    {
+      "id": "Q141691297",
+      "name": "Flüeseen",
+      "lat": 46.4541,
+      "lng": 9.59072
+    },
+    {
+      "id": "Q141691299",
+      "name": "Flüeseen",
+      "lat": 46.45285,
+      "lng": 9.59663
+    },
+    {
+      "id": "Q141687319",
+      "name": "Follenseeli",
+      "lat": 46.78928,
+      "lng": 8.3566
+    },
+    {
+      "id": "Q141687685",
+      "name": "Foppaseeli",
+      "lat": 46.45834,
+      "lng": 9.58052
+    },
+    {
+      "id": "Q141690142",
+      "name": "Forstseeli",
+      "lat": 47.31282,
+      "lng": 9.49224
+    },
+    {
+      "id": "Q140672588",
+      "name": "Fountain (18th/19th c.)",
+      "lat": 47.1799,
+      "lng": 7.694328
+    },
+    {
+      "id": "Q63715939",
+      "name": "Fountain in old botanical garden",
+      "lat": 47.370627,
+      "lng": 8.53449
+    },
+    {
+      "id": "Q64213962",
+      "name": "Fountain Museum Rietberg",
+      "lat": 47.358637,
+      "lng": 8.530288
     },
     {
       "id": "Q1450467",
@@ -399,10 +1461,94 @@
       "lng": 8.375
     },
     {
+      "id": "Q141691572",
+      "name": "Freyenweijer",
+      "lat": 47.18567,
+      "lng": 8.69072
+    },
+    {
+      "id": "Q141691666",
+      "name": "Fridgrabenweiher",
+      "lat": 47.33061,
+      "lng": 8.46889
+    },
+    {
+      "id": "Q141690802",
+      "name": "Fruntseeli",
+      "lat": 46.58977,
+      "lng": 9.10392
+    },
+    {
+      "id": "Q141691207",
+      "name": "Füf Bütz",
+      "lat": 46.57698,
+      "lng": 9.17464
+    },
+    {
+      "id": "Q141687569",
+      "name": "Fünfweier",
+      "lat": 47.37143,
+      "lng": 8.18434
+    },
+    {
+      "id": "Q141690898",
+      "name": "Furggasee",
+      "lat": 46.71385,
+      "lng": 9.95301
+    },
+    {
+      "id": "Q141691575",
+      "name": "Furggsee",
+      "lat": 45.97399,
+      "lng": 7.69828
+    },
+    {
+      "id": "Q141688382",
+      "name": "Füürweier",
+      "lat": 47.55396,
+      "lng": 8.99028
+    },
+    {
+      "id": "Q141687753",
+      "name": "Gäbrisseeli",
+      "lat": 47.3822,
+      "lng": 9.48082
+    },
+    {
+      "id": "Q141690912",
+      "name": "Gadenlouwisee",
+      "lat": 46.72084,
+      "lng": 8.35723
+    },
+    {
+      "id": "Q141690155",
+      "name": "Gafiersee",
+      "lat": 46.95488,
+      "lng": 9.87302
+    },
+    {
+      "id": "Q141691654",
+      "name": "Gantrischseeli",
+      "lat": 46.71164,
+      "lng": 7.44001
+    },
+    {
       "id": "Q3247922",
       "name": "Garichtisee",
       "lat": 46.955833,
       "lng": 9.1
+    },
+    {
+      "id": "Q141690907",
+      "name": "Garschigsee",
+      "lat": 46.56849,
+      "lng": 8.46603
+    },
+    {
+      "id": "Q141691502",
+      "name": "Gattikerweiher",
+      "lat": 47.28411,
+      "lng": 8.55292
     },
     {
       "id": "Q3302083",
@@ -415,6 +1561,12 @@
       "name": "Geisspfadsee",
       "lat": 46.348611,
       "lng": 8.253333
+    },
+    {
+      "id": "Q141686673",
+      "name": "Geistlichweier",
+      "lat": 47.51287,
+      "lng": 9.00911
     },
     {
       "id": "Q166359",
@@ -435,10 +1587,34 @@
       "lng": 7.54667
     },
     {
+      "id": "Q141690768",
+      "name": "Gerzenseeli",
+      "lat": 46.924,
+      "lng": 8.29171
+    },
+    {
+      "id": "Q141687695",
+      "name": "Getschhuuserweier",
+      "lat": 47.5432,
+      "lng": 8.98593
+    },
+    {
+      "id": "Q141687708",
+      "name": "Getschhuuserweier",
+      "lat": 47.54314,
+      "lng": 8.98882
+    },
+    {
       "id": "Q673510",
       "name": "Gibidum Reservoir",
       "lat": 46.372778,
       "lng": 8.002778
+    },
+    {
+      "id": "Q141691684",
+      "name": "Giessenparksee",
+      "lat": 47.00273,
+      "lng": 9.50986
     },
     {
       "id": "Q668465",
@@ -447,10 +1623,76 @@
       "lng": 9.373333
     },
     {
+      "id": "Q141687305",
+      "name": "Gitschensee",
+      "lat": 46.59595,
+      "lng": 8.5404
+    },
+    {
       "id": "Q5567243",
       "name": "Glattalpsee",
       "lat": 46.919444,
       "lng": 8.905556
+    },
+    {
+      "id": "Q141691553",
+      "name": "Glattwangseeli",
+      "lat": 46.885,
+      "lng": 9.71671
+    },
+    {
+      "id": "Q141690173",
+      "name": "Gletscherseeli",
+      "lat": 46.58663,
+      "lng": 9.28342
+    },
+    {
+      "id": "Q141688735",
+      "name": "Glootner Weier",
+      "lat": 47.46151,
+      "lng": 9.02277
+    },
+    {
+      "id": "Q141688413",
+      "name": "Gode Tsapelette",
+      "lat": 45.95705,
+      "lng": 7.1799
+    },
+    {
+      "id": "Q141691219",
+      "name": "Goille aux Cerfs",
+      "lat": 46.4698,
+      "lng": 6.95618
+    },
+    {
+      "id": "Q141690869",
+      "name": "Goldseeli",
+      "lat": 47.04436,
+      "lng": 8.56346
+    },
+    {
+      "id": "Q141689962",
+      "name": "Goli d'Aget",
+      "lat": 46.01002,
+      "lng": 7.24594
+    },
+    {
+      "id": "Q141688390",
+      "name": "Goli des Otanes",
+      "lat": 46.01867,
+      "lng": 7.2519
+    },
+    {
+      "id": "Q141686684",
+      "name": "Goli du Rogneux",
+      "lat": 46.01994,
+      "lng": 7.24511
+    },
+    {
+      "id": "Q141689958",
+      "name": "Golihuebweiher",
+      "lat": 47.07985,
+      "lng": 7.3741
     },
     {
       "id": "Q5581051",
@@ -459,10 +1701,82 @@
       "lng": 8.739722
     },
     {
+      "id": "Q141691040",
+      "name": "Gornergratsee",
+      "lat": 45.98654,
+      "lng": 7.7795
+    },
+    {
+      "id": "Q141690225",
+      "name": "Gornersee",
+      "lat": 45.9624,
+      "lng": 7.81481
+    },
+    {
       "id": "Q43176",
       "name": "Göscheneralpsee",
       "lat": 46.645278,
       "lng": 8.484444
+    },
+    {
+      "id": "Q141689402",
+      "name": "Gotschnaseeli",
+      "lat": 46.85798,
+      "lng": 9.84549
+    },
+    {
+      "id": "Q141687967",
+      "name": "Gouille de la Grand-Rionde",
+      "lat": 46.18743,
+      "lng": 7.49885
+    },
+    {
+      "id": "Q141691254",
+      "name": "Gouille de la Sablière",
+      "lat": 46.29906,
+      "lng": 6.93271
+    },
+    {
+      "id": "Q141690601",
+      "name": "Gouille des Chauderets",
+      "lat": 46.29812,
+      "lng": 6.93075
+    },
+    {
+      "id": "Q141690130",
+      "name": "Gouille des Ombrintses",
+      "lat": 46.24552,
+      "lng": 7.62063
+    },
+    {
+      "id": "Q141691531",
+      "name": "Gouille du Dragon",
+      "lat": 45.90961,
+      "lng": 7.14528
+    },
+    {
+      "id": "Q141687711",
+      "name": "Gouille du Grand Lé",
+      "lat": 45.89529,
+      "lng": 7.1483
+    },
+    {
+      "id": "Q141687459",
+      "name": "Gouille Marion",
+      "lat": 46.30325,
+      "lng": 6.15752
+    },
+    {
+      "id": "Q141691255",
+      "name": "Gouilly d'en Bas",
+      "lat": 46.18973,
+      "lng": 7.3683
+    },
+    {
+      "id": "Q141687389",
+      "name": "Gouilly d'en Haut",
+      "lat": 46.18541,
+      "lng": 7.36869
     },
     {
       "id": "Q101508857",
@@ -471,10 +1785,34 @@
       "lng": 7.20689
     },
     {
+      "id": "Q141688813",
+      "name": "Gouwlisee",
+      "lat": 46.61015,
+      "lng": 8.2078
+    },
+    {
+      "id": "Q141691520",
+      "name": "Grand Lé",
+      "lat": 45.89293,
+      "lng": 7.15896
+    },
+    {
       "id": "Q14906724",
       "name": "Gräppelensee",
       "lat": 47.2114,
       "lng": 9.2875
+    },
+    {
+      "id": "Q141687462",
+      "name": "Grätlisee",
+      "lat": 46.5837,
+      "lng": 8.36628
+    },
+    {
+      "id": "Q141691503",
+      "name": "Grauseeli",
+      "lat": 46.55927,
+      "lng": 7.84729
     },
     {
       "id": "Q5600028",
@@ -487,6 +1825,12 @@
       "name": "Greifensee",
       "lat": 47.35,
       "lng": 8.683333
+    },
+    {
+      "id": "Q141688628",
+      "name": "Grenzweiher",
+      "lat": 47.45225,
+      "lng": 9.65791
     },
     {
       "id": "Q382519",
@@ -507,16 +1851,82 @@
       "lng": 7.79144
     },
     {
+      "id": "Q141688820",
+      "name": "Grittlesee",
+      "lat": 46.41754,
+      "lng": 8.23525
+    },
+    {
+      "id": "Q141687675",
+      "name": "Gröebeseewli",
+      "lat": 46.6039,
+      "lng": 8.26643
+    },
+    {
       "id": "Q104535855",
       "name": "Gross Fläsch",
       "lat": 46.9069,
       "lng": 8.676
     },
     {
+      "id": "Q141691554",
+      "name": "Gross See",
+      "lat": 46.69783,
+      "lng": 8.55002
+    },
+    {
+      "id": "Q141687315",
+      "name": "Grosse Putz",
+      "lat": 46.3845,
+      "lng": 8.02728
+    },
+    {
+      "id": "Q141687587",
+      "name": "Grosse See",
+      "lat": 46.22949,
+      "lng": 7.77695
+    },
+    {
+      "id": "Q141691497",
+      "name": "Gruebenseeli",
+      "lat": 46.67467,
+      "lng": 8.55543
+    },
+    {
+      "id": "Q141692311",
+      "name": "Gruebeseeli",
+      "lat": 47.23613,
+      "lng": 9.32153
+    },
+    {
+      "id": "Q141686599",
+      "name": "Grüebusee",
+      "lat": 46.17468,
+      "lng": 7.97417
+    },
+    {
+      "id": "Q141691198",
+      "name": "Grüensee",
+      "lat": 46.85721,
+      "lng": 9.78862
+    },
+    {
+      "id": "Q141691201",
+      "name": "Grüensee",
+      "lat": 46.69852,
+      "lng": 9.88205
+    },
+    {
       "id": "Q1552336",
       "name": "Grünsee",
       "lat": 46.7853,
       "lng": 9.7091
+    },
+    {
+      "id": "Q607178",
+      "name": "Grünsee",
+      "lat": 46.005599,
+      "lng": 7.785729
     },
     {
       "id": "Q5819490",
@@ -531,10 +1941,34 @@
       "lng": 7.8812
     },
     {
+      "id": "Q141687402",
+      "name": "Gundolingerweier",
+      "lat": 47.14021,
+      "lng": 8.24729
+    },
+    {
+      "id": "Q141691289",
+      "name": "Guppenseeli",
+      "lat": 46.99328,
+      "lng": 9.02855
+    },
+    {
       "id": "Q5619829",
       "name": "Guraletschsee",
       "lat": 46.561,
       "lng": 9.1376
+    },
+    {
+      "id": "Q141688622",
+      "name": "Gütighauser Weier",
+      "lat": 47.58642,
+      "lng": 8.72184
+    },
+    {
+      "id": "Q141691324",
+      "name": "Gütschweier",
+      "lat": 47.15126,
+      "lng": 8.31211
     },
     {
       "id": "Q60468235",
@@ -543,10 +1977,34 @@
       "lng": 9.268889
     },
     {
+      "id": "Q141691244",
+      "name": "Gwandweier",
+      "lat": 47.48144,
+      "lng": 9.26321
+    },
+    {
+      "id": "Q141691555",
+      "name": "Hafenseeli",
+      "lat": 46.82653,
+      "lng": 9.95743
+    },
+    {
       "id": "Q5638585",
       "name": "Hagelseeli",
       "lat": 46.666667,
       "lng": 8.033333
+    },
+    {
+      "id": "Q141691485",
+      "name": "Hagelseewli",
+      "lat": 46.68931,
+      "lng": 8.08932
+    },
+    {
+      "id": "Q141691487",
+      "name": "Hagelseewli",
+      "lat": 46.69872,
+      "lng": 8.13249
     },
     {
       "id": "Q5638900",
@@ -555,10 +2013,28 @@
       "lng": 9.828611
     },
     {
+      "id": "Q141689369",
+      "name": "Hampfackerweier",
+      "lat": 47.56734,
+      "lng": 9.06164
+    },
+    {
+      "id": "Q141692879",
+      "name": "Harfenseeli",
+      "lat": 47.06583,
+      "lng": 9.22129
+    },
+    {
       "id": "Q141596958",
       "name": "Hasemoosweier",
       "lat": 47.09932,
       "lng": 8.23995
+    },
+    {
+      "id": "Q141691434",
+      "name": "Hasenlooweier",
+      "lat": 47.48273,
+      "lng": 9.08301
     },
     {
       "id": "Q664613",
@@ -567,10 +2043,28 @@
       "lng": 8.83
     },
     {
+      "id": "Q141687365",
+      "name": "Haslenseeli",
+      "lat": 47.09548,
+      "lng": 9.04636
+    },
+    {
+      "id": "Q141687578",
+      "name": "Hätteliweier",
+      "lat": 47.58538,
+      "lng": 8.70862
+    },
+    {
       "id": "Q1589204",
       "name": "Hauensee",
       "lat": 46.7686,
       "lng": 9.63565
+    },
+    {
+      "id": "Q141692443",
+      "name": "Hauptwiler Weier",
+      "lat": 47.47993,
+      "lng": 9.25632
     },
     {
       "id": "Q135442883",
@@ -579,10 +2073,46 @@
       "lng": 9.115369
     },
     {
+      "id": "Q141691226",
+      "name": "Häxeseewli",
+      "lat": 46.6804,
+      "lng": 8.0583
+    },
+    {
+      "id": "Q56437583",
+      "name": "Hedinger Weiher",
+      "lat": 47.295469,
+      "lng": 8.45463
+    },
+    {
       "id": "Q383633",
       "name": "Heidsee",
       "lat": 46.739722,
       "lng": 9.550556
+    },
+    {
+      "id": "Q141691670",
+      "name": "Heinrichensee",
+      "lat": 47.60464,
+      "lng": 8.69697
+    },
+    {
+      "id": "Q141692372",
+      "name": "Hellmüliweier",
+      "lat": 47.54263,
+      "lng": 9.29265
+    },
+    {
+      "id": "Q141690918",
+      "name": "Hellweiher",
+      "lat": 47.31931,
+      "lng": 8.90719
+    },
+    {
+      "id": "Q141687454",
+      "name": "Heubergweiher",
+      "lat": 47.54867,
+      "lng": 8.07288
     },
     {
       "id": "Q116843277",
@@ -591,10 +2121,40 @@
       "lng": 9.29807
     },
     {
+      "id": "Q141691308",
+      "name": "Heurütiweiher",
+      "lat": 47.47273,
+      "lng": 8.86527
+    },
+    {
+      "id": "Q141690769",
+      "name": "Heusee",
+      "lat": 47.08023,
+      "lng": 9.24213
+    },
+    {
+      "id": "Q141689950",
+      "name": "Hienderteltiseeuwli",
+      "lat": 46.75595,
+      "lng": 8.33983
+    },
+    {
+      "id": "Q141691194",
+      "name": "Hindere Weier",
+      "lat": 47.51539,
+      "lng": 8.89926
+    },
+    {
       "id": "Q5767537",
       "name": "Hinterburgsee",
       "lat": 46.718056,
       "lng": 8.067222
+    },
+    {
+      "id": "Q141691314",
+      "name": "Hinterer Walopsee",
+      "lat": 46.64709,
+      "lng": 7.33251
     },
     {
       "id": "Q5767594",
@@ -609,16 +2169,88 @@
       "lng": 8.97709
     },
     {
+      "id": "Q141689370",
+      "name": "Hochstocksee",
+      "lat": 46.59118,
+      "lng": 8.52843
+    },
+    {
+      "id": "Q141686625",
+      "name": "Hohbärgsee",
+      "lat": 46.51432,
+      "lng": 9.11906
+    },
+    {
+      "id": "Q141692331",
+      "name": "Horbacher Weier",
+      "lat": 47.48593,
+      "lng": 9.26326
+    },
+    {
+      "id": "Q141691471",
+      "name": "Horber Weier",
+      "lat": 47.49281,
+      "lng": 9.27858
+    },
+    {
       "id": "Q22640199",
       "name": "Horgener Bergweiher",
       "lat": 47.242681,
       "lng": 8.598281
     },
     {
+      "id": "Q141691676",
+      "name": "Hornseewli",
+      "lat": 46.68142,
+      "lng": 8.10473
+    },
+    {
+      "id": "Q141691517",
+      "name": "Hüenersee",
+      "lat": 46.89395,
+      "lng": 9.99042
+    },
+    {
+      "id": "Q141688356",
+      "name": "Hüfisee",
+      "lat": 46.80473,
+      "lng": 8.80981
+    },
+    {
+      "id": "Q141691660",
+      "name": "Hugiweiher",
+      "lat": 47.57154,
+      "lng": 8.85805
+    },
+    {
+      "id": "Q141691662",
+      "name": "Hugiweiher",
+      "lat": 47.57187,
+      "lng": 8.86138
+    },
+    {
+      "id": "Q141691230",
+      "name": "Humbelweier",
+      "lat": 47.35401,
+      "lng": 8.82434
+    },
+    {
+      "id": "Q141690192",
+      "name": "Hundssee",
+      "lat": 46.53696,
+      "lng": 7.82458
+    },
+    {
       "id": "Q5819787",
       "name": "Husemersee",
       "lat": 47.621944,
       "lng": 8.704444
+    },
+    {
+      "id": "Q141686618",
+      "name": "Hüttenweier",
+      "lat": 47.37021,
+      "lng": 8.81634
     },
     {
       "id": "Q492680",
@@ -639,10 +2271,46 @@
       "lng": 10.09624
     },
     {
+      "id": "Q141691530",
+      "name": "I Lagh dal Teo",
+      "lat": 46.36421,
+      "lng": 10.11197
+    },
+    {
+      "id": "Q141691320",
+      "name": "I Läghett dei Rossi",
+      "lat": 46.35714,
+      "lng": 9.71819
+    },
+    {
       "id": "Q502389",
       "name": "Iffigsee",
       "lat": 46.386528,
       "lng": 7.406528
+    },
+    {
+      "id": "Q141689967",
+      "name": "Igls Lajets",
+      "lat": 46.63863,
+      "lng": 9.78268
+    },
+    {
+      "id": "Q141691323",
+      "name": "Iisweier",
+      "lat": 47.50249,
+      "lng": 8.90672
+    },
+    {
+      "id": "Q141689406",
+      "name": "Il Lai",
+      "lat": 46.77518,
+      "lng": 10.20968
+    },
+    {
+      "id": "Q142285200",
+      "name": "Ilanzersee",
+      "lat": 46.775,
+      "lng": 9.206
     },
     {
       "id": "Q492711",
@@ -651,16 +2319,100 @@
       "lng": 7.6325
     },
     {
+      "id": "Q141687301",
+      "name": "Ils Lags",
+      "lat": 46.8695,
+      "lng": 9.27768
+    },
+    {
+      "id": "Q141687797",
+      "name": "Ils Lajets",
+      "lat": 46.7185,
+      "lng": 10.38956
+    },
+    {
+      "id": "Q141691516",
+      "name": "Innersts Seewji",
+      "lat": 46.24059,
+      "lng": 7.80219
+    },
+    {
+      "id": "Q141692876",
+      "name": "Istighofer Weier",
+      "lat": 47.53775,
+      "lng": 9.15455
+    },
+    {
+      "id": "Q141690914",
+      "name": "Jäägglisglunten",
+      "lat": 46.73994,
+      "lng": 8.05696
+    },
+    {
+      "id": "Q141690916",
+      "name": "Jäägglisglunten",
+      "lat": 46.74109,
+      "lng": 8.05477
+    },
+    {
+      "id": "Q141690190",
+      "name": "Jochseeli",
+      "lat": 46.77852,
+      "lng": 8.38747
+    },
+    {
+      "id": "Q141691564",
+      "name": "Jorde-Weier",
+      "lat": 46.95684,
+      "lng": 7.38925
+    },
+    {
       "id": "Q15229912",
       "name": "Jöriseen",
       "lat": 46.778611,
       "lng": 9.967778
     },
     {
+      "id": "Q141688612",
+      "name": "Jostsee",
+      "lat": 46.54449,
+      "lng": 8.31487
+    },
+    {
+      "id": "Q141688696",
+      "name": "Käsiweier",
+      "lat": 47.45211,
+      "lng": 9.63089
+    },
+    {
+      "id": "Q59586378",
+      "name": "Katastrophenbucht",
+      "lat": 47.169889,
+      "lng": 8.513917
+    },
+    {
       "id": "Q672290",
       "name": "Katzensee",
       "lat": 47.4325,
       "lng": 8.492778
+    },
+    {
+      "id": "Q141691214",
+      "name": "Kemptweier",
+      "lat": 47.46966,
+      "lng": 8.70394
+    },
+    {
+      "id": "Q56871622",
+      "name": "Kemptweiher",
+      "lat": 47.469669,
+      "lng": 8.70385
+    },
+    {
+      "id": "Q141691235",
+      "name": "Kibagweier",
+      "lat": 47.46105,
+      "lng": 9.61712
     },
     {
       "id": "Q680864",
@@ -673,6 +2425,60 @@
       "name": "Klöntalersee",
       "lat": 47.025833,
       "lng": 8.980556
+    },
+    {
+      "id": "Q29890920",
+      "name": "La Faraz, manor house, park with pond and grotto",
+      "lat": 46.454679,
+      "lng": 6.869491
+    },
+    {
+      "id": "Q141689408",
+      "name": "La Goillette",
+      "lat": 46.79368,
+      "lng": 7.0265
+    },
+    {
+      "id": "Q141691215",
+      "name": "La Gouille",
+      "lat": 46.20771,
+      "lng": 6.94999
+    },
+    {
+      "id": "Q141691216",
+      "name": "La Gouille",
+      "lat": 46.73812,
+      "lng": 7.06389
+    },
+    {
+      "id": "Q141691218",
+      "name": "La Gouille",
+      "lat": 46.17761,
+      "lng": 6.96569
+    },
+    {
+      "id": "Q141688709",
+      "name": "La Gouille du Drouc",
+      "lat": 46.15348,
+      "lng": 7.3622
+    },
+    {
+      "id": "Q141689367",
+      "name": "La Gouille Long",
+      "lat": 46.15811,
+      "lng": 7.36502
+    },
+    {
+      "id": "Q141690224",
+      "name": "La Gouille Rion",
+      "lat": 46.15722,
+      "lng": 7.36288
+    },
+    {
+      "id": "Q141689606",
+      "name": "La Grande Gouille",
+      "lat": 46.85528,
+      "lng": 6.8478
     },
     {
       "id": "Q664226",
@@ -699,6 +2505,18 @@
       "lng": 6.5875
     },
     {
+      "id": "Q141692241",
+      "name": "Lac d'Aï",
+      "lat": 46.364,
+      "lng": 7.00505
+    },
+    {
+      "id": "Q141691279",
+      "name": "Lac d'Antème",
+      "lat": 46.16109,
+      "lng": 6.89856
+    },
+    {
       "id": "Q104790843",
       "name": "Lac d’Arpitettaz",
       "lat": 46.104863,
@@ -717,6 +2535,12 @@
       "lng": 7.456172
     },
     {
+      "id": "Q141688357",
+      "name": "Lac d'Orny",
+      "lat": 46.00327,
+      "lng": 7.06912
+    },
+    {
       "id": "Q22642500",
       "name": "Lac de Barberine",
       "lat": 46.08597,
@@ -729,6 +2553,24 @@
       "lng": 6.847
     },
     {
+      "id": "Q141691290",
+      "name": "Lac de Blantsin",
+      "lat": 46.10371,
+      "lng": 6.94935
+    },
+    {
+      "id": "Q141690126",
+      "name": "Lac de Bovine",
+      "lat": 46.04296,
+      "lng": 7.03268
+    },
+    {
+      "id": "Q141689961",
+      "name": "Lac de Brêche",
+      "lat": 46.2557,
+      "lng": 7.44718
+    },
+    {
       "id": "Q870058",
       "name": "Lac de Bret",
       "lat": 46.511111,
@@ -739,6 +2581,12 @@
       "name": "Lac de Bretaye",
       "lat": 46.326,
       "lng": 7.07261
+    },
+    {
+      "id": "Q141687554",
+      "name": "Lac de Catogne",
+      "lat": 46.03319,
+      "lng": 6.96611
     },
     {
       "id": "Q3301689",
@@ -771,10 +2619,22 @@
       "lng": 6.813723
     },
     {
+      "id": "Q141687480",
+      "name": "Lac de Combavert",
+      "lat": 46.21335,
+      "lng": 7.64577
+    },
+    {
       "id": "Q3215424",
       "name": "Lac de Conche",
       "lat": 46.264722,
       "lng": 6.8625
+    },
+    {
+      "id": "Q141689965",
+      "name": "Lac de Coudré",
+      "lat": 46.53285,
+      "lng": 7.12405
     },
     {
       "id": "Q671159",
@@ -783,10 +2643,22 @@
       "lng": 7.217222
     },
     {
+      "id": "Q141690218",
+      "name": "Lac de Fontanabran",
+      "lat": 46.0959,
+      "lng": 6.93568
+    },
+    {
       "id": "Q2728344",
       "name": "Lac de Géronde",
       "lat": 46.289167,
       "lng": 7.543056
+    },
+    {
+      "id": "Q141691560",
+      "name": "Lac de Godey",
+      "lat": 46.28997,
+      "lng": 7.23919
     },
     {
       "id": "Q107971000",
@@ -801,16 +2673,52 @@
       "lng": 6.285833
     },
     {
+      "id": "Q141687540",
+      "name": "Lac de l'Armina",
+      "lat": 46.22468,
+      "lng": 7.64829
+    },
+    {
       "id": "Q680900",
       "name": "Lac de l'Hongrin",
       "lat": 46.424722,
       "lng": 7.048333
     },
     {
+      "id": "Q141688387",
+      "name": "Lac de la Bella Tola",
+      "lat": 46.23323,
+      "lng": 7.64446
+    },
+    {
+      "id": "Q141687341",
+      "name": "Lac de la Breye",
+      "lat": 46.03406,
+      "lng": 7.04176
+    },
+    {
+      "id": "Q141686682",
+      "name": "Lac de la Forcle",
+      "lat": 46.24005,
+      "lng": 7.15683
+    },
+    {
+      "id": "Q141686609",
+      "name": "Lac de la Gruyère",
+      "lat": 46.62917,
+      "lng": 7.10011
+    },
+    {
       "id": "Q682189",
       "name": "Lac de la Gruyère",
       "lat": 46.65,
       "lng": 7.1
+    },
+    {
+      "id": "Q141691451",
+      "name": "Lac de Leity",
+      "lat": 46.565,
+      "lng": 7.1389
     },
     {
       "id": "Q5820044",
@@ -855,6 +2763,12 @@
       "lng": 7.354258
     },
     {
+      "id": "Q141688688",
+      "name": "Lac de Mayen",
+      "lat": 46.3675,
+      "lng": 7.01401
+    },
+    {
       "id": "Q870046",
       "name": "Lac de Moiry",
       "lat": 46.130278,
@@ -879,10 +2793,22 @@
       "lng": 6.740833
     },
     {
+      "id": "Q141687300",
+      "name": "Lac de Nervaux",
+      "lat": 46.37762,
+      "lng": 6.98416
+    },
+    {
       "id": "Q390468",
       "name": "Lac de Pérolles",
       "lat": 46.795917,
       "lng": 7.162597
+    },
+    {
+      "id": "Q141687532",
+      "name": "Lac de Recon",
+      "lat": 46.30236,
+      "lng": 6.83123
     },
     {
       "id": "Q680375",
@@ -909,6 +2835,18 @@
       "lng": 7.040556
     },
     {
+      "id": "Q141687343",
+      "name": "Lac de Soi",
+      "lat": 46.17371,
+      "lng": 6.92351
+    },
+    {
+      "id": "Q141688725",
+      "name": "Lac de Téné",
+      "lat": 46.36314,
+      "lng": 7.39888
+    },
+    {
       "id": "Q6467993",
       "name": "Lac de Tracouet",
       "lat": 46.159722,
@@ -919,6 +2857,12 @@
       "name": "Lac de Tseuzier",
       "lat": 46.350833,
       "lng": 7.430556
+    },
+    {
+      "id": "Q141687647",
+      "name": "Lac de Vernamiège",
+      "lat": 46.21242,
+      "lng": 7.4488
     },
     {
       "id": "Q6468023",
@@ -951,10 +2895,22 @@
       "lng": 7.397547
     },
     {
+      "id": "Q141691573",
+      "name": "Lac des Faverges",
+      "lat": 46.38031,
+      "lng": 7.53819
+    },
+    {
       "id": "Q18611507",
       "name": "Lac des Joncs",
       "lat": 46.5131,
       "lng": 6.9475
+    },
+    {
+      "id": "Q141688669",
+      "name": "Lac des Ottans",
+      "lat": 46.12961,
+      "lng": 6.95739
     },
     {
       "id": "Q671611",
@@ -969,6 +2925,12 @@
       "lng": 7.198889
     },
     {
+      "id": "Q141691519",
+      "name": "Lac des Tronchets",
+      "lat": 45.87584,
+      "lng": 7.18976
+    },
+    {
       "id": "Q6468040",
       "name": "Lac des Vaux",
       "lat": 46.107778,
@@ -979,6 +2941,18 @@
       "name": "Lac des Vernes",
       "lat": 46.236093,
       "lng": 6.073783
+    },
+    {
+      "id": "Q141687757",
+      "name": "Lac du Day",
+      "lat": 46.71934,
+      "lng": 6.39286
+    },
+    {
+      "id": "Q141687394",
+      "name": "Lac du Dru",
+      "lat": 46.02669,
+      "lng": 7.03865
     },
     {
       "id": "Q6468065",
@@ -993,6 +2967,24 @@
       "lng": 7.336944
     },
     {
+      "id": "Q141686674",
+      "name": "Lac du Petit Mont Fort",
+      "lat": 46.07294,
+      "lng": 7.32146
+    },
+    {
+      "id": "Q141689600",
+      "name": "Lac du Toûno",
+      "lat": 46.19955,
+      "lng": 7.65247
+    },
+    {
+      "id": "Q141687490",
+      "name": "Lac du Tsaté",
+      "lat": 46.10128,
+      "lng": 7.54883
+    },
+    {
       "id": "Q3034609",
       "name": "Lac du Vernex",
       "lat": 46.463611,
@@ -1003,6 +2995,12 @@
       "name": "Lac du Vieux Émosson",
       "lat": 46.061451,
       "lng": 6.88955
+    },
+    {
+      "id": "Q141688377",
+      "name": "Lac Inférieur de Fully",
+      "lat": 46.16754,
+      "lng": 7.09936
     },
     {
       "id": "Q970497",
@@ -1029,6 +3027,12 @@
       "lng": 7.19932
     },
     {
+      "id": "Q141687946",
+      "name": "Lac Segray",
+      "lat": 46.37554,
+      "lng": 7.01219
+    },
+    {
       "id": "Q22493678",
       "name": "Lac Sup. de Fully",
       "lat": 46.17852,
@@ -1047,6 +3051,12 @@
       "lng": 6.88856
     },
     {
+      "id": "Q3020338",
+      "name": "Lac Vert",
+      "lat": 46.196389,
+      "lng": 6.816111
+    },
+    {
       "id": "Q15824999",
       "name": "Lacs de Fenêtre",
       "lat": 45.885722,
@@ -1057,6 +3067,18 @@
       "name": "Lag Brit",
       "lat": 46.736111,
       "lng": 8.844444
+    },
+    {
+      "id": "Q141687940",
+      "name": "Lag Crest Ault",
+      "lat": 46.72613,
+      "lng": 8.83375
+    },
+    {
+      "id": "Q141688648",
+      "name": "Lag d'Artgas",
+      "lat": 46.82825,
+      "lng": 9.03288
     },
     {
       "id": "Q6471808",
@@ -1083,10 +3105,58 @@
       "lng": 9.25278
     },
     {
+      "id": "Q141688645",
+      "name": "Lag dil Fop",
+      "lat": 46.75288,
+      "lng": 9.04927
+    },
+    {
+      "id": "Q141689386",
+      "name": "Lag Falerin",
+      "lat": 46.82958,
+      "lng": 9.21393
+    },
+    {
+      "id": "Q141690606",
+      "name": "Lag Grond",
+      "lat": 46.70022,
+      "lng": 8.88967
+    },
+    {
+      "id": "Q141690607",
+      "name": "Lag Grond",
+      "lat": 46.66974,
+      "lng": 9.03321
+    },
+    {
+      "id": "Q141687932",
+      "name": "Lag Isla",
+      "lat": 46.81874,
+      "lng": 9.26621
+    },
+    {
+      "id": "Q141690833",
+      "name": "Lag Petschen",
+      "lat": 46.69946,
+      "lng": 8.89039
+    },
+    {
       "id": "Q690097",
       "name": "Lag Prau Pulté",
       "lat": 46.8266,
       "lng": 9.274769
+    },
+    {
+      "id": "Q141691211",
+      "name": "Lag Serein",
+      "lat": 46.75966,
+      "lng": 8.9257
+    },
+    {
+      "id": "Q141691212",
+      "name": "Lag Serein",
+      "lat": 46.71891,
+      "lng": 8.81214
     },
     {
       "id": "Q5824801",
@@ -1101,10 +3171,52 @@
       "lng": 9.6858
     },
     {
+      "id": "Q141692425",
+      "name": "Lagh da Braita",
+      "lat": 46.39494,
+      "lng": 10.07181
+    },
+    {
+      "id": "Q141690806",
+      "name": "Lägh da Cam",
+      "lat": 46.37056,
+      "lng": 9.60163
+    },
+    {
+      "id": "Q141687816",
+      "name": "Lagh da Campasc",
+      "lat": 46.4059,
+      "lng": 10.05433
+    },
+    {
+      "id": "Q141688718",
+      "name": "Lagh da Canton",
+      "lat": 46.36052,
+      "lng": 10.01079
+    },
+    {
+      "id": "Q141691557",
+      "name": "Lagh da Caralin",
+      "lat": 46.36925,
+      "lng": 9.99596
+    },
+    {
       "id": "Q5818910",
       "name": "Lägh da Cavloc",
       "lat": 46.38,
       "lng": 9.704722
+    },
+    {
+      "id": "Q141691663",
+      "name": "Lagh da l'Ombra",
+      "lat": 46.38755,
+      "lng": 10.0395
+    },
+    {
+      "id": "Q141687420",
+      "name": "Lägh da la Caldera",
+      "lat": 46.38087,
+      "lng": 9.54716
     },
     {
       "id": "Q100979596",
@@ -1113,10 +3225,40 @@
       "lng": 10.024331
     },
     {
+      "id": "Q141690200",
+      "name": "Lägh da la Duana",
+      "lat": 46.38668,
+      "lng": 9.58769
+    },
+    {
+      "id": "Q141688374",
+      "name": "Lagh da la Regina",
+      "lat": 46.22697,
+      "lng": 10.05853
+    },
+    {
+      "id": "Q141687802",
+      "name": "Lagh da Roan",
+      "lat": 46.41946,
+      "lng": 10.09278
+    },
+    {
       "id": "Q107110256",
       "name": "Lagh da Scispadus",
       "lat": 46.40236,
       "lng": 10.12876
+    },
+    {
+      "id": "Q141690584",
+      "name": "Lagh dal Mat",
+      "lat": 46.2331,
+      "lng": 10.05581
+    },
+    {
+      "id": "Q141690774",
+      "name": "Lagh de Buseno",
+      "lat": 46.26948,
+      "lng": 9.10896
     },
     {
       "id": "Q74090235",
@@ -1131,6 +3273,144 @@
       "lng": 9.204722
     },
     {
+      "id": "Q141687739",
+      "name": "Lagh de Stabi",
+      "lat": 46.4529,
+      "lng": 9.13267
+    },
+    {
+      "id": "Q141688667",
+      "name": "Lagh de Trescolmen",
+      "lat": 46.3978,
+      "lng": 9.17592
+    },
+    {
+      "id": "Q141687433",
+      "name": "Lagh di Passitt",
+      "lat": 46.44077,
+      "lng": 9.16617
+    },
+    {
+      "id": "Q141691687",
+      "name": "Lägh pitt da la Duana",
+      "lat": 46.3781,
+      "lng": 9.56499
+    },
+    {
+      "id": "Q141687774",
+      "name": "Lägh Propoz",
+      "lat": 46.36489,
+      "lng": 9.60302
+    },
+    {
+      "id": "Q141687295",
+      "name": "Laghet",
+      "lat": 46.90244,
+      "lng": 9.29574
+    },
+    {
+      "id": "Q141687296",
+      "name": "Laghet",
+      "lat": 46.61821,
+      "lng": 9.03272
+    },
+    {
+      "id": "Q141688627",
+      "name": "Laghet",
+      "lat": 46.35067,
+      "lng": 9.14598
+    },
+    {
+      "id": "Q141691188",
+      "name": "Laghet del Pagan",
+      "lat": 46.3563,
+      "lng": 9.11137
+    },
+    {
+      "id": "Q141687424",
+      "name": "Laghet la Greina",
+      "lat": 46.60709,
+      "lng": 9.01913
+    },
+    {
+      "id": "Q141691658",
+      "name": "Laghett d'Ur",
+      "lat": 46.30654,
+      "lng": 10.00539
+    },
+    {
+      "id": "Q141690227",
+      "name": "Laghett da Penat",
+      "lat": 46.35759,
+      "lng": 10.02962
+    },
+    {
+      "id": "Q141691307",
+      "name": "Läghett dal Gletscherhorn",
+      "lat": 46.38324,
+      "lng": 9.56157
+    },
+    {
+      "id": "Q141691569",
+      "name": "Laghett de Lughezasca",
+      "lat": 46.34372,
+      "lng": 9.28768
+    },
+    {
+      "id": "Q141687595",
+      "name": "Laghett de Sambrog",
+      "lat": 46.26024,
+      "lng": 9.24748
+    },
+    {
+      "id": "Q141687410",
+      "name": "Läghett di Cagoz",
+      "lat": 46.38016,
+      "lng": 9.53667
+    },
+    {
+      "id": "Q141688397",
+      "name": "Laghetti Audan",
+      "lat": 46.50685,
+      "lng": 8.7101
+    },
+    {
+      "id": "Q141687227",
+      "name": "Laghetti d'Antabia",
+      "lat": 46.38576,
+      "lng": 8.49169
+    },
+    {
+      "id": "Q141687235",
+      "name": "Laghetti d'Antabia",
+      "lat": 46.38877,
+      "lng": 8.48798
+    },
+    {
+      "id": "Q141687241",
+      "name": "Laghetti d'Antabia",
+      "lat": 46.38808,
+      "lng": 8.48447
+    },
+    {
+      "id": "Q141687249",
+      "name": "Laghetti d'Antabia",
+      "lat": 46.3879,
+      "lng": 8.49165
+    },
+    {
+      "id": "Q141691263",
+      "name": "Laghetti della Costa",
+      "lat": 46.18437,
+      "lng": 9.0796
+    },
+    {
+      "id": "Q141686613",
+      "name": "Laghetti della Miniera",
+      "lat": 46.55556,
+      "lng": 8.73341
+    },
+    {
       "id": "Q22538196",
       "name": "Laghetto",
       "lat": 46.396389,
@@ -1141,6 +3421,54 @@
       "name": "Laghetto d'Orbello",
       "lat": 46.205575,
       "lng": 9.078698
+    },
+    {
+      "id": "Q141690600",
+      "name": "Laghetto d'Orgnana",
+      "lat": 46.24204,
+      "lng": 8.79729
+    },
+    {
+      "id": "Q141691457",
+      "name": "Laghetto dei Cadabi",
+      "lat": 46.49111,
+      "lng": 9.02046
+    },
+    {
+      "id": "Q141691185",
+      "name": "Laghetto del Demanio",
+      "lat": 46.16571,
+      "lng": 8.94586
+    },
+    {
+      "id": "Q141690883",
+      "name": "Laghetto del Piattello",
+      "lat": 46.44563,
+      "lng": 8.6838
+    },
+    {
+      "id": "Q141691425",
+      "name": "Laghetto dell'Alpe",
+      "lat": 46.54288,
+      "lng": 8.66372
+    },
+    {
+      "id": "Q141687504",
+      "name": "Laghetto delle Corti",
+      "lat": 46.47522,
+      "lng": 9.01553
+    },
+    {
+      "id": "Q141692340",
+      "name": "Laghetto di Cardéd",
+      "lat": 46.47068,
+      "lng": 9.0531
+    },
+    {
+      "id": "Q141690125",
+      "name": "Laghetto di Cassimoi",
+      "lat": 46.53136,
+      "lng": 9.01281
     },
     {
       "id": "Q3825564",
@@ -1155,10 +3483,136 @@
       "lng": 9.03323
     },
     {
+      "id": "Q141689431",
+      "name": "Laghetto di Giübin",
+      "lat": 46.54045,
+      "lng": 8.7234
+    },
+    {
+      "id": "Q141690202",
+      "name": "Laghetto di Pianca",
+      "lat": 46.27622,
+      "lng": 8.756
+    },
+    {
+      "id": "Q141690594",
+      "name": "Laghetto di Piancabella",
+      "lat": 46.49991,
+      "lng": 8.87576
+    },
+    {
+      "id": "Q141687358",
+      "name": "Laghetto di Port",
+      "lat": 46.46795,
+      "lng": 8.98055
+    },
+    {
+      "id": "Q141690826",
+      "name": "Laghetto di Scai",
+      "lat": 46.55238,
+      "lng": 8.77088
+    },
+    {
+      "id": "Q141691525",
+      "name": "Laghetto Gardiscio",
+      "lat": 46.42783,
+      "lng": 8.75629
+    },
+    {
       "id": "Q1800366",
       "name": "Laghetto Moesola",
       "lat": 46.4933,
       "lng": 9.17083
+    },
+    {
+      "id": "Q141691281",
+      "name": "Laghi d'Orsirora",
+      "lat": 46.57343,
+      "lng": 8.52783
+    },
+    {
+      "id": "Q141691283",
+      "name": "Laghi d'Orsirora",
+      "lat": 46.57167,
+      "lng": 8.53416
+    },
+    {
+      "id": "Q141689602",
+      "name": "Laghi della Valletta",
+      "lat": 46.56865,
+      "lng": 8.52936
+    },
+    {
+      "id": "Q141689604",
+      "name": "Laghi della Valletta",
+      "lat": 46.56996,
+      "lng": 8.52425
+    },
+    {
+      "id": "Q141688746",
+      "name": "Laghi di Confin",
+      "lat": 46.44859,
+      "lng": 9.15852
+    },
+    {
+      "id": "Q141687608",
+      "name": "Laghi di Formazzöö",
+      "lat": 46.34731,
+      "lng": 8.4791
+    },
+    {
+      "id": "Q141687615",
+      "name": "Laghi di Formazzöö",
+      "lat": 46.35133,
+      "lng": 8.47755
+    },
+    {
+      "id": "Q141687962",
+      "name": "Laghi di Mottella",
+      "lat": 46.50252,
+      "lng": 8.85588
+    },
+    {
+      "id": "Q141690752",
+      "name": "Laghit d'Ardei",
+      "lat": 46.50192,
+      "lng": 9.18565
+    },
+    {
+      "id": "Q141690755",
+      "name": "Laghit d'Ardei",
+      "lat": 46.49813,
+      "lng": 9.18206
+    },
+    {
+      "id": "Q141690882",
+      "name": "Laghit de Agnon",
+      "lat": 46.24076,
+      "lng": 9.22122
+    },
+    {
+      "id": "Q141687735",
+      "name": "Laghit de Val Rossa",
+      "lat": 46.47318,
+      "lng": 9.23035
+    },
+    {
+      "id": "Q141691561",
+      "name": "Laghitt de la Boga",
+      "lat": 46.17313,
+      "lng": 9.18236
+    },
+    {
+      "id": "Q141686612",
+      "name": "Lago Bacio",
+      "lat": 46.52172,
+      "lng": 8.49639
+    },
+    {
+      "id": "Q141687583",
+      "name": "Lago Barone",
+      "lat": 46.40224,
+      "lng": 8.75196
     },
     {
       "id": "Q869695",
@@ -1173,6 +3627,18 @@
       "lng": 8.584833
     },
     {
+      "id": "Q141687438",
+      "name": "Lago d'Arbola",
+      "lat": 46.32078,
+      "lng": 9.22855
+    },
+    {
+      "id": "Q141690818",
+      "name": "Lago d'Efra",
+      "lat": 46.33523,
+      "lng": 8.84416
+    },
+    {
       "id": "Q3215745",
       "name": "Lago d'Isola",
       "lat": 46.450889,
@@ -1185,10 +3651,28 @@
       "lng": 8.942222
     },
     {
+      "id": "Q141692319",
+      "name": "Lago d'Orsalìa",
+      "lat": 46.33957,
+      "lng": 8.52345
+    },
+    {
+      "id": "Q141686679",
+      "name": "Lago d'Orsino",
+      "lat": 46.57592,
+      "lng": 8.53989
+    },
+    {
       "id": "Q375961",
       "name": "Lago dei Cavagnöö",
       "lat": 46.454722,
       "lng": 8.501111
+    },
+    {
+      "id": "Q141690199",
+      "name": "Lago dei Matörgn",
+      "lat": 46.44095,
+      "lng": 8.48114
     },
     {
       "id": "Q59866383",
@@ -1197,16 +3681,52 @@
       "lng": 8.57191
     },
     {
+      "id": "Q141688747",
+      "name": "Lago dei Pozzöi",
+      "lat": 46.26445,
+      "lng": 8.47143
+    },
+    {
+      "id": "Q141691303",
+      "name": "Lago del Forna",
+      "lat": 46.48752,
+      "lng": 8.57274
+    },
+    {
       "id": "Q375992",
       "name": "Lago del Narèt",
       "lat": 46.477222,
       "lng": 8.568889
     },
     {
+      "id": "Q141688716",
+      "name": "Lago del Pèzz",
+      "lat": 46.26482,
+      "lng": 8.51112
+    },
+    {
+      "id": "Q141691295",
+      "name": "Lago del Piatto",
+      "lat": 46.42034,
+      "lng": 8.69396
+    },
+    {
       "id": "Q673053",
       "name": "Lago del Sambuco",
       "lat": 46.463333,
       "lng": 8.650556
+    },
+    {
+      "id": "Q141688590",
+      "name": "Lago del Starlarèsc da Scimarmòta",
+      "lat": 46.28264,
+      "lng": 8.76187
+    },
+    {
+      "id": "Q141687328",
+      "name": "Lago del Starlarèsc da Sgióf",
+      "lat": 46.27417,
+      "lng": 8.77396
     },
     {
       "id": "Q870252",
@@ -1221,10 +3741,28 @@
       "lng": 9.021182
     },
     {
+      "id": "Q141688626",
+      "name": "Lago dell'Isra",
+      "lat": 46.56253,
+      "lng": 8.71826
+    },
+    {
+      "id": "Q141692264",
+      "name": "Lago della Cavegna",
+      "lat": 46.2493,
+      "lng": 8.48425
+    },
+    {
       "id": "Q6472322",
       "name": "Lago della Crosa",
       "lat": 46.372222,
       "lng": 8.487778
+    },
+    {
+      "id": "Q141690920",
+      "name": "Lago della Froda",
+      "lat": 46.43986,
+      "lng": 8.55834
     },
     {
       "id": "Q22538289",
@@ -1239,10 +3777,64 @@
       "lng": 8.5987
     },
     {
+      "id": "Q141687302",
+      "name": "Lago della Valletta",
+      "lat": 46.49331,
+      "lng": 8.66445
+    },
+    {
+      "id": "Q141687653",
+      "name": "Lago della Vasasca",
+      "lat": 46.28429,
+      "lng": 8.69121
+    },
+    {
+      "id": "Q141691683",
+      "name": "Lago della Zotta",
+      "lat": 46.45887,
+      "lng": 8.57276
+    },
+    {
+      "id": "Q141691293",
+      "name": "Lago delle Pigne",
+      "lat": 46.49113,
+      "lng": 8.44756
+    },
+    {
+      "id": "Q141691277",
+      "name": "Lago dello Stabbio",
+      "lat": 46.56005,
+      "lng": 8.71192
+    },
+    {
       "id": "Q1446152",
       "name": "Lago di Cama",
       "lat": 46.254722,
       "lng": 9.228889
+    },
+    {
+      "id": "Q141687806",
+      "name": "Lago di Cane",
+      "lat": 46.53161,
+      "lng": 8.78683
+    },
+    {
+      "id": "Q141687415",
+      "name": "Lago di Canèe",
+      "lat": 46.29715,
+      "lng": 9.04657
+    },
+    {
+      "id": "Q141690154",
+      "name": "Lago di Cara",
+      "lat": 46.48009,
+      "lng": 8.68891
+    },
+    {
+      "id": "Q141686700",
+      "name": "Lago di Carassina",
+      "lat": 46.54506,
+      "lng": 8.96848
     },
     {
       "id": "Q106489048",
@@ -1263,16 +3855,40 @@
       "lng": 8.799722
     },
     {
+      "id": "Q141688403",
+      "name": "Lago di Dentro",
+      "lat": 46.55078,
+      "lng": 8.73642
+    },
+    {
+      "id": "Q141688408",
+      "name": "Lago di Dentro",
+      "lat": 46.56948,
+      "lng": 8.69532
+    },
+    {
       "id": "Q108339207",
       "name": "Lago di Fieud",
       "lat": 46.53895,
       "lng": 8.56458
     },
     {
+      "id": "Q141690858",
+      "name": "Lago di Froda",
+      "lat": 46.57221,
+      "lng": 8.66871
+    },
+    {
       "id": "Q656674",
       "name": "Lago di Lei",
       "lat": 46.45205,
       "lng": 9.443236
+    },
+    {
+      "id": "Q141690885",
+      "name": "Lago di Leìt",
+      "lat": 46.46501,
+      "lng": 8.72145
     },
     {
       "id": "Q672495",
@@ -1317,10 +3933,40 @@
       "lng": 8.626944
     },
     {
+      "id": "Q141687722",
+      "name": "Lago di Porchiér",
+      "lat": 46.37589,
+      "lng": 8.74402
+    },
+    {
       "id": "Q14531",
       "name": "Lago di Poschiavo",
       "lat": 46.282222,
       "lng": 10.090278
+    },
+    {
+      "id": "Q141690781",
+      "name": "Lago di Prato",
+      "lat": 46.48834,
+      "lng": 8.65245
+    },
+    {
+      "id": "Q141691257",
+      "name": "Lago di Pro da Lèi",
+      "lat": 46.51308,
+      "lng": 8.81753
+    },
+    {
+      "id": "Q141690136",
+      "name": "Lago di Ravina",
+      "lat": 46.49861,
+      "lng": 8.63332
+    },
+    {
+      "id": "Q141687220",
+      "name": "Lago di Rierna",
+      "lat": 46.3608,
+      "lng": 8.92402
     },
     {
       "id": "Q666398",
@@ -1329,16 +3975,46 @@
       "lng": 8.516944
     },
     {
+      "id": "Q141691305",
+      "name": "Lago di Sabbioni",
+      "lat": 46.52488,
+      "lng": 8.49777
+    },
+    {
       "id": "Q3301741",
       "name": "Lago di Saoseo",
       "lat": 46.398,
       "lng": 10.126
     },
     {
+      "id": "Q141690925",
+      "name": "Lago di Sascòla",
+      "lat": 46.28338,
+      "lng": 8.56986
+    },
+    {
+      "id": "Q141690937",
+      "name": "Lago di Sassolo",
+      "lat": 46.47634,
+      "lng": 8.59282
+    },
+    {
+      "id": "Q141689371",
+      "name": "Lago di Schenadüi",
+      "lat": 46.55381,
+      "lng": 8.74249
+    },
+    {
       "id": "Q2312588",
       "name": "Lago di Tom",
       "lat": 46.550556,
       "lng": 8.689444
+    },
+    {
+      "id": "Q141691202",
+      "name": "Lago di Tomé",
+      "lat": 46.36288,
+      "lng": 8.68987
     },
     {
       "id": "Q5824897",
@@ -1351,6 +4027,24 @@
       "name": "Lago di Vogorno",
       "lat": 46.2,
       "lng": 8.85
+    },
+    {
+      "id": "Q141690181",
+      "name": "Lago Gelato",
+      "lat": 46.25799,
+      "lng": 8.45368
+    },
+    {
+      "id": "Q141691500",
+      "name": "Lago Ghiacciato",
+      "lat": 46.49414,
+      "lng": 9.37315
+    },
+    {
+      "id": "Q141687331",
+      "name": "Lago Laghet",
+      "lat": 46.87532,
+      "lng": 9.34598
     },
     {
       "id": "Q3825743",
@@ -1371,6 +4065,12 @@
       "lng": 8.689167
     },
     {
+      "id": "Q141690817",
+      "name": "Lago Scuro",
+      "lat": 46.56313,
+      "lng": 8.69776
+    },
+    {
       "id": "Q3825787",
       "name": "Lago Sfille",
       "lat": 46.264578,
@@ -1383,10 +4083,40 @@
       "lng": 8.524444
     },
     {
+      "id": "Q141691405",
+      "name": "Lago Stabbiello",
+      "lat": 46.55373,
+      "lng": 8.67142
+    },
+    {
+      "id": "Q141691521",
+      "name": "Lago Superiore",
+      "lat": 46.47562,
+      "lng": 8.5844
+    },
+    {
       "id": "Q870247",
       "name": "Lago Tremorgio",
       "lat": 46.479167,
       "lng": 8.720278
+    },
+    {
+      "id": "Q141691262",
+      "name": "Lagozza della Segna",
+      "lat": 46.54471,
+      "lng": 8.75943
+    },
+    {
+      "id": "Q141691509",
+      "name": "Lai Alb",
+      "lat": 46.70911,
+      "lng": 10.019
+    },
+    {
+      "id": "Q141687662",
+      "name": "Lai Alv",
+      "lat": 46.71149,
+      "lng": 8.78846
     },
     {
       "id": "Q22539893",
@@ -1401,10 +4131,64 @@
       "lng": 9.59036
     },
     {
+      "id": "Q141690230",
+      "name": "Lai Blau",
+      "lat": 46.59298,
+      "lng": 8.77441
+    },
+    {
+      "id": "Q141690232",
+      "name": "Lai Blau",
+      "lat": 46.82127,
+      "lng": 10.16026
+    },
+    {
+      "id": "Q141690233",
+      "name": "Lai Blau",
+      "lat": 46.64179,
+      "lng": 8.8164
+    },
+    {
+      "id": "Q141691189",
+      "name": "Lai Blo",
+      "lat": 46.51362,
+      "lng": 9.6875
+    },
+    {
       "id": "Q5818464",
       "name": "Lai Blos",
       "lat": 46.535556,
       "lng": 9.641944
+    },
+    {
+      "id": "Q141688624",
+      "name": "Lai Carin",
+      "lat": 46.62217,
+      "lng": 8.68551
+    },
+    {
+      "id": "Q141690933",
+      "name": "Lai d'Arpiglias",
+      "lat": 46.74435,
+      "lng": 10.11186
+    },
+    {
+      "id": "Q141690859",
+      "name": "Lai d'Immez",
+      "lat": 46.7477,
+      "lng": 10.37228
+    },
+    {
+      "id": "Q141690860",
+      "name": "Lai d'Immez",
+      "lat": 46.72762,
+      "lng": 10.13394
+    },
+    {
+      "id": "Q141691193",
+      "name": "Lai d'Uffiern",
+      "lat": 46.5965,
+      "lng": 8.90944
     },
     {
       "id": "Q92930833",
@@ -1413,10 +4197,22 @@
       "lng": 9.58636
     },
     {
+      "id": "Q141688657",
+      "name": "Lai da Calandari",
+      "lat": 46.59909,
+      "lng": 9.3561
+    },
+    {
       "id": "Q65581107",
       "name": "Lai da Chazfora",
       "lat": 46.59768,
       "lng": 10.32821
+    },
+    {
+      "id": "Q141691482",
+      "name": "Lai da Costainas",
+      "lat": 46.54591,
+      "lng": 10.4683
     },
     {
       "id": "Q666839",
@@ -1425,10 +4221,70 @@
       "lng": 8.713611
     },
     {
+      "id": "Q141690777",
+      "name": "Lai da Fasch'Alba",
+      "lat": 46.86152,
+      "lng": 10.23864
+    },
+    {
+      "id": "Q141690848",
+      "name": "Lai da Gonda Grossa",
+      "lat": 46.75892,
+      "lng": 10.38184
+    },
+    {
+      "id": "Q141686681",
+      "name": "Lai da l'Ova Spin",
+      "lat": 46.6566,
+      "lng": 10.16591
+    },
+    {
+      "id": "Q141690602",
+      "name": "Lai da la Mezza Glüna",
+      "lat": 46.7293,
+      "lng": 10.12949
+    },
+    {
+      "id": "Q141691321",
+      "name": "Lai da Lü",
+      "lat": 46.63592,
+      "lng": 10.38777
+    },
+    {
+      "id": "Q141691543",
+      "name": "Lai da Marenda",
+      "lat": 46.52452,
+      "lng": 9.40308
+    },
+    {
       "id": "Q669889",
       "name": "Lai da Marmorera",
       "lat": 46.499722,
       "lng": 9.636944
+    },
+    {
+      "id": "Q141688616",
+      "name": "Lai da Minschun",
+      "lat": 46.82413,
+      "lng": 10.24009
+    },
+    {
+      "id": "Q141691490",
+      "name": "Lai da Minschuns",
+      "lat": 46.57295,
+      "lng": 10.47254
+    },
+    {
+      "id": "Q141690127",
+      "name": "Lai da Murter",
+      "lat": 46.48591,
+      "lng": 9.66115
+    },
+    {
+      "id": "Q141689960",
+      "name": "Lai da Muttala",
+      "lat": 46.52225,
+      "lng": 9.40955
     },
     {
       "id": "Q382528",
@@ -1437,16 +4293,34 @@
       "lng": 8.763333
     },
     {
+      "id": "Q141687766",
+      "name": "Lai da Nassegl",
+      "lat": 46.60198,
+      "lng": 9.62063
+    },
+    {
       "id": "Q5822456",
       "name": "Lai da Ova Spin",
       "lat": 46.671667,
       "lng": 10.156944
     },
     {
+      "id": "Q141687350",
+      "name": "Lai da Padnal",
+      "lat": 46.78918,
+      "lng": 10.23564
+    },
+    {
       "id": "Q675812",
       "name": "Lai da Palpuogna",
       "lat": 46.580833,
       "lng": 9.785278
+    },
+    {
+      "id": "Q141688637",
+      "name": "Lai da Picogns",
+      "lat": 46.59768,
+      "lng": 9.5031
     },
     {
       "id": "Q15241292",
@@ -1467,6 +4341,18 @@
       "lng": 9.51165
     },
     {
+      "id": "Q141689610",
+      "name": "Lai da Seara",
+      "lat": 46.58869,
+      "lng": 9.42151
+    },
+    {
+      "id": "Q141690836",
+      "name": "Lai da Sesvenna",
+      "lat": 46.71803,
+      "lng": 10.40561
+    },
+    {
       "id": "Q668452",
       "name": "Lai da Sontga Maria",
       "lat": 46.575,
@@ -1485,16 +4371,88 @@
       "lng": 9.3854
     },
     {
+      "id": "Q141687779",
+      "name": "Lai dal Dragun",
+      "lat": 46.73116,
+      "lng": 10.12972
+    },
+    {
       "id": "Q88988486",
       "name": "Lai dalla Stria",
       "lat": 46.707298,
       "lng": 8.739392
     },
     {
+      "id": "Q141691810",
+      "name": "Lai dallas Bleis",
+      "lat": 46.55483,
+      "lng": 9.51417
+    },
+    {
+      "id": "Q141690825",
+      "name": "Lai digl Feil",
+      "lat": 46.64079,
+      "lng": 9.50105
+    },
+    {
+      "id": "Q141688618",
+      "name": "Lai dil Hirli",
+      "lat": 46.53566,
+      "lng": 9.40862
+    },
+    {
+      "id": "Q141691552",
+      "name": "Lai Encarden",
+      "lat": 46.64883,
+      "lng": 8.91328
+    },
+    {
+      "id": "Q141690156",
+      "name": "Lai Glims",
+      "lat": 46.78692,
+      "lng": 10.0776
+    },
+    {
+      "id": "Q141691442",
+      "name": "Lai Grand",
+      "lat": 46.60725,
+      "lng": 9.32966
+    },
+    {
+      "id": "Q141687639",
+      "name": "Lai Grisch",
+      "lat": 46.82334,
+      "lng": 10.16307
+    },
+    {
       "id": "Q35155373",
       "name": "Lai Grond",
       "lat": 46.59778,
       "lng": 9.69767
+    },
+    {
+      "id": "Q141691669",
+      "name": "Lai la Scotga",
+      "lat": 46.63751,
+      "lng": 9.34183
+    },
+    {
+      "id": "Q141687356",
+      "name": "Lai la Tscheppa",
+      "lat": 46.51846,
+      "lng": 9.64433
+    },
+    {
+      "id": "Q141691527",
+      "name": "Lai Lung",
+      "lat": 46.57821,
+      "lng": 9.39837
+    },
+    {
+      "id": "Q141691528",
+      "name": "Lai Lung",
+      "lat": 46.79687,
+      "lng": 10.16896
     },
     {
       "id": "Q682014",
@@ -1515,16 +4473,214 @@
       "lng": 10.278
     },
     {
+      "id": "Q141691048",
+      "name": "Lai Negr",
+      "lat": 46.56708,
+      "lng": 9.73129
+    },
+    {
       "id": "Q5821727",
       "name": "Lai Neir",
       "lat": 46.535,
       "lng": 9.638
     },
     {
+      "id": "Q141691436",
+      "name": "Lai Ner",
+      "lat": 46.58726,
+      "lng": 9.40124
+    },
+    {
+      "id": "Q141691514",
+      "name": "Lai Pintg",
+      "lat": 46.6045,
+      "lng": 9.33608
+    },
+    {
+      "id": "Q141691515",
+      "name": "Lai Pintg",
+      "lat": 46.71788,
+      "lng": 9.59999
+    },
+    {
+      "id": "Q141692446",
+      "name": "Lai Plang Bi",
+      "lat": 46.73272,
+      "lng": 9.60072
+    },
+    {
+      "id": "Q141690905",
+      "name": "Lai Raduond",
+      "lat": 46.79866,
+      "lng": 10.17462
+    },
+    {
+      "id": "Q141690568",
+      "name": "Lai Saletscha",
+      "lat": 46.57483,
+      "lng": 9.5014
+    },
+    {
+      "id": "Q141691187",
+      "name": "Lai Sura",
+      "lat": 46.72533,
+      "lng": 10.13117
+    },
+    {
       "id": "Q1381551",
       "name": "Lai Tigiel",
       "lat": 46.605144,
       "lng": 9.663944
+    },
+    {
+      "id": "Q141689595",
+      "name": "Lai Urlaun",
+      "lat": 46.62615,
+      "lng": 8.68476
+    },
+    {
+      "id": "Q141692321",
+      "name": "Lai Verd",
+      "lat": 46.6069,
+      "lng": 8.77762
+    },
+    {
+      "id": "Q141692323",
+      "name": "Lai Verd",
+      "lat": 46.81477,
+      "lng": 10.16316
+    },
+    {
+      "id": "Q141691659",
+      "name": "Lai Zoppà",
+      "lat": 46.61012,
+      "lng": 10.34093
+    },
+    {
+      "id": "Q141690820",
+      "name": "Laichsee",
+      "lat": 47.18274,
+      "lng": 8.96331
+    },
+    {
+      "id": "Q141688343",
+      "name": "Laiets",
+      "lat": 46.53234,
+      "lng": 9.48179
+    },
+    {
+      "id": "Q141688355",
+      "name": "Laiets",
+      "lat": 46.53646,
+      "lng": 9.5515
+    },
+    {
+      "id": "Q141690212",
+      "name": "Lais da Muttala",
+      "lat": 46.51492,
+      "lng": 9.40739
+    },
+    {
+      "id": "Q141689397",
+      "name": "Lais da Pülschezza",
+      "lat": 46.69788,
+      "lng": 10.02009
+    },
+    {
+      "id": "Q141691234",
+      "name": "Lais da Sarsura",
+      "lat": 46.704,
+      "lng": 10.02548
+    },
+    {
+      "id": "Q141691271",
+      "name": "Lais da Tgeps",
+      "lat": 46.56943,
+      "lng": 9.53456
+    },
+    {
+      "id": "Q141692336",
+      "name": "Lais da Trigl",
+      "lat": 46.7478,
+      "lng": 10.34677
+    },
+    {
+      "id": "Q141691688",
+      "name": "Lais dal Fourun",
+      "lat": 46.68737,
+      "lng": 10.01947
+    },
+    {
+      "id": "Q141691689",
+      "name": "Lais dal Fourun",
+      "lat": 46.68628,
+      "lng": 10.0107
+    },
+    {
+      "id": "Q141691690",
+      "name": "Lais dal Fourun",
+      "lat": 46.68595,
+      "lng": 10.016
+    },
+    {
+      "id": "Q141687549",
+      "name": "Laj da Fops",
+      "lat": 46.66524,
+      "lng": 9.97281
+    },
+    {
+      "id": "Q141689596",
+      "name": "Lajet",
+      "lat": 46.75147,
+      "lng": 9.55807
+    },
+    {
+      "id": "Q141690151",
+      "name": "Lajet",
+      "lat": 46.78098,
+      "lng": 10.15307
+    },
+    {
+      "id": "Q141691556",
+      "name": "Lajet d'Anschatscha",
+      "lat": 46.81707,
+      "lng": 10.12095
+    },
+    {
+      "id": "Q141689963",
+      "name": "Lajet da Lischana",
+      "lat": 46.74828,
+      "lng": 10.36214
+    },
+    {
+      "id": "Q141688816",
+      "name": "Lajet digls Saglients",
+      "lat": 46.61016,
+      "lng": 9.8138
+    },
+    {
+      "id": "Q141690219",
+      "name": "Lajets",
+      "lat": 46.49268,
+      "lng": 9.59309
+    },
+    {
+      "id": "Q141690223",
+      "name": "Lajets",
+      "lat": 46.71422,
+      "lng": 9.63874
+    },
+    {
+      "id": "Q141692274",
+      "name": "Lajets da Chalaus",
+      "lat": 46.86339,
+      "lng": 10.19593
+    },
+    {
+      "id": "Q141688614",
+      "name": "Lajets digl Crap Alv",
+      "lat": 46.5708,
+      "lng": 9.80523
     },
     {
       "id": "Q390449",
@@ -1552,7 +4708,7 @@
     },
     {
       "id": "Q689876",
-      "name": "lake Burgäschi (prehistoric lakeside settlement)",
+      "name": "lake Burgäschi",
       "lat": 47.169444,
       "lng": 7.668333
     },
@@ -1612,7 +4768,7 @@
     },
     {
       "id": "Q458858",
-      "name": "lake Inkwil",
+      "name": "Lake Inkwil / Neolithic and Bronze Age lakeside settlement",
       "lat": 47.198684,
       "lng": 7.662778
     },
@@ -1743,10 +4899,106 @@
       "lng": 7.585278
     },
     {
+      "id": "Q141687954",
+      "name": "Läng Butz",
+      "lat": 46.57704,
+      "lng": 9.1691
+    },
+    {
+      "id": "Q141691292",
+      "name": "Lang See",
+      "lat": 46.69475,
+      "lng": 8.55079
+    },
+    {
+      "id": "Q141690904",
+      "name": "Läng Seewji",
+      "lat": 46.21444,
+      "lng": 7.67001
+    },
+    {
+      "id": "Q141690948",
+      "name": "Langweier",
+      "lat": 47.62897,
+      "lng": 8.92936
+    },
+    {
+      "id": "Q141687592",
+      "name": "Längweier",
+      "lat": 47.05361,
+      "lng": 8.27361
+    },
+    {
+      "id": "Q141691477",
+      "name": "Lätteweier",
+      "lat": 47.68316,
+      "lng": 8.74906
+    },
+    {
+      "id": "Q141691510",
+      "name": "Lättiweier",
+      "lat": 47.57061,
+      "lng": 8.91391
+    },
+    {
       "id": "Q487809",
       "name": "Lauenensee",
       "lat": 46.395,
       "lng": 7.332222
+    },
+    {
+      "id": "Q141691484",
+      "name": "Le Gollié d'Arbey",
+      "lat": 46.11402,
+      "lng": 7.47601
+    },
+    {
+      "id": "Q141687517",
+      "name": "Le Gouillé Vert",
+      "lat": 46.14581,
+      "lng": 7.35908
+    },
+    {
+      "id": "Q141688629",
+      "name": "Le Gour",
+      "lat": 46.39199,
+      "lng": 7.16288
+    },
+    {
+      "id": "Q141688631",
+      "name": "Le Gour",
+      "lat": 46.38341,
+      "lng": 7.1777
+    },
+    {
+      "id": "Q141691227",
+      "name": "Le Louché",
+      "lat": 46.17615,
+      "lng": 7.50069
+    },
+    {
+      "id": "Q141691532",
+      "name": "Leemweier",
+      "lat": 47.6514,
+      "lng": 9.16148
+    },
+    {
+      "id": "Q141686680",
+      "name": "Leg Columban",
+      "lat": 46.43465,
+      "lng": 9.61603
+    },
+    {
+      "id": "Q141688817",
+      "name": "Leg Curegia",
+      "lat": 46.42244,
+      "lng": 9.61731
+    },
+    {
+      "id": "Q141691814",
+      "name": "Leg da Sett",
+      "lat": 46.41852,
+      "lng": 9.63175
     },
     {
       "id": "Q35185263",
@@ -1755,10 +5007,100 @@
       "lng": 9.71603
     },
     {
+      "id": "Q141690597",
+      "name": "Leg Neir",
+      "lat": 46.48695,
+      "lng": 9.61098
+    },
+    {
+      "id": "Q141687937",
+      "name": "Leg Palus",
+      "lat": 46.79981,
+      "lng": 9.46366
+    },
+    {
+      "id": "Q141690776",
+      "name": "Leg Radond",
+      "lat": 46.48934,
+      "lng": 9.61247
+    },
+    {
+      "id": "Q141691039",
+      "name": "Leg Saragn",
+      "lat": 46.47971,
+      "lng": 9.60617
+    },
+    {
+      "id": "Q141688633",
+      "name": "Lei da Müschauns",
+      "lat": 46.61055,
+      "lng": 10.09547
+    },
+    {
+      "id": "Q141688661",
+      "name": "Lèi di Campanítt",
+      "lat": 46.53942,
+      "lng": 8.77496
+    },
+    {
+      "id": "Q141691481",
+      "name": "Lèi Grande di Chièra",
+      "lat": 46.52079,
+      "lng": 8.76082
+    },
+    {
+      "id": "Q141690902",
+      "name": "Lèi Pécian",
+      "lat": 46.52985,
+      "lng": 8.75787
+    },
+    {
+      "id": "Q141690779",
+      "name": "Lèi Piccolo di Chièra",
+      "lat": 46.51842,
+      "lng": 8.76337
+    },
+    {
+      "id": "Q141691316",
+      "name": "Leidsee",
+      "lat": 46.79268,
+      "lng": 8.60857
+    },
+    {
+      "id": "Q141691431",
+      "name": "Lej Alv",
+      "lat": 46.38871,
+      "lng": 9.80371
+    },
+    {
+      "id": "Q141691432",
+      "name": "Lej Alv",
+      "lat": 46.51349,
+      "lng": 9.80756
+    },
+    {
+      "id": "Q141691430",
+      "name": "Lej d'Arlas",
+      "lat": 46.41246,
+      "lng": 9.98666
+    },
+    {
       "id": "Q695596",
       "name": "Lej da Champfèr",
       "lat": 46.4667,
       "lng": 9.80306
+    },
+    {
+      "id": "Q141691195",
+      "name": "Lej da Crasta Mora",
+      "lat": 46.57689,
+      "lng": 9.88125
+    },
+    {
+      "id": "Q141691270",
+      "name": "Lej da Diavolezza",
+      "lat": 46.42044,
+      "lng": 9.97296
     },
     {
       "id": "Q690537",
@@ -1767,10 +5109,46 @@
       "lng": 9.900278
     },
     {
+      "id": "Q141691526",
+      "name": "Lej da l'Isla",
+      "lat": 46.40666,
+      "lng": 9.93655
+    },
+    {
+      "id": "Q141691491",
+      "name": "Lej da l'Ova Cotschna",
+      "lat": 46.46867,
+      "lng": 9.85081
+    },
+    {
+      "id": "Q141686608",
+      "name": "Lej da l'Üertsch",
+      "lat": 46.60178,
+      "lng": 9.85631
+    },
+    {
+      "id": "Q141692416",
+      "name": "Lej da la Fuorcla",
+      "lat": 46.43853,
+      "lng": 9.82687
+    },
+    {
+      "id": "Q141686697",
+      "name": "Lej da la Pêsch",
+      "lat": 46.50999,
+      "lng": 9.77902
+    },
+    {
       "id": "Q5824445",
       "name": "Lej da la Tscheppa",
       "lat": 46.45094,
       "lng": 9.75148
+    },
+    {
+      "id": "Q141687526",
+      "name": "Lej da las Collinas",
+      "lat": 46.42948,
+      "lng": 9.96761
     },
     {
       "id": "Q40700226",
@@ -1785,16 +5163,58 @@
       "lng": 9.97891
     },
     {
+      "id": "Q141686622",
+      "name": "Lej da Prastinaun",
+      "lat": 46.57533,
+      "lng": 9.98213
+    },
+    {
+      "id": "Q141688329",
+      "name": "Lej da Spuondas",
+      "lat": 46.50887,
+      "lng": 9.86332
+    },
+    {
       "id": "Q493417",
       "name": "Lej da Staz",
       "lat": 46.496111,
       "lng": 9.868611
     },
     {
+      "id": "Q141690837",
+      "name": "Lej da Suvretta",
+      "lat": 46.50668,
+      "lng": 9.76888
+    },
+    {
       "id": "Q664253",
       "name": "Lej da Vadret",
       "lat": 46.4,
       "lng": 9.849167
+    },
+    {
+      "id": "Q141692874",
+      "name": "Lej dal Rosatsch",
+      "lat": 46.46739,
+      "lng": 9.866
+    },
+    {
+      "id": "Q141691813",
+      "name": "Lej Giazöl",
+      "lat": 46.43692,
+      "lng": 9.76108
+    },
+    {
+      "id": "Q141691404",
+      "name": "Lej Grand",
+      "lat": 46.45622,
+      "lng": 10.04229
+    },
+    {
+      "id": "Q141692338",
+      "name": "Lej Lagrev",
+      "lat": 46.45656,
+      "lng": 9.7395
     },
     {
       "id": "Q22386629",
@@ -1815,6 +5235,18 @@
       "lng": 10.036578
     },
     {
+      "id": "Q141690604",
+      "name": "Lej Muragl",
+      "lat": 46.50825,
+      "lng": 9.93961
+    },
+    {
+      "id": "Q141691285",
+      "name": "Lej Murtel",
+      "lat": 46.43395,
+      "lng": 9.82623
+    },
+    {
       "id": "Q5821369",
       "name": "Lej Nair",
       "lat": 46.416111,
@@ -1827,16 +5259,172 @@
       "lng": 9.818611
     },
     {
+      "id": "Q141689400",
+      "name": "Lej Pers",
+      "lat": 46.43837,
+      "lng": 9.95715
+    },
+    {
       "id": "Q127633317",
       "name": "Lej Pitschen",
       "lat": 46.41878,
       "lng": 10.00386
     },
     {
+      "id": "Q141690589",
+      "name": "Lej Saluver",
+      "lat": 46.52379,
+      "lng": 9.8043
+    },
+    {
+      "id": "Q141688744",
+      "name": "Lej Sgrischus",
+      "lat": 46.39822,
+      "lng": 9.80131
+    },
+    {
       "id": "Q41372555",
       "name": "Lej Tschüffer",
       "lat": 46.47418,
       "lng": 9.99541
+    },
+    {
+      "id": "Q141692253",
+      "name": "Lej Verd",
+      "lat": 46.54199,
+      "lng": 9.80028
+    },
+    {
+      "id": "Q141686619",
+      "name": "Lejet da Diavolezza",
+      "lat": 46.41488,
+      "lng": 9.9678
+    },
+    {
+      "id": "Q141688701",
+      "name": "Lejets d'Arvins",
+      "lat": 46.57461,
+      "lng": 9.91886
+    },
+    {
+      "id": "Q141688705",
+      "name": "Lejets d'Arvins",
+      "lat": 46.57387,
+      "lng": 9.91634
+    },
+    {
+      "id": "Q141691807",
+      "name": "Lejets d'Es-cha",
+      "lat": 46.61005,
+      "lng": 9.89555
+    },
+    {
+      "id": "Q141688619",
+      "name": "Lejets da Boval",
+      "lat": 46.43161,
+      "lng": 9.90679
+    },
+    {
+      "id": "Q141686615",
+      "name": "Lejets da Muttaun",
+      "lat": 46.45405,
+      "lng": 9.76615
+    },
+    {
+      "id": "Q141686617",
+      "name": "Lejets da Muttaun",
+      "lat": 46.45569,
+      "lng": 9.76765
+    },
+    {
+      "id": "Q141689955",
+      "name": "Lejets dals Cuolms",
+      "lat": 46.50794,
+      "lng": 9.75982
+    },
+    {
+      "id": "Q141686683",
+      "name": "Lejin Cristal",
+      "lat": 46.41681,
+      "lng": 9.791
+    },
+    {
+      "id": "Q141687309",
+      "name": "Lejin da Misaun",
+      "lat": 46.43657,
+      "lng": 9.88764
+    },
+    {
+      "id": "Q141691449",
+      "name": "Lejin Epidot",
+      "lat": 46.42391,
+      "lng": 9.792
+    },
+    {
+      "id": "Q141688589",
+      "name": "Lejin Magnetit",
+      "lat": 46.41531,
+      "lng": 9.79682
+    },
+    {
+      "id": "Q141686694",
+      "name": "Lejin Malachit",
+      "lat": 46.42048,
+      "lng": 9.79723
+    },
+    {
+      "id": "Q141687370",
+      "name": "Lejin Rhodonit",
+      "lat": 46.42692,
+      "lng": 9.79868
+    },
+    {
+      "id": "Q141690922",
+      "name": "Lejin S-chaglia",
+      "lat": 46.42629,
+      "lng": 9.79563
+    },
+    {
+      "id": "Q141690147",
+      "name": "Lejs d'Es-cha",
+      "lat": 46.61935,
+      "lng": 9.89144
+    },
+    {
+      "id": "Q141691310",
+      "name": "Lejs da Burdun",
+      "lat": 46.52059,
+      "lng": 9.95609
+    },
+    {
+      "id": "Q141690144",
+      "name": "Lejs da Viluoch",
+      "lat": 46.64295,
+      "lng": 9.90402
+    },
+    {
+      "id": "Q141690145",
+      "name": "Lejs da Viluoch",
+      "lat": 46.61161,
+      "lng": 9.9059
+    },
+    {
+      "id": "Q141690821",
+      "name": "Lejs dal Piz Alv",
+      "lat": 46.45462,
+      "lng": 10.0158
+    },
+    {
+      "id": "Q141686603",
+      "name": "Lengsee",
+      "lat": 46.46631,
+      "lng": 8.16406
+    },
+    {
+      "id": "Q141686605",
+      "name": "Lengsee",
+      "lat": 46.41535,
+      "lng": 8.2208
     },
     {
       "id": "Q60468236",
@@ -1851,6 +5439,18 @@
       "lng": 7.443056
     },
     {
+      "id": "Q141691273",
+      "name": "Les Gouilles",
+      "lat": 46.45754,
+      "lng": 7.21147
+    },
+    {
+      "id": "Q141686620",
+      "name": "Les Mangettes",
+      "lat": 46.26433,
+      "lng": 6.96602
+    },
+    {
       "id": "Q681017",
       "name": "Limmernsee",
       "lat": 46.835556,
@@ -1861,6 +5461,48 @@
       "name": "Lobsigensee",
       "lat": 47.030833,
       "lng": 7.298056
+    },
+    {
+      "id": "Q141686611",
+      "name": "Lochbachweier",
+      "lat": 47.03626,
+      "lng": 7.63966
+    },
+    {
+      "id": "Q141690228",
+      "name": "Lochmüliweier",
+      "lat": 47.60356,
+      "lng": 9.22073
+    },
+    {
+      "id": "Q141691671",
+      "name": "Lochsee",
+      "lat": 47.60043,
+      "lng": 8.69353
+    },
+    {
+      "id": "Q141690862",
+      "name": "Lochweier",
+      "lat": 47.46247,
+      "lng": 8.4717
+    },
+    {
+      "id": "Q141689597",
+      "name": "Looweiher",
+      "lat": 47.32452,
+      "lng": 7.92653
+    },
+    {
+      "id": "Q141687785",
+      "name": "Lötschbergsee",
+      "lat": 46.41082,
+      "lng": 7.71937
+    },
+    {
+      "id": "Q141692349",
+      "name": "Luché",
+      "lat": 46.31488,
+      "lng": 7.39026
     },
     {
       "id": "Q14527",
@@ -1875,6 +5517,18 @@
       "lng": 9.675
     },
     {
+      "id": "Q141689956",
+      "name": "Luppmenweier",
+      "lat": 47.35977,
+      "lng": 8.8356
+    },
+    {
+      "id": "Q141691478",
+      "name": "Lüschersee",
+      "lat": 46.69239,
+      "lng": 9.35007
+    },
+    {
       "id": "Q29015663",
       "name": "Lutersee",
       "lat": 46.62485,
@@ -1887,10 +5541,34 @@
       "lng": 8.7725
     },
     {
+      "id": "Q141690764",
+      "name": "Mädlestenweiher",
+      "lat": 47.55373,
+      "lng": 8.69099
+    },
+    {
       "id": "Q14932131",
       "name": "Madseeli",
       "lat": 47.0306,
       "lng": 9.24116
+    },
+    {
+      "id": "Q141688822",
+      "name": "Majingsee",
+      "lat": 46.38831,
+      "lng": 7.65067
+    },
+    {
+      "id": "Q141691258",
+      "name": "Mälchseeli",
+      "lat": 46.71351,
+      "lng": 8.35098
+    },
+    {
+      "id": "Q137368939",
+      "name": "Marchelgrube",
+      "lat": 47.444467,
+      "lng": 7.560275
     },
     {
       "id": "Q677258",
@@ -1917,10 +5595,28 @@
       "lng": 8.234167
     },
     {
+      "id": "Q141691225",
+      "name": "Mattseeli",
+      "lat": 46.97896,
+      "lng": 8.95771
+    },
+    {
       "id": "Q680346",
       "name": "Mauensee",
       "lat": 47.172222,
       "lng": 8.075
+    },
+    {
+      "id": "Q141691551",
+      "name": "Meidsee",
+      "lat": 46.22359,
+      "lng": 7.67368
+    },
+    {
+      "id": "Q141686621",
+      "name": "Meiefallseeli",
+      "lat": 46.5869,
+      "lng": 7.58417
     },
     {
       "id": "Q675997",
@@ -1935,10 +5631,70 @@
       "lng": 8.491944
     },
     {
+      "id": "Q141690596",
+      "name": "Mittle",
+      "lat": 46.42357,
+      "lng": 8.2316
+    },
+    {
+      "id": "Q141691549",
+      "name": "Mittler See",
+      "lat": 47.04371,
+      "lng": 9.58851
+    },
+    {
+      "id": "Q141686624",
+      "name": "Mittlere Weier",
+      "lat": 47.54081,
+      "lng": 9.25221
+    },
+    {
+      "id": "Q141689394",
+      "name": "Mittlers Seewji",
+      "lat": 46.23919,
+      "lng": 7.80294
+    },
+    {
+      "id": "Q141690592",
+      "name": "Moggeweier",
+      "lat": 47.61053,
+      "lng": 9.25152
+    },
+    {
+      "id": "Q141691287",
+      "name": "Moosschürweier",
+      "lat": 47.07491,
+      "lng": 8.20907
+    },
+    {
       "id": "Q664238",
       "name": "Moossee",
       "lat": 47.0221,
       "lng": 7.4803
+    },
+    {
+      "id": "Q141690783",
+      "name": "Moosweier",
+      "lat": 47.077,
+      "lng": 8.39073
+    },
+    {
+      "id": "Q141690785",
+      "name": "Moosweier",
+      "lat": 47.41021,
+      "lng": 9.33689
+    },
+    {
+      "id": "Q141690795",
+      "name": "Moosweier",
+      "lat": 47.41901,
+      "lng": 9.23626
+    },
+    {
+      "id": "Q141687323",
+      "name": "Mördersee",
+      "lat": 47.60261,
+      "lng": 8.70177
     },
     {
       "id": "Q5821049",
@@ -1947,10 +5703,94 @@
       "lng": 8.700833
     },
     {
+      "id": "Q141687447",
+      "name": "Muggeseeli",
+      "lat": 46.48918,
+      "lng": 7.67252
+    },
+    {
       "id": "Q129261804",
       "name": "Mühleggweier",
       "lat": 47.41917,
       "lng": 9.37909
+    },
+    {
+      "id": "Q141686627",
+      "name": "Müliweier",
+      "lat": 47.59781,
+      "lng": 8.89765
+    },
+    {
+      "id": "Q141686628",
+      "name": "Müliweier",
+      "lat": 47.21237,
+      "lng": 8.09963
+    },
+    {
+      "id": "Q141686629",
+      "name": "Müliweier",
+      "lat": 47.29109,
+      "lng": 8.77235
+    },
+    {
+      "id": "Q141686631",
+      "name": "Müliweier",
+      "lat": 47.15069,
+      "lng": 8.28782
+    },
+    {
+      "id": "Q141686633",
+      "name": "Müliweier",
+      "lat": 47.12806,
+      "lng": 8.14123
+    },
+    {
+      "id": "Q141686636",
+      "name": "Müliweier",
+      "lat": 47.51142,
+      "lng": 9.40751
+    },
+    {
+      "id": "Q141686638",
+      "name": "Müliweier",
+      "lat": 47.56381,
+      "lng": 9.05989
+    },
+    {
+      "id": "Q141686664",
+      "name": "Müliweier",
+      "lat": 47.48231,
+      "lng": 8.45058
+    },
+    {
+      "id": "Q141686666",
+      "name": "Müliweier",
+      "lat": 47.48674,
+      "lng": 9.26127
+    },
+    {
+      "id": "Q141686668",
+      "name": "Müliweier",
+      "lat": 47.56727,
+      "lng": 8.94819
+    },
+    {
+      "id": "Q141686670",
+      "name": "Müliweier",
+      "lat": 47.04661,
+      "lng": 8.37652
+    },
+    {
+      "id": "Q141686672",
+      "name": "Müliweier",
+      "lat": 47.21736,
+      "lng": 8.26983
+    },
+    {
+      "id": "Q141687397",
+      "name": "Munggenseeli",
+      "lat": 47.0781,
+      "lng": 9.23117
     },
     {
       "id": "Q375968",
@@ -1965,6 +5805,42 @@
       "lng": 9.026778
     },
     {
+      "id": "Q141687597",
+      "name": "Nägelsee",
+      "lat": 47.61607,
+      "lng": 8.8913
+    },
+    {
+      "id": "Q141687603",
+      "name": "Nägelsee",
+      "lat": 47.69645,
+      "lng": 8.6636
+    },
+    {
+      "id": "Q141690851",
+      "name": "Nagens",
+      "lat": 46.85694,
+      "lng": 9.23736
+    },
+    {
+      "id": "Q141690886",
+      "name": "Nestweier",
+      "lat": 47.41288,
+      "lng": 9.36501
+    },
+    {
+      "id": "Q141688722",
+      "name": "Neuhüsliweier",
+      "lat": 47.36384,
+      "lng": 7.62467
+    },
+    {
+      "id": "Q141690832",
+      "name": "Neuweier",
+      "lat": 47.5872,
+      "lng": 9.186
+    },
+    {
       "id": "Q129167279",
       "name": "Nidersee",
       "lat": 46.781881,
@@ -1977,16 +5853,52 @@
       "lng": 7.241111
     },
     {
+      "id": "Q141691224",
+      "name": "Nü Wijer",
+      "lat": 46.98092,
+      "lng": 9.08896
+    },
+    {
       "id": "Q2309428",
       "name": "Nussbaumersee",
       "lat": 47.616111,
       "lng": 8.817222
     },
     {
+      "id": "Q141687499",
+      "name": "Ober Bandsee",
+      "lat": 46.46997,
+      "lng": 9.55609
+    },
+    {
+      "id": "Q141691541",
+      "name": "Ober Clunersee",
+      "lat": 46.85994,
+      "lng": 9.71685
+    },
+    {
+      "id": "Q141689959",
+      "name": "Ober Fabriggwijer",
+      "lat": 47.12705,
+      "lng": 9.06146
+    },
+    {
+      "id": "Q141687429",
+      "name": "Ober Schwarzsee",
+      "lat": 46.41818,
+      "lng": 9.46471
+    },
+    {
       "id": "Q57540287",
       "name": "Ober Surettasee",
       "lat": 46.537641,
       "lng": 9.353024
+    },
+    {
+      "id": "Q141691523",
+      "name": "Obera Flüesee",
+      "lat": 46.46155,
+      "lng": 9.58335
     },
     {
       "id": "Q669587",
@@ -2007,10 +5919,52 @@
       "lng": 9.013333
     },
     {
+      "id": "Q141687485",
+      "name": "Obere Müliwäier",
+      "lat": 47.66563,
+      "lng": 8.8718
+    },
+    {
+      "id": "Q141688818",
+      "name": "Obere Weier",
+      "lat": 47.68671,
+      "lng": 8.69191
+    },
+    {
+      "id": "Q141687467",
+      "name": "Oberer Burgweier",
+      "lat": 47.41618,
+      "lng": 9.35205
+    },
+    {
+      "id": "Q141690757",
+      "name": "Oberer Luppmenweier",
+      "lat": 47.35949,
+      "lng": 8.83816
+    },
+    {
+      "id": "Q141687725",
+      "name": "Oberer Märetschisee",
+      "lat": 46.25535,
+      "lng": 7.65047
+    },
+    {
       "id": "Q5821123",
       "name": "Oberer Murgsee",
       "lat": 47.039444,
       "lng": 9.154444
+    },
+    {
+      "id": "Q141686623",
+      "name": "Oberer Talweiher",
+      "lat": 47.45112,
+      "lng": 7.92944
+    },
+    {
+      "id": "Q141691406",
+      "name": "Oberer Weier",
+      "lat": 47.48795,
+      "lng": 9.19327
     },
     {
       "id": "Q27889641",
@@ -2019,10 +5973,76 @@
       "lng": 8.4288
     },
     {
+      "id": "Q141687512",
+      "name": "Oberhoresee",
+      "lat": 46.50366,
+      "lng": 7.87318
+    },
+    {
+      "id": "Q141691462",
+      "name": "Obermüliweier",
+      "lat": 47.66731,
+      "lng": 9.025
+    },
+    {
+      "id": "Q141691184",
+      "name": "Obers Sulsseeli",
+      "lat": 46.61202,
+      "lng": 7.84913
+    },
+    {
+      "id": "Q141687904",
+      "name": "Obersee",
+      "lat": 46.79608,
+      "lng": 8.57581
+    },
+    {
+      "id": "Q141687910",
+      "name": "Obersee",
+      "lat": 46.78567,
+      "lng": 8.59853
+    },
+    {
+      "id": "Q141687918",
+      "name": "Obersee",
+      "lat": 46.7945,
+      "lng": 8.5748
+    },
+    {
+      "id": "Q141687924",
+      "name": "Obersee",
+      "lat": 46.82481,
+      "lng": 9.78265
+    },
+    {
       "id": "Q1751312",
       "name": "Obersee",
       "lat": 46.7845,
       "lng": 9.68147
+    },
+    {
+      "id": "Q18508926",
+      "name": "Obersee",
+      "lat": 47.2189,
+      "lng": 8.84657
+    },
+    {
+      "id": "Q319041",
+      "name": "Obersee",
+      "lat": 47.61,
+      "lng": 9.44
+    },
+    {
+      "id": "Q671751",
+      "name": "Obersee",
+      "lat": 47.08695,
+      "lng": 9.013778
+    },
+    {
+      "id": "Q141691047",
+      "name": "Oberst See",
+      "lat": 47.04521,
+      "lng": 9.57469
     },
     {
       "id": "Q5822306",
@@ -2031,10 +6051,34 @@
       "lng": 7.521389
     },
     {
+      "id": "Q141688625",
+      "name": "Obersts Seewji",
+      "lat": 46.53049,
+      "lng": 8.26712
+    },
+    {
+      "id": "Q141690128",
+      "name": "Obre Rossusee",
+      "lat": 46.26176,
+      "lng": 7.9876
+    },
+    {
       "id": "Q14533",
       "name": "Oeschinen Lake",
       "lat": 46.498333,
       "lng": 7.726944
+    },
+    {
+      "id": "Q141691294",
+      "name": "Öliweier",
+      "lat": 47.63029,
+      "lng": 8.65182
+    },
+    {
+      "id": "Q141690599",
+      "name": "Öuchummseewji",
+      "lat": 46.5008,
+      "lng": 8.2195
     },
     {
       "id": "Q167274",
@@ -2043,10 +6087,22 @@
       "lng": 10.025833
     },
     {
+      "id": "Q141690780",
+      "name": "Parsennsee",
+      "lat": 46.82735,
+      "lng": 9.81299
+    },
+    {
       "id": "Q105075291",
       "name": "Partnunsee",
       "lat": 47.00687,
       "lng": 9.85907
+    },
+    {
+      "id": "Q141688358",
+      "name": "Pascuminersee",
+      "lat": 46.7057,
+      "lng": 9.35979
     },
     {
       "id": "Q14514",
@@ -2055,16 +6111,136 @@
       "lng": 8.78
     },
     {
+      "id": "Q141690182",
+      "name": "Pfaffusee",
+      "lat": 46.29948,
+      "lng": 7.58679
+    },
+    {
+      "id": "Q141691426",
+      "name": "Pischasee",
+      "lat": 46.81762,
+      "lng": 9.9337
+    },
+    {
+      "id": "Q141690884",
+      "name": "Pizzun See",
+      "lat": 46.37552,
+      "lng": 9.51641
+    },
+    {
+      "id": "Q141690185",
+      "name": "Plattisee",
+      "lat": 46.84403,
+      "lng": 8.72354
+    },
+    {
+      "id": "Q141691264",
+      "name": "Plävigginersee",
+      "lat": 46.92129,
+      "lng": 9.78609
+    },
+    {
+      "id": "Q83987154",
+      "name": "Pond Bern Botanical Garden",
+      "lat": 46.95273,
+      "lng": 7.44491
+    },
+    {
+      "id": "Q56692265",
+      "name": "pond care center Wittigkofen",
+      "lat": 46.9406,
+      "lng": 7.48458
+    },
+    {
+      "id": "Q64513158",
+      "name": "Pond Rietberg Museum",
+      "lat": 47.358637,
+      "lng": 8.530288
+    },
+    {
+      "id": "Q95984300",
+      "name": "Port facility with Pier, Railroad Station and Warehouses",
+      "lat": 47.566694,
+      "lng": 9.383306
+    },
+    {
+      "id": "Q141690809",
+      "name": "Potimiaseewjini",
+      "lat": 46.12402,
+      "lng": 8.10816
+    },
+    {
+      "id": "Q141690814",
+      "name": "Potimiaseewjini",
+      "lat": 46.12303,
+      "lng": 8.11013
+    },
+    {
       "id": "Q2115233",
       "name": "Prätschseen",
       "lat": 46.8008,
       "lng": 9.67788
     },
     {
+      "id": "Q141688819",
+      "name": "Puoz Bass",
+      "lat": 46.43976,
+      "lng": 9.9153
+    },
+    {
+      "id": "Q141687645",
+      "name": "Puoz Ot",
+      "lat": 46.44171,
+      "lng": 9.91072
+    },
+    {
+      "id": "Q141691210",
+      "name": "Ramsersee",
+      "lat": 46.45587,
+      "lng": 9.46052
+    },
+    {
       "id": "Q677934",
       "name": "Räterichsbodensee",
       "lat": 46.585278,
       "lng": 8.328056
+    },
+    {
+      "id": "Q141691438",
+      "name": "Räubrichsee",
+      "lat": 47.61297,
+      "lng": 8.67692
+    },
+    {
+      "id": "Q141688638",
+      "name": "Rawilseeleni",
+      "lat": 46.38396,
+      "lng": 7.45927
+    },
+    {
+      "id": "Q141688643",
+      "name": "Rawilseeleni",
+      "lat": 46.38298,
+      "lng": 7.4569
+    },
+    {
+      "id": "Q141690201",
+      "name": "Reetelweier",
+      "lat": 47.61382,
+      "lng": 9.22082
+    },
+    {
+      "id": "Q141688588",
+      "name": "Remersee",
+      "lat": 46.57591,
+      "lng": 8.35477
+    },
+    {
+      "id": "Q141688654",
+      "name": "Rezligletscherseeli",
+      "lat": 46.39936,
+      "lng": 7.49702
     },
     {
       "id": "Q2147944",
@@ -2079,6 +6255,72 @@
       "lng": 7.762222
     },
     {
+      "id": "Q141691818",
+      "name": "Riffigweier",
+      "lat": 47.08889,
+      "lng": 8.26739
+    },
+    {
+      "id": "Q141690563",
+      "name": "Ringwiler Weiher",
+      "lat": 47.31182,
+      "lng": 8.85405
+    },
+    {
+      "id": "Q141691574",
+      "name": "Roosetaaler Weier",
+      "lat": 47.4923,
+      "lng": 8.98697
+    },
+    {
+      "id": "Q141691444",
+      "name": "Rooseweier",
+      "lat": 47.59347,
+      "lng": 8.98681
+    },
+    {
+      "id": "Q141690612",
+      "name": "Röseliseeli",
+      "lat": 46.90455,
+      "lng": 7.20552
+    },
+    {
+      "id": "Q141690771",
+      "name": "Rossbodasee",
+      "lat": 46.71946,
+      "lng": 9.04059
+    },
+    {
+      "id": "Q141690849",
+      "name": "Rossbodaseeli",
+      "lat": 46.76,
+      "lng": 9.8659
+    },
+    {
+      "id": "Q141691213",
+      "name": "Rossbode See",
+      "lat": 46.50494,
+      "lng": 7.74937
+    },
+    {
+      "id": "Q141690572",
+      "name": "Rossplattensee",
+      "lat": 46.63465,
+      "lng": 8.55764
+    },
+    {
+      "id": "Q141690580",
+      "name": "Rossplattensee",
+      "lat": 46.63521,
+      "lng": 8.55583
+    },
+    {
+      "id": "Q141690183",
+      "name": "Rosställisee",
+      "lat": 46.79476,
+      "lng": 9.9924
+    },
+    {
       "id": "Q4398635",
       "name": "Rotelsee",
       "lat": 46.244167,
@@ -2091,10 +6333,28 @@
       "lng": 7.634828
     },
     {
+      "id": "Q141691547",
+      "name": "Roti Seewe",
+      "lat": 46.47365,
+      "lng": 8.17276
+    },
+    {
       "id": "Q16940",
       "name": "Rotsee",
       "lat": 47.069722,
       "lng": 8.314167
+    },
+    {
+      "id": "Q141690834",
+      "name": "Rottalsee",
+      "lat": 46.11272,
+      "lng": 8.00024
+    },
+    {
+      "id": "Q141688634",
+      "name": "Rümbeli",
+      "lat": 47.5677,
+      "lng": 8.7439
     },
     {
       "id": "Q109443647",
@@ -2103,10 +6363,58 @@
       "lng": 8.29429
     },
     {
+      "id": "Q141691494",
+      "name": "Rütiweier",
+      "lat": 47.48935,
+      "lng": 9.26897
+    },
+    {
+      "id": "Q141691496",
+      "name": "Rütiweier",
+      "lat": 47.60736,
+      "lng": 9.25131
+    },
+    {
+      "id": "Q141690801",
+      "name": "Rüwliseeli",
+      "lat": 46.47768,
+      "lng": 7.37237
+    },
+    {
+      "id": "Q141690838",
+      "name": "Rybiweier",
+      "lat": 47.35308,
+      "lng": 8.09009
+    },
+    {
+      "id": "Q141691429",
+      "name": "Sächserseeli",
+      "lat": 47.0536,
+      "lng": 9.22632
+    },
+    {
+      "id": "Q141692229",
+      "name": "Sägenweier",
+      "lat": 47.42807,
+      "lng": 9.12068
+    },
+    {
       "id": "Q5822916",
       "name": "Sägistalsee",
       "lat": 46.679722,
       "lng": 7.976389
+    },
+    {
+      "id": "Q141689611",
+      "name": "Sägiweier",
+      "lat": 47.62406,
+      "lng": 9.00181
+    },
+    {
+      "id": "Q141689613",
+      "name": "Sägiweier",
+      "lat": 47.45796,
+      "lng": 8.97738
     },
     {
       "id": "Q387415",
@@ -2127,10 +6435,76 @@
       "lng": 9.457778
     },
     {
+      "id": "Q141690178",
+      "name": "Sandweier",
+      "lat": 47.60049,
+      "lng": 9.27229
+    },
+    {
+      "id": "Q141688814",
+      "name": "Sängeliweiher",
+      "lat": 47.19814,
+      "lng": 7.76472
+    },
+    {
       "id": "Q135113648",
       "name": "Sass Seeli",
       "lat": 46.773873,
       "lng": 8.56286
+    },
+    {
+      "id": "Q141691479",
+      "name": "Sauöösch",
+      "lat": 47.65355,
+      "lng": 9.16138
+    },
+    {
+      "id": "Q141691312",
+      "name": "Saysersee",
+      "lat": 46.88003,
+      "lng": 9.6149
+    },
+    {
+      "id": "Q141686675",
+      "name": "Schaftällisee",
+      "lat": 46.90057,
+      "lng": 9.97915
+    },
+    {
+      "id": "Q141689598",
+      "name": "Schaplersee",
+      "lat": 46.35078,
+      "lng": 8.20198
+    },
+    {
+      "id": "Q141690196",
+      "name": "Scharleteweier",
+      "lat": 47.24022,
+      "lng": 7.91737
+    },
+    {
+      "id": "Q141691811",
+      "name": "Schattigseeli",
+      "lat": 46.68661,
+      "lng": 7.41289
+    },
+    {
+      "id": "Q141691050",
+      "name": "Schlappinsee",
+      "lat": 46.90736,
+      "lng": 9.89938
+    },
+    {
+      "id": "Q141692384",
+      "name": "Schlossweier",
+      "lat": 47.54294,
+      "lng": 9.23783
+    },
+    {
+      "id": "Q141691435",
+      "name": "Schönboden See",
+      "lat": 46.40424,
+      "lng": 8.08458
     },
     {
       "id": "Q2259089",
@@ -2139,16 +6513,124 @@
       "lng": 9.36778
     },
     {
+      "id": "Q141691205",
+      "name": "Schottensee",
+      "lat": 46.74951,
+      "lng": 9.94594
+    },
+    {
+      "id": "Q141691267",
+      "name": "Schottensee",
+      "lat": 46.89252,
+      "lng": 10.00492
+    },
+    {
+      "id": "Q141691269",
+      "name": "Schottensee",
+      "lat": 46.85438,
+      "lng": 9.73351
+    },
+    {
       "id": "Q14932132",
       "name": "Schottensee",
       "lat": 46.9761,
       "lng": 9.39295
     },
     {
+      "id": "Q141691566",
+      "name": "Schübelweiher",
+      "lat": 47.32336,
+      "lng": 8.59442
+    },
+    {
+      "id": "Q26156182",
+      "name": "Schützenweiher",
+      "lat": 47.51911,
+      "lng": 8.716576
+    },
+    {
+      "id": "Q141692878",
+      "name": "Schwandalpweier",
+      "lat": 46.88059,
+      "lng": 8.02284
+    },
+    {
+      "id": "Q141690189",
+      "name": "Schwarze See",
+      "lat": 46.37929,
+      "lng": 7.69445
+    },
+    {
+      "id": "Q141687667",
+      "name": "Schwarzsee",
+      "lat": 46.74872,
+      "lng": 9.94955
+    },
+    {
+      "id": "Q141689593",
+      "name": "Schwarzsee",
+      "lat": 46.33614,
+      "lng": 8.50315
+    },
+    {
+      "id": "Q141691816",
+      "name": "Schwarzsee",
+      "lat": 46.70981,
+      "lng": 9.04074
+    },
+    {
       "id": "Q5823021",
       "name": "Schwarzsee",
       "lat": 46.984167,
       "lng": 9.396944
+    },
+    {
+      "id": "Q5823122",
+      "name": "Schwarzsee",
+      "lat": 46.8454,
+      "lng": 9.87
+    },
+    {
+      "id": "Q668432",
+      "name": "Schwarzsee",
+      "lat": 45.990833,
+      "lng": 7.706944
+    },
+    {
+      "id": "Q675238",
+      "name": "Schwarzsee",
+      "lat": 46.665278,
+      "lng": 7.280556
+    },
+    {
+      "id": "Q6980323",
+      "name": "Schwarzsee",
+      "lat": 46.431111,
+      "lng": 7.835556
+    },
+    {
+      "id": "Q7352501",
+      "name": "Schwarzsee",
+      "lat": 46.242778,
+      "lng": 7.667222
+    },
+    {
+      "id": "Q977520",
+      "name": "Schwarzsee",
+      "lat": 46.7845,
+      "lng": 9.68801
+    },
+    {
+      "id": "Q141691447",
+      "name": "Schwarzseeli",
+      "lat": 47.05816,
+      "lng": 9.15469
+    },
+    {
+      "id": "Q141688635",
+      "name": "Schwarzseewli",
+      "lat": 46.68098,
+      "lng": 8.03286
     },
     {
       "id": "Q1412644",
@@ -2175,6 +6657,18 @@
       "lng": 7.443056
     },
     {
+      "id": "Q141687622",
+      "name": "Seeblisee",
+      "lat": 47.01218,
+      "lng": 8.78822
+    },
+    {
+      "id": "Q141689372",
+      "name": "Seebodensee",
+      "lat": 46.72343,
+      "lng": 8.41959
+    },
+    {
       "id": "Q51064147",
       "name": "Seefeldsee",
       "lat": 46.7883,
@@ -2187,10 +6681,46 @@
       "lng": 8.57194
     },
     {
+      "id": "Q141686699",
+      "name": "Seenalperseeli",
+      "lat": 46.92391,
+      "lng": 8.74912
+    },
+    {
+      "id": "Q141687222",
+      "name": "Seetalsee",
+      "lat": 46.34819,
+      "lng": 7.79307
+    },
+    {
+      "id": "Q141689951",
+      "name": "Seewe",
+      "lat": 46.45097,
+      "lng": 8.28594
+    },
+    {
       "id": "Q5823683",
       "name": "Seeweidsee",
       "lat": 47.256944,
       "lng": 8.746111
+    },
+    {
+      "id": "Q141690815",
+      "name": "Seewjeni",
+      "lat": 46.52149,
+      "lng": 8.27467
+    },
+    {
+      "id": "Q141690891",
+      "name": "Seewli",
+      "lat": 46.69534,
+      "lng": 8.16737
+    },
+    {
+      "id": "Q141690893",
+      "name": "Seewli",
+      "lat": 46.41766,
+      "lng": 7.21164
     },
     {
       "id": "Q5823820",
@@ -2199,16 +6729,52 @@
       "lng": 8.714444
     },
     {
+      "id": "Q141691802",
+      "name": "Seidenhoflochweiher",
+      "lat": 47.35596,
+      "lng": 7.88859
+    },
+    {
+      "id": "Q141690888",
+      "name": "Selvasee",
+      "lat": 46.58443,
+      "lng": 9.16358
+    },
+    {
       "id": "Q134487426",
       "name": "Sera",
       "lat": 46.168781,
       "lng": 8.120181
     },
     {
+      "id": "Q141688333",
+      "name": "Siessenweier",
+      "lat": 47.2456,
+      "lng": 8.93407
+    },
+    {
       "id": "Q688846",
       "name": "Sihlsee",
       "lat": 47.116667,
       "lng": 8.783333
+    },
+    {
+      "id": "Q141691437",
+      "name": "Silberenseeli",
+      "lat": 46.9771,
+      "lng": 8.91318
+    },
+    {
+      "id": "Q141691197",
+      "name": "Sirwoltu Weiher",
+      "lat": 46.21188,
+      "lng": 7.99348
+    },
+    {
+      "id": "Q141690194",
+      "name": "Sirwoltusee",
+      "lat": 46.21064,
+      "lng": 7.9974
     },
     {
       "id": "Q458850",
@@ -2253,10 +6819,52 @@
       "lng": 8.693333
     },
     {
+      "id": "Q141687949",
+      "name": "Spillauisee",
+      "lat": 46.71623,
+      "lng": 8.6988
+    },
+    {
+      "id": "Q141687336",
+      "name": "Spilsee",
+      "lat": 46.45739,
+      "lng": 8.16855
+    },
+    {
+      "id": "Q55170450",
+      "name": "Springbrunnenbecken im Park Villa Rosenbühl",
+      "lat": 47.365149,
+      "lng": 8.551401
+    },
+    {
       "id": "Q33216150",
       "name": "Staanegger Weier",
       "lat": 47.62004,
       "lng": 8.8452
+    },
+    {
+      "id": "Q141691239",
+      "name": "Stadlersee",
+      "lat": 47.52333,
+      "lng": 8.48274
+    },
+    {
+      "id": "Q141690141",
+      "name": "Stadtweier",
+      "lat": 47.46759,
+      "lng": 9.04785
+    },
+    {
+      "id": "Q141691668",
+      "name": "Staldenweiher",
+      "lat": 47.39536,
+      "lng": 8.76283
+    },
+    {
+      "id": "Q141691223",
+      "name": "Stammer Seen",
+      "lat": 46.91757,
+      "lng": 10.35313
     },
     {
       "id": "Q2334678",
@@ -2283,6 +6891,36 @@
       "lng": 9.543889
     },
     {
+      "id": "Q141691460",
+      "name": "Stauweier",
+      "lat": 46.68969,
+      "lng": 7.66444
+    },
+    {
+      "id": "Q141691461",
+      "name": "Stauweier",
+      "lat": 47.3244,
+      "lng": 9.14481
+    },
+    {
+      "id": "Q107084444",
+      "name": "Steffetsmösli",
+      "lat": 47.34941,
+      "lng": 8.31161
+    },
+    {
+      "id": "Q141691296",
+      "name": "Steibachweier",
+      "lat": 47.22942,
+      "lng": 7.70006
+    },
+    {
+      "id": "Q141692404",
+      "name": "Steineji See",
+      "lat": 46.30557,
+      "lng": 7.83873
+    },
+    {
       "id": "Q3301707",
       "name": "Steinibühlweiher",
       "lat": 47.1375,
@@ -2301,10 +6939,46 @@
       "lng": 7.800605
     },
     {
+      "id": "Q141690900",
+      "name": "Stelliseeli",
+      "lat": 46.75527,
+      "lng": 9.3253
+    },
+    {
+      "id": "Q141691286",
+      "name": "Sternenweiher",
+      "lat": 47.47457,
+      "lng": 8.71972
+    },
+    {
       "id": "Q492672",
       "name": "Sternenweiher",
       "lat": 47.195556,
       "lng": 8.691944
+    },
+    {
+      "id": "Q141688597",
+      "name": "Stettlisee",
+      "lat": 46.44041,
+      "lng": 9.46343
+    },
+    {
+      "id": "Q141690172",
+      "name": "Stilli Rüss",
+      "lat": 47.31373,
+      "lng": 8.36911
+    },
+    {
+      "id": "Q141687671",
+      "name": "Stockseewli",
+      "lat": 46.60021,
+      "lng": 8.32468
+    },
+    {
+      "id": "Q141690840",
+      "name": "Stöckweier",
+      "lat": 47.32756,
+      "lng": 8.86962
     },
     {
       "id": "Q112569023",
@@ -2313,16 +6987,94 @@
       "lng": 9.15352
     },
     {
+      "id": "Q141690852",
+      "name": "Stoos-Seeli",
+      "lat": 46.9752,
+      "lng": 8.66172
+    },
+    {
+      "id": "Q141690175",
+      "name": "Storzeweier",
+      "lat": 47.55139,
+      "lng": 8.87149
+    },
+    {
+      "id": "Q141692298",
+      "name": "Straffolsee",
+      "lat": 46.2441,
+      "lng": 7.98011
+    },
+    {
+      "id": "Q141691251",
+      "name": "Strelasee",
+      "lat": 46.80615,
+      "lng": 9.79019
+    },
+    {
+      "id": "Q141690808",
+      "name": "Strickelweier",
+      "lat": 47.27131,
+      "lng": 8.94427
+    },
+    {
+      "id": "Q141690935",
+      "name": "Südiweier",
+      "lat": 47.16757,
+      "lng": 8.28383
+    },
+    {
       "id": "Q671184",
       "name": "Sufnersee",
       "lat": 46.567222,
       "lng": 9.371111
     },
     {
+      "id": "Q141688587",
+      "name": "Sulsseeli",
+      "lat": 46.61749,
+      "lng": 7.86361
+    },
+    {
+      "id": "Q141691319",
+      "name": "Süserseeli",
+      "lat": 46.80723,
+      "lng": 10.01774
+    },
+    {
+      "id": "Q141691664",
+      "name": "Tachlisee",
+      "lat": 46.76487,
+      "lng": 9.12552
+    },
+    {
       "id": "Q5824237",
       "name": "Talalpsee",
       "lat": 47.095556,
       "lng": 9.133333
+    },
+    {
+      "id": "Q141686598",
+      "name": "Taleggliseewli",
+      "lat": 46.72343,
+      "lng": 8.40464
+    },
+    {
+      "id": "Q141690921",
+      "name": "Tälliseeli",
+      "lat": 46.5515,
+      "lng": 9.2113
+    },
+    {
+      "id": "Q141689946",
+      "name": "Tälliseewli",
+      "lat": 46.43296,
+      "lng": 7.59797
+    },
+    {
+      "id": "Q141689949",
+      "name": "Tälliseewli",
+      "lat": 46.68241,
+      "lng": 8.32996
     },
     {
       "id": "Q42725541",
@@ -2337,10 +7089,46 @@
       "lng": 8.306111
     },
     {
+      "id": "Q141691808",
+      "name": "Täschlerhüsliweier",
+      "lat": 47.10051,
+      "lng": 8.33348
+    },
+    {
+      "id": "Q141691306",
+      "name": "Teifschlüechtsee",
+      "lat": 46.45088,
+      "lng": 8.29307
+    },
+    {
+      "id": "Q141691196",
+      "name": "Teiliger Weier",
+      "lat": 47.42515,
+      "lng": 8.76999
+    },
+    {
       "id": "Q492669",
       "name": "Teufenbachweiher",
       "lat": 47.180731,
       "lng": 8.638539
+    },
+    {
+      "id": "Q141691809",
+      "name": "Theodulgletschersee",
+      "lat": 45.9717,
+      "lng": 7.71508
+    },
+    {
+      "id": "Q141691419",
+      "name": "Tobelweier",
+      "lat": 47.37441,
+      "lng": 8.80247
+    },
+    {
+      "id": "Q141691420",
+      "name": "Tobelweier",
+      "lat": 47.53951,
+      "lng": 8.8431
     },
     {
       "id": "Q14932137",
@@ -2361,16 +7149,46 @@
       "lng": 8.57994
     },
     {
+      "id": "Q141691508",
+      "name": "Torfsee",
+      "lat": 47.19756,
+      "lng": 7.76985
+    },
+    {
       "id": "Q2443989",
       "name": "Torfstichsee",
       "lat": 47.166531,
       "lng": 9.006936
     },
     {
+      "id": "Q141692361",
+      "name": "Totalpsee",
+      "lat": 46.83765,
+      "lng": 9.81113
+    },
+    {
       "id": "Q669682",
       "name": "Totensee",
       "lat": 46.560292,
       "lng": 8.339697
+    },
+    {
+      "id": "Q141691544",
+      "name": "Totseeli",
+      "lat": 46.75357,
+      "lng": 9.60735
+    },
+    {
+      "id": "Q141692434",
+      "name": "Träsmerenseeli",
+      "lat": 46.93656,
+      "lng": 8.79484
+    },
+    {
+      "id": "Q141690226",
+      "name": "Treuschsee",
+      "lat": 46.72534,
+      "lng": 9.30015
     },
     {
       "id": "Q5824340",
@@ -2383,6 +7201,12 @@
       "name": "Triftsee",
       "lat": 46.6904,
       "lng": 8.3591
+    },
+    {
+      "id": "Q141692214",
+      "name": "Trübelbachweier",
+      "lat": 47.23463,
+      "lng": 7.84742
     },
     {
       "id": "Q664751",
@@ -2409,10 +7233,34 @@
       "lng": 8.136111
     },
     {
+      "id": "Q141691428",
+      "name": "Tschawinerweiher",
+      "lat": 46.14013,
+      "lng": 8.14464
+    },
+    {
+      "id": "Q141686678",
+      "name": "Tschingelsee",
+      "lat": 46.77451,
+      "lng": 8.81739
+    },
+    {
       "id": "Q5824706",
       "name": "Tuetenseeli",
       "lat": 47.071944,
       "lng": 8.059167
+    },
+    {
+      "id": "Q141690871",
+      "name": "Tüffeweier",
+      "lat": 47.0917,
+      "lng": 8.20582
+    },
+    {
+      "id": "Q141687535",
+      "name": "Turbiweier",
+      "lat": 47.17517,
+      "lng": 8.28027
     },
     {
       "id": "Q676682",
@@ -2433,10 +7281,70 @@
       "lng": 7.56486
     },
     {
+      "id": "Q141690881",
+      "name": "Under Bandsee",
+      "lat": 46.46901,
+      "lng": 9.55091
+    },
+    {
+      "id": "Q141686602",
+      "name": "Under Schwarzsee",
+      "lat": 46.42061,
+      "lng": 9.4654
+    },
+    {
+      "id": "Q141691505",
+      "name": "Undersee",
+      "lat": 46.82111,
+      "lng": 9.77708
+    },
+    {
+      "id": "Q141689601",
+      "name": "Undre Rossusee",
+      "lat": 46.25533,
+      "lng": 7.99087
+    },
+    {
+      "id": "Q141691253",
+      "name": "Unter Clunersee",
+      "lat": 46.86064,
+      "lng": 9.72498
+    },
+    {
+      "id": "Q141690153",
+      "name": "Unter Fabriggwijer",
+      "lat": 47.13121,
+      "lng": 9.06259
+    },
+    {
+      "id": "Q141692444",
+      "name": "Unterer Burgweier",
+      "lat": 47.41546,
+      "lng": 9.35015
+    },
+    {
+      "id": "Q141691559",
+      "name": "Unterer Märetschisee",
+      "lat": 46.25791,
+      "lng": 7.65456
+    },
+    {
+      "id": "Q141688723",
+      "name": "Unterer Talweiher",
+      "lat": 47.45209,
+      "lng": 7.926
+    },
+    {
       "id": "Q2498990",
       "name": "Untersee",
       "lat": 46.7792,
       "lng": 9.68159
+    },
+    {
+      "id": "Q565637",
+      "name": "Untersee",
+      "lat": 47.683333,
+      "lng": 9
     },
     {
       "id": "Q2500381",
@@ -2451,6 +7359,36 @@
       "lng": 8.6
     },
     {
+      "id": "Q141687658",
+      "name": "Üssera See",
+      "lat": 46.33672,
+      "lng": 8.51217
+    },
+    {
+      "id": "Q141687443",
+      "name": "Üssersts Seewji",
+      "lat": 46.23865,
+      "lng": 7.80626
+    },
+    {
+      "id": "Q141690174",
+      "name": "Vagoweier",
+      "lat": 47.58578,
+      "lng": 9.03001
+    },
+    {
+      "id": "Q141687770",
+      "name": "Vierte See",
+      "lat": 46.2337,
+      "lng": 8.11783
+    },
+    {
+      "id": "Q3558918",
+      "name": "Villa Les Bleuets, Gardens and Harbor",
+      "lat": 46.39197,
+      "lng": 6.26696
+    },
+    {
       "id": "Q14932134",
       "name": "Viltersersee",
       "lat": 46.9878,
@@ -2463,10 +7401,22 @@
       "lng": 9.376111
     },
     {
+      "id": "Q141691276",
+      "name": "Vorderscht See",
+      "lat": 47.04182,
+      "lng": 9.59498
+    },
+    {
       "id": "Q16887819",
       "name": "Vordersee",
       "lat": 46.441389,
       "lng": 8.105556
+    },
+    {
+      "id": "Q141690839",
+      "name": "Wäbereggweiher",
+      "lat": 47.28811,
+      "lng": 8.93509
     },
     {
       "id": "Q675610",
@@ -2475,10 +7425,40 @@
       "lng": 8.921111
     },
     {
+      "id": "Q141688359",
+      "name": "Wäier",
+      "lat": 47.72726,
+      "lng": 8.67077
+    },
+    {
+      "id": "Q141688361",
+      "name": "Wäier",
+      "lat": 47.70645,
+      "lng": 8.59751
+    },
+    {
+      "id": "Q141688366",
+      "name": "Wäier",
+      "lat": 47.7338,
+      "lng": 8.66579
+    },
+    {
+      "id": "Q56642170",
+      "name": "Walcheweier",
+      "lat": 47.514344,
+      "lng": 8.729089
+    },
+    {
       "id": "Q5825066",
       "name": "Waldisee",
       "lat": 46.911667,
       "lng": 8.840278
+    },
+    {
+      "id": "Q141692225",
+      "name": "Waldjiseeli",
+      "lat": 46.80654,
+      "lng": 9.71717
     },
     {
       "id": "Q14444",
@@ -2487,16 +7467,58 @@
       "lng": 9.2
     },
     {
+      "id": "Q141690586",
+      "name": "Walopsee",
+      "lat": 46.64064,
+      "lng": 7.34119
+    },
+    {
+      "id": "Q141689407",
+      "name": "Wandflueseeli",
+      "lat": 46.65653,
+      "lng": 8.55322
+    },
+    {
       "id": "Q14932135",
       "name": "Wangsersee",
       "lat": 46.979,
       "lng": 9.42356
     },
     {
+      "id": "Q141687471",
+      "name": "Wannisbortsee",
+      "lat": 46.68153,
+      "lng": 8.29808
+    },
+    {
+      "id": "Q141691817",
+      "name": "Wasensewji",
+      "lat": 46.27604,
+      "lng": 8.0613
+    },
+    {
+      "id": "Q141692880",
+      "name": "Wättler Weier",
+      "lat": 47.45542,
+      "lng": 9.42048
+    },
+    {
       "id": "Q16887820",
       "name": "Weingartensee",
       "lat": 46.063333,
       "lng": 7.838889
+    },
+    {
+      "id": "Q141687221",
+      "name": "Weisshornsee",
+      "lat": 46.37266,
+      "lng": 7.47604
+    },
+    {
+      "id": "Q141689607",
+      "name": "Wellnauweier",
+      "lat": 47.23963,
+      "lng": 8.08979
     },
     {
       "id": "Q2559044",
@@ -2535,10 +7557,34 @@
       "lng": 8.57417
     },
     {
+      "id": "Q141687821",
+      "name": "Wildenmattensee",
+      "lat": 46.5856,
+      "lng": 8.66109
+    },
+    {
+      "id": "Q141691655",
+      "name": "Wildertweiher",
+      "lat": 47.39642,
+      "lng": 8.72475
+    },
+    {
       "id": "Q14932136",
       "name": "Wildsee",
       "lat": 46.9705,
       "lng": 9.39485
+    },
+    {
+      "id": "Q141691183",
+      "name": "Wildseeli",
+      "lat": 47.24078,
+      "lng": 9.3845
+    },
+    {
+      "id": "Q141691191",
+      "name": "Wilemer See",
+      "lat": 47.59998,
+      "lng": 8.79911
     },
     {
       "id": "Q5825174",
@@ -2547,16 +7593,46 @@
       "lng": 8.618889
     },
     {
+      "id": "Q141690137",
+      "name": "Wirbulsee",
+      "lat": 46.46325,
+      "lng": 8.16084
+    },
+    {
+      "id": "Q141690896",
+      "name": "Wohlensee",
+      "lat": 46.96586,
+      "lng": 7.3169
+    },
+    {
+      "id": "Q141690150",
+      "name": "Wyssesee",
+      "lat": 46.74969,
+      "lng": 8.08072
+    },
+    {
       "id": "Q196793",
       "name": "Zervreilasee",
       "lat": 46.565833,
       "lng": 9.097778
     },
     {
+      "id": "Q141691667",
+      "name": "Ziegelweier",
+      "lat": 47.55676,
+      "lng": 8.75997
+    },
+    {
       "id": "Q33747539",
       "name": "Züesee",
       "lat": 46.346733,
       "lng": 8.245169
+    },
+    {
+      "id": "Q141691209",
+      "name": "Zweite See",
+      "lat": 46.22751,
+      "lng": 8.11775
     }
   ]
 }

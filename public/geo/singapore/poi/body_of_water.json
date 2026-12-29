@@ -15,6 +15,12 @@
       "lng": 103.925
     },
     {
+      "id": "Q31916971",
+      "name": "Blangah Bay West",
+      "lat": 1.266667,
+      "lng": 103.816667
+    },
+    {
       "id": "Q5071991",
       "name": "Changi Creek Reservoir",
       "lat": 1.386389,
@@ -39,6 +45,12 @@
       "lng": 103.726747
     },
     {
+      "id": "Q11301132",
+      "name": "Keppel Harbour",
+      "lat": 1.26667,
+      "lng": 103.833
+    },
+    {
       "id": "Q6436092",
       "name": "Kranji Reservoir",
       "lat": 1.428333,
@@ -61,6 +73,12 @@
       "name": "MacRitchie Reservoir",
       "lat": 1.343611,
       "lng": 103.831111
+    },
+    {
+      "id": "Q40129",
+      "name": "Marina Bay",
+      "lat": 1.284444,
+      "lng": 103.855833
     },
     {
       "id": "Q6763896",
@@ -103,6 +121,12 @@
       "name": "Sarimbun Reservoir",
       "lat": 1.425,
       "lng": 103.684167
+    },
+    {
+      "id": "Q7452698",
+      "name": "Serangoon Harbour",
+      "lat": 1.4,
+      "lng": 103.933333
     },
     {
       "id": "Q7567189",
