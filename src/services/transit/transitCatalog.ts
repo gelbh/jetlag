@@ -96,6 +96,12 @@ export const TRANSIT_METROS: TransitMetro[] = [
     radiusKm: 95,
     transitlandFeed: "f-u09-paris~metro~bus~tram",
   },
+  {
+    id: "leipzig",
+    label: "Leipzig-Halle",
+    center: [51.34, 12.3],
+    radiusKm: 35,
+  },
 ];
 
 export function getTransitMetro(metroId: string | undefined): TransitMetro | null {

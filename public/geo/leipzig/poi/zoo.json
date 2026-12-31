@@ -1,0 +1,36 @@
+{
+  "category": "zoo",
+  "source": "wikidata",
+  "bbox": {
+    "south": 51.2281,
+    "west": 12.2267,
+    "north": 51.458,
+    "east": 12.5525
+  },
+  "places": [
+    {
+      "id": "Q220055",
+      "name": "Leipzig Zoological Garden",
+      "lat": 51.34842,
+      "lng": 12.3706
+    },
+    {
+      "id": "Q2570815",
+      "name": "Wildpark Leipzig",
+      "lat": 51.2978,
+      "lng": 12.3661
+    },
+    {
+      "id": "Q2589027",
+      "name": "Wolfgang-Köhler-Primaten-Forschungszentrum",
+      "lat": 51.3532,
+      "lng": 12.3656
+    },
+    {
+      "id": "Q49237814",
+      "name": "Zoologischer Garten Leipzig",
+      "lat": 51.349284,
+      "lng": 12.372029
+    }
+  ]
+}

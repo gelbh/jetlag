@@ -69,6 +69,7 @@ export const WIKIDATA = {
   "metro-amsterdam": { qid: "Q9899", alt: "Amsterdam" },
   "metro-utrecht": { qid: "Q803", alt: "Utrecht" },
   "metro-wroclaw": { qid: "Q1799", alt: "Wrocław" },
+  "metro-leipzig": { qid: "Q2079", alt: "Leipzig" },
 };
 
 /**

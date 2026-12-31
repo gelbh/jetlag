@@ -49,6 +49,7 @@ export const REGION_PACK_REFERENCE_BBOXES: Record<RegionPackId, BoundingBox> = {
   wroclaw: { south: 51.0327, west: 16.7973, north: 51.2201, east: 17.1862 },
   // AABB from public/geo/ile-de-france/region.geojson (+0.01° pad).
   "ile-de-france": { south: 48.1101, west: 1.4363, north: 49.2515, east: 3.569 },
+  leipzig: { south: 51.2281, west: 12.2267, north: 51.458, east: 12.5525 },
 };
 
 export const PACK_GEO_POINT_CATEGORIES = BASE_MEASURING_CATALOG.filter(

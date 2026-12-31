@@ -75,6 +75,10 @@ just dev-local
 # Functions CORS allows http://localhost|127.0.0.1:5173-5200; Vite remap stays in that window
 ```
 
+### Local seed catalog
+
+`seed-catalog.json` is the ship-slice seed matrix. Start `just dev-local`, then run `npm run seed:local -- --targets=base`. The command talks only to the Auth and Firestore emulators. It honors `FIREBASE_AUTH_EMULATOR_HOST`, `FIRESTORE_EMULATOR_HOST`, `VITE_FIREBASE_AUTH_EMULATOR_PORT`, and `VITE_FIRESTORE_EMULATOR_PORT` (defaults auth `9199`, firestore `8180`). It creates emulator user `e2e-premium@jetlag.test` with password `e2e-premium-pass` and username `e2e_premium`. Pass an explicit `--targets` list. Do not pass `--targets=all`. `leipzig-transit` also checks that `public/geo/gtfs/leipzig.json` has stops.
+
 Two-terminal equivalent (default ports, `firebase.json`):
 
 ```bash

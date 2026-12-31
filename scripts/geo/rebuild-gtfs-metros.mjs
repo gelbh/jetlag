@@ -163,6 +163,16 @@ const METRO_SOURCES = {
       },
     ],
   },
+  leipzig: {
+    feedOnestopId: "gtfs-de-free",
+    sources: [
+      {
+        name: "gtfs-de-free.zip",
+        url: "https://download.gtfs.de/germany/free/latest.zip",
+      },
+    ],
+    note: "gtfs.de Germany full free feed (CC BY 4.0, DELFI e.V.), clipped to Leipzig-Halle.",
+  },
 };
 
 const PRESETS_WITHOUT_GTFS = ["tokyo", "osaka", "swiss"];
@@ -256,6 +266,7 @@ function excludeLargeGtfsFromBiome() {
     "sf.json",
     "southampton.json",
     "sydney.json",
+    "leipzig.json",
   ]) {
     const path = join(gtfsDir, name);
     if (existsSync(path) && statSync(path).size > maxBytes) {

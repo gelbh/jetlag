@@ -1,0 +1,366 @@
+{
+  "category": "museum",
+  "source": "wikidata",
+  "bbox": {
+    "south": 51.2281,
+    "west": 12.2267,
+    "north": 51.458,
+    "east": 12.5525
+  },
+  "places": [
+    {
+      "id": "Q439212",
+      "name": "Altes Grassimuseum",
+      "lat": 51.3336,
+      "lng": 12.3747
+    },
+    {
+      "id": "Q49253468",
+      "name": "Althener Anger 19, Leipzig",
+      "lat": 51.339314,
+      "lng": 12.519391
+    },
+    {
+      "id": "Q76637906",
+      "name": "Archiv Bürgerbewegung",
+      "lat": 51.34192,
+      "lng": 12.374816
+    },
+    {
+      "id": "Q127579838",
+      "name": "Ausstellungshalle GfZK-2 [Galerie für Zeitgenössische Kunst]",
+      "lat": 51.3341,
+      "lng": 12.366
+    },
+    {
+      "id": "Q76637908",
+      "name": "Automatik-Museum",
+      "lat": 51.329882,
+      "lng": 12.32914
+    },
+    {
+      "id": "Q18748122",
+      "name": "Bach-Museum Leipzig",
+      "lat": 51.33865,
+      "lng": 12.37226
+    },
+    {
+      "id": "Q18018710",
+      "name": "Bergbau-Technik-Park",
+      "lat": 51.2465,
+      "lng": 12.4212
+    },
+    {
+      "id": "Q115286489",
+      "name": "Da Capo Oldtimermuseum & Eventhalle",
+      "lat": 51.3291,
+      "lng": 12.32579
+    },
+    {
+      "id": "Q23787561",
+      "name": "G2 Kunsthalle",
+      "lat": 51.34,
+      "lng": 12.370833
+    },
+    {
+      "id": "Q1491911",
+      "name": "Galerie für Zeitgenössische Kunst",
+      "lat": 51.3339,
+      "lng": 12.3653
+    },
+    {
+      "id": "Q76637910",
+      "name": "GaraGe - Technologiezentrum für Jugendliche gGmbH",
+      "lat": 51.329882,
+      "lng": 12.32914
+    },
+    {
+      "id": "Q1497540",
+      "name": "Gedenkstätte Museum in der \"Runden Ecke\"",
+      "lat": 51.34152,
+      "lng": 12.37
+    },
+    {
+      "id": "Q55591691",
+      "name": "Georgi-Dimitroff-Museum",
+      "lat": 51.333028,
+      "lng": 12.369778
+    },
+    {
+      "id": "Q1205770",
+      "name": "German Allotment Museum",
+      "lat": 51.3394,
+      "lng": 12.3569
+    },
+    {
+      "id": "Q1205576",
+      "name": "German Museum of Books and Writing",
+      "lat": 51.322156,
+      "lng": 12.396581
+    },
+    {
+      "id": "Q1543522",
+      "name": "Grassi Museum",
+      "lat": 51.3374,
+      "lng": 12.3883
+    },
+    {
+      "id": "Q49235514",
+      "name": "Grieg-Begegnungsstätte",
+      "lat": 51.335134,
+      "lng": 12.386167
+    },
+    {
+      "id": "Q76638141",
+      "name": "Heimatmuseum der Stadt Taucha",
+      "lat": 51.37997,
+      "lng": 12.501577
+    },
+    {
+      "id": "Q106869425",
+      "name": "Herbarium der Universität Leipzig",
+      "lat": 51.331243,
+      "lng": 12.393989
+    },
+    {
+      "id": "Q106872052",
+      "name": "Kunsthalle der Sparkasse Leipzig",
+      "lat": 51.338338,
+      "lng": 12.369813
+    },
+    {
+      "id": "Q1794617",
+      "name": "Kustodie der Universität Leipzig",
+      "lat": 51.34119,
+      "lng": 12.38044
+    },
+    {
+      "id": "Q106880278",
+      "name": "Leipzig nazi forced labour memorial",
+      "lat": 51.351694,
+      "lng": 12.428333
+    },
+    {
+      "id": "Q834488",
+      "name": "Leipzig Panometer",
+      "lat": 51.3143,
+      "lng": 12.3867
+    },
+    {
+      "id": "Q106729288",
+      "name": "Medical and hospital museum Seifertshain",
+      "lat": 51.293028,
+      "lng": 12.519536
+    },
+    {
+      "id": "Q76637915",
+      "name": "Memorialmuseum",
+      "lat": 51.287631,
+      "lng": 12.461527
+    },
+    {
+      "id": "Q661291",
+      "name": "Mendelssohn-Haus",
+      "lat": 51.3361,
+      "lng": 12.3833
+    },
+    {
+      "id": "Q106872209",
+      "name": "Mineralogisch-petrographische Sammlung der Universität Leipzig",
+      "lat": 51.319454,
+      "lng": 12.375983
+    },
+    {
+      "id": "Q1762268",
+      "name": "Mitspielzeugmuseum",
+      "lat": 51.31489,
+      "lng": 12.40712
+    },
+    {
+      "id": "Q566661",
+      "name": "Museum der bildenden Künste",
+      "lat": 51.34245,
+      "lng": 12.375662
+    },
+    {
+      "id": "Q1954612",
+      "name": "Museum für Druckkunst",
+      "lat": 51.3288,
+      "lng": 12.3433
+    },
+    {
+      "id": "Q76637918",
+      "name": "Museum im Goetz-Haus",
+      "lat": 51.335203,
+      "lng": 12.336816
+    },
+    {
+      "id": "Q576074",
+      "name": "Museum of Antiquities of the University of Leipzig",
+      "lat": 51.3413,
+      "lng": 12.3783
+    },
+    {
+      "id": "Q2327183",
+      "name": "Museum of City History Leipzig",
+      "lat": 51.34183,
+      "lng": 12.37638
+    },
+    {
+      "id": "Q1954665",
+      "name": "Museum of Musical Instruments of the University of Leipzig",
+      "lat": 51.3377,
+      "lng": 12.3881
+    },
+    {
+      "id": "Q1954818",
+      "name": "Museumsfeldbahn Leipzig-Lindenau",
+      "lat": 51.335,
+      "lng": 12.3005
+    },
+    {
+      "id": "Q19963896",
+      "name": "N’Ostalgiemuseum",
+      "lat": 51.342031,
+      "lng": 12.37845
+    },
+    {
+      "id": "Q1698550",
+      "name": "Natural History Museum Leipzig",
+      "lat": 51.3449,
+      "lng": 12.3709
+    },
+    {
+      "id": "Q1722183",
+      "name": "Papyrus- und Ostrakasammlung der Universitätsbibliothek Leipzig",
+      "lat": 51.3325,
+      "lng": 12.368194
+    },
+    {
+      "id": "Q28378907",
+      "name": "Pelzfach-Museum der Reichsmessestadt Leipzig",
+      "lat": 51.3396,
+      "lng": 12.369782
+    },
+    {
+      "id": "Q1311750",
+      "name": "Railroad Museum Bavarian Railway Station in Leipzig",
+      "lat": 51.312778,
+      "lng": 12.3175
+    },
+    {
+      "id": "Q59342914",
+      "name": "Reclam-Museum",
+      "lat": 51.341148,
+      "lng": 12.391179
+    },
+    {
+      "id": "Q2217432",
+      "name": "Sammlung Ur- und Frühgeschichte der Universität Leipzig",
+      "lat": 51.341308,
+      "lng": 12.379497
+    },
+    {
+      "id": "Q32469493",
+      "name": "Saxon Museum of Psychiatry",
+      "lat": 51.336667,
+      "lng": 12.355278
+    },
+    {
+      "id": "Q42332387",
+      "name": "Saxon Pharmacy Museum",
+      "lat": 51.338885,
+      "lng": 12.372923
+    },
+    {
+      "id": "Q1377395",
+      "name": "Schillerhaus",
+      "lat": 51.3588,
+      "lng": 12.3628
+    },
+    {
+      "id": "Q21008785",
+      "name": "Schulmuseum Leipzig",
+      "lat": 51.342219,
+      "lng": 12.370166
+    },
+    {
+      "id": "Q2251842",
+      "name": "Schumann-Haus",
+      "lat": 51.3405,
+      "lng": 12.3911
+    },
+    {
+      "id": "Q106872154",
+      "name": "Sparkassen-Museum Leipzig",
+      "lat": 51.337277,
+      "lng": 12.376307
+    },
+    {
+      "id": "Q76637920",
+      "name": "Stadtgeschichtliches Museum Leipzig / Altes Rathaus",
+      "lat": 51.34037,
+      "lng": 12.3753
+    },
+    {
+      "id": "Q76637922",
+      "name": "Stadtgeschichtliches Museum Leipzig / FORUM 1813",
+      "lat": 51.315794,
+      "lng": 12.406838
+    },
+    {
+      "id": "Q76637924",
+      "name": "Stadtgeschichtliches Museum Leipzig / Museum zum Arabischen Coffe Baum",
+      "lat": 51.341152,
+      "lng": 12.372911
+    },
+    {
+      "id": "Q76637927",
+      "name": "Stadtgeschichtliches Museum Leipzig / Sammlungen Sportmuseum",
+      "lat": 51.341188,
+      "lng": 12.353532
+    },
+    {
+      "id": "Q76637929",
+      "name": "Stadtgeschichtliches Museum Leipzig / Schillerhaus",
+      "lat": 51.357133,
+      "lng": 12.364092
+    },
+    {
+      "id": "Q76637932",
+      "name": "Stadtgeschichtliches Museum Leipzig / Völkerschlachtdenkmal",
+      "lat": 51.315794,
+      "lng": 12.406838
+    },
+    {
+      "id": "Q106879935",
+      "name": "Tübke Stiftung Leipzig",
+      "lat": 51.353767,
+      "lng": 12.369168
+    },
+    {
+      "id": "Q2494394",
+      "name": "Unikatum children's museum",
+      "lat": 51.3314,
+      "lng": 12.338
+    },
+    {
+      "id": "Q76637975",
+      "name": "Westphalsches Haus",
+      "lat": 51.288006,
+      "lng": 12.376501
+    },
+    {
+      "id": "Q186043",
+      "name": "Zeitgeschichtliches Forum Leipzig",
+      "lat": 51.339789,
+      "lng": 12.375729
+    },
+    {
+      "id": "Q76637934",
+      "name": "Zinnfigurenausstellung Torhaus Dölitz",
+      "lat": 51.287488,
+      "lng": 12.390624
+    }
+  ]
+}

@@ -2,6 +2,7 @@ import { MantineProvider } from "@mantine/core";
 import { fireEvent, screen } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { createTestSession } from "@/test/fixtures/sessions";
 import { renderWithRouter } from "@/test/renderWithRouter";
 import { jetlagTheme } from "@/theme/theme";
 import { MapSettingsSheet } from "./MapSettingsSheet";
@@ -140,5 +141,34 @@ describe("MapSettingsSheet", () => {
 
     expect(screen.getByText("ABCD")).toBeInTheDocument();
     expect(screen.getByText("Game rules")).toBeInTheDocument();
+  });
+
+  it("shows data credits for a Leipzig session only", () => {
+    renderSettings(
+      <MapSettingsSheet
+        {...baseProps}
+        session={{
+          ...baseProps.session,
+          session: createTestSession({ regionPackId: "leipzig", transitMetroId: "leipzig" }),
+        }}
+      />,
+    );
+    expect(screen.getByText(/Stadt Leipzig, Amt für Statistik und Wahlen/)).toBeInTheDocument();
+    expect(screen.getByText(/DELFI e\.V\./)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "dl-de/by-2-0" })).toHaveAttribute(
+      "href",
+      "https://www.govdata.de/dl-de/by-2-0",
+    );
+  });
+
+  it("shows no data credits for a session without mapped data", () => {
+    renderSettings(
+      <MapSettingsSheet
+        {...baseProps}
+        session={{ ...baseProps.session, session: createTestSession() }}
+      />,
+    );
+    expect(screen.queryByText(/Stadt Leipzig/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/DELFI e\.V\./)).not.toBeInTheDocument();
   });
 });
