@@ -136,6 +136,11 @@ function metadataOf(data) {
   return data.metadata && typeof data.metadata === "object" ? { ...data.metadata } : {};
 }
 
+function nextAdminOpsSeq(sessionSnap) {
+  const current = sessionSnap.data()?.adminOpsSeq;
+  return (typeof current === "number" ? current : 0) + 1;
+}
+
 async function loadConfirmedHideCenter(tx, sessionRef) {
   const snapshot = await tx.get(sessionRef.collection("hidingZones"));
   for (const doc of snapshot.docs) {
@@ -173,16 +178,20 @@ async function commitBoardOp(db, sessionId, { action, adminUid }, plan) {
   const sessionRef = db.collection("sessions").doc(sessionId);
   return db.runTransaction(async (tx) => {
     const now = new Date().toISOString();
+    const sessionSnap = await tx.get(sessionRef);
     const applied = await plan(tx, sessionRef, now);
+    const seq = nextAdminOpsSeq(sessionSnap);
     for (const { ref, next } of applied) {
       tx.update(ref, { status: next.status, updatedAt: now, metadata: next.metadata });
     }
+    tx.update(sessionRef, { adminOpsSeq: seq });
     tx.set(
       sessionRef.collection("adminOps").doc(),
       buildBoardReceipt({
         action,
         byUid: adminUid,
         at: now,
+        seq,
         before: applied.map(({ id, data }) => boardState(id, data)),
         after: applied.map(({ id, data, next }) => boardState(id, { ...data, ...next })),
       }),
@@ -316,6 +325,7 @@ async function undoSessionOp(db, sessionId, opId, adminUid) {
     }
 
     const now = new Date().toISOString();
+    const seq = nextAdminOpsSeq(sessionSnap);
     for (const entry of op.before) {
       const metadata = metadataOf(targets.get(entry.id));
       for (const field of ["thermometerAnswer", "hotterTowards"]) {
@@ -327,12 +337,14 @@ async function undoSessionOp(db, sessionId, opId, adminUid) {
       tx.update(annotations.doc(entry.id), { status: entry.status, updatedAt: now, metadata });
     }
     tx.update(opRef, { undoneAt: now, undoneByUid: adminUid });
+    tx.update(sessionRef, { adminOpsSeq: seq });
     tx.set(
       ops.doc(),
       buildBoardReceipt({
         action: "undo",
         byUid: adminUid,
         at: now,
+        seq,
         before: op.after,
         after: op.before,
         summary: `${op.action} · ${op.before.length}`,

@@ -36,6 +36,7 @@ function createBoardDb(annotations, options = {}) {
   let writeCount = 0;
   const opIds = [];
   let opSeq = 0;
+  let sessionData = { sessionResetAt: options.sessionResetAt };
 
   function annotationDoc(id) {
     return {
@@ -146,8 +147,11 @@ function createBoardDb(annotations, options = {}) {
             async get() {
               return {
                 exists: sessionId === SESSION_ID,
-                data: () => ({ sessionResetAt: options.sessionResetAt }),
+                data: () => clone(sessionData),
               };
+            },
+            async update(patch) {
+              sessionData = { ...sessionData, ...clone(patch) };
             },
             collection(sub) {
               if (sub === "annotations") {
@@ -787,6 +791,46 @@ describe("undoSessionOp", () => {
     await undo(db, second);
     await undo(db, first);
     assert.equal("thermometerAnswer" in db.annotations().t.metadata, false);
+  });
+
+  it("orders equal-timestamp recomputes by seq so undo of the newest succeeds", async () => {
+    const frozenAt = "2026-12-31T15:00:00.000Z";
+    const RealDate = Date;
+    class FrozenDate extends RealDate {
+      constructor(...args) {
+        if (args.length === 0) super(frozenAt);
+        else super(...args);
+      }
+      static now() {
+        return RealDate.parse(frozenAt);
+      }
+    }
+    globalThis.Date = FrozenDate;
+    try {
+      const db = createBoardDb(
+        { t: { type: "thermometer", status: "active", geometryJson: line, metadata: {} } },
+        { hidingZones: hide },
+      );
+      await runSessionBoardOps(db, SESSION_ID, "recomputeThermometerFromHide", "t", ADMIN_UID);
+      await runSessionBoardOps(db, SESSION_ID, "recomputeThermometerFromHide", "t", ADMIN_UID);
+      const [first, second] = db.adminOps();
+      assert.equal(first.at, frozenAt);
+      assert.equal(second.at, frozenAt);
+      assert.equal(typeof first.seq, "number");
+      assert.equal(typeof second.seq, "number");
+      assert.ok(second.seq > first.seq);
+      const [firstId, secondId] = db.adminOpIds();
+      await assert.rejects(() => undo(db, firstId), { code: "failed-precondition" });
+      await undo(db, secondId);
+      const undoRow = db.adminOps().at(-1);
+      assert.equal(undoRow.action, "undo");
+      assert.equal(typeof undoRow.seq, "number");
+      assert.ok(undoRow.seq > second.seq);
+      await undo(db, firstId);
+      assert.equal("thermometerAnswer" in db.annotations().t.metadata, false);
+    } finally {
+      globalThis.Date = RealDate;
+    }
   });
 
   it("puts a restored annotation back to deleted", async () => {

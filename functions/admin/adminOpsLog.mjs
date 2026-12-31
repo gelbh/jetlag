@@ -43,7 +43,7 @@ export function boardState(id, data) {
   };
 }
 
-export function buildBoardReceipt({ action, byUid, at, before, after, summary, undoOfOpId }) {
+export function buildBoardReceipt({ action, byUid, at, seq, before, after, summary, undoOfOpId }) {
   const doc = {
     kind: "board",
     action,
@@ -53,6 +53,7 @@ export function buildBoardReceipt({ action, byUid, at, before, after, summary, u
     before,
     after,
   };
+  if (typeof seq === "number") doc.seq = seq;
   if (summary) doc.summary = summary;
   if (undoOfOpId) doc.undoOfOpId = undoOfOpId;
   return doc;
@@ -79,6 +80,13 @@ function sameState(left, right) {
   );
 }
 
+function isLaterBoardOp(later, op) {
+  if (typeof later.seq === "number" && typeof op.seq === "number") {
+    return later.seq > op.seq;
+  }
+  return !(later.at < op.at);
+}
+
 function undoBlocker(op, { sessionResetAt, targets, laterOps }) {
   if (typeof sessionResetAt === "string" && sessionResetAt >= op.at) {
     return "The board was reset after this action.";
@@ -92,7 +100,7 @@ function undoBlocker(op, { sessionResetAt, targets, laterOps }) {
   }
   const ids = new Set(op.after.map((entry) => entry.id));
   for (const later of laterOps) {
-    if (later.id === op.id || later.kind !== "board" || later.at < op.at) continue;
+    if (later.id === op.id || later.kind !== "board" || !isLaterBoardOp(later, op)) continue;
     if (later.undoneAt || later.action === "undo") continue;
     const shared = (later.annotationIds ?? []).find((id) => ids.has(id));
     if (shared) return `Annotation ${shared} has a later board action.`;
