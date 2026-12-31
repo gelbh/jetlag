@@ -6,6 +6,14 @@
 
 - Geometry kernel (G5e): production always uses the WASM geometry kernel; client localStorage/env override removed. Wasm dispatch failures rethrow instead of silent TypeScript fail-soft.
 
+## 1.13.2 - 2026-12-31
+
+### Fixes
+
+- Rejoining a session keeps your seat after your sign-in changes
+- Signing out updates live session screens, and location sharing resumes after membership recovers
+- Bundled body of water places now include ponds and bays, not only lakes and reservoirs
+
 ## 1.13.1 - 2026-12-15
 
 ### Fixes

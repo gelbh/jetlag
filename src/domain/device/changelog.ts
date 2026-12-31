@@ -1,4 +1,4 @@
-export const APP_VERSION = "1.13.1";
+export const APP_VERSION = "1.13.2";
 
 export interface ChangelogEntry {
   version: string;
@@ -10,6 +10,20 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "1.13.2",
+    date: "2026-12-31",
+    sections: [
+      {
+        title: "Fixes",
+        items: [
+          "Rejoining a session keeps your seat after your sign-in changes",
+          "Signing out updates live session screens, and location sharing resumes after membership recovers",
+          "Bundled body of water places now include ponds and bays, not only lakes and reservoirs",
+        ],
+      },
+    ],
+  },
   {
     version: "1.13.1",
     date: "2026-12-15",
