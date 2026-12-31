@@ -108,6 +108,15 @@ export function AdminOpsHistory({
     };
   }, [sessionId, manualReload, reloadToken]);
 
+  useEffect(() => {
+    if (loading || pendingUndo == null || ops.length === 0) return;
+    const listed = ops.find((op) => op.id === pendingUndo.opId);
+    if (!listed) return;
+    if (listed.undoState !== "available" || listed.undoState === "undone") {
+      onClearPreview();
+    }
+  }, [loading, ops, pendingUndo, onClearPreview]);
+
   return (
     <Stack gap="sm" data-testid="admin-ops-history">
       <Group justify="flex-end">

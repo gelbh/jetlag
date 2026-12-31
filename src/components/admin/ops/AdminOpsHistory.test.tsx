@@ -1,5 +1,5 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
-import type { ComponentProps } from "react";
+import { type ComponentProps, useState } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { AnnotationRecord } from "@/domain/map/annotations";
 import { renderWithAppUi } from "@/test/renderWithAppUi";
@@ -211,6 +211,47 @@ describe("AdminOpsHistory", () => {
     const otherRow = historyRowFor("a2");
     expect(selectedRow).toContainElement(shelves[0]);
     expect(otherRow).not.toContainElement(shelves[0]);
+  });
+
+  it("clears a pending undo preview when refresh lists a stale receipt", async () => {
+    listMock.mockResolvedValue([boardOp]);
+    const onClearPreview = vi.fn();
+
+    function Harness() {
+      const [pending, setPending] = useState<typeof pendingUndo | null>(null);
+      return (
+        <AdminOpsHistory
+          sessionId="session-1"
+          liveAnnotations={[live]}
+          pendingUndo={pending}
+          onPreview={setPending}
+          onClearPreview={() => {
+            onClearPreview();
+            setPending(null);
+          }}
+          onUndone={vi.fn()}
+        />
+      );
+    }
+
+    renderWithAppUi(<Harness />);
+    fireEvent.click(await screen.findByRole("button", { name: "Undo" }));
+    expect(await screen.findByTestId("mod-commit-shelf")).toBeInTheDocument();
+    expect(onClearPreview).not.toHaveBeenCalled();
+
+    listMock.mockResolvedValue([
+      {
+        ...boardOp,
+        undoState: "stale",
+        undoBlockedReason: "Annotation a1 changed after this action.",
+      },
+    ]);
+    fireEvent.click(screen.getByRole("button", { name: "Refresh interventions" }));
+
+    await waitFor(() => {
+      expect(onClearPreview).toHaveBeenCalled();
+    });
+    expect(screen.queryByTestId("mod-commit-shelf")).not.toBeInTheDocument();
   });
 });
 
