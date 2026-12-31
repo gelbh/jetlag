@@ -184,7 +184,7 @@ async function commitBoardOp(db, sessionId, { action, adminUid }, plan) {
         byUid: adminUid,
         at: now,
         before: applied.map(({ id, data }) => boardState(id, data)),
-        after: applied.map(({ id, next }) => boardState(id, next)),
+        after: applied.map(({ id, data, next }) => boardState(id, { ...data, ...next })),
       }),
     );
     return applied;

@@ -27,6 +27,7 @@ function boardState(id, data) {
     status: typeof data.status === "string" ? data.status : "active",
     thermometerAnswer: metadata.thermometerAnswer ?? null,
     hotterTowards: metadata.hotterTowards ?? null,
+    geometryJson: typeof data.geometryJson === "string" ? data.geometryJson : "",
   };
 }
 

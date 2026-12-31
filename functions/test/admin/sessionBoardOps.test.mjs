@@ -553,10 +553,22 @@ describe("sessionBoardOps adminOps", () => {
     await runSessionBoardOps(db, SESSION_ID, "recomputeThermometerFromHide", "thermo", ADMIN_UID);
     const [op] = db.adminOps();
     assert.deepEqual(op.before, [
-      { id: "thermo", status: "deleted", thermometerAnswer: null, hotterTowards: null },
+      {
+        id: "thermo",
+        status: "deleted",
+        thermometerAnswer: null,
+        hotterTowards: null,
+        geometryJson: thermometerLine,
+      },
     ]);
     assert.deepEqual(op.after, [
-      { id: "thermo", status: "active", thermometerAnswer: "hotter", hotterTowards: "b" },
+      {
+        id: "thermo",
+        status: "active",
+        thermometerAnswer: "hotter",
+        hotterTowards: "b",
+        geometryJson: thermometerLine,
+      },
     ]);
   });
 
@@ -776,6 +788,35 @@ describe("undoSessionOp", () => {
     const restored = db.annotations().t;
     assert.equal(restored.metadata.thermometerAnswer, "colder");
     assert.equal(restored.metadata.hotterTowards, "a");
+  });
+
+  it("rejects undo after geometry changes even when the thermometer answer stays the same", async () => {
+    const db = createBoardDb(
+      {
+        t: {
+          type: "thermometer",
+          status: "active",
+          geometryJson: line,
+          metadata: { thermometerAnswer: "colder", hotterTowards: "a" },
+        },
+      },
+      { hidingZones: hide },
+    );
+    await runSessionBoardOps(db, SESSION_ID, "recomputeThermometerFromHide", "t", ADMIN_UID);
+    const recomputed = db.annotations().t;
+    assert.equal(recomputed.metadata.thermometerAnswer, "hotter");
+    const movedLine = JSON.stringify({
+      type: "LineString",
+      coordinates: [
+        [-73.991, 40.737],
+        [-73.984, 40.745],
+      ],
+    });
+    db.patchAnnotation("t", { geometryJson: movedLine });
+    await assert.rejects(() => undo(db, db.adminOpIds()[0]), { code: "failed-precondition" });
+    const live = db.annotations().t;
+    assert.equal(live.metadata.thermometerAnswer, "hotter");
+    assert.equal(live.geometryJson, movedLine);
   });
 });
 
