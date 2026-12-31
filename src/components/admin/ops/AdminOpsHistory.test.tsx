@@ -254,6 +254,68 @@ describe("AdminOpsHistory", () => {
     });
     expect(screen.queryByTestId("mod-commit-shelf")).not.toBeInTheDocument();
   });
+
+  it("keeps undo confirmation closed after a stale preview auto-clears", async () => {
+    const live2 = { ...live, id: "a2" };
+    const boardOp2 = {
+      ...boardOp,
+      id: "op-2",
+      annotationIds: ["a2"],
+      before: [{ ...before[0], id: "a2" }],
+      after: [{ ...before[0], id: "a2", status: "deleted" }],
+    };
+    listMock.mockResolvedValue([boardOp, boardOp2]);
+
+    function Harness() {
+      const [pending, setPending] = useState<UndoBoardOpPreview | null>(null);
+      return (
+        <AdminOpsHistory
+          sessionId="session-1"
+          liveAnnotations={[live, live2]}
+          pendingUndo={pending}
+          onPreview={setPending}
+          onClearPreview={() => setPending(null)}
+          onUndone={vi.fn()}
+        />
+      );
+    }
+
+    renderWithAppUi(<Harness />);
+    expect(await screen.findByText("a1")).toBeInTheDocument();
+    fireEvent.click(within(historyRowFor("a1")).getByRole("button", { name: "Undo" }));
+    fireEvent.click(await screen.findByTestId("admin-board-execute"));
+    expect(
+      await screen.findByRole("dialog", { name: "Undo this board action?" }),
+    ).toBeInTheDocument();
+
+    listMock.mockResolvedValue([
+      {
+        ...boardOp,
+        undoState: "stale",
+        undoBlockedReason: "Annotation a1 changed after this action.",
+      },
+      boardOp2,
+    ]);
+    fireEvent.click(screen.getByRole("button", { name: "Refresh interventions" }));
+
+    await waitFor(() => {
+      expect(screen.queryByTestId("mod-commit-shelf")).not.toBeInTheDocument();
+    });
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    });
+
+    fireEvent.click(within(historyRowFor("a2")).getByRole("button", { name: "Undo" }));
+    expect(await screen.findByTestId("mod-commit-shelf")).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByTestId("admin-board-execute"));
+    expect(
+      await screen.findByRole("dialog", { name: "Undo this board action?" }),
+    ).toBeInTheDocument();
+  });
 });
 
 function historyRowFor(target: string): HTMLElement {

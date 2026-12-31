@@ -114,6 +114,7 @@ export function AdminOpsHistory({
     if (!listed) return;
     if (listed.undoState !== "available") {
       onClearPreview();
+      setConfirmOpen(false);
     }
   }, [loading, ops, pendingUndo, onClearPreview]);
 
