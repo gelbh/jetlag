@@ -101,6 +101,21 @@ describe("firestore.rules — sessions", () => {
     );
   });
 
+  it("denies seeding adminOpsSeq on session create", async () => {
+    const host = rules.testEnv.authenticatedContext("host-1");
+    await assertFails(
+      host
+        .firestore()
+        .collection("sessions")
+        .doc("session-ops-admin-seq")
+        .set(
+          sessionPayload("host-1", {
+            adminOpsSeq: 0,
+          }),
+        ),
+    );
+  });
+
   it("allows signed-in users to look up session codes without reading session docs", async () => {
     const host = rules.testEnv.authenticatedContext("host-1");
     await host.firestore().collection("sessions").doc("session-1").set(sessionPayload("host-1"));

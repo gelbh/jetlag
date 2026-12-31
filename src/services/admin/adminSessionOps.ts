@@ -1,5 +1,8 @@
 import { httpsCallable } from "firebase/functions";
+import type { BoardReceiptEntry } from "@/domain/admin/applyBoardOpPreview";
 import { getFirebaseFunctions, isFirebaseConfigured } from "../core/firebase/firebase";
+
+export type AdminOpUndoState = "available" | "undone" | "stale" | "none";
 
 export interface AdminSessionOp {
   id: string;
@@ -10,6 +13,13 @@ export interface AdminSessionOp {
   annotationIds?: string[];
   noticeId?: string;
   summary?: string;
+  before?: BoardReceiptEntry[];
+  after?: BoardReceiptEntry[];
+  undoneAt?: string;
+  undoneByUid?: string;
+  undoOfOpId?: string;
+  undoState?: AdminOpUndoState;
+  undoBlockedReason?: string;
 }
 
 interface ListSessionOpsResponse {

@@ -5,10 +5,17 @@ import { ModPanel } from "./ModPanel";
 
 const listMock = vi.fn();
 const opsMock = vi.fn();
+const undoMock = vi.fn();
+const historyMock = vi.fn();
 
 vi.mock("@/services/admin/adminBoardOps", () => ({
   adminListBoardAnnotations: (...args: unknown[]) => listMock(...args),
   adminSessionBoardOps: (...args: unknown[]) => opsMock(...args),
+  adminUndoSessionOp: (...args: unknown[]) => undoMock(...args),
+}));
+
+vi.mock("@/services/admin/adminSessionOps", () => ({
+  adminListSessionOps: (...args: unknown[]) => historyMock(...args),
 }));
 
 vi.mock("@/services/admin/adminSessionNotices", () => ({
@@ -40,6 +47,9 @@ describe("ModPanel", () => {
   beforeEach(() => {
     listMock.mockReset();
     opsMock.mockReset();
+    undoMock.mockReset();
+    historyMock.mockReset();
+    historyMock.mockResolvedValue([]);
     listMock.mockResolvedValue([
       {
         id: "a1",
@@ -102,6 +112,7 @@ describe("ModPanel", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Soft-delete" }));
     expect(await screen.findByTestId("mod-receipt")).toHaveTextContent("softDeleteAnnotation · a1");
     expect(onClearBoardPreview).toHaveBeenCalled();
+    await waitFor(() => expect(historyMock).toHaveBeenCalledTimes(2));
 
     rerender(
       <ModPanel
@@ -211,5 +222,25 @@ describe("ModPanel", () => {
       await vi.advanceTimersByTimeAsync(3000);
     });
     await waitFor(() => expect(screen.queryByTestId("mod-receipt")).not.toBeInTheDocument());
+  });
+
+  it("shows only the history shelf for a pending undo and refreshes both lists after it", async () => {
+    undoMock.mockResolvedValue({ ok: true, opId: "op-1", annotationIds: ["a1"] });
+    const { onClearBoardPreview } = renderMod({
+      action: "undoSessionOp",
+      opId: "op-1",
+      annotationIds: ["a1"],
+      before: [{ id: "a1", status: "active", thermometerAnswer: null, hotterTowards: null }],
+    });
+    await screen.findByText("inside");
+    const shelves = screen.getAllByTestId("mod-commit-shelf");
+    expect(shelves).toHaveLength(1);
+    expect(screen.getByTestId("admin-ops-history")).toContainElement(shelves[0]);
+    fireEvent.click(screen.getByTestId("admin-board-execute"));
+    fireEvent.click(await screen.findByRole("button", { name: "Undo action" }));
+    expect(await screen.findByTestId("mod-receipt")).toHaveTextContent("Undid board action");
+    expect(onClearBoardPreview).toHaveBeenCalled();
+    await waitFor(() => expect(listMock).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(historyMock).toHaveBeenCalledTimes(2));
   });
 });

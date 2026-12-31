@@ -74,6 +74,8 @@ function createModerateDb(options = {}) {
 
   return {
     adminOps: () => adminOps.map((op) => clone(op)),
+    annotations: () => clone(annotations),
+    session: () => clone(session),
     updateCount: () => updates,
     codeWrites: () => clone(codeWrites),
     collection(name) {
@@ -243,6 +245,13 @@ describe("moderateSession adminOps", () => {
     }
   });
 
+  it("still moderates when the adminOps append fails", async () => {
+    const db = createModerateDb({ adminOpsThrows: true });
+    await moderateSession(db, SESSION_ID, "end", ADMIN_UID);
+    assert.equal(db.updateCount(), 1);
+    assert.equal(db.adminOps().length, 0);
+  });
+
   it("does not append adminOps when the session is missing", async () => {
     const db = createModerateDb({ exists: false });
     await assert.rejects(
@@ -254,6 +263,40 @@ describe("moderateSession adminOps", () => {
     );
     assert.equal(db.adminOps().length, 0);
     assert.equal(db.updateCount(), 0);
+  });
+
+  it("stamps sessionResetAt with the completion time after the sweep", async () => {
+    const startAt = "2026-12-31T15:00:00.000Z";
+    const completeAt = "2026-12-31T15:00:01.000Z";
+    const stamps = [startAt, completeAt];
+    const RealDate = Date;
+    let stampIndex = 0;
+    class SteppingDate extends RealDate {
+      constructor(...args) {
+        if (args.length === 0) {
+          super(stamps[Math.min(stampIndex, stamps.length - 1)]);
+          stampIndex += 1;
+        } else {
+          super(...args);
+        }
+      }
+      static now() {
+        return RealDate.parse(stamps[Math.min(stampIndex, stamps.length - 1)]);
+      }
+    }
+    globalThis.Date = SteppingDate;
+    try {
+      const db = createModerateDb({
+        annotations: [{ status: "active" }],
+        questions: [{ status: "open" }],
+      });
+      await moderateSession(db, SESSION_ID, "resetBoard", ADMIN_UID);
+      assert.equal(db.annotations()[0].updatedAt, startAt);
+      assert.equal(db.session().sessionResetAt, completeAt);
+      assert.notEqual(db.session().sessionResetAt, startAt);
+    } finally {
+      globalThis.Date = RealDate;
+    }
   });
 });
 
@@ -277,6 +320,7 @@ describe("adminListSessionOps", () => {
       result.ops.some((op) => op.id === "op-0"),
       false,
     );
+    assert.equal(result.ops[0].undoState, "none");
   });
 
   it("rejects a non-admin list", async () => {

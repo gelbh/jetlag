@@ -145,6 +145,13 @@ describe("publishSessionNotice adminOps", () => {
     assert.equal(ops[0].annotationIds, undefined);
   });
 
+  it("still publishes when the adminOps append fails", async () => {
+    const db = createNoticeDb({ adminOpsThrows: true });
+    const result = await publishSessionNotice(db, "session-1", { text: "Hold" }, "admin-1");
+    assert.equal(result.ok, true);
+    assert.equal(db.adminOps().length, 0);
+  });
+
   it("does not append adminOps when publish is rejected", async () => {
     const db = createNoticeDb();
     await assert.rejects(() =>

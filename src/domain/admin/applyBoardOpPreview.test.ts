@@ -40,4 +40,20 @@ describe("applyBoardOpPreview", () => {
     expect(next.find((row) => row.id === "a2")?.status).toBe("active");
     expect(next.find((row) => row.id === "a3")?.status).toBe("active");
   });
+
+  it("undo preview restores each before entry and drops absent fields", () => {
+    const live: AnnotationRecord = {
+      ...annotation("t1"),
+      type: "thermometer",
+      metadata: { createdAt: "x", thermometerAnswer: "hotter", hotterTowards: "b" },
+    };
+    const [next] = applyBoardOpPreview([live], {
+      action: "undoSessionOp",
+      opId: "op-1",
+      annotationIds: ["t1"],
+      before: [{ id: "t1", status: "deleted", thermometerAnswer: null, hotterTowards: null }],
+    });
+    expect(next.status).toBe("deleted");
+    expect(next.metadata).toEqual({ createdAt: "x" });
+  });
 });

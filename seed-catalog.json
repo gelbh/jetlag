@@ -17,6 +17,14 @@
         "keywords": ["HiderMap", "hiding"],
         "paths": ["src/routes/HiderMapScreen.tsx"]
       }
+    },
+    {
+      "id": "mod-admin",
+      "targets": ["base", "mod-admin"],
+      "match": {
+        "keywords": ["undo", "mod", "admin", "board", "history"],
+        "paths": ["src/components/admin/**", "src/routes/admin-map-screen/**", "functions/admin/**"]
+      }
     }
   ]
 }
