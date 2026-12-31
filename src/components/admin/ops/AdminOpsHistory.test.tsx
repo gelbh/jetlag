@@ -1,6 +1,7 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { type ComponentProps, useState } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { UndoBoardOpPreview } from "@/domain/admin/applyBoardOpPreview";
 import type { AnnotationRecord } from "@/domain/map/annotations";
 import { renderWithAppUi } from "@/test/renderWithAppUi";
 import { AdminOpsHistory } from "./AdminOpsHistory";
@@ -218,7 +219,7 @@ describe("AdminOpsHistory", () => {
     const onClearPreview = vi.fn();
 
     function Harness() {
-      const [pending, setPending] = useState<typeof pendingUndo | null>(null);
+      const [pending, setPending] = useState<UndoBoardOpPreview | null>(null);
       return (
         <AdminOpsHistory
           sessionId="session-1"

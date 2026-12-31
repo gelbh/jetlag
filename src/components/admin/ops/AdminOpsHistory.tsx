@@ -112,7 +112,7 @@ export function AdminOpsHistory({
     if (loading || pendingUndo == null || ops.length === 0) return;
     const listed = ops.find((op) => op.id === pendingUndo.opId);
     if (!listed) return;
-    if (listed.undoState !== "available" || listed.undoState === "undone") {
+    if (listed.undoState !== "available") {
       onClearPreview();
     }
   }, [loading, ops, pendingUndo, onClearPreview]);
