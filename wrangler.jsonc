@@ -17,6 +17,14 @@
   "vars": {
     "POSTHOG_PROJECT_KEY": "phc_BVsCXFET7zpKZFxAZQoLNx46uqLpmrGEmqsKMWWayMcP"
   },
+  "secrets": {
+    "required": [
+      "RESEND_API_KEY",
+      "INCIDENT_EMAIL_SECRET",
+      "INCIDENT_ADMIN_EMAIL",
+      "INCIDENT_EMAIL_FROM"
+    ]
+  },
   // Secrets: see worker/README.md (wrangler secret put / .dev.vars). Never commit values.
   "assets": {
     "directory": "./dist",

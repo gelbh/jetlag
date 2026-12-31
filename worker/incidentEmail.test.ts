@@ -186,4 +186,46 @@ describe("handleIncidentEmailRequest", () => {
     expect(response.status).toBe(500);
     expect(fetchImpl).not.toHaveBeenCalled();
   });
+
+  it.each([undefined, "", "   "])(
+    "returns 500 without calling Resend when the admin recipient is %j",
+    async (adminEmail) => {
+      const fetchImpl = vi.fn();
+      const response = await handleIncidentEmailRequest(
+        emailRequest({ subject: "s", text: "t" }),
+        { ...env, INCIDENT_ADMIN_EMAIL: adminEmail } as Env,
+        fetchImpl,
+      );
+      expect(response.status).toBe(500);
+      expect(await response.json()).toEqual({ error: "Incident email not configured" });
+      expect(fetchImpl).not.toHaveBeenCalled();
+    },
+  );
+
+  it("still sends reporter email when the admin recipient is missing", async () => {
+    const fetchImpl = vi.fn(
+      async () => new Response(JSON.stringify({ id: "email-r" }), { status: 200 }),
+    );
+    const response = await handleIncidentEmailRequest(
+      emailRequest({ subject: "s", text: "t", audience: "reporter", to: "player@example.com" }),
+      { ...env, INCIDENT_ADMIN_EMAIL: "" } as Env,
+      fetchImpl,
+    );
+    expect(response.status).toBe(200);
+  });
+
+  it.each([undefined, "", "   "])(
+    "returns 500 without calling Resend when the sender is %j",
+    async (from) => {
+      const fetchImpl = vi.fn();
+      const response = await handleIncidentEmailRequest(
+        emailRequest({ subject: "s", text: "t" }),
+        { ...env, INCIDENT_EMAIL_FROM: from } as Env,
+        fetchImpl,
+      );
+      expect(response.status).toBe(500);
+      expect(await response.json()).toEqual({ error: "Incident email not configured" });
+      expect(fetchImpl).not.toHaveBeenCalled();
+    },
+  );
 });

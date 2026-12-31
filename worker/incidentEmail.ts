@@ -12,9 +12,6 @@
 export const INCIDENT_EMAIL_PATH = "/api/incident-email";
 
 const RESEND_ENDPOINT = "https://api.resend.com/emails";
-/** Require Worker binding / Doppler; do not commit personal addresses. */
-const DEFAULT_INCIDENT_ADMIN_EMAIL = "";
-const DEFAULT_INCIDENT_EMAIL_FROM = "Jet Lag Incidents <incidents@gelbhart.dev>";
 
 export type IncidentEmailAudience = "admin" | "reporter";
 
@@ -94,6 +91,12 @@ export async function handleIncidentEmailRequest(
     return jsonResponse(500, { error: "Incident email not configured" });
   }
 
+  const from = env.INCIDENT_EMAIL_FROM?.trim();
+  if (!from) {
+    console.warn("incident email missing INCIDENT_EMAIL_FROM");
+    return jsonResponse(500, { error: "Incident email not configured" });
+  }
+
   let raw: unknown;
   try {
     raw = await request.json();
@@ -119,9 +122,13 @@ export async function handleIncidentEmailRequest(
     to = body.to;
   } else {
     // Admin/default: never honor body.to — forged callers must not redirect mail.
-    to = env.INCIDENT_ADMIN_EMAIL ?? DEFAULT_INCIDENT_ADMIN_EMAIL;
+    const adminEmail = env.INCIDENT_ADMIN_EMAIL?.trim();
+    if (!adminEmail) {
+      console.warn("incident email missing INCIDENT_ADMIN_EMAIL");
+      return jsonResponse(500, { error: "Incident email not configured" });
+    }
+    to = adminEmail;
   }
-  const from = env.INCIDENT_EMAIL_FROM ?? DEFAULT_INCIDENT_EMAIL_FROM;
 
   const payload: Record<string, unknown> = {
     from,
