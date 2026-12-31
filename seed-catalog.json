@@ -17,6 +17,29 @@
         "keywords": ["HiderMap", "hiding"],
         "paths": ["src/routes/HiderMapScreen.tsx"]
       }
+    },
+    {
+      "id": "auth-deck",
+      "targets": ["base"],
+      "match": {
+        "keywords": ["sign-in", "account", "auth", "anonymous"],
+        "paths": ["src/routes/Account.tsx", "src/components/auth/**", "src/services/core/auth/**"]
+      },
+      "notes": "Permanent emulator user e2e-premium@jetlag.test"
+    },
+    {
+      "id": "leipzig-transit",
+      "targets": ["base", "leipzig-transit"],
+      "match": {
+        "keywords": ["leipzig", "transit", "gtfs", "Measuring"],
+        "paths": [
+          "public/geo/gtfs/**",
+          "public/geo/leipzig/**",
+          "src/services/transit/**",
+          "src/domain/regions/packs/leipzig/**"
+        ]
+      },
+      "notes": "Requires public/geo/gtfs/leipzig.json with at least one stop"
     }
   ]
 }

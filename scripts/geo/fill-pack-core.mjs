@@ -110,6 +110,7 @@ const PACK_DEFS = {
   utrecht: boxPack("Utrecht", "Q55", ["en", "nl", "mul"]),
   wroclaw: boxPack("Wroclaw", "Q36", ["en", "pl", "mul"]),
   "ile-de-france": boxPack("IleDeFrance", "Q142", ["en", "fr", "mul"]),
+  leipzig: boxPack("Leipzig", "Q183", ["en", "de", "mul"]),
 };
 
 export const KNOWN_PACK_IDS = Object.freeze(Object.keys(PACK_DEFS));

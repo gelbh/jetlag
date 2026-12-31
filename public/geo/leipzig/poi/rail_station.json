@@ -1,0 +1,348 @@
+{
+  "category": "rail_station",
+  "source": "wikidata",
+  "bbox": {
+    "south": 51.2281,
+    "west": 12.2267,
+    "north": 51.458,
+    "east": 12.5525
+  },
+  "places": [
+    {
+      "id": "Q96323733",
+      "name": "Belgershain railway station",
+      "lat": 51.233893,
+      "lng": 12.542828
+    },
+    {
+      "id": "Q63226495",
+      "name": "Borsdorf (Sachs) railway station",
+      "lat": 51.345756,
+      "lng": 12.541126
+    },
+    {
+      "id": "Q56476130",
+      "name": "Jesewitz (b Leipzig) railway station",
+      "lat": 51.419648,
+      "lng": 12.545188
+    },
+    {
+      "id": "Q16894086",
+      "name": "Leipzig Allee-Center railway stop",
+      "lat": 51.319089,
+      "lng": 12.291437
+    },
+    {
+      "id": "Q16894095",
+      "name": "Leipzig Anger-Crottendorf railway station",
+      "lat": 51.332576,
+      "lng": 12.421476
+    },
+    {
+      "id": "Q99329781",
+      "name": "Leipzig Anger-Crottendorf railway stop",
+      "lat": 51.332424,
+      "lng": 12.42044
+    },
+    {
+      "id": "Q56809120",
+      "name": "Leipzig Bayerischer Bahnhof",
+      "lat": 51.330116,
+      "lng": 12.381133
+    },
+    {
+      "id": "Q703916",
+      "name": "Leipzig Central Station",
+      "lat": 51.345278,
+      "lng": 12.382222
+    },
+    {
+      "id": "Q15858211",
+      "name": "Leipzig Coppiplatz railway stop",
+      "lat": 51.367017,
+      "lng": 12.366269
+    },
+    {
+      "id": "Q63539469",
+      "name": "Leipzig Essener Straße railway stop",
+      "lat": 51.3759,
+      "lng": 12.3971
+    },
+    {
+      "id": "Q16894087",
+      "name": "Leipzig Grünauer Allee railway stop",
+      "lat": 51.320896,
+      "lng": 12.303072
+    },
+    {
+      "id": "Q56808924",
+      "name": "Leipzig Hauptbahnhof (tief)",
+      "lat": 51.344108,
+      "lng": 12.378568
+    },
+    {
+      "id": "Q16894085",
+      "name": "Leipzig Karlsruher Straße railway stop",
+      "lat": 51.317222,
+      "lng": 12.279444
+    },
+    {
+      "id": "Q15140168",
+      "name": "Leipzig Markt railway stop",
+      "lat": 51.340314,
+      "lng": 12.374568
+    },
+    {
+      "id": "Q16894090",
+      "name": "Leipzig MDR railway stop",
+      "lat": 51.31994,
+      "lng": 12.38644
+    },
+    {
+      "id": "Q11753827",
+      "name": "Leipzig Messe railway station",
+      "lat": 51.396194,
+      "lng": 12.389444
+    },
+    {
+      "id": "Q16894084",
+      "name": "Leipzig Miltitzer Allee railway station",
+      "lat": 51.315428,
+      "lng": 12.268161
+    },
+    {
+      "id": "Q67404378",
+      "name": "Leipzig Mockauer Straße railway station",
+      "lat": 51.37383,
+      "lng": 12.4127
+    },
+    {
+      "id": "Q16894083",
+      "name": "Leipzig Nord railway stop",
+      "lat": 51.364453,
+      "lng": 12.401121
+    },
+    {
+      "id": "Q56817178",
+      "name": "Leipzig Olbrichtstraße railway stop",
+      "lat": 51.369886,
+      "lng": 12.353488
+    },
+    {
+      "id": "Q2105980",
+      "name": "Leipzig Postbahnhof",
+      "lat": 51.352053,
+      "lng": 12.397817
+    },
+    {
+      "id": "Q56817095",
+      "name": "Leipzig Slevogtstraße railway stop",
+      "lat": 51.372987,
+      "lng": 12.344269
+    },
+    {
+      "id": "Q16894094",
+      "name": "Leipzig Völkerschlachtdenkmal railway stop",
+      "lat": 51.318476,
+      "lng": 12.405936
+    },
+    {
+      "id": "Q15629531",
+      "name": "Leipzig Wilhelm-Leuschner-Platz railway stop",
+      "lat": 51.33554,
+      "lng": 12.37531
+    },
+    {
+      "id": "Q15730001",
+      "name": "Leipzig-Connewitz railway station",
+      "lat": 51.300932,
+      "lng": 12.386523
+    },
+    {
+      "id": "Q116055008",
+      "name": "Leipzig-Dresdener Güterbahnhof",
+      "lat": 51.350215,
+      "lng": 12.401457
+    },
+    {
+      "id": "Q800726",
+      "name": "Leipzig-Engelsdorf goods station",
+      "lat": 51.3433,
+      "lng": 12.4643
+    },
+    {
+      "id": "Q116054672",
+      "name": "Leipzig-Engelsdorf railway stop",
+      "lat": 51.343946,
+      "lng": 12.477624
+    },
+    {
+      "id": "Q11753828",
+      "name": "Leipzig-Gohlis railway stop",
+      "lat": 51.362933,
+      "lng": 12.374356
+    },
+    {
+      "id": "Q121435674",
+      "name": "Leipzig-Großzschocher",
+      "lat": 51.301741,
+      "lng": 12.315218
+    },
+    {
+      "id": "Q105549859",
+      "name": "Leipzig-Heiterblick railway stop",
+      "lat": 51.3694,
+      "lng": 12.4601
+    },
+    {
+      "id": "Q110324361",
+      "name": "Leipzig-Knauthain railway station",
+      "lat": 51.278125,
+      "lng": 12.309097
+    },
+    {
+      "id": "Q801074",
+      "name": "Leipzig-Leutzsch railway station",
+      "lat": 51.354017,
+      "lng": 12.304278
+    },
+    {
+      "id": "Q108673554",
+      "name": "Leipzig-Liebertwolkwitz railway station",
+      "lat": 51.28377,
+      "lng": 12.469387
+    },
+    {
+      "id": "Q16894088",
+      "name": "Leipzig-Lindenau railway stop",
+      "lat": 51.333548,
+      "lng": 12.321676
+    },
+    {
+      "id": "Q67151588",
+      "name": "Leipzig-Lützschena railway stop",
+      "lat": 51.389972,
+      "lng": 12.293372
+    },
+    {
+      "id": "Q49277975",
+      "name": "Leipzig-Miltitz railway stop",
+      "lat": 51.32538,
+      "lng": 12.255384
+    },
+    {
+      "id": "Q121060623",
+      "name": "Leipzig-Mockau train station",
+      "lat": 51.381354,
+      "lng": 12.395546
+    },
+    {
+      "id": "Q15858421",
+      "name": "Leipzig-Möckern railway stop",
+      "lat": 51.364541,
+      "lng": 12.352593
+    },
+    {
+      "id": "Q801073",
+      "name": "Leipzig-Plagwitz railway station",
+      "lat": 51.328058,
+      "lng": 12.322058
+    },
+    {
+      "id": "Q58814835",
+      "name": "Leipzig-Rückmarsdorf railway stop",
+      "lat": 51.342,
+      "lng": 12.2829
+    },
+    {
+      "id": "Q49256948",
+      "name": "Leipzig-Schönefeld station",
+      "lat": 51.353151,
+      "lng": 12.43889
+    },
+    {
+      "id": "Q801076",
+      "name": "Leipzig-Stötteritz railway station",
+      "lat": 51.32374,
+      "lng": 12.41076
+    },
+    {
+      "id": "Q11753826",
+      "name": "Leipzig-Thekla railway station",
+      "lat": 51.3716,
+      "lng": 12.42987
+    },
+    {
+      "id": "Q801077",
+      "name": "Leipzig-Wahren railway station",
+      "lat": 51.380521,
+      "lng": 12.322556
+    },
+    {
+      "id": "Q16894707",
+      "name": "Markkleeberg Nord railway stop",
+      "lat": 51.288,
+      "lng": 12.372111
+    },
+    {
+      "id": "Q28445234",
+      "name": "Markkleeberg West railway station",
+      "lat": 51.285556,
+      "lng": 12.364056
+    },
+    {
+      "id": "Q15854125",
+      "name": "Markkleeberg-Gaschwitz railway station",
+      "lat": 51.250108,
+      "lng": 12.379251
+    },
+    {
+      "id": "Q15854227",
+      "name": "Markkleeberg-Großstädteln railway stop",
+      "lat": 51.26218,
+      "lng": 12.376376
+    },
+    {
+      "id": "Q108674519",
+      "name": "Pönitz (b Leipzig) railway stop",
+      "lat": 51.408468,
+      "lng": 12.51433
+    },
+    {
+      "id": "Q56809542",
+      "name": "Rackwitz (b Leipzig) railway station",
+      "lat": 51.440694,
+      "lng": 12.374972
+    },
+    {
+      "id": "Q124333599",
+      "name": "railway station Leipzig-Miltitz",
+      "lat": 51.325111,
+      "lng": 12.255139
+    },
+    {
+      "id": "Q136698329",
+      "name": "Rangierbahnhof BMW-Werk Leipzig",
+      "lat": 51.399417,
+      "lng": 12.438299
+    },
+    {
+      "id": "Q121359210",
+      "name": "S-Bahnhof Messe",
+      "lat": 51.39614,
+      "lng": 12.3893
+    },
+    {
+      "id": "Q49445522",
+      "name": "Taucha (b Leipzig) railway station",
+      "lat": 51.379444,
+      "lng": 12.485833
+    },
+    {
+      "id": "Q49279405",
+      "name": "Wiederitzsch railway station",
+      "lat": 51.38943,
+      "lng": 12.36775
+    }
+  ]
+}

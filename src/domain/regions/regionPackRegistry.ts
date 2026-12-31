@@ -20,6 +20,10 @@ import {
   ILE_DE_FRANCE_REGION_PACK_CONFIG,
   ILE_DE_FRANCE_REGION_PACK_ID,
 } from "./packs/france/ileDeFranceRegionPack";
+import {
+  LEIPZIG_REGION_PACK_CONFIG,
+  LEIPZIG_REGION_PACK_ID,
+} from "./packs/leipzig/leipzigRegionPack";
 import { LONDON_REGION_PACK_CONFIG, LONDON_REGION_PACK_ID } from "./packs/london/londonRegionPack";
 import { NYC_REGION_PACK_CONFIG, NYC_REGION_PACK_ID } from "./packs/nyc/nycRegionPack";
 import { OSAKA_REGION_PACK_CONFIG, OSAKA_REGION_PACK_ID } from "./packs/osaka/osakaRegionPack";
@@ -85,6 +89,7 @@ export const REGION_PACK_CONFIGS = {
   [WROCLAW_REGION_PACK_ID]: WROCLAW_REGION_PACK_CONFIG,
   [AMSTERDAM_REGION_PACK_ID]: AMSTERDAM_REGION_PACK_CONFIG,
   [ILE_DE_FRANCE_REGION_PACK_ID]: ILE_DE_FRANCE_REGION_PACK_CONFIG,
+  [LEIPZIG_REGION_PACK_ID]: LEIPZIG_REGION_PACK_CONFIG,
 } satisfies Record<RegionPackId, RegionPackConfig>;
 
 export function getRegionPackConfig(packId: RegionPackId): RegionPackConfig | undefined {

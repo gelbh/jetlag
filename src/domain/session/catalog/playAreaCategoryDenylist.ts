@@ -24,6 +24,7 @@ const PACK_CATEGORY_DENYLIST: Record<RegionPackId, readonly string[]> = {
   wroclaw: ["high_speed_rail_line"],
   amsterdam: ["high_speed_rail_line"],
   "ile-de-france": ["high_speed_rail_line"],
+  leipzig: ["high_speed_rail_line"],
 };
 
 export function packCategoryDenylist(regionPackId: RegionPackId): ReadonlySet<string> {

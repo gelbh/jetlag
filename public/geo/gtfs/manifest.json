@@ -17,6 +17,14 @@
       "routeCount": 184
     },
     {
+      "id": "leipzig",
+      "bundlePath": "/geo/gtfs/leipzig.json",
+      "feedOnestopId": "gtfs-de-free",
+      "builtAt": "2026-12-29T22:06:09.599Z",
+      "stopCount": 6623,
+      "routeCount": 776
+    },
+    {
       "id": "london",
       "bundlePath": "/geo/gtfs/london.json",
       "feedOnestopId": "mdb-tfl-995",

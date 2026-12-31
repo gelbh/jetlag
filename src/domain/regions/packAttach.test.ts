@@ -38,6 +38,11 @@ describe("suggestRegionPackForGameArea", () => {
     expect(suggestion!.packId).toBe("dublin");
   });
 
+  it("suggests leipzig for the Leipzig city bounds", () => {
+    const city = boxPolygon(51.2381704, 12.2366519, 51.4481145, 12.5424918);
+    expect(suggestRegionPackForGameArea(city)?.packId).toBe("leipzig");
+  });
+
   it("returns null for a mid-Atlantic ocean polygon", () => {
     const midAtlantic = boxPolygon(35, -40, 45, -30);
     expect(suggestRegionPackForGameArea(midAtlantic)).toBeNull();

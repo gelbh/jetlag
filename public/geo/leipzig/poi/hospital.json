@@ -1,0 +1,150 @@
+{
+  "category": "hospital",
+  "source": "wikidata",
+  "bbox": {
+    "south": 51.2281,
+    "west": 12.2267,
+    "north": 51.458,
+    "east": 12.5525
+  },
+  "places": [
+    {
+      "id": "Q1258475",
+      "name": "Children's Hospital Leipzig",
+      "lat": 51.3325,
+      "lng": 12.4004
+    },
+    {
+      "id": "Q1208335",
+      "name": "Diakonissenkrankenhaus Leipzig",
+      "lat": 51.3431,
+      "lng": 12.3203
+    },
+    {
+      "id": "Q49279852",
+      "name": "Ehemaliges Park-Krankenhaus Leipzig-Dösen",
+      "lat": 51.29183,
+      "lng": 12.42773
+    },
+    {
+      "id": "Q1630444",
+      "name": "Georgenhaus Leipzig",
+      "lat": 51.344911,
+      "lng": 12.370117
+    },
+    {
+      "id": "Q1615521",
+      "name": "Herzzentrum Leipzig",
+      "lat": 51.3074,
+      "lng": 12.4367
+    },
+    {
+      "id": "Q1524488",
+      "name": "Jacobshospital",
+      "lat": 51.346349,
+      "lng": 12.367451
+    },
+    {
+      "id": "Q1698925",
+      "name": "Johannishospital",
+      "lat": 51.337207,
+      "lng": 12.387369
+    },
+    {
+      "id": "Q49378537",
+      "name": "Kinderkrankenhaus Eilenburger Straße 15",
+      "lat": 51.3337,
+      "lng": 12.4003
+    },
+    {
+      "id": "Q49379568",
+      "name": "Kinderkrankenhaus Oststraße",
+      "lat": 51.332383,
+      "lng": 12.399592
+    },
+    {
+      "id": "Q1492004",
+      "name": "Klinikum St. Georg",
+      "lat": 51.3844,
+      "lng": 12.3772
+    },
+    {
+      "id": "Q49236998",
+      "name": "Krankenhaus Eitingonstraße 12",
+      "lat": 51.348417,
+      "lng": 12.351212
+    },
+    {
+      "id": "Q49235180",
+      "name": "Krankenhauskomplex Liebigstraße 20a",
+      "lat": 51.331242,
+      "lng": 12.388509
+    },
+    {
+      "id": "Q1594759",
+      "name": "Park-Krankenhaus Leipzig",
+      "lat": 51.2917,
+      "lng": 12.4276
+    },
+    {
+      "id": "Q49272492",
+      "name": "Parkkrankenhaus Riebeckstraße 63",
+      "lat": 51.32517,
+      "lng": 12.40361
+    },
+    {
+      "id": "Q49272812",
+      "name": "Pfarramt und Krankenhaus Witzgallstraße 20a; 20b",
+      "lat": 51.328023,
+      "lng": 12.404597
+    },
+    {
+      "id": "Q49470818",
+      "name": "Provinzial-Irren-Anstalt Altscherbitz",
+      "lat": 51.39301,
+      "lng": 12.23493
+    },
+    {
+      "id": "Q38433620",
+      "name": "Sächsisches Krankenhaus Altscherbitz",
+      "lat": 51.393611,
+      "lng": 12.233611
+    },
+    {
+      "id": "Q22674616",
+      "name": "St. Elisabeth-Krankenhaus Leipzig",
+      "lat": 51.302968,
+      "lng": 12.379127
+    },
+    {
+      "id": "Q2453029",
+      "name": "Triersches Institut",
+      "lat": 51.333909,
+      "lng": 12.370535
+    },
+    {
+      "id": "Q118464907",
+      "name": "Triersches Institut (Stephanstraße 1890-1928)",
+      "lat": 51.331861,
+      "lng": 12.388097
+    },
+    {
+      "id": "Q49279856",
+      "name": "Verwaltungsgebäude Chemnitzer Straße 67",
+      "lat": 51.288161,
+      "lng": 12.429089
+    },
+    {
+      "id": "Q49291140",
+      "name": "Villa Kommandant-Prendel-Allee 106",
+      "lat": 51.312639,
+      "lng": 12.419677
+    },
+    {
+      "id": "Q49279864",
+      "name": "Zwei Hauptgebäude des Haftkrankenhauses Leinestraße 111",
+      "lat": 51.28644,
+      "lng": 12.42432
+    }
+  ]
+}

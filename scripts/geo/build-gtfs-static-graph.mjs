@@ -104,6 +104,12 @@ const METROS = [
     keepModes: ["metro", "rail"],
     dropRouteShortNames: ["TER"],
   },
+  {
+    id: "leipzig",
+    feedOnestopId: "gtfs-de-free",
+    feedOnestopIds: ["gtfs-de-free"],
+    bbox: { south: 50.96, west: 11.38, north: 51.7, east: 13.23 },
+  },
 ];
 
 const FIXTURES = {

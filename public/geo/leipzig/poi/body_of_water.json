@@ -1,0 +1,156 @@
+{
+  "category": "body_of_water",
+  "source": "wikidata",
+  "bbox": {
+    "south": 51.2281,
+    "west": 12.2267,
+    "north": 51.458,
+    "east": 12.5525
+  },
+  "places": [
+    {
+      "id": "Q49253424",
+      "name": "Althener Anger - ponds",
+      "lat": 51.33828,
+      "lng": 12.5162
+    },
+    {
+      "id": "Q137462444",
+      "name": "Angerteich",
+      "lat": 51.283761,
+      "lng": 12.460784
+    },
+    {
+      "id": "Q759125",
+      "name": "Auensee",
+      "lat": 51.3689,
+      "lng": 12.3194
+    },
+    {
+      "id": "Q896548",
+      "name": "Cospudener See",
+      "lat": 51.269444,
+      "lng": 12.335278
+    },
+    {
+      "id": "Q1333932",
+      "name": "Elster reservoir Bösdorf",
+      "lat": 51.2611,
+      "lng": 12.3167
+    },
+    {
+      "id": "Q1333888",
+      "name": "Elsterbecken",
+      "lat": 51.3467,
+      "lng": 12.3431
+    },
+    {
+      "id": "Q112163241",
+      "name": "Johannapark pond",
+      "lat": 51.33463,
+      "lng": 12.36224
+    },
+    {
+      "id": "Q1723867",
+      "name": "Kanonenteich (Leipzig)",
+      "lat": 51.332,
+      "lng": 12.3841
+    },
+    {
+      "id": "Q110431180",
+      "name": "Kleiner Schöppenteich",
+      "lat": 51.379667,
+      "lng": 12.494444
+    },
+    {
+      "id": "Q32068643",
+      "name": "Kulkwitzer Lachen",
+      "lat": 51.282789,
+      "lng": 12.237139
+    },
+    {
+      "id": "Q1568369",
+      "name": "Kulkwitzer See",
+      "lat": 51.308597,
+      "lng": 12.24725
+    },
+    {
+      "id": "Q1900769",
+      "name": "Lake Markkleeberg",
+      "lat": 51.2668,
+      "lng": 12.409639
+    },
+    {
+      "id": "Q2360651",
+      "name": "Lake Störmthal",
+      "lat": 51.2363,
+      "lng": 12.4471
+    },
+    {
+      "id": "Q115514369",
+      "name": "Naturbad Nordost",
+      "lat": 51.375761,
+      "lng": 12.428338
+    },
+    {
+      "id": "Q118112382",
+      "name": "pond in Gerbisdorf",
+      "lat": 51.440694,
+      "lng": 12.291778
+    },
+    {
+      "id": "Q137824489",
+      "name": "pond within Arthur-Bretschneider-Park",
+      "lat": 51.36713,
+      "lng": 12.381635
+    },
+    {
+      "id": "Q111860728",
+      "name": "Rosentalteich",
+      "lat": 51.34792,
+      "lng": 12.36708
+    },
+    {
+      "id": "Q2237951",
+      "name": "Schladitzer See",
+      "lat": 51.440278,
+      "lng": 12.338056
+    },
+    {
+      "id": "Q15846796",
+      "name": "Schwanenteich",
+      "lat": 51.34185,
+      "lng": 12.38187
+    },
+    {
+      "id": "Q107141426",
+      "name": "Staditzteich",
+      "lat": 51.398917,
+      "lng": 12.490611
+    },
+    {
+      "id": "Q133865016",
+      "name": "Teich am Diakonissenhaus",
+      "lat": 51.3423,
+      "lng": 12.32055
+    },
+    {
+      "id": "Q134107372",
+      "name": "Ullrichsteich",
+      "lat": 51.343498,
+      "lng": 12.33452
+    },
+    {
+      "id": "Q30133936",
+      "name": "Waldsee Lauer",
+      "lat": 51.287127,
+      "lng": 12.355875
+    },
+    {
+      "id": "Q243843",
+      "name": "Zwenkauer See",
+      "lat": 51.2394,
+      "lng": 12.3052
+    }
+  ]
+}

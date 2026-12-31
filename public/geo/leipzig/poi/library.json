@@ -1,0 +1,474 @@
+{
+  "category": "library",
+  "source": "wikidata",
+  "bbox": {
+    "south": 51.2281,
+    "west": 12.2267,
+    "north": 51.458,
+    "east": 12.5525
+  },
+  "places": [
+    {
+      "id": "Q20171030",
+      "name": "Anne-Frank-Shoah-Library",
+      "lat": 51.32251,
+      "lng": 12.39615
+    },
+    {
+      "id": "Q138473117",
+      "name": "Bibliothek Borsdorf",
+      "lat": 51.344509,
+      "lng": 12.538914
+    },
+    {
+      "id": "Q63512571",
+      "name": "Bibliothek der deutschen Heimatzeitschriften",
+      "lat": 51.34663,
+      "lng": 12.47194
+    },
+    {
+      "id": "Q28738676",
+      "name": "Bibliothek der Hochschule für Telekommunikation",
+      "lat": 51.31346,
+      "lng": 12.37573
+    },
+    {
+      "id": "Q28739825",
+      "name": "Bibliothek des 5. Strafsenats des Bundesgerichtshofs",
+      "lat": 51.33251,
+      "lng": 12.34543
+    },
+    {
+      "id": "Q28739183",
+      "name": "Bibliothek des Bundesverwaltungsgerichts",
+      "lat": 51.332697,
+      "lng": 12.369926
+    },
+    {
+      "id": "Q138473120",
+      "name": "Bibliothek Rackwitz",
+      "lat": 51.440971,
+      "lng": 12.371701
+    },
+    {
+      "id": "Q28738086",
+      "name": "Campusbibliothek der Studienakademie Leipzig",
+      "lat": 51.310146,
+      "lng": 12.303104
+    },
+    {
+      "id": "Q28737642",
+      "name": "DVW library",
+      "lat": 51.35399,
+      "lng": 12.374
+    },
+    {
+      "id": "Q24730444",
+      "name": "FID Media",
+      "lat": 51.3325,
+      "lng": 12.368194
+    },
+    {
+      "id": "Q28739187",
+      "name": "Geisteswissenschaftliches Zentrum Geschichte und Kultur Ostmitteleuropas",
+      "lat": 51.34053,
+      "lng": 12.37688
+    },
+    {
+      "id": "Q138473118",
+      "name": "Gemeindebibliothek Großpösna",
+      "lat": 51.265453,
+      "lng": 12.498907
+    },
+    {
+      "id": "Q28739134",
+      "name": "Geographische Zentralbibliothek",
+      "lat": 51.346893,
+      "lng": 12.472105
+    },
+    {
+      "id": "Q1204535",
+      "name": "German Central Library for the Blind",
+      "lat": 51.3448,
+      "lng": 12.3666
+    },
+    {
+      "id": "Q27901",
+      "name": "German Music Archive",
+      "lat": 51.322582,
+      "lng": 12.394692
+    },
+    {
+      "id": "Q28657233",
+      "name": "German National Library Leipzig",
+      "lat": 51.32242,
+      "lng": 12.39613
+    },
+    {
+      "id": "Q28734732",
+      "name": "HALLE 14 - Kunstbibliothek",
+      "lat": 51.32638,
+      "lng": 12.31781
+    },
+    {
+      "id": "Q28738083",
+      "name": "Helmholtz-Zentrum für Umweltforschung GmbH - UFZ, Bibliothek",
+      "lat": 51.35218,
+      "lng": 12.42895
+    },
+    {
+      "id": "Q28738391",
+      "name": "HHL Leipzig Graduate School of Management, Hochschulbibliothek",
+      "lat": 51.33966,
+      "lng": 12.35017
+    },
+    {
+      "id": "Q28738679",
+      "name": "Industrie- und Handelskammer zu Leipzig, Bibliothek",
+      "lat": 51.34332,
+      "lng": 12.36918
+    },
+    {
+      "id": "Q28739499",
+      "name": "Infoladen Leipzig, Bibliothek",
+      "lat": 51.30239,
+      "lng": 12.37458
+    },
+    {
+      "id": "Q28739366",
+      "name": "Institut für Seelsorge und Gemeindepraxis Leipzig, Bibliothek",
+      "lat": 51.33031,
+      "lng": 12.38448
+    },
+    {
+      "id": "Q28738081",
+      "name": "K. G. Saur Verlag GmbH & Co. KG, Redaktion 'Allgemeines Künstlerlexikon', Bibliothek",
+      "lat": 51.34041,
+      "lng": 12.37939
+    },
+    {
+      "id": "Q28738091",
+      "name": "Klinikum St. Georg gGmbH, Referat Bibliotheken, Fachbibliothek/Patientenbibliothek",
+      "lat": 51.38308,
+      "lng": 12.38004
+    },
+    {
+      "id": "Q872896",
+      "name": "Leipzig University Library",
+      "lat": 51.332493,
+      "lng": 12.368259
+    },
+    {
+      "id": "Q138473105",
+      "name": "Leipziger Städtische Bibliotheken - Bibliothek Böhlitz-Ehrenberg",
+      "lat": 51.359543,
+      "lng": 12.290793
+    },
+    {
+      "id": "Q138473102",
+      "name": "Leipziger Städtische Bibliotheken - Bibliothek Gohlis \"Erich Loest\"",
+      "lat": 51.362434,
+      "lng": 12.36236
+    },
+    {
+      "id": "Q138473108",
+      "name": "Leipziger Städtische Bibliotheken - Bibliothek Grünau-Mitte",
+      "lat": 51.316376,
+      "lng": 12.291213
+    },
+    {
+      "id": "Q138473106",
+      "name": "Leipziger Städtische Bibliotheken - Bibliothek Grünau-Nord",
+      "lat": 51.321606,
+      "lng": 12.269054
+    },
+    {
+      "id": "Q138473107",
+      "name": "Leipziger Städtische Bibliotheken - Bibliothek Grünau-Süd",
+      "lat": 51.308681,
+      "lng": 12.267209
+    },
+    {
+      "id": "Q138473110",
+      "name": "Leipziger Städtische Bibliotheken - Bibliothek Holzhausen",
+      "lat": 51.305355,
+      "lng": 12.455254
+    },
+    {
+      "id": "Q138473104",
+      "name": "Leipziger Städtische Bibliotheken - Bibliothek Lützschena-Stahmeln",
+      "lat": 51.383015,
+      "lng": 12.272056
+    },
+    {
+      "id": "Q138473115",
+      "name": "Leipziger Städtische Bibliotheken - Bibliothek Mockau",
+      "lat": 51.375019,
+      "lng": 12.411812
+    },
+    {
+      "id": "Q138473113",
+      "name": "Leipziger Städtische Bibliotheken - Bibliothek Paunsdorf",
+      "lat": 51.355942,
+      "lng": 12.461937
+    },
+    {
+      "id": "Q138473109",
+      "name": "Leipziger Städtische Bibliotheken - Bibliothek Plagwitz \"Georg Maurer\"",
+      "lat": 51.333591,
+      "lng": 12.339061
+    },
+    {
+      "id": "Q138473112",
+      "name": "Leipziger Städtische Bibliotheken - Bibliothek Reudnitz",
+      "lat": 51.337826,
+      "lng": 12.404924
+    },
+    {
+      "id": "Q138473114",
+      "name": "Leipziger Städtische Bibliotheken - Bibliothek Schönefeld",
+      "lat": 51.355885,
+      "lng": 12.415578
+    },
+    {
+      "id": "Q138473111",
+      "name": "Leipziger Städtische Bibliotheken - Bibliothek Volkmarsdorf",
+      "lat": 51.346096,
+      "lng": 12.415127
+    },
+    {
+      "id": "Q138473103",
+      "name": "Leipziger Städtische Bibliotheken - Bibliothek Wiederitzsch",
+      "lat": 51.393471,
+      "lng": 12.372538
+    },
+    {
+      "id": "Q138472949",
+      "name": "Library branch of the Saxony State Archives in Leipzig",
+      "lat": 51.346352,
+      "lng": 12.473089
+    },
+    {
+      "id": "Q28738082",
+      "name": "Library of Grassi Museum Leipzig",
+      "lat": 51.33737,
+      "lng": 12.38717
+    },
+    {
+      "id": "Q28738678",
+      "name": "Library of Museum für Völkerkunde Leipzig",
+      "lat": 51.33737,
+      "lng": 12.38838
+    },
+    {
+      "id": "Q28738087",
+      "name": "Library of the Academy of Fine Arts Leipzig",
+      "lat": 51.33334,
+      "lng": 12.36785
+    },
+    {
+      "id": "Q28738085",
+      "name": "Library of the Bundesamt für Kartographie und Geodäsie, Außenstelle Leipzig",
+      "lat": 51.35399,
+      "lng": 12.374
+    },
+    {
+      "id": "Q28727666",
+      "name": "Library of the Fraunhofer Institute for Cell Therapy and Immunology",
+      "lat": 51.31875,
+      "lng": 12.39545
+    },
+    {
+      "id": "Q28739340",
+      "name": "Library of the Leipzig University of Applied Sciences",
+      "lat": 51.312431,
+      "lng": 12.373725
+    },
+    {
+      "id": "Q28720093",
+      "name": "Library of the Max Planck Institute for Evolutionary Anthropology",
+      "lat": 51.32143,
+      "lng": 12.39459
+    },
+    {
+      "id": "Q28720118",
+      "name": "Library of the Max Planck Institute for Human Cognitive and Brain Sciences",
+      "lat": 51.33449,
+      "lng": 12.38891
+    },
+    {
+      "id": "Q28720133",
+      "name": "Library of the Max Planck Institute for Mathematics in the Sciences",
+      "lat": 51.34173,
+      "lng": 12.39117
+    },
+    {
+      "id": "Q28738088",
+      "name": "Library of the Museum of City History Leipzig",
+      "lat": 51.34195,
+      "lng": 12.37638
+    },
+    {
+      "id": "Q28738680",
+      "name": "MIKROSA Werkzeugmaschinen GmbH, Bibliothek",
+      "lat": 51.32627,
+      "lng": 12.31145
+    },
+    {
+      "id": "Q1473873",
+      "name": "MONAliesA - Feminist Library and Archive",
+      "lat": 51.311252,
+      "lng": 12.376371
+    },
+    {
+      "id": "Q28738090",
+      "name": "Park-Krankenhaus Leipzig, Medizinische Fachbibliothek Psychiatrische Kliniken",
+      "lat": 51.30548,
+      "lng": 12.44214
+    },
+    {
+      "id": "Q1492796",
+      "name": "Peters Music Library",
+      "lat": 51.3356,
+      "lng": 12.38626
+    },
+    {
+      "id": "Q117662675",
+      "name": "Public Library \"Walter Hofmann\"",
+      "lat": 51.317146,
+      "lng": 12.375503
+    },
+    {
+      "id": "Q2326875",
+      "name": "Public Library Leipzig",
+      "lat": 51.333794,
+      "lng": 12.374488
+    },
+    {
+      "id": "Q28734889",
+      "name": "Rosa Archiv Leipzig",
+      "lat": 51.34184,
+      "lng": 12.37834
+    },
+    {
+      "id": "Q133886235",
+      "name": "Samizdat - anarchistische Bibliothek und Infoladen",
+      "lat": 51.327717,
+      "lng": 12.327772
+    },
+    {
+      "id": "Q28738917",
+      "name": "Samuel-Heinicke-Schule, Bibliothek Hör- und Sprachgeschädigtenwesen Leipzig",
+      "lat": 51.32742,
+      "lng": 12.39841
+    },
+    {
+      "id": "Q28738096",
+      "name": "Schimmel Library",
+      "lat": 51.32854,
+      "lng": 12.25264
+    },
+    {
+      "id": "Q138472944",
+      "name": "Schulbibliothekarische Arbeitsstelle der Stadt Leipzig (SBA) - Amt für Schule",
+      "lat": 51.374748,
+      "lng": 12.322304
+    },
+    {
+      "id": "Q28738939",
+      "name": "Simon-Dubnow-Institut für jüdische Geschichte und Kultur e.V. an der Universität Leipzig, Bibliothek",
+      "lat": 51.33549,
+      "lng": 12.38677
+    },
+    {
+      "id": "Q138472957",
+      "name": "Stadtbibliothek Markkleeberg",
+      "lat": 51.27845,
+      "lng": 12.362338
+    },
+    {
+      "id": "Q138472959",
+      "name": "Stadtbibliothek Taucha",
+      "lat": 51.380783,
+      "lng": 12.501481
+    },
+    {
+      "id": "Q28739284",
+      "name": "Stiftung Galerie für Zeitgenössische Kunst Leipzig, Bibliothek",
+      "lat": 51.33398,
+      "lng": 12.36544
+    },
+    {
+      "id": "Q134109414",
+      "name": "translib - Communistisches Labor",
+      "lat": 51.335804,
+      "lng": 12.335678
+    },
+    {
+      "id": "Q1714417",
+      "name": "Umweltbibliothek Leipzig",
+      "lat": 51.311,
+      "lng": 12.3762
+    },
+    {
+      "id": "Q138472928",
+      "name": "Universitätsbibliothek Leipzig - Bibliothek Deutsches Literaturinstitut",
+      "lat": 51.333794,
+      "lng": 12.367661
+    },
+    {
+      "id": "Q138472929",
+      "name": "Universitätsbibliothek Leipzig - Bibliothek Erziehungs- und Sportwissenschaft",
+      "lat": 51.339657,
+      "lng": 12.349647
+    },
+    {
+      "id": "Q138472930",
+      "name": "Universitätsbibliothek Leipzig - Bibliothek Klassische Archäologie und Ur- und Frühgeschichte",
+      "lat": 51.340706,
+      "lng": 12.379565
+    },
+    {
+      "id": "Q138472931",
+      "name": "Universitätsbibliothek Leipzig - Bibliothek Kunst",
+      "lat": 51.341286,
+      "lng": 12.371501
+    },
+    {
+      "id": "Q138472932",
+      "name": "Universitätsbibliothek Leipzig - Bibliothek Medizin/Naturwissenschaften",
+      "lat": 51.331566,
+      "lng": 12.381921
+    },
+    {
+      "id": "Q138472933",
+      "name": "Universitätsbibliothek Leipzig - Bibliothek Musik",
+      "lat": 51.33868,
+      "lng": 12.376512
+    },
+    {
+      "id": "Q138472937",
+      "name": "Universitätsbibliothek Leipzig - Bibliothek Rechtswissenschaft",
+      "lat": 51.337711,
+      "lng": 12.373673
+    },
+    {
+      "id": "Q138472935",
+      "name": "Universitätsbibliothek Leipzig - Bibliothek Regionalwissenschaften",
+      "lat": 51.3372,
+      "lng": 12.377536
+    },
+    {
+      "id": "Q138472938",
+      "name": "Universitätsbibliothek Leipzig - Bibliothek Veterinärmedizin",
+      "lat": 51.320656,
+      "lng": 12.390906
+    },
+    {
+      "id": "Q138472927",
+      "name": "Universitätsbibliothek Leipzig - Campus-Bibliothek",
+      "lat": 51.338112,
+      "lng": 12.378636
+    }
+  ]
+}

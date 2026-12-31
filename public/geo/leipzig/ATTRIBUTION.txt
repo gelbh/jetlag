@@ -1,0 +1,19 @@
+Leipzig city pack geo
+
+Boundaries
+- Stadtbezirk and Ortsteil polygons: Stadt Leipzig, Amt für Statistik und Wahlen, 2026.
+- Datenlizenz Deutschland Namensnennung 2.0, https://www.govdata.de/dl-de/by-2-0
+- Source: https://static.leipzig.de/fileadmin/mediendatenbank/leipzig-de/Stadt/02.1_Dez1_Allgemeine_Verwaltung/12_Statistik_und_Wahlen/Geodaten/
+- Modified: reprojected from EPSG:25833 to WGS84 and simplified.
+
+POI
+- Wikidata Query Service (CC0).
+
+Sea level seed
+- Open-Meteo elevation API.
+
+Coastline and international border
+- Inland stubs (empty segments).
+
+GTFS
+- gtfs.de Germany full free feed, data from DELFI e.V., CC BY 4.0. Clipped and reduced to a stop and route graph.

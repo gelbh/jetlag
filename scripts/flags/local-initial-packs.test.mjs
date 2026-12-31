@@ -32,6 +32,7 @@ const PACK_SEGMENT_COUNTS = {
   "singapore-planning": 55,
   "utrecht-wijk": 10,
   "wroclaw-dzielnica": 48,
+  "leipzig-stadtbezirk": 10,
 };
 
 describe("createLocalInitialFlagPack ensure outDir", () => {
@@ -59,7 +60,7 @@ describe("createLocalInitialFlagPack ensure outDir", () => {
 
 describe("local initial packs registry", () => {
   it("covers each city table and stays disjoint from the hand catalog", () => {
-    assert.equal(Object.keys(PACK_FLAG_OVERRIDES).length, 148);
+    assert.equal(Object.keys(PACK_FLAG_OVERRIDES).length, 158);
     assert.equal(typeof PACK_FLAG_OVERRIDES["ams-centrum"], "object");
     assert.equal(typeof PACK_FLAG_OVERRIDES["ang-mo-kio"], "object");
 
