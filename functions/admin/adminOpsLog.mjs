@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { logger } from "firebase-functions/logger";
 
 export async function appendAdminOp(db, sessionId, op) {
@@ -36,7 +37,9 @@ export function boardState(id, data) {
     status: typeof data.status === "string" ? data.status : "active",
     thermometerAnswer: metadata.thermometerAnswer ?? null,
     hotterTowards: metadata.hotterTowards ?? null,
-    geometryJson: typeof data.geometryJson === "string" ? data.geometryJson : "",
+    geometryDigest: createHash("sha256")
+      .update(typeof data.geometryJson === "string" ? data.geometryJson : "")
+      .digest("hex"),
   };
 }
 
@@ -72,7 +75,7 @@ function sameState(left, right) {
     left.status === right.status &&
     left.thermometerAnswer === right.thermometerAnswer &&
     left.hotterTowards === right.hotterTowards &&
-    left.geometryJson === right.geometryJson
+    left.geometryDigest === right.geometryDigest
   );
 }
 

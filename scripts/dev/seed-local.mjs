@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { createRequire } from "node:module";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -81,7 +82,9 @@ function boardState(id, data) {
     status: typeof data.status === "string" ? data.status : "active",
     thermometerAnswer: metadata.thermometerAnswer ?? null,
     hotterTowards: metadata.hotterTowards ?? null,
-    geometryJson: typeof data.geometryJson === "string" ? data.geometryJson : "",
+    geometryDigest: createHash("sha256")
+      .update(typeof data.geometryJson === "string" ? data.geometryJson : "")
+      .digest("hex"),
   };
 }
 

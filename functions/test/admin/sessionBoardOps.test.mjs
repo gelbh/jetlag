@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { describe, it } from "node:test";
 import { HttpsError } from "firebase-functions/v2/https";
 import {
@@ -14,6 +15,12 @@ const BULK_IDS_MESSAGE = "annotationIds must contain 1 to 20 ids.";
 
 function clone(value) {
   return JSON.parse(JSON.stringify(value));
+}
+
+function geometryDigest(geometryJson) {
+  return createHash("sha256")
+    .update(typeof geometryJson === "string" ? geometryJson : "")
+    .digest("hex");
 }
 
 function assertNoUndefined(value, path = "doc") {
@@ -558,7 +565,7 @@ describe("sessionBoardOps adminOps", () => {
         status: "deleted",
         thermometerAnswer: null,
         hotterTowards: null,
-        geometryJson: thermometerLine,
+        geometryDigest: geometryDigest(thermometerLine),
       },
     ]);
     assert.deepEqual(op.after, [
@@ -567,9 +574,31 @@ describe("sessionBoardOps adminOps", () => {
         status: "active",
         thermometerAnswer: "hotter",
         hotterTowards: "b",
-        geometryJson: thermometerLine,
+        geometryDigest: geometryDigest(thermometerLine),
       },
     ]);
+    assert.equal("geometryJson" in op.before[0], false);
+    assert.equal("geometryJson" in op.after[0], false);
+  });
+
+  it("keeps a bulk receipt well under 1 MiB for 20 large geometries", async () => {
+    const largeGeometry = "x".repeat(120_000);
+    const annotationIds = Array.from({ length: 20 }, (_, index) => `g${index}`);
+    const db = createBoardDb(
+      Object.fromEntries(
+        annotationIds.map((id) => [id, { ...activeAnnotation(id), geometryJson: largeGeometry }]),
+      ),
+    );
+
+    await runBulk(db, "softDeleteAnnotations", annotationIds);
+
+    const [receipt] = db.adminOps();
+    const size = Buffer.byteLength(JSON.stringify(receipt), "utf8");
+    assert.ok(size < 100_000, `receipt size ${size} is not well under 1 MiB`);
+    for (const entry of [...receipt.before, ...receipt.after]) {
+      assert.equal(entry.geometryDigest, geometryDigest(largeGeometry));
+      assert.equal("geometryJson" in entry, false);
+    }
   });
 
   it("records a missing status as active", async () => {
@@ -805,6 +834,12 @@ describe("undoSessionOp", () => {
     await runSessionBoardOps(db, SESSION_ID, "recomputeThermometerFromHide", "t", ADMIN_UID);
     const recomputed = db.annotations().t;
     assert.equal(recomputed.metadata.thermometerAnswer, "hotter");
+    const [op] = db.adminOps();
+    assert.equal(op.before[0].geometryDigest, geometryDigest(line));
+    assert.equal(op.after[0].geometryDigest, geometryDigest(line));
+    assert.equal("geometryJson" in op.before[0], false);
+    assert.equal("geometryJson" in op.after[0], false);
+    assert.equal(JSON.stringify(op).includes(line), false);
     const movedLine = JSON.stringify({
       type: "LineString",
       coordinates: [

@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { describe, it } from "node:test";
@@ -22,12 +23,13 @@ function runSeed(args) {
 
 function boardState(id, data) {
   const metadata = data.metadata && typeof data.metadata === "object" ? data.metadata : {};
+  const geometryJson = typeof data.geometryJson === "string" ? data.geometryJson : "";
   return {
     id,
     status: typeof data.status === "string" ? data.status : "active",
     thermometerAnswer: metadata.thermometerAnswer ?? null,
     hotterTowards: metadata.hotterTowards ?? null,
-    geometryJson: typeof data.geometryJson === "string" ? data.geometryJson : "",
+    geometryDigest: createHash("sha256").update(geometryJson).digest("hex"),
   };
 }
 
