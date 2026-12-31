@@ -138,7 +138,26 @@ function metadataOf(data) {
 
 function nextAdminOpsSeq(sessionSnap) {
   const current = sessionSnap.data()?.adminOpsSeq;
-  return (typeof current === "number" ? current : 0) + 1;
+  if (current === undefined) return 1;
+  if (!Number.isSafeInteger(current) || current < 0) {
+    throw new HttpsError("failed-precondition", "Session adminOpsSeq is invalid.");
+  }
+  return current + 1;
+}
+
+async function loadLaterOps(tx, ops, op) {
+  const laterDocs = [...(await tx.get(ops.where("at", ">=", op.at))).docs];
+  if (typeof op.seq === "number") {
+    laterDocs.push(...(await tx.get(ops.where("seq", ">", op.seq))).docs);
+  }
+  const seen = new Set();
+  const laterOps = [];
+  for (const doc of laterDocs) {
+    if (seen.has(doc.id)) continue;
+    seen.add(doc.id);
+    laterOps.push({ ...doc.data(), id: doc.id });
+  }
+  return laterOps;
 }
 
 async function loadConfirmedHideCenter(tx, sessionRef) {
@@ -301,13 +320,7 @@ async function undoSessionOp(db, sessionId, opId, adminUid) {
     for (const id of ids) {
       snaps.push(await tx.get(annotations.doc(id)));
     }
-    const laterOps =
-      ids.length === 0
-        ? []
-        : (await tx.get(ops.where("at", ">=", op.at))).docs.map((doc) => ({
-            ...doc.data(),
-            id: doc.id,
-          }));
+    const laterOps = ids.length === 0 ? [] : await loadLaterOps(tx, ops, op);
     const targets = undoTargetsFromSnapshots(ids, snaps);
     const { undoState, undoBlockedReason } = undoEligibility(op, {
       sessionResetAt: sessionSnap.data()?.sessionResetAt,

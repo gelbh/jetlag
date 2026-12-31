@@ -37,6 +37,9 @@ function createBoardDb(annotations, options = {}) {
   const opIds = [];
   let opSeq = 0;
   let sessionData = { sessionResetAt: options.sessionResetAt };
+  if (Object.hasOwn(options, "adminOpsSeq")) {
+    sessionData.adminOpsSeq = options.adminOpsSeq;
+  }
 
   function annotationDoc(id) {
     return {
@@ -84,8 +87,13 @@ function createBoardDb(annotations, options = {}) {
     return {
       doc: adminOpDoc,
       where(field, op, value) {
-        assert.equal(op, ">=");
-        return adminOpsQuery((row) => row[field] >= value, desc, max);
+        if (op === ">=") {
+          return adminOpsQuery((row) => row[field] >= value, desc, max);
+        }
+        if (op === ">") {
+          return adminOpsQuery((row) => row[field] > value, desc, max);
+        }
+        assert.fail(`unsupported where op ${op}`);
       },
       orderBy(_field, direction) {
         return adminOpsQuery(filter, direction === "desc", max);
@@ -831,6 +839,57 @@ describe("undoSessionOp", () => {
     } finally {
       globalThis.Date = RealDate;
     }
+  });
+
+  it("blocks undo of an earlier seq when the later receipt has an earlier at", async () => {
+    const laterAt = "2026-12-31T16:00:00.000Z";
+    const earlierAt = "2026-12-31T15:00:00.000Z";
+    const RealDate = Date;
+    let frozenAt = laterAt;
+    class FrozenDate extends RealDate {
+      constructor(...args) {
+        if (args.length === 0) super(frozenAt);
+        else super(...args);
+      }
+      static now() {
+        return RealDate.parse(frozenAt);
+      }
+    }
+    globalThis.Date = FrozenDate;
+    try {
+      const db = createBoardDb(
+        { t: { type: "thermometer", status: "active", geometryJson: line, metadata: {} } },
+        { hidingZones: hide },
+      );
+      await runSessionBoardOps(db, SESSION_ID, "recomputeThermometerFromHide", "t", ADMIN_UID);
+      frozenAt = earlierAt;
+      await runSessionBoardOps(db, SESSION_ID, "recomputeThermometerFromHide", "t", ADMIN_UID);
+      const [first, second] = db.adminOps();
+      assert.equal(first.at, laterAt);
+      assert.equal(second.at, earlierAt);
+      assert.equal(typeof first.seq, "number");
+      assert.equal(typeof second.seq, "number");
+      assert.ok(second.seq > first.seq);
+      const [firstId, secondId] = db.adminOpIds();
+      await assert.rejects(() => undo(db, firstId), { code: "failed-precondition" });
+      await undo(db, secondId);
+      await undo(db, firstId);
+      assert.equal("thermometerAnswer" in db.annotations().t.metadata, false);
+    } finally {
+      globalThis.Date = RealDate;
+    }
+  });
+
+  it("rejects a board op when stored adminOpsSeq is 1e300 without writing", async () => {
+    const db = createBoardDb({ a: activeAnnotation("a") }, { adminOpsSeq: 1e300 });
+    const before = db.annotations();
+    await assert.rejects(
+      () => runSessionBoardOps(db, SESSION_ID, "softDeleteAnnotation", "a", ADMIN_UID),
+      (error) => error instanceof HttpsError,
+    );
+    assert.equal(db.writeCount(), 0);
+    assert.deepEqual(db.annotations(), before);
+    assert.equal(db.adminOps().length, 0);
   });
 
   it("puts a restored annotation back to deleted", async () => {

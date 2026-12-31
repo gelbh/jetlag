@@ -1031,6 +1031,7 @@ service cloud.firestore {
         && !('requiredMinAppVersionSetAt' in request.resource.data)
         && !('requiredMinAppVersionGraceSeconds' in request.resource.data)
         && !('opsMitigation' in request.resource.data)
+        && !('adminOpsSeq' in request.resource.data)
         // Board economy: default off; host create may set bool (create already host-gated).
         && (
           !('boardEconomyEnabled' in request.resource.data)
