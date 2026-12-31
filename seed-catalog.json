@@ -1,0 +1,22 @@
+{
+  "entry": "npm run db:seed:local -- --targets=<targets>",
+  "baseline": "base",
+  "surfaces": [
+    {
+      "id": "auth-deck",
+      "targets": ["base"],
+      "match": {
+        "keywords": ["sign-in", "auth"],
+        "paths": ["src/**"]
+      }
+    },
+    {
+      "id": "mod-admin",
+      "targets": ["base", "mod-admin"],
+      "match": {
+        "keywords": ["undo", "mod", "admin", "board", "history"],
+        "paths": ["src/components/admin/**", "src/routes/admin-map-screen/**", "functions/admin/**"]
+      }
+    }
+  ]
+}
