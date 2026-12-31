@@ -145,10 +145,10 @@ function nextAdminOpsSeq(sessionSnap) {
   return current + 1;
 }
 
-async function loadLaterOps(tx, ops, op) {
-  const laterDocs = [...(await tx.get(ops.where("at", ">=", op.at))).docs];
+export async function loadLaterOps(reader, ops, op) {
+  const laterDocs = [...(await reader.get(ops.where("at", ">=", op.at))).docs];
   if (typeof op.seq === "number") {
-    laterDocs.push(...(await tx.get(ops.where("seq", ">", op.seq))).docs);
+    laterDocs.push(...(await reader.get(ops.where("seq", ">", op.seq))).docs);
   }
   const seen = new Set();
   const laterOps = [];

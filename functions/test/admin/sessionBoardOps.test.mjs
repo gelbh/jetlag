@@ -1067,4 +1067,70 @@ describe("listSessionOps undoState", () => {
     assert.equal(byId.get(aOp).undoState, "undone");
     assert.equal(byId.get(db.adminOpIds()[2]).undoState, "none");
   });
+
+  it("marks a listed receipt stale when a higher-seq later receipt is off the page", async () => {
+    const { listSessionOps } = await import("../../admin/listSessionOps.mjs");
+    const laterAt = "2026-12-31T16:00:00.000Z";
+    const earlierAt = "2026-12-31T15:00:00.000Z";
+    const line = JSON.stringify({
+      type: "LineString",
+      coordinates: [
+        [-73.99, 40.738],
+        [-73.985, 40.744],
+      ],
+    });
+    const hide = [{ status: "confirmed", center: { lat: 40.745, lng: -73.984 } }];
+    const RealDate = Date;
+    let frozenAt = laterAt;
+    class FrozenDate extends RealDate {
+      constructor(...args) {
+        if (args.length === 0) super(frozenAt);
+        else super(...args);
+      }
+      static now() {
+        return RealDate.parse(frozenAt);
+      }
+    }
+    globalThis.Date = FrozenDate;
+    try {
+      const db = createBoardDb(
+        { t: { type: "thermometer", status: "active", geometryJson: line, metadata: {} } },
+        { hidingZones: hide },
+      );
+      await runSessionBoardOps(db, SESSION_ID, "recomputeThermometerFromHide", "t", ADMIN_UID);
+      frozenAt = earlierAt;
+      await runSessionBoardOps(db, SESSION_ID, "recomputeThermometerFromHide", "t", ADMIN_UID);
+      const [first, second] = db.adminOps();
+      assert.equal(first.at, laterAt);
+      assert.equal(second.at, earlierAt);
+      assert.ok(second.seq > first.seq);
+      assert.deepEqual(first.after, second.after);
+      const [firstId, secondId] = db.adminOpIds();
+      const opsCol = db.collection("sessions").doc(SESSION_ID).collection("adminOps");
+      for (let index = 0; index < 29; index += 1) {
+        await opsCol.add({
+          kind: "moderate",
+          action: "notice",
+          at: `2026-12-31T17:${String(index).padStart(2, "0")}:00.000Z`,
+          byUid: ADMIN_UID,
+        });
+      }
+
+      const listed = await listSessionOps(db, SESSION_ID);
+      assert.equal(listed.ops.length, 30);
+      assert.equal(
+        listed.ops.some((op) => op.id === secondId),
+        false,
+      );
+      const firstListed = listed.ops.find((op) => op.id === firstId);
+      assert.equal(firstListed.undoState, "stale");
+      await assert.rejects(
+        () =>
+          runSessionBoardOps(db, SESSION_ID, "undoSessionOp", "", ADMIN_UID, undefined, firstId),
+        { code: "failed-precondition" },
+      );
+    } finally {
+      globalThis.Date = RealDate;
+    }
+  });
 });
