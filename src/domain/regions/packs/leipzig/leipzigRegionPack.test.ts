@@ -33,7 +33,13 @@ describe("leipzig region pack", () => {
   it("classifies the Schönau sliver as Stadtbezirk West", () => {
     const primary = readGeo(getRegionPackConfig("leipzig")!.geoAssets.primary);
     const probe = turfPoint([12.274380333333333, 51.330649]);
-    const hits = primary.features.filter((feature) => booleanPointInPolygon(probe, feature));
+    const hits = primary.features.filter((feature) => {
+      const geometry = feature.geometry;
+      if (geometry?.type !== "Polygon" && geometry?.type !== "MultiPolygon") {
+        return false;
+      }
+      return booleanPointInPolygon(probe, geometry);
+    });
     expect(hits.map((feature) => feature.properties?.stadtbezirkId)).toEqual(["lzg-west"]);
   });
 
