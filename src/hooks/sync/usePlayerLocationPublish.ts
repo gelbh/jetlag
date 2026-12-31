@@ -14,9 +14,11 @@ import {
 } from "@/services/core/analytics/clientErrors";
 import { readFirebaseErrorCode } from "@/services/core/analytics/firebaseExceptionEnrich";
 import { isFirebaseConfigured } from "@/services/core/firebase/firebase";
+import { readLiveAuthUid } from "@/services/core/firebase/liveAuthUid";
 import type { GeolocationReading } from "@/services/core/location/geolocation";
 import { isFirestorePermissionDenied } from "@/services/firestore/firestoreAnnotations";
 import { writePlayerLocation } from "@/services/firestore/firestoreSessionExtras";
+import { isFinalSessionHealFailure } from "@/services/firestore/sessionHealFailure";
 import { withSessionWriteAccess } from "@/services/firestore/sessionMembershipHeal";
 import { arePlayerLocationPublishesBlocked } from "@/services/session/sync/playerLocationPublishGate";
 import { useSessionStore } from "@/state/sessionStore";
@@ -100,18 +102,22 @@ async function writePlayerLocationResilient(
       session,
       uid: location.uid,
       myUid: store.myUid,
-      onSessionChange: (next) => {
+      onSessionChange: (next, uid) => {
         const latest = useSessionStore.getState();
         if (latest.session?.id !== next.id) {
           return;
         }
-        latest.setSession(next, latest.myUid);
+        latest.setSession(next, next.memberUids.includes(uid) ? uid : latest.myUid);
       },
-      write: async (sessionId) => {
+      write: async (sessionId, uid) => {
         if (!isWriteCurrent()) {
           return;
         }
-        await writePlayerLocation(sessionId, { ...location, sessionId });
+        await writePlayerLocation(sessionId, {
+          ...location,
+          sessionId,
+          uid,
+        });
       },
     });
   }
@@ -121,10 +127,11 @@ interface PublishState {
   /** Token of the newest issued location write still awaiting its ack. */
   inFlight: number | null;
   pending: PlayerLocationRecord | null;
+  healFailed: boolean;
 }
 
 function createPublishState(): PublishState {
-  return { inFlight: null, pending: null };
+  return { inFlight: null, pending: null, healFailed: false };
 }
 
 let nextWriteToken = 0;
@@ -166,11 +173,17 @@ export function usePlayerLocationPublish({
   );
 
   useEffect(() => {
+    stateRef.current.healFailed = false;
+  }, [membershipEpoch]);
+
+  useEffect(() => {
     if (
       !enabled ||
       !reading ||
       !sessionId ||
       !uid ||
+      stateRef.current.healFailed ||
+      (readLiveAuthUid() ?? uid) !== uid ||
       !isFirebaseConfigured() ||
       sessionId === LOCAL_SESSION_ID ||
       arePlayerLocationPublishesBlocked() ||
@@ -183,6 +196,9 @@ export function usePlayerLocationPublish({
     const isCurrent = () => stateRef.current === state;
 
     const publish = (next: PlayerLocationRecord) => {
+      if (state.healFailed) {
+        return;
+      }
       if (arePlayerLocationPublishesBlocked()) {
         state.pending = null;
         return;
@@ -220,6 +236,16 @@ export function usePlayerLocationPublish({
       void writePlayerLocationResilient(next, () => isCurrent() && state.inFlight === token).then(
         () => settle(true),
         (error: unknown) => {
+          if (isFinalSessionHealFailure(error)) {
+            if (state.healFailed) {
+              return;
+            }
+            state.healFailed = true;
+            state.pending = null;
+            settle(false);
+            reportLocationPublishError(error, next.sessionId);
+            return;
+          }
           settle(!isFirestorePermissionDenied(error));
           reportLocationPublishError(error, next.sessionId);
         },

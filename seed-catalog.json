@@ -1,0 +1,22 @@
+{
+  "entry": "npm run seed:local -- --targets=<targets>",
+  "baseline": "base",
+  "surfaces": [
+    {
+      "id": "local-auth",
+      "targets": ["base"],
+      "match": {
+        "keywords": ["auth", "session", "hider"],
+        "paths": ["src/hooks/session/**", "src/hooks/sync/**", "src/routes/**"]
+      }
+    },
+    {
+      "id": "hider-map",
+      "targets": ["base", "session"],
+      "match": {
+        "keywords": ["HiderMap", "hiding"],
+        "paths": ["src/routes/HiderMapScreen.tsx"]
+      }
+    }
+  ]
+}

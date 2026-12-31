@@ -43,6 +43,7 @@ import {
   resetAuthBootstrapStateForTests,
 } from "./authBootstrapState";
 import { isDefinitiveAuthFailure } from "./authRecovery";
+import { bindLiveAuth, resetLiveAuthUidForTests } from "./liveAuthUid";
 
 export {
   isAuthBootstrapReady,
@@ -198,6 +199,7 @@ export function getFirebaseAuth(): Auth {
   if (!auth) {
     auth = getAuth(getFirebaseApp());
     connectAuthEmulatorIfConfigured(auth);
+    bindLiveAuth(auth, (bound, next) => onAuthStateChanged(bound as Auth, next));
   }
 
   return auth;
@@ -407,6 +409,7 @@ export async function resetFirebaseForTests(): Promise<void> {
 
   app = null;
   auth = null;
+  resetLiveAuthUidForTests();
   db = null;
   appCheck = null;
   appCheckInitializing = false;

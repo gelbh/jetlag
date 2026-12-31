@@ -4,10 +4,13 @@ import {
   memberUidSetsEqual,
   sanitizeReturningMemberUid,
 } from "../../domain/session/players/returningMember";
+import { markSessionHealFailure } from "./sessionHealFailure";
 import {
   type EnsureRemoteSessionMembershipOptions,
-  ensureRemoteSessionMembership,
   ensureRemoteSessionWriteAccess,
+  resolveMembershipIdentity,
+  resolveRemoteSessionMembership,
+  type SessionMembership,
 } from "./sessions/membership";
 import { isFirestorePermissionDenied } from "./sessions/shared";
 
@@ -42,10 +45,10 @@ export async function healSessionMembership(
   uid: string,
   role: PlayerRole,
   options?: HealSessionMembershipOptions,
-): Promise<SessionRecord> {
+): Promise<SessionMembership> {
   const returningMemberUid = resolveReturningMemberUid(options);
 
-  return ensureRemoteSessionMembership(session, uid, role, {
+  return resolveRemoteSessionMembership(session, uid, role, {
     returningMemberUid,
     persistedMyUid: options?.persistedMyUid,
   });
@@ -55,14 +58,14 @@ export type SessionWriteAccessInput = {
   session: SessionRecord;
   uid: string;
   myUid?: string | null;
-  onSessionChange: (next: SessionRecord) => void;
-  write: (sessionId: string) => Promise<void>;
+  onSessionChange: (next: SessionRecord, uid: string) => void;
+  write: (sessionId: string, uid: string) => Promise<void>;
 };
 
 /**
  * Runs a session-scoped write without a per-write server membership read when
- * the cached session already lists `uid`; Firestore rules still gate the write.
- * On `permission-denied` the membership is healed once (always from the
+ * the cached session already lists the live uid; Firestore rules still gate the
+ * write. On `permission-denied` the membership is healed once (always from the
  * server) and the write retried; a second denial surfaces to the caller.
  */
 export async function withSessionWriteAccess({
@@ -72,39 +75,68 @@ export async function withSessionWriteAccess({
   onSessionChange,
   write,
 }: SessionWriteAccessInput): Promise<void> {
-  const options = { returningMemberUid: myUid, persistedMyUid: myUid };
-  // A heal keeps the old member's role; once the old uid is gone, uid holds it.
+  const identity = resolveMembershipIdentity(uid, {
+    returningMemberUid: myUid,
+    persistedMyUid: myUid,
+  });
+  const options = {
+    returningMemberUid: identity.returningMemberUid,
+    persistedMyUid: identity.persistedMyUid,
+  };
+  let activeSession = session;
+  let activeUid = identity.uid;
   const healRole = (current: SessionRecord): PlayerRole =>
     resolvePlayerRole(
       current.memberRoles,
-      myUid && current.memberUids.includes(myUid) ? myUid : uid,
+      identity.returningMemberUid && current.memberUids.includes(identity.returningMemberUid)
+        ? identity.returningMemberUid
+        : activeUid,
     );
-  let activeSession = session;
 
-  if (!session.memberUids.includes(uid)) {
-    activeSession = await ensureRemoteSessionWriteAccess(session, uid, healRole(session), options);
+  if (!session.memberUids.includes(identity.uid)) {
+    let membership: SessionMembership;
+    try {
+      membership = await ensureRemoteSessionWriteAccess(
+        session,
+        identity.uid,
+        healRole(session),
+        options,
+      );
+    } catch (error) {
+      markSessionHealFailure(error);
+      throw error;
+    }
 
-    if (sessionMembershipChanged(session, activeSession, uid, myUid)) {
-      onSessionChange(activeSession);
+    activeSession = membership.session;
+    activeUid = membership.uid;
+
+    if (sessionMembershipChanged(session, activeSession, activeUid, identity.returningMemberUid)) {
+      onSessionChange(activeSession, activeUid);
     }
   }
 
   try {
-    await write(activeSession.id);
+    await write(activeSession.id, activeUid);
   } catch (error) {
     if (!isFirestorePermissionDenied(error)) {
       throw error;
     }
 
-    const healedSession = await healSessionMembership(
-      activeSession,
-      uid,
-      healRole(activeSession),
-      options,
-    );
+    let healed: SessionMembership;
+    try {
+      healed = await healSessionMembership(
+        activeSession,
+        activeUid,
+        healRole(activeSession),
+        options,
+      );
+    } catch (healError) {
+      markSessionHealFailure(healError);
+      throw healError;
+    }
 
-    onSessionChange(healedSession);
-    await write(healedSession.id);
+    onSessionChange(healed.session, healed.uid);
+    await write(healed.session.id, healed.uid);
   }
 }
 

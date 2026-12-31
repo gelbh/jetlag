@@ -298,7 +298,12 @@ export function HiderMapScreen() {
     }
     return { hiderUid: uid, zoneCenter: stationCenter, session };
   }, [session, stationCenter, uid]);
-  useHidingZoneUidHeal(sessionId, uid, hidingZones, persistedMyUid);
+  useHidingZoneUidHeal(
+    sessionId,
+    uid && session?.memberUids.includes(uid) ? uid : null,
+    hidingZones,
+    persistedMyUid,
+  );
   const truthReferenceReady = authReady && uid !== null && hidingZonesLoaded;
   const {
     questionTruths,
@@ -575,9 +580,18 @@ export function HiderMapScreen() {
       throw new Error("Sign in and rejoin the session as Hider, then try again.");
     }
 
-    const updatedSession = await ensureRemoteSessionWriteAccess(session, uid, "hider");
+    const persistedUid = useSessionStore.getState().myUid;
+    const { session: updatedSession, uid: healedUid } = await ensureRemoteSessionWriteAccess(
+      session,
+      uid,
+      "hider",
+      {
+        returningMemberUid: persistedUid,
+        persistedMyUid: persistedUid,
+      },
+    );
     if (updatedSession !== session) {
-      setSession(updatedSession, uid);
+      setSession(updatedSession, healedUid);
     }
   }, [session, setSession, uid]);
 
