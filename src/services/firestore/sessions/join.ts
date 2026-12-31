@@ -11,6 +11,7 @@ import { APP_VERSION } from "@/domain/device/changelog";
 import type { SessionRecord, SessionTier } from "@/domain/map/annotations";
 import { photoUploadAccessError } from "@/domain/questions";
 import type { CastleSiegeTeamRole } from "@/domain/session/castleSiege/teamRole";
+import { JOIN_UNREAD_MESSAGE } from "@/domain/session/join/joinErrorCopy";
 import { buildJoinPreviewSession } from "@/domain/session/join/joinPreviewSession";
 import {
   sessionVersionCompatible,
@@ -45,7 +46,8 @@ import {
   writeSessionMembershipPatch,
 } from "./shared";
 
-export const JOIN_UNREAD_MESSAGE = "Couldn't load that session. Try joining again.";
+export { JOIN_UNREAD_MESSAGE };
+
 const JOIN_SERVER_READ_ATTEMPTS = 3;
 
 export type JoinRemoteSessionResult =
@@ -297,14 +299,12 @@ async function joinRemoteSessionWithoutRead(
 function callJoinGatedRemoteSession(
   code: string,
   codeRecord: SessionCodeRecord,
-  uid: string,
   role: PlayerRole,
   clientVersion: string,
   options: JoinRemoteSessionOptions,
 ): Promise<JoinRemoteSessionResult> {
   return joinGatedRemoteSessionByCode({
     code,
-    uid,
     codeRecord,
     role,
     castleSiegeRole: options.castleSiegeRole,
@@ -352,7 +352,7 @@ async function healReturningMemberViaCallable(
 ): Promise<JoinRemoteSessionResult | null> {
   let healed: JoinRemoteSessionResult;
   try {
-    healed = await callJoinGatedRemoteSession(code, codeRecord, uid, role, clientVersion, {
+    healed = await callJoinGatedRemoteSession(code, codeRecord, role, clientVersion, {
       ...options,
       returningMemberUid,
       rolePasscode: options.rolePasscode,
@@ -440,7 +440,7 @@ async function joinRemoteSessionByCodeOnce(
       }
 
       try {
-        return await callJoinGatedRemoteSession(code, codeRecord, uid, role, clientVersion, {
+        return await callJoinGatedRemoteSession(code, codeRecord, role, clientVersion, {
           ...options,
           returningMemberUid,
           rolePasscode: options.rolePasscode,
@@ -464,7 +464,7 @@ async function joinRemoteSessionByCodeOnce(
   }
 
   if (isSessionRoleGated(deserializeSessionFromFirestore(sessionDoc.id, data))) {
-    return callJoinGatedRemoteSession(code, codeRecord, uid, role, clientVersion, {
+    return callJoinGatedRemoteSession(code, codeRecord, role, clientVersion, {
       ...options,
       returningMemberUid,
       rolePasscode: options.rolePasscode,

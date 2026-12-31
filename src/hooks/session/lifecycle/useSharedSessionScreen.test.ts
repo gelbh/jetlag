@@ -1,5 +1,10 @@
-import { renderHook, waitFor } from "@testing-library/react";
+import { act, renderHook, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { LOCAL_SESSION_ID } from "../../../domain/map/annotations";
+import {
+  bindLiveAuth,
+  resetLiveAuthUidForTests,
+} from "../../../services/core/firebase/liveAuthUid";
 import { useSharedSessionScreen } from "./useSharedSessionScreen";
 
 const ensureAnonymousUser = vi.fn();
@@ -145,22 +150,43 @@ describe("useSharedSessionScreen", () => {
     });
   });
 
-  it("does not apply stale hider setMyUid after membership remint", async () => {
-    let resolveStaleAnon!: (user: { uid: string }) => void;
-    let anonCalls = 0;
-    ensureAnonymousUser.mockImplementation(() => {
-      anonCalls += 1;
-      if (anonCalls === 1) {
-        return new Promise<{ uid: string }>((resolve) => {
-          resolveStaleAnon = resolve;
-        });
-      }
-      return Promise.resolve({ uid: "new-uid" });
+  it("follows live auth in hider mode without overwriting the persisted seat", async () => {
+    const auth = { currentUser: { uid: "new-uid" } };
+    let emit: (user: { uid: string } | null) => void = () => {};
+    bindLiveAuth(auth, (_auth, next) => {
+      emit = next;
+      return () => {};
     });
-
+    ensureAnonymousUser.mockResolvedValue({ uid: "new-uid" });
     mockMyUid = "old-uid";
 
-    const { rerender } = renderHook(() =>
+    try {
+      const { result } = renderHook(() =>
+        useSharedSessionScreen({
+          isChatOpen: false,
+          notificationRole: "hider",
+          authMode: "hider-anonymous",
+        }),
+      );
+      await waitFor(() => expect(result.current.uid).toBe("new-uid"));
+
+      act(() => {
+        auth.currentUser = { uid: "newer-uid" };
+        emit(auth.currentUser);
+      });
+
+      expect(result.current.uid).toBe("newer-uid");
+      expect(setMyUid).not.toHaveBeenCalled();
+      expect(mockMyUid).toBe("old-uid");
+    } finally {
+      resetLiveAuthUidForTests();
+    }
+  });
+
+  it("reports a failed hider sign-in as a sync error", async () => {
+    ensureAnonymousUser.mockRejectedValue(new Error("sign-in failed"));
+
+    renderHook(() =>
       useSharedSessionScreen({
         isChatOpen: false,
         notificationRole: "hider",
@@ -168,18 +194,27 @@ describe("useSharedSessionScreen", () => {
       }),
     );
 
-    mockMyUid = "new-uid";
-    rerender();
+    await waitFor(() => expect(setLastSyncError).toHaveBeenCalledWith("sign-in failed"));
+  });
 
-    await waitFor(() => {
-      expect(setMyUid).toHaveBeenCalledWith("new-uid");
+  it("does not mint anonymous users or report a sync error for a hider on a local session", async () => {
+    mockSession = { id: LOCAL_SESSION_ID, code: "ABCD" };
+    ensureAnonymousUser.mockResolvedValue({ uid: "hider-uid" });
+
+    renderHook(() =>
+      useSharedSessionScreen({
+        isChatOpen: false,
+        notificationRole: "hider",
+        authMode: "hider-anonymous",
+      }),
+    );
+
+    await act(async () => {
+      await Promise.resolve();
     });
 
-    resolveStaleAnon({ uid: "old-uid" });
-    await Promise.resolve();
-
-    expect(setMyUid).not.toHaveBeenCalledWith("old-uid");
-    expect(setMyUid).toHaveBeenLastCalledWith("new-uid");
+    expect(ensureAnonymousUser).not.toHaveBeenCalled();
+    expect(setLastSyncError).not.toHaveBeenCalled();
   });
 
   it("heals membership for seeker-remote auth mode", () => {

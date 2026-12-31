@@ -14,6 +14,7 @@ import {
 import { type GameSize, hidingZoneRadiusMeters } from "@/domain/session/size/gameSize";
 import type { SessionRulesPatch } from "@/domain/session/tools/advancedSessionSettings";
 import { getFirestoreDb } from "@/services/core/firebase/firebase";
+import { readLiveAuthUid } from "@/services/core/firebase/liveAuthUid";
 import { generateSessionCode } from "@/services/session/chrome/sessionCodes";
 import { initSessionRoleGates } from "@/services/session/lifecycle/rolePasscodeLifecycle";
 import { useSessionStore } from "@/state/sessionStore";
@@ -32,6 +33,27 @@ export type EnsureRemoteSessionMembershipOptions = {
   returningMemberUid?: string | null;
   persistedMyUid?: string | null;
 };
+
+export type SessionMembership = { session: SessionRecord; uid: string };
+
+export function resolveMembershipIdentity(
+  uid: string,
+  options?: EnsureRemoteSessionMembershipOptions,
+): {
+  uid: string;
+  returningMemberUid: string | undefined;
+  persistedMyUid: string | undefined;
+} {
+  const liveUid = readLiveAuthUid() ?? uid;
+  if (liveUid !== uid && !options?.returningMemberUid && !options?.persistedMyUid) {
+    return { uid: liveUid, returningMemberUid: uid, persistedMyUid: uid };
+  }
+  return {
+    uid: liveUid,
+    returningMemberUid: options?.returningMemberUid ?? undefined,
+    persistedMyUid: options?.persistedMyUid ?? options?.returningMemberUid ?? undefined,
+  };
+}
 
 export type CreateRemoteSessionOptions = {
   mode?: SessionMode;
@@ -52,12 +74,12 @@ function isTrustedCachedMemberWhileOffline(session: SessionRecord, uid: string):
   return isEffectivelyOffline({ online, reachable: networkReachable });
 }
 
-export async function ensureRemoteSessionMembership(
+export async function resolveRemoteSessionMembership(
   session: Pick<SessionRecord, "id" | "code" | "memberUids" | "memberRoles">,
   uid: string,
   role: PlayerRole,
   options?: EnsureRemoteSessionMembershipOptions,
-): Promise<SessionRecord> {
+): Promise<SessionMembership> {
   let serverSession: SessionRecord | null = null;
   try {
     serverSession = await sessionJoin.getRemoteSessionByIdFromServer(session.id);
@@ -82,25 +104,26 @@ export async function ensureRemoteSessionMembership(
     throw new Error("That session has ended. Join or create a new one.");
   }
 
-  if (serverSession.memberUids.includes(uid)) {
+  const identity = resolveMembershipIdentity(uid, options);
+  if (serverSession.memberUids.includes(identity.uid)) {
     // Resume-time repair for a member whose proof or stored secret is missing.
-    void ensureMemberProof(serverSession.id, uid);
-    return serverSession;
+    void ensureMemberProof(serverSession.id, identity.uid);
+    return { session: serverSession, uid: identity.uid };
   }
 
   const result = await sessionJoin.joinRemoteSessionByCode(
     serverSession.code,
-    uid,
+    identity.uid,
     role,
     APP_VERSION,
     {
-      returningMemberUid: options?.returningMemberUid ?? undefined,
-      persistedMyUid: options?.persistedMyUid ?? options?.returningMemberUid ?? undefined,
+      returningMemberUid: identity.returningMemberUid,
+      persistedMyUid: identity.persistedMyUid,
     },
   );
 
   if (result.status === "joined") {
-    return result.session;
+    return { session: result.session, uid: identity.uid };
   }
 
   throw sessionJoin.mapJoinFailureToError(
@@ -109,18 +132,28 @@ export async function ensureRemoteSessionMembership(
   );
 }
 
+export async function ensureRemoteSessionMembership(
+  session: Pick<SessionRecord, "id" | "code" | "memberUids" | "memberRoles">,
+  uid: string,
+  role: PlayerRole,
+  options?: EnsureRemoteSessionMembershipOptions,
+): Promise<SessionRecord> {
+  return (await resolveRemoteSessionMembership(session, uid, role, options)).session;
+}
+
 export async function ensureRemoteSessionWriteAccess(
   session: SessionRecord,
   uid: string,
   role: PlayerRole = resolvePlayerRole(session.memberRoles, uid),
   options?: EnsureRemoteSessionMembershipOptions,
-): Promise<SessionRecord> {
-  if (isTrustedCachedMemberWhileOffline(session, uid)) {
-    return session;
+): Promise<SessionMembership> {
+  const identity = resolveMembershipIdentity(uid, options);
+  if (isTrustedCachedMemberWhileOffline(session, identity.uid)) {
+    return { session, uid: identity.uid };
   }
 
   try {
-    return await ensureRemoteSessionMembership(session, uid, role, options);
+    return await resolveRemoteSessionMembership(session, uid, role, options);
   } catch (error) {
     if (error instanceof Error && error.message === "That session no longer exists.") {
       throw new Error("No access to that session.", { cause: error });

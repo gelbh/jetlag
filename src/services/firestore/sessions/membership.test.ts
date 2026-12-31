@@ -1,10 +1,17 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { APP_VERSION } from "@/domain/device/changelog";
+import { bindLiveAuth, resetLiveAuthUidForTests } from "@/services/core/firebase/liveAuthUid";
 import { useSessionStore } from "@/state/sessionStore";
 import { createTestRemoteSession } from "@/test/fixtures/sessions";
 import { resetAllStores } from "@/test/helpers/storeReset";
-import { ensureRemoteSessionMembership, ensureRemoteSessionWriteAccess } from "./membership";
+import {
+  ensureRemoteSessionMembership,
+  ensureRemoteSessionWriteAccess,
+  resolveRemoteSessionMembership,
+} from "./membership";
 
 const getRemoteSessionByIdFromServer = vi.hoisted(() => vi.fn());
+const joinRemoteSessionByCode = vi.hoisted(() => vi.fn());
 const ensureMemberProof = vi.hoisted(() => vi.fn(async () => undefined));
 
 vi.mock("../memberProofs", () => ({ ensureMemberProof }));
@@ -16,6 +23,7 @@ vi.mock("@/services/core/firebase/firebase", () => ({
 vi.mock("./join", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./join")>()),
   getRemoteSessionByIdFromServer,
+  joinRemoteSessionByCode,
 }));
 
 describe("ensureRemoteSessionWriteAccess offline shortcut", () => {
@@ -41,7 +49,7 @@ describe("ensureRemoteSessionWriteAccess offline shortcut", () => {
 
     const result = await ensureRemoteSessionWriteAccess(session, "user-host", "seeker");
 
-    expect(result).toBe(session);
+    expect(result).toEqual({ session, uid: "user-host" });
     expect(getRemoteSessionByIdFromServer).not.toHaveBeenCalled();
   });
 
@@ -104,5 +112,84 @@ describe("ensureRemoteSessionWriteAccess offline shortcut", () => {
     await ensureRemoteSessionMembership(session, "user-host", "seeker");
 
     expect(ensureMemberProof).toHaveBeenCalledWith(session.id, "user-host");
+  });
+});
+
+describe("ensureRemoteSessionMembership with live auth", () => {
+  const session = createTestRemoteSession({ memberUids: ["old"] });
+
+  beforeEach(() => {
+    resetAllStores();
+    useSessionStore.getState().setNetworkReachable(null);
+    getRemoteSessionByIdFromServer.mockReset();
+    getRemoteSessionByIdFromServer.mockResolvedValue(session);
+    joinRemoteSessionByCode.mockReset();
+    joinRemoteSessionByCode.mockResolvedValue({
+      status: "joined",
+      session: createTestRemoteSession({ memberUids: ["new"] }),
+    });
+    bindLiveAuth({ currentUser: { uid: "new" } }, () => () => {});
+  });
+
+  afterEach(() => {
+    resetLiveAuthUidForTests();
+  });
+
+  it("joins with the live uid when the caller passes the stale returning uid", async () => {
+    await ensureRemoteSessionMembership(session, "old", "seeker", {
+      returningMemberUid: "old",
+      persistedMyUid: "old",
+    });
+
+    expect(joinRemoteSessionByCode).toHaveBeenCalledWith(
+      session.code,
+      "new",
+      "seeker",
+      APP_VERSION,
+      {
+        returningMemberUid: "old",
+        persistedMyUid: "old",
+      },
+    );
+  });
+
+  it("treats a stale caller uid as the returning member when no options are given", async () => {
+    await ensureRemoteSessionMembership(session, "old", "seeker");
+
+    expect(joinRemoteSessionByCode).toHaveBeenCalledWith(
+      session.code,
+      "new",
+      "seeker",
+      APP_VERSION,
+      {
+        returningMemberUid: "old",
+        persistedMyUid: "old",
+      },
+    );
+  });
+
+  it("does not trust an offline cached session that only lists the stale uid", async () => {
+    useSessionStore.getState().setNetworkReachable(false);
+
+    await ensureRemoteSessionWriteAccess(session, "old", "seeker");
+
+    expect(getRemoteSessionByIdFromServer).toHaveBeenCalledTimes(1);
+  });
+
+  it("returns the live uid it resolved even when live auth changes again during join", async () => {
+    const joined = createTestRemoteSession({ memberUids: ["new"] });
+    const auth = { currentUser: { uid: "new" } };
+    bindLiveAuth(auth, () => () => {});
+    joinRemoteSessionByCode.mockImplementation(async () => {
+      auth.currentUser = { uid: "newer" };
+      return { status: "joined", session: joined };
+    });
+
+    const result = await resolveRemoteSessionMembership(session, "old", "seeker", {
+      returningMemberUid: "old",
+      persistedMyUid: "old",
+    });
+
+    expect(result).toEqual({ session: joined, uid: "new" });
   });
 });

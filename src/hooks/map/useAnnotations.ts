@@ -104,7 +104,7 @@ export function useAnnotations() {
             session: remoteSession,
             uid: user.uid,
             myUid,
-            onSessionChange: (next) => setSession(next, user.uid),
+            onSessionChange: (next, uid) => setSession(next, uid),
             write,
           });
         }

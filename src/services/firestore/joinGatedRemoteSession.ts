@@ -2,6 +2,7 @@ import { doc, getDocFromServer } from "firebase/firestore";
 import type { SessionRecord, SessionTier } from "../../domain/map/annotations";
 import type { CastleSiegeTeamRole } from "../../domain/session/castleSiege/teamRole";
 import { generateHealSecret, hashHealSecret } from "../../domain/session/join/healSecret";
+import { JOINED_SESSION_UNREAD_MESSAGE } from "../../domain/session/join/joinErrorCopy";
 import type { PlayerRole } from "../../domain/session/players/playerRole";
 import { useSessionStore } from "../../state/sessionStore";
 import { getFirestoreDb } from "../core/firebase/firebase";
@@ -46,8 +47,6 @@ async function getRemoteSessionByIdFromServer(sessionId: string): Promise<Sessio
 
 export async function joinGatedRemoteSessionByCode(input: {
   code: string;
-  /** The uid joining now; a heal is a join whose returningMemberUid differs from it. */
-  uid: string;
   codeRecord: SessionCodeRecord;
   role: PlayerRole;
   castleSiegeRole?: CastleSiegeTeamRole;
@@ -74,10 +73,7 @@ export async function joinGatedRemoteSessionByCode(input: {
       returningMemberUid: input.returningMemberUid,
       persistedMyUid: input.persistedMyUid ?? undefined,
       proofHash,
-      healSecret:
-        proofHash && input.returningMemberUid && input.returningMemberUid !== input.uid
-          ? storedSecret
-          : undefined,
+      healSecret: proofHash && input.returningMemberUid ? storedSecret : undefined,
     });
     if (proofHash) {
       useSessionStore.getState().setHealSecret(sessionId, secret);
@@ -96,7 +92,7 @@ export async function joinGatedRemoteSessionByCode(input: {
     }
 
     if (!session) {
-      throw new Error("Joined session could not be loaded.");
+      throw new Error(JOINED_SESSION_UNREAD_MESSAGE);
     }
 
     return {
