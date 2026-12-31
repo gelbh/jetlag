@@ -279,6 +279,13 @@ async function seedBaseUser(auth) {
   return user.uid;
 }
 
+export async function clearPriorAdminOps(adminOps) {
+  const snapshot = await adminOps.get();
+  for (const doc of snapshot.docs) {
+    await doc.ref.delete();
+  }
+}
+
 async function seedModAdmin(db, hostUid) {
   const seed = buildModAdminSeed({ hostUid, byUid: hostUid });
   const sessionRef = db.collection("sessions").doc(seed.session.id);
@@ -288,6 +295,7 @@ async function seedModAdmin(db, hostUid) {
     await sessionRef.collection("annotations").doc(annotation.id).set(annotation.data);
   }
   await sessionRef.collection("hidingZones").doc(seed.hidingZone.id).set(seed.hidingZone.data);
+  await clearPriorAdminOps(sessionRef.collection("adminOps"));
   await sessionRef.collection("adminOps").doc(seed.receiptId).set(seed.receipt);
 }
 

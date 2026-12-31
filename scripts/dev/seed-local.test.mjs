@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
-import { buildModAdminSeed } from "./seed-local.mjs";
+import { buildModAdminSeed, clearPriorAdminOps } from "./seed-local.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const seedScript = resolve(root, "scripts/dev/seed-local.mjs");
@@ -79,5 +79,38 @@ describe("mod-admin soft-delete receipt", () => {
     assert.equal(seed.receipt.kind, "board");
     assert.equal(seed.receipt.action, "softDeleteAnnotation");
     assert.deepEqual(seed.receipt.annotationIds, [deleted.id]);
+  });
+});
+
+function fakeAdminOpsCollection(initialDocs) {
+  const docs = new Map(initialDocs.map((entry) => [entry.id, { ...entry.data }]));
+  return {
+    async get() {
+      return {
+        docs: [...docs.entries()].map(([id, data]) => ({
+          id,
+          data: () => data,
+          ref: {
+            delete: async () => {
+              docs.delete(id);
+            },
+          },
+        })),
+      };
+    },
+    ids() {
+      return [...docs.keys()].sort();
+    },
+  };
+}
+
+describe("mod-admin reseed adminOps", () => {
+  it("drops every prior receipt so later restores cannot stale the seeded undo", async () => {
+    const adminOps = fakeAdminOpsCollection([
+      { id: "mod-undo-soft-delete", data: { action: "softDeleteAnnotation" } },
+      { id: "later-restore", data: { action: "restoreAnnotation" } },
+    ]);
+    await clearPriorAdminOps(adminOps);
+    assert.deepEqual(adminOps.ids(), []);
   });
 });
