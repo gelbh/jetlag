@@ -20,7 +20,7 @@ const PARK_NOISE_SUFFIX = /\s+(park|playground|square|plaza|playfield)$/;
 
 const STREET_SUFFIX = /\b(st|rd|dr|ave|blvd|boulevard|road|street|avenue|drive)\.?$/;
 
-const FORMER_FACILITY_NAME = /^(ancien(ne)?|former)\b/;
+const FORMER_FACILITY_NAME = /^(ancien(ne)?|former|ehemalig\w*)\b/;
 
 const THEATER_VENUE_NAME = /\bth[eé][aâ]tre\b/;
 

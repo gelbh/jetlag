@@ -23,7 +23,7 @@ import {
 import { tmpdir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
 import { createInterface } from "node:readline";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import JSZip from "jszip";
 
 /** V8 string limit is ~512MiB; BODS regional zips exceed that for stop_times. */
@@ -473,6 +473,97 @@ function unzipEntryTextSync(zipPath, entryName, { maxBuffer = 200 * 1024 * 1024 
   );
 }
 
+const COLOCATED_MERGE_MAX_METERS = 1.0;
+
+function stopNameTokens(name) {
+  return new Set(
+    String(name ?? "")
+      .toLowerCase()
+      .split(/[^\p{L}\p{N}]+/u)
+      .filter((token) => token.length > 0),
+  );
+}
+
+function sameTokenSet(left, right) {
+  if (left.size !== right.size) {
+    return false;
+  }
+  for (const token of left) {
+    if (!right.has(token)) {
+      return false;
+    }
+  }
+  return true;
+}
+
+function distanceMeters(left, right) {
+  const earthRadiusM = 6371000;
+  const toRad = (degrees) => (degrees * Math.PI) / 180;
+  const dLat = toRad(right.lat - left.lat);
+  const dLng = toRad(right.lng - left.lng);
+  const sinLat = Math.sin(dLat / 2);
+  const sinLng = Math.sin(dLng / 2);
+  const haversine =
+    sinLat * sinLat + Math.cos(toRad(left.lat)) * Math.cos(toRad(right.lat)) * sinLng * sinLng;
+  return 2 * earthRadiusM * Math.asin(Math.min(1, Math.sqrt(haversine)));
+}
+
+function routeCount(stopRouteIds, stopId) {
+  return stopRouteIds[stopId]?.length ?? 0;
+}
+
+function pickKeptStop(left, right, stopRouteIds) {
+  const leftCount = routeCount(stopRouteIds, left.id);
+  const rightCount = routeCount(stopRouteIds, right.id);
+  if (leftCount !== rightCount) {
+    return leftCount > rightCount ? left : right;
+  }
+  return left.id < right.id ? left : right;
+}
+
+function canMergeColocatedStops(left, right) {
+  if (left.parentStationId || right.parentStationId) {
+    return false;
+  }
+  if (distanceMeters(left, right) > COLOCATED_MERGE_MAX_METERS) {
+    return false;
+  }
+  return sameTokenSet(stopNameTokens(left.name), stopNameTokens(right.name));
+}
+
+export function mergeColocatedDuplicateStops(bundle) {
+  const stops = bundle.stops.map((stop) => ({ ...stop }));
+  const stopRouteIds = {};
+  for (const [stopId, routeIds] of Object.entries(bundle.stopRouteIds ?? {})) {
+    stopRouteIds[stopId] = [...routeIds];
+  }
+
+  let merged = true;
+  while (merged) {
+    merged = false;
+    outer: for (let leftIndex = 0; leftIndex < stops.length; leftIndex += 1) {
+      for (let rightIndex = leftIndex + 1; rightIndex < stops.length; rightIndex += 1) {
+        const left = stops[leftIndex];
+        const right = stops[rightIndex];
+        if (!canMergeColocatedStops(left, right)) {
+          continue;
+        }
+        const kept = pickKeptStop(left, right, stopRouteIds);
+        const dropped = kept.id === left.id ? right : left;
+        stopRouteIds[kept.id] = [
+          ...new Set([...(stopRouteIds[kept.id] ?? []), ...(stopRouteIds[dropped.id] ?? [])]),
+        ];
+        delete stopRouteIds[dropped.id];
+        stops.splice(kept.id === left.id ? rightIndex : leftIndex, 1);
+        merged = true;
+        break outer;
+      }
+    }
+  }
+
+  return { ...bundle, stops, stopRouteIds };
+}
+
 function applyKeepModes(bundle, metro) {
   const keep = metro.keepModes;
   const dropShort = metro.dropRouteShortNames;
@@ -573,16 +664,18 @@ async function buildBundleFromGtfsZip(zipBuffer, metro, { zipPath = null } = {})
           : {}),
       }));
 
-      return applyKeepModes(
-        {
-          metroId: metro.id,
-          feedOnestopId: metro.feedOnestopId,
-          builtAt: new Date().toISOString(),
-          stops,
-          routes,
-          stopRouteIds,
-        },
-        metro,
+      return mergeColocatedDuplicateStops(
+        applyKeepModes(
+          {
+            metroId: metro.id,
+            feedOnestopId: metro.feedOnestopId,
+            builtAt: new Date().toISOString(),
+            stops,
+            routes,
+            stopRouteIds,
+          },
+          metro,
+        ),
       );
     }
 
@@ -634,16 +727,18 @@ async function buildBundleFromGtfsZip(zipBuffer, metro, { zipPath = null } = {})
         : {}),
     }));
 
-    return applyKeepModes(
-      {
-        metroId: metro.id,
-        feedOnestopId: metro.feedOnestopId,
-        builtAt: new Date().toISOString(),
-        stops,
-        routes,
-        stopRouteIds,
-      },
-      metro,
+    return mergeColocatedDuplicateStops(
+      applyKeepModes(
+        {
+          metroId: metro.id,
+          feedOnestopId: metro.feedOnestopId,
+          builtAt: new Date().toISOString(),
+          stops,
+          routes,
+          stopRouteIds,
+        },
+        metro,
+      ),
     );
   } finally {
     materialized?.cleanup?.();
@@ -882,7 +977,17 @@ async function main() {
   upsertManifestEntries(manifestEntries, { replaceAll: !patchManifestOnly });
 }
 
-main().catch((error) => {
-  console.error(error);
-  process.exit(1);
-});
+function isDirectRun() {
+  const entry = process.argv[1];
+  if (!entry) {
+    return false;
+  }
+  return import.meta.url === pathToFileURL(resolve(entry)).href;
+}
+
+if (isDirectRun()) {
+  main().catch((error) => {
+    console.error(error);
+    process.exit(1);
+  });
+}

@@ -297,4 +297,25 @@ describe("production GTFS bundles", () => {
     expect(served(51.32, 12.35, 51.36, 12.41).length).toBeGreaterThan(20);
     expect(served(51.46, 11.94, 51.5, 12.0).length).toBeGreaterThan(20);
   });
+
+  it("Leipzig Hauptbahnhof tram/bus duplicates share a station or route", () => {
+    const bundle = loadProductionBundle("leipzig");
+    expect(bundle).not.toBeNull();
+
+    const tramBus = bundle!.stops.filter(
+      (stop) =>
+        stop.name === "Hauptbahnhof (Tram/Bus), Leipzig" ||
+        stop.name === "Leipzig, Hauptbahnhof (Tram/Bus)",
+    );
+    expect(tramBus.length).toBeGreaterThan(0);
+
+    if (tramBus.length === 1) {
+      const routes = bundle!.stopRouteIds[tramBus[0]!.id] ?? [];
+      expect(routes).toEqual(expect.arrayContaining(["3sy", "5oz", "2g", "33r"]));
+      return;
+    }
+
+    expect(tramBus).toHaveLength(2);
+    expect(gtfsStopsShareStationOrRoute(tramBus[0]!.id, tramBus[1]!.id, bundle!)).toBe(true);
+  });
 });

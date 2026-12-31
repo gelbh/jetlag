@@ -456,6 +456,6 @@ export const REGION_PACK_SUBREGION_REFERENCE_BBOXES: Partial<
     "lzg-sued": { south: 51.279, west: 12.3398, north: 51.3281, east: 12.4211 },
     "lzg-suedost": { south: 51.2576, west: 12.3925, north: 51.3393, east: 12.5053 },
     "lzg-suedwest": { south: 51.2381, west: 12.2477, north: 51.333, east: 12.3567 },
-    "lzg-west": { south: 51.2977, west: 12.2367, north: 51.3391, east: 12.3112 },
+    "lzg-west": { south: 51.2977, west: 12.2367, north: 51.3392, east: 12.3112 },
   },
 };

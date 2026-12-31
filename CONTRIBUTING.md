@@ -79,6 +79,13 @@ just dev-local
 
 `seed-catalog.json` is the ship-slice seed matrix. Start `just dev-local`, then run `npm run seed:local -- --targets=base`. The command talks only to the Auth and Firestore emulators. It honors `FIREBASE_AUTH_EMULATOR_HOST`, `FIRESTORE_EMULATOR_HOST`, `VITE_FIREBASE_AUTH_EMULATOR_PORT`, and `VITE_FIRESTORE_EMULATOR_PORT` (defaults auth `9199`, firestore `8180`). It creates emulator user `e2e-premium@jetlag.test` with password `e2e-premium-pass` and username `e2e_premium`. Pass an explicit `--targets` list. Do not pass `--targets=all`. `leipzig-transit` also checks that `public/geo/gtfs/leipzig.json` has stops.
 
+`just dev-local` exports remapped `VITE_FIREBASE_*_PORT` only to its own children. A seed command in another terminal uses the default ports unless you set the host vars from the ports `dev-local` printed:
+
+```bash
+# after: dev-local: emulators auth=9201 firestore=8181 storage=9198 functions=5101
+FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9201 FIRESTORE_EMULATOR_HOST=127.0.0.1:8181 npm run seed:local -- --targets=base
+```
+
 Two-terminal equivalent (default ports, `firebase.json`):
 
 ```bash

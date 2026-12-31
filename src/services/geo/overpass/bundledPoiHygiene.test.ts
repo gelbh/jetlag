@@ -146,6 +146,37 @@ describe("bundledPoiHygiene", () => {
     ).toBe(true);
   });
 
+  it("rejects German former hospital names and keeps former-language museum names", () => {
+    expect(
+      isEligibleBundledPoi(
+        {
+          id: "Q49279852",
+          name: "Ehemaliges Park-Krankenhaus Leipzig-Dösen",
+          lat: 51.29183,
+          lng: 12.42773,
+        },
+        "hospital",
+      ),
+    ).toBe(false);
+    expect(
+      isEligibleBundledPoi(
+        { id: "Q1", name: "Ehemalige Klinik am Park", lat: 51.3, lng: 12.4 },
+        "hospital",
+      ),
+    ).toBe(false);
+    expect(
+      isEligibleBundledPoi(
+        {
+          id: "Q2",
+          name: "Ehemaliges Park-Krankenhaus Leipzig-Dösen",
+          lat: 51.29183,
+          lng: 12.42773,
+        },
+        "museum",
+      ),
+    ).toBe(true);
+  });
+
   it("rejects museum noise and keeps named museums", () => {
     expect(
       isEligibleBundledPoi(

@@ -1,4 +1,4 @@
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import area from "@turf/area";
@@ -89,6 +89,47 @@ async function writeJson(file, value, pretty = false) {
   await writeFile(path.join(outDir, file), `${JSON.stringify(value, null, pretty ? 2 : 0)}\n`);
 }
 
+function closeStadtbezirkGaps(primary, secondary) {
+  return primary.map((district) => {
+    const id = district.properties.stadtbezirkId;
+    const children = secondary.filter((child) => child.properties.parentId === id);
+    const merged = union(featureCollection([district, ...children]));
+    if (!merged) throw new Error(`Stadtbezirk union failed ${id}`);
+    return { ...district, geometry: merged.geometry };
+  });
+}
+
+function withoutInteriorRings(geometry) {
+  if (geometry.type === "Polygon") {
+    return { type: "Polygon", coordinates: [geometry.coordinates[0]] };
+  }
+  if (geometry.type === "MultiPolygon") {
+    return {
+      type: "MultiPolygon",
+      coordinates: geometry.coordinates.map((polygon) => [polygon[0]]),
+    };
+  }
+  throw new Error(`Unsupported geometry ${geometry.type}`);
+}
+
+function cityFromPrimary(primary) {
+  const merged = union(featureCollection(primary));
+  if (!merged) throw new Error("City union failed");
+  return feature({ name: "Leipzig" }, withoutInteriorRings(merged.geometry));
+}
+
+async function closeShippedBoundaries() {
+  const primary = JSON.parse(
+    await readFile(path.join(outDir, "stadtbezirke.geojson"), "utf8"),
+  ).features;
+  const secondary = JSON.parse(
+    await readFile(path.join(outDir, "ortsteile.geojson"), "utf8"),
+  ).features;
+  const closed = closeStadtbezirkGaps(primary, secondary);
+  await writeJson("stadtbezirke.geojson", featureCollection(closed));
+  await writeJson("city.geojson", featureCollection([cityFromPrimary(closed)]));
+}
+
 async function main() {
   const rawPrimary = await fetchCollection("Stadtbezirke_Leipzig_UTM33N.json", 10);
   const rawSecondary = await fetchCollection("Ortsteile_Leipzig_UTM33N.json", 63);
@@ -110,11 +151,10 @@ async function main() {
     })
     .sort((a, b) => a.properties.ortsteilId.localeCompare(b.properties.ortsteilId));
 
-  const merged = union(featureCollection(primary));
-  if (!merged) throw new Error("City union failed");
-  const city = feature({ name: "Leipzig" }, merged.geometry);
+  const closedPrimary = closeStadtbezirkGaps(primary, secondary);
+  const city = cityFromPrimary(closedPrimary);
 
-  const [west, south, east, north] = bbox(featureCollection(primary));
+  const [west, south, east, north] = bbox(featureCollection(closedPrimary));
   const box = {
     south: Number((south - 0.01).toFixed(4)),
     west: Number((west - 0.01).toFixed(4)),
@@ -124,10 +164,11 @@ async function main() {
   const sqMi = (f) => Number((area(f) / SQ_M_TO_SQ_MI).toFixed(2));
   console.log("bbox", JSON.stringify(box));
   console.log("bundled:leipzig", sqMi(city));
-  for (const f of primary) console.log(`bundled:leipzig-${f.properties.stadtbezirkId}`, sqMi(f));
+  for (const f of closedPrimary)
+    console.log(`bundled:leipzig-${f.properties.stadtbezirkId}`, sqMi(f));
 
   await mkdir(path.join(outDir, "ortsteile"), { recursive: true });
-  await writeJson("stadtbezirke.geojson", featureCollection(primary));
+  await writeJson("stadtbezirke.geojson", featureCollection(closedPrimary));
   await writeJson("ortsteile.geojson", featureCollection(secondary));
   for (const row of LEIPZIG_STADTBEZIRKE) {
     const children = secondary.filter((f) => f.properties.parentId === row.id);
@@ -161,7 +202,8 @@ GTFS
   );
 }
 
-main().catch((err) => {
+const run = process.argv.includes("--close-shipped") ? closeShippedBoundaries : main;
+run().catch((err) => {
   console.error(err);
   process.exit(1);
 });
