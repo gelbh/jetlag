@@ -17,7 +17,7 @@ export async function listSessionOps(db, sessionId) {
   const ids = undoTargetIds(ops);
   let targets = new Map();
   let sessionResetAt;
-  const laterOpsById = new Map();
+  let laterOps = [];
   if (ids.length > 0) {
     const annotations = sessionRef.collection("annotations");
     const [sessionSnap, ...snaps] = await db.getAll(
@@ -26,11 +26,20 @@ export async function listSessionOps(db, sessionId) {
     );
     sessionResetAt = sessionSnap.data()?.sessionResetAt;
     targets = undoTargetsFromSnapshots(ids, snaps);
-    const reader = { get: (query) => query.get() };
-    for (const op of ops) {
-      if (undoTargetIds([op]).length === 0) continue;
-      laterOpsById.set(op.id, await loadLaterOps(reader, opsCol, op));
+    const undoableOps = ops.filter((op) => undoTargetIds([op]).length > 0);
+    let minAt = undoableOps[0].at;
+    let minSeq;
+    for (const op of undoableOps) {
+      if (op.at < minAt) minAt = op.at;
+      if (typeof op.seq === "number" && (minSeq === undefined || op.seq < minSeq)) {
+        minSeq = op.seq;
+      }
     }
+    laterOps = await loadLaterOps(
+      { get: (query) => query.get() },
+      opsCol,
+      minSeq === undefined ? { at: minAt } : { at: minAt, seq: minSeq },
+    );
   }
 
   return {
@@ -39,7 +48,7 @@ export async function listSessionOps(db, sessionId) {
       ...undoEligibility(op, {
         sessionResetAt,
         targets,
-        laterOps: laterOpsById.get(op.id) ?? [],
+        laterOps,
       }),
     })),
   };

@@ -35,6 +35,7 @@ function createBoardDb(annotations, options = {}) {
   const docs = new Map(Object.entries(annotations).map(([id, data]) => [id, clone(data)]));
   const adminOps = [];
   let writeCount = 0;
+  let adminOpsQueryGets = 0;
   const opIds = [];
   let opSeq = 0;
   let sessionData = { sessionResetAt: options.sessionResetAt };
@@ -108,6 +109,7 @@ function createBoardDb(annotations, options = {}) {
         return adminOpsQuery(filter, desc, count);
       },
       async get() {
+        adminOpsQueryGets += 1;
         const rows = adminOps
           .map((data, index) => ({ id: opIds[index], data }))
           .filter((row) => filter(row.data))
@@ -123,6 +125,7 @@ function createBoardDb(annotations, options = {}) {
     annotations: () => clone(Object.fromEntries(docs)),
     adminOps: () => clone(adminOps),
     adminOpIds: () => [...opIds],
+    adminOpsQueryGets: () => adminOpsQueryGets,
     patchAnnotation: (id, patch) => docs.set(id, { ...docs.get(id), ...patch }),
     dropAnnotation: (id) => docs.delete(id),
     async getAll(...refs) {
@@ -1132,5 +1135,36 @@ describe("listSessionOps undoState", () => {
     } finally {
       globalThis.Date = RealDate;
     }
+  });
+
+  it("scores each undoable listed receipt after a shared later-op fetch", async () => {
+    const { listSessionOps } = await import("../../admin/listSessionOps.mjs");
+    const line = JSON.stringify({
+      type: "LineString",
+      coordinates: [
+        [-73.99, 40.738],
+        [-73.985, 40.744],
+      ],
+    });
+    const hide = [{ status: "confirmed", center: { lat: 40.745, lng: -73.984 } }];
+    const db = createBoardDb(
+      {
+        t: { type: "thermometer", status: "active", geometryJson: line, metadata: {} },
+        b: activeAnnotation("b"),
+      },
+      { hidingZones: hide },
+    );
+    await runSessionBoardOps(db, SESSION_ID, "recomputeThermometerFromHide", "t", ADMIN_UID);
+    await runSessionBoardOps(db, SESSION_ID, "recomputeThermometerFromHide", "t", ADMIN_UID);
+    await runSessionBoardOps(db, SESSION_ID, "softDeleteAnnotation", "b", ADMIN_UID);
+    const [firstRecomputeId, secondRecomputeId, deleteId] = db.adminOpIds();
+
+    const queryGetsBeforeList = db.adminOpsQueryGets();
+    const byId = new Map((await listSessionOps(db, SESSION_ID)).ops.map((op) => [op.id, op]));
+    assert.equal(db.adminOpsQueryGets() - queryGetsBeforeList, 3);
+    assert.equal(byId.get(firstRecomputeId).undoState, "stale");
+    assert.match(byId.get(firstRecomputeId).undoBlockedReason, /t/);
+    assert.equal(byId.get(secondRecomputeId).undoState, "available");
+    assert.equal(byId.get(deleteId).undoState, "available");
   });
 });
