@@ -229,6 +229,7 @@ const KEY_ORDER = {
     "metro-amsterdam",
     "metro-utrecht",
     "metro-wroclaw",
+    "metro-leipzig",
     "ang-mo-kio",
     "bedok",
     "bishan",

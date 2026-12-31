@@ -35,6 +35,7 @@ const SOURCES = [
   { packId: "utrecht", file: "wijken.geojson", idProperty: "wijkId" },
   { packId: "wroclaw", file: "dzielnice.geojson", idProperty: "dzielnicaId" },
   { packId: "ile-de-france", file: "departements.geojson", idProperty: "departementId" },
+  { packId: "leipzig", file: "stadtbezirke.geojson", idProperty: "stadtbezirkId" },
 ];
 
 const ROUND_DECIMALS = 4;

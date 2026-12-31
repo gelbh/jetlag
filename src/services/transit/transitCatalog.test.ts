@@ -46,6 +46,21 @@ const BLUE_MOUNTAINS_AREA: GameArea = {
   ],
 };
 
+function boxArea(south: number, west: number, north: number, east: number): GameArea {
+  return {
+    type: "Polygon",
+    coordinates: [
+      [
+        [west, south],
+        [east, south],
+        [east, north],
+        [west, north],
+        [west, south],
+      ],
+    ],
+  };
+}
+
 describe("transitCatalog", () => {
   it("enables live vehicles for metros with RT feeds", () => {
     const london = TRANSIT_METROS.find((metro) => metro.id === "london");
@@ -114,5 +129,14 @@ describe("transitCatalog", () => {
   it("infers paris for a Marne-la-Vallée game area inside IDF radius", () => {
     expect(inferTransitMetroId(MARNE_LA_VALLEE_AREA)).toBe("paris");
     expect(resolveTransitMetroId(null, MARNE_LA_VALLEE_AREA)).toBe("paris");
+  });
+
+  it("infers leipzig for Leipzig and Halle but not Chemnitz", () => {
+    expect(inferTransitMetroId(boxArea(51.32, 12.35, 51.36, 12.41))).toBe("leipzig");
+    expect(inferTransitMetroId(boxArea(51.46, 11.94, 51.5, 12.0))).toBe("leipzig");
+    expect(inferTransitMetroId(boxArea(50.81, 12.89, 50.85, 12.95))).toBeNull();
+    const leipzig = TRANSIT_METROS.find((metro) => metro.id === "leipzig");
+    expect(leipzig).toBeDefined();
+    expect(metroSupportsLiveVehicles(leipzig ?? null)).toBe(false);
   });
 });

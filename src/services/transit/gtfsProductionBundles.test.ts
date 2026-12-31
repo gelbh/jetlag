@@ -271,4 +271,30 @@ describe("production GTFS bundles", () => {
     expect(bundle.stops.length).toBeGreaterThan(0);
     expect(bundle.routes.length).toBeGreaterThan(0);
   });
+
+  it("Leipzig bundle ships tram, rail, and bus stops in Leipzig and Halle", () => {
+    const bundle = loadProductionBundle("leipzig");
+    expect(bundle).not.toBeNull();
+    const modes = new Set(bundle!.routes.map((route) => route.mode));
+    expect(modes.has("tram")).toBe(true);
+    expect(modes.has("rail")).toBe(true);
+    expect(modes.has("bus")).toBe(true);
+
+    const served = (south: number, west: number, north: number, east: number) =>
+      filterGtfsStopsForGameArea(bundle!, {
+        type: "Polygon",
+        coordinates: [
+          [
+            [west, south],
+            [east, south],
+            [east, north],
+            [west, north],
+            [west, south],
+          ],
+        ],
+      }).filter((stop) => (bundle!.stopRouteIds[stop.id]?.length ?? 0) > 0);
+
+    expect(served(51.32, 12.35, 51.36, 12.41).length).toBeGreaterThan(20);
+    expect(served(51.46, 11.94, 51.5, 12.0).length).toBeGreaterThan(20);
+  });
 });

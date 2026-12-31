@@ -5,6 +5,7 @@ import type { MapStyle, StreetBasemap } from "@/domain/map/basemap";
 import { getBasemapAttributionText } from "@/domain/map/basemap";
 import type { DistanceUnit } from "@/domain/map/distance";
 import type { TransitRouteFilter } from "@/domain/map/transit";
+import { dataCreditsForSession } from "@/domain/regions/dataCredits";
 import type { GameSize } from "@/domain/session/size/gameSize";
 import {
   type AdvancedSessionSettingsValue,
@@ -112,6 +113,7 @@ export function MapSettingsSheet({
   const gameRulesEditable = rules?.gameRulesEditable ?? false;
   const gameSize = rules?.gameSize ?? "medium";
   const gameRulesSaveLabel = rules?.gameRulesSaveLabel ?? "Save game rules";
+  const dataCredits = dataCreditsForSession(session.session);
 
   return (
     <SheetHost
@@ -208,9 +210,27 @@ export function MapSettingsSheet({
       </div>
 
       {segment === "map" ? (
-        <p className="mt-6 text-xs leading-relaxed text-[var(--color-field-ink-muted)]">
-          {getBasemapAttributionText(general.mapStyle)}
-        </p>
+        <div className="mt-6 space-y-1 text-xs leading-relaxed text-[var(--color-field-ink-muted)]">
+          <p>{getBasemapAttributionText(general.mapStyle)}</p>
+          {dataCredits.map((credit) => (
+            <p key={credit.id}>
+              {credit.text}
+              {credit.links.map((link) => (
+                <span key={link.href}>
+                  {" · "}
+                  <a
+                    href={link.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="underline"
+                  >
+                    {link.label}
+                  </a>
+                </span>
+              ))}
+            </p>
+          ))}
+        </div>
       ) : null}
     </SheetHost>
   );

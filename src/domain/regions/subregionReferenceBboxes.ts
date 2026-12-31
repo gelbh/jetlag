@@ -446,4 +446,16 @@ export const REGION_PACK_SUBREGION_REFERENCE_BBOXES: Partial<
     "94": { south: 48.6884, west: 2.3087, north: 48.8615, east: 2.6148 },
     "95": { south: 48.9086, west: 1.6087, north: 49.2415, east: 2.5945 },
   },
+  leipzig: {
+    "lzg-alt-west": { south: 51.3204, west: 12.2377, north: 51.3763, east: 12.3511 },
+    "lzg-mitte": { south: 51.312, west: 12.3277, north: 51.3615, east: 12.4067 },
+    "lzg-nord": { south: 51.3521, west: 12.342, north: 51.448, east: 12.494 },
+    "lzg-nordost": { south: 51.3471, west: 12.3886, north: 51.4108, east: 12.4766 },
+    "lzg-nordwest": { south: 51.3595, west: 12.2478, north: 51.4196, east: 12.367 },
+    "lzg-ost": { south: 51.3035, west: 12.3925, north: 51.3714, east: 12.5425 },
+    "lzg-sued": { south: 51.279, west: 12.3398, north: 51.3281, east: 12.4211 },
+    "lzg-suedost": { south: 51.2576, west: 12.3925, north: 51.3393, east: 12.5053 },
+    "lzg-suedwest": { south: 51.2381, west: 12.2477, north: 51.333, east: 12.3567 },
+    "lzg-west": { south: 51.2977, west: 12.2367, north: 51.3391, east: 12.3112 },
+  },
 };

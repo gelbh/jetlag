@@ -85,6 +85,7 @@ const PACK_FLAVOR_CATEGORIES: Record<RegionPackId, readonly SessionCustomCategor
   utrecht: EMPTY,
   wroclaw: EMPTY,
   "ile-de-france": EMPTY,
+  leipzig: EMPTY,
 };
 
 const KNOWN_PACK_FLAVOR_IDS: ReadonlySet<string> = new Set(

@@ -1,0 +1,690 @@
+{
+  "category": "park",
+  "source": "wikidata",
+  "bbox": {
+    "south": 51.2281,
+    "west": 12.2267,
+    "north": 51.458,
+    "east": 12.5525
+  },
+  "places": [
+    {
+      "id": "Q49248857",
+      "name": "Abtnaundorfer Park",
+      "lat": 51.368215,
+      "lng": 12.41558
+    },
+    {
+      "id": "Q30067229",
+      "name": "agra",
+      "lat": 51.2838,
+      "lng": 12.39
+    },
+    {
+      "id": "Q49286623",
+      "name": "Agra-Park in Leipzig",
+      "lat": 51.28514,
+      "lng": 12.382
+    },
+    {
+      "id": "Q134109453",
+      "name": "Albert-Lortzing-Park",
+      "lat": 51.336632,
+      "lng": 12.33803
+    },
+    {
+      "id": "Q49235837",
+      "name": "Alter Johannisfriedhof, Leipzig",
+      "lat": 51.336778,
+      "lng": 12.390028
+    },
+    {
+      "id": "Q49470752",
+      "name": "Altscherbitz manor house",
+      "lat": 51.390732,
+      "lng": 12.233156
+    },
+    {
+      "id": "Q110763561",
+      "name": "Ambrosius-Barth-Platz",
+      "lat": 51.3159,
+      "lng": 12.422
+    },
+    {
+      "id": "Q99736851",
+      "name": "Ammernplatz",
+      "lat": 51.34975,
+      "lng": 12.28706
+    },
+    {
+      "id": "Q30092065",
+      "name": "Arthur-Bretschneider-Park",
+      "lat": 51.368889,
+      "lng": 12.381944
+    },
+    {
+      "id": "Q99736965",
+      "name": "Arthur-Heidrich-Platz",
+      "lat": 51.356772,
+      "lng": 12.262432
+    },
+    {
+      "id": "Q110976710",
+      "name": "Auerbachplatz",
+      "lat": 51.361071,
+      "lng": 12.377115
+    },
+    {
+      "id": "Q815261",
+      "name": "Belantis",
+      "lat": 51.2518,
+      "lng": 12.3153
+    },
+    {
+      "id": "Q18018710",
+      "name": "Bergbau-Technik-Park",
+      "lat": 51.2465,
+      "lng": 12.4212
+    },
+    {
+      "id": "Q99737083",
+      "name": "Bernhardiplatz",
+      "lat": 51.340775,
+      "lng": 12.404282
+    },
+    {
+      "id": "Q4948490",
+      "name": "Botanischer Garten für Arznei- und Gewürzpflanzen Oberholz",
+      "lat": 51.260389,
+      "lng": 12.500248
+    },
+    {
+      "id": "Q26271292",
+      "name": "Bürgerpark Paunsdorf",
+      "lat": 51.360889,
+      "lng": 12.461667
+    },
+    {
+      "id": "Q54872849",
+      "name": "Cäcilienpark",
+      "lat": 51.329035,
+      "lng": 12.40189
+    },
+    {
+      "id": "Q63171179",
+      "name": "Charlottenhof in Leipzig",
+      "lat": 51.3414,
+      "lng": 12.332338
+    },
+    {
+      "id": "Q1095124",
+      "name": "Clara-Zetkin-Park",
+      "lat": 51.33067,
+      "lng": 12.35564
+    },
+    {
+      "id": "Q99737282",
+      "name": "Coppiplatz",
+      "lat": 51.367649,
+      "lng": 12.367247
+    },
+    {
+      "id": "Q26836656",
+      "name": "Elsapark",
+      "lat": 51.343639,
+      "lng": 12.399167
+    },
+    {
+      "id": "Q49240966",
+      "name": "Elsapark Leipzig",
+      "lat": 51.343438,
+      "lng": 12.40299
+    },
+    {
+      "id": "Q137380252",
+      "name": "Engelsdorfer Park",
+      "lat": 51.334439,
+      "lng": 12.480074
+    },
+    {
+      "id": "Q1340496",
+      "name": "Erholungspark Lößnig-Dölitz",
+      "lat": 51.2966,
+      "lng": 12.405
+    },
+    {
+      "id": "Q49279898",
+      "name": "Fabrikantengrundstück Nikolai-Rumjanzew-Straße 100",
+      "lat": 51.315597,
+      "lng": 12.30234
+    },
+    {
+      "id": "Q141544324",
+      "name": "fitness Trail at Nordstrand",
+      "lat": 51.283171,
+      "lng": 12.344979
+    },
+    {
+      "id": "Q116045910",
+      "name": "Freiligrathplatz",
+      "lat": 51.36539,
+      "lng": 12.3709
+    },
+    {
+      "id": "Q1456871",
+      "name": "Friedenspark, Leipzig",
+      "lat": 51.3274,
+      "lng": 12.3947
+    },
+    {
+      "id": "Q99737617",
+      "name": "Friedrich-List-Platz",
+      "lat": 51.345939,
+      "lng": 12.392877
+    },
+    {
+      "id": "Q116189472",
+      "name": "Fritz-Riemann-Platz",
+      "lat": 51.37085,
+      "lng": 12.37638
+    },
+    {
+      "id": "Q98270676",
+      "name": "Fritz-von-Harck-Anlage",
+      "lat": 51.334463,
+      "lng": 12.370308
+    },
+    {
+      "id": "Q140428936",
+      "name": "Gewerbepark Wachau",
+      "lat": 51.28211,
+      "lng": 12.42537
+    },
+    {
+      "id": "Q1523489",
+      "name": "Gießerplatz",
+      "lat": 51.321,
+      "lng": 12.3265
+    },
+    {
+      "id": "Q113856753",
+      "name": "Gohliser Schlosspark",
+      "lat": 51.356466,
+      "lng": 12.364243
+    },
+    {
+      "id": "Q124430091",
+      "name": "Gregoryplatz",
+      "lat": 51.314847,
+      "lng": 12.419754
+    },
+    {
+      "id": "Q133864450",
+      "name": "Großmannplatz",
+      "lat": 51.341099,
+      "lng": 12.320529
+    },
+    {
+      "id": "Q143115017",
+      "name": "Grünanlage Schleußig",
+      "lat": 51.32583,
+      "lng": 12.34626
+    },
+    {
+      "id": "Q49262139",
+      "name": "Grünfläche Alte Straße",
+      "lat": 51.329789,
+      "lng": 12.340658
+    },
+    {
+      "id": "Q49286492",
+      "name": "Grünfläche Zschochersche Straße",
+      "lat": 51.336718,
+      "lng": 12.339492
+    },
+    {
+      "id": "Q1561998",
+      "name": "Güntz-Park",
+      "lat": 51.3211,
+      "lng": 12.4117
+    },
+    {
+      "id": "Q97011380",
+      "name": "Henriettenpark",
+      "lat": 51.333652,
+      "lng": 12.3271
+    },
+    {
+      "id": "Q75700809",
+      "name": "Jahrtausendfeld (Leipzig, Germany)",
+      "lat": 51.329805,
+      "lng": 12.327375
+    },
+    {
+      "id": "Q116693841",
+      "name": "Johann-Jakob-Weber-Platz",
+      "lat": 51.310585,
+      "lng": 12.419164
+    },
+    {
+      "id": "Q1697044",
+      "name": "Johannapark",
+      "lat": 51.3346,
+      "lng": 12.3625
+    },
+    {
+      "id": "Q99477253",
+      "name": "Kanonenteichanlage",
+      "lat": 51.332077,
+      "lng": 12.384363
+    },
+    {
+      "id": "Q99738166",
+      "name": "Karl-Marx-Platz",
+      "lat": 51.3905,
+      "lng": 12.3187
+    },
+    {
+      "id": "Q26836592",
+      "name": "Keesscher Park",
+      "lat": 51.281143,
+      "lng": 12.356594
+    },
+    {
+      "id": "Q134982703",
+      "name": "Klingerhain",
+      "lat": 51.33371,
+      "lng": 12.34942
+    },
+    {
+      "id": "Q99738243",
+      "name": "Klingerplatz",
+      "lat": 51.336588,
+      "lng": 12.475048
+    },
+    {
+      "id": "Q1795926",
+      "name": "König-Albert-Park",
+      "lat": 51.3307,
+      "lng": 12.3558
+    },
+    {
+      "id": "Q323954",
+      "name": "Leipzig Botanical Garden",
+      "lat": 51.3287,
+      "lng": 12.3913
+    },
+    {
+      "id": "Q220055",
+      "name": "Leipzig Zoological Garden",
+      "lat": 51.34842,
+      "lng": 12.3706
+    },
+    {
+      "id": "Q99738391",
+      "name": "Lene-Voigt-Park",
+      "lat": 51.33432,
+      "lng": 12.39878
+    },
+    {
+      "id": "Q26836584",
+      "name": "Lenné-Anlage",
+      "lat": 51.336725,
+      "lng": 12.379056
+    },
+    {
+      "id": "Q32098668",
+      "name": "Liselotte Hermann Park",
+      "lat": 51.33466,
+      "lng": 12.41365
+    },
+    {
+      "id": "Q1282244",
+      "name": "Mariannenpark",
+      "lat": 51.35376,
+      "lng": 12.40369
+    },
+    {
+      "id": "Q29657262",
+      "name": "Marienplatz",
+      "lat": 51.342778,
+      "lng": 12.393333
+    },
+    {
+      "id": "Q99738562",
+      "name": "Martinsplatz",
+      "lat": 51.313595,
+      "lng": 12.326311
+    },
+    {
+      "id": "Q26449699",
+      "name": "Mendelssohn-Ufer",
+      "lat": 51.332164,
+      "lng": 12.369981
+    },
+    {
+      "id": "Q49279867",
+      "name": "Meusdorfer Park",
+      "lat": 51.29325,
+      "lng": 12.43965
+    },
+    {
+      "id": "Q124855225",
+      "name": "Mockauer Platz",
+      "lat": 51.37442,
+      "lng": 12.41272
+    },
+    {
+      "id": "Q137587431",
+      "name": "Mühlpark Großzschocher",
+      "lat": 51.295775,
+      "lng": 12.329262
+    },
+    {
+      "id": "Q130427922",
+      "name": "Müller-Anlage",
+      "lat": 51.34351,
+      "lng": 12.37997
+    },
+    {
+      "id": "Q49233636",
+      "name": "Nordplatz",
+      "lat": 51.351689,
+      "lng": 12.37415
+    },
+    {
+      "id": "Q111329140",
+      "name": "Otto-Runki-Platz",
+      "lat": 51.34536,
+      "lng": 12.39955
+    },
+    {
+      "id": "Q1403333",
+      "name": "Palmengarten",
+      "lat": 51.33531,
+      "lng": 12.34542
+    },
+    {
+      "id": "Q118038195",
+      "name": "park Altscherbitz",
+      "lat": 51.389853,
+      "lng": 12.232322
+    },
+    {
+      "id": "Q133864597",
+      "name": "Park am Diakonissenhaus",
+      "lat": 51.34242,
+      "lng": 12.32113
+    },
+    {
+      "id": "Q110432789",
+      "name": "Park am Kleinen Schöppenteich",
+      "lat": 51.379944,
+      "lng": 12.494722
+    },
+    {
+      "id": "Q1501609",
+      "name": "Park an der Etzoldschen Sandgrube",
+      "lat": 51.3089,
+      "lng": 12.4243
+    },
+    {
+      "id": "Q117866047",
+      "name": "park in Rackwitz",
+      "lat": 51.433444,
+      "lng": 12.380333
+    },
+    {
+      "id": "Q48195120",
+      "name": "Parkanlage Am Wasserschloß",
+      "lat": 51.3482,
+      "lng": 12.3155
+    },
+    {
+      "id": "Q108417495",
+      "name": "Plastikgarten Leipzig",
+      "lat": 51.335796,
+      "lng": 12.369155
+    },
+    {
+      "id": "Q115869430",
+      "name": "Promenadenring",
+      "lat": 51.3406,
+      "lng": 12.3761
+    },
+    {
+      "id": "Q26836582",
+      "name": "Rabet",
+      "lat": 51.343861,
+      "lng": 12.402889
+    },
+    {
+      "id": "Q131799953",
+      "name": "Ramdohrscher Park",
+      "lat": 51.337553,
+      "lng": 12.40954
+    },
+    {
+      "id": "Q56120805",
+      "name": "Reudnitzer Park",
+      "lat": 51.335405,
+      "lng": 12.402876
+    },
+    {
+      "id": "Q2148903",
+      "name": "Richard-Wagner-Hain",
+      "lat": 51.339,
+      "lng": 12.3492
+    },
+    {
+      "id": "Q98415953",
+      "name": "Richterplatz",
+      "lat": 51.356964,
+      "lng": 12.3732
+    },
+    {
+      "id": "Q15122235",
+      "name": "Richters Garten",
+      "lat": 51.34214,
+      "lng": 12.3661
+    },
+    {
+      "id": "Q64763284",
+      "name": "Robert-Koch-Park",
+      "lat": 51.317778,
+      "lng": 12.299444
+    },
+    {
+      "id": "Q2167253",
+      "name": "Rosental",
+      "lat": 51.35,
+      "lng": 12.3636
+    },
+    {
+      "id": "Q32264555",
+      "name": "Rosental",
+      "lat": 51.35,
+      "lng": 12.366667
+    },
+    {
+      "id": "Q117662451",
+      "name": "Rotheplatz",
+      "lat": 51.36125,
+      "lng": 12.4188
+    },
+    {
+      "id": "Q49237789",
+      "name": "Sachgesamtheit „Palmengarten“ Palmengarten",
+      "lat": 51.353313,
+      "lng": 12.360191
+    },
+    {
+      "id": "Q1284151",
+      "name": "Scheibenholzpark",
+      "lat": 51.32857,
+      "lng": 12.36054
+    },
+    {
+      "id": "Q120802165",
+      "name": "Schillerhain",
+      "lat": 51.357959,
+      "lng": 12.358769
+    },
+    {
+      "id": "Q23787384",
+      "name": "Schlosspark Lützschena",
+      "lat": 51.3767,
+      "lng": 12.2831
+    },
+    {
+      "id": "Q134309000",
+      "name": "Schlosspark Schönefeld",
+      "lat": 51.35918,
+      "lng": 12.40559
+    },
+    {
+      "id": "Q49280689",
+      "name": "Schmuckplatz Gellertplatz",
+      "lat": 51.340272,
+      "lng": 12.32219
+    },
+    {
+      "id": "Q1490339",
+      "name": "Schneckenberg",
+      "lat": 51.3402,
+      "lng": 12.3814
+    },
+    {
+      "id": "Q49279804",
+      "name": "Schönauer Park",
+      "lat": 51.3267,
+      "lng": 12.2926
+    },
+    {
+      "id": "Q123124896",
+      "name": "Schulbiologiezentrum Leipzig",
+      "lat": 51.33063,
+      "lng": 12.35897
+    },
+    {
+      "id": "Q15846796",
+      "name": "Schwanenteich",
+      "lat": 51.34185,
+      "lng": 12.38187
+    },
+    {
+      "id": "Q48200409",
+      "name": "Schwanenteich-Anlage",
+      "lat": 51.34215,
+      "lng": 12.38192
+    },
+    {
+      "id": "Q123194586",
+      "name": "Schwartzeplatz",
+      "lat": 51.31573,
+      "lng": 12.324192
+    },
+    {
+      "id": "Q99739324",
+      "name": "Siegfriedplatz",
+      "lat": 51.2962,
+      "lng": 12.39348
+    },
+    {
+      "id": "Q49272555",
+      "name": "Simonsplatz",
+      "lat": 51.327174,
+      "lng": 12.409588
+    },
+    {
+      "id": "Q136202936",
+      "name": "Sportpark Camillo Ugi",
+      "lat": 51.270816,
+      "lng": 12.37273
+    },
+    {
+      "id": "Q134107461",
+      "name": "Stadtgarten Lindenau",
+      "lat": 51.343609,
+      "lng": 12.33447
+    },
+    {
+      "id": "Q49471247",
+      "name": "Stadtpark Taucha",
+      "lat": 51.377513,
+      "lng": 12.508657
+    },
+    {
+      "id": "Q134308153",
+      "name": "Stöckelplatz",
+      "lat": 51.353938,
+      "lng": 12.411418
+    },
+    {
+      "id": "Q23785621",
+      "name": "Stötteritzer Wäldchen",
+      "lat": 51.324031,
+      "lng": 12.42327
+    },
+    {
+      "id": "Q117323682",
+      "name": "Trinitatisplatz",
+      "lat": 51.337146,
+      "lng": 12.415363
+    },
+    {
+      "id": "Q98123529",
+      "name": "Volksgarten",
+      "lat": 51.350024,
+      "lng": 12.421019
+    },
+    {
+      "id": "Q28661152",
+      "name": "Volkshain Stünz",
+      "lat": 51.335833,
+      "lng": 12.432778
+    },
+    {
+      "id": "Q1123864",
+      "name": "Volkspark Kleinzschocher",
+      "lat": 51.3163,
+      "lng": 12.3346
+    },
+    {
+      "id": "Q113433011",
+      "name": "Wasserschloss Leutzsch",
+      "lat": 51.348484,
+      "lng": 12.3155
+    },
+    {
+      "id": "Q110627207",
+      "name": "Wiedebachplatz",
+      "lat": 51.309879,
+      "lng": 12.377702
+    },
+    {
+      "id": "Q2570815",
+      "name": "Wildpark Leipzig",
+      "lat": 51.2978,
+      "lng": 12.3661
+    },
+    {
+      "id": "Q23787782",
+      "name": "Wilhelm-Külz-Park",
+      "lat": 51.315444,
+      "lng": 12.407028
+    },
+    {
+      "id": "Q2589027",
+      "name": "Wolfgang-Köhler-Primaten-Forschungszentrum",
+      "lat": 51.3532,
+      "lng": 12.3656
+    },
+    {
+      "id": "Q49237814",
+      "name": "Zoologischer Garten Leipzig",
+      "lat": 51.349284,
+      "lng": 12.372029
+    }
+  ]
+}

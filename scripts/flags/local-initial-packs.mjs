@@ -1,5 +1,6 @@
 import { AMSTERDAM_STADSDELEN } from "../geo/amsterdam-stadsdeel-table.mjs";
 import { BRISBANE_WARDS } from "../geo/brisbane-ward-table.mjs";
+import { LEIPZIG_STADTBEZIRKE } from "../geo/leipzig-stadtbezirk-table.mjs";
 import { SINGAPORE_PLANNING_AREAS } from "../geo/singapore-planning-area-table.mjs";
 import { UTRECHT_WIJKEN } from "../geo/utrecht-wijk-table.mjs";
 import { WROCLAW_DZIELNICE } from "../geo/wroclaw-dzielnica-table.mjs";
@@ -62,6 +63,12 @@ const packs = [
     identityPrefix: "wroclaw-dzielnica",
     altSuffix: "Dzielnica",
     initials: wroclawInitials,
+  }),
+  createLocalInitialFlagPack({
+    rows: LEIPZIG_STADTBEZIRKE,
+    identityPrefix: "leipzig-stadtbezirk",
+    altSuffix: "Stadtbezirk",
+    initials: (name) => name.slice(0, 2).toUpperCase(),
   }),
 ];
 

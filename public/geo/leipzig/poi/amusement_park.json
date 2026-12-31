@@ -1,0 +1,24 @@
+{
+  "category": "amusement_park",
+  "source": "wikidata",
+  "bbox": {
+    "south": 51.2281,
+    "west": 12.2267,
+    "north": 51.458,
+    "east": 12.5525
+  },
+  "places": [
+    {
+      "id": "Q815261",
+      "name": "Belantis",
+      "lat": 51.2518,
+      "lng": 12.3153
+    },
+    {
+      "id": "Q18018710",
+      "name": "Bergbau-Technik-Park",
+      "lat": 51.2465,
+      "lng": 12.4212
+    }
+  ]
+}

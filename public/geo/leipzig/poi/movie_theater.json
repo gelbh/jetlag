@@ -1,0 +1,114 @@
+{
+  "category": "movie_theater",
+  "source": "wikidata",
+  "bbox": {
+    "south": 51.2281,
+    "west": 12.2267,
+    "north": 51.458,
+    "east": 12.5525
+  },
+  "places": [
+    {
+      "id": "Q50843791",
+      "name": "Autokino Alte Messe",
+      "lat": 51.318394,
+      "lng": 12.404431
+    },
+    {
+      "id": "Q50843792",
+      "name": "Cineding",
+      "lat": 51.33057,
+      "lng": 12.33232
+    },
+    {
+      "id": "Q50843794",
+      "name": "Cineplex Leipzig",
+      "lat": 51.31955,
+      "lng": 12.29218
+    },
+    {
+      "id": "Q50843795",
+      "name": "CineStar - Der Filmpalast Leipzig",
+      "lat": 51.33737,
+      "lng": 12.37443
+    },
+    {
+      "id": "Q50843820",
+      "name": "CT-Lichtspiele",
+      "lat": 51.37864,
+      "lng": 12.49172
+    },
+    {
+      "id": "Q1156621",
+      "name": "DachKino",
+      "lat": 51.3279,
+      "lng": 12.3878
+    },
+    {
+      "id": "Q17123149",
+      "name": "Filmkunsttheater Casino",
+      "lat": 51.3383,
+      "lng": 12.3763
+    },
+    {
+      "id": "Q49252500",
+      "name": "Gasthof und Kinobau Kieler Straße 52 und 52a",
+      "lat": 51.3759,
+      "lng": 12.41877
+    },
+    {
+      "id": "Q50843796",
+      "name": "Kinobar Prager Frühling",
+      "lat": 51.31082,
+      "lng": 12.37626
+    },
+    {
+      "id": "Q50843797",
+      "name": "LuRu - Kino in der Spinnerei",
+      "lat": 51.32676,
+      "lng": 12.31911
+    },
+    {
+      "id": "Q1961846",
+      "name": "naTo",
+      "lat": 51.3251,
+      "lng": 12.3734
+    },
+    {
+      "id": "Q50843798",
+      "name": "Passage Kinos",
+      "lat": 51.34217,
+      "lng": 12.37237
+    },
+    {
+      "id": "Q29639258",
+      "name": "Petershof (Leipzig)",
+      "lat": 51.338881,
+      "lng": 12.374432
+    },
+    {
+      "id": "Q50843799",
+      "name": "Regina-Palast",
+      "lat": 51.33901,
+      "lng": 12.40147
+    },
+    {
+      "id": "Q1633121",
+      "name": "Schaubühne Lindenfels",
+      "lat": 51.3318,
+      "lng": 12.3346
+    },
+    {
+      "id": "Q1411637",
+      "name": "Schauburg",
+      "lat": 51.3201,
+      "lng": 12.3285
+    },
+    {
+      "id": "Q1324073",
+      "name": "UT Connewitz",
+      "lat": 51.3088,
+      "lng": 12.3725
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "category": "commercial_airport",
+  "source": "wikidata",
+  "bbox": {
+    "south": 51.2281,
+    "west": 12.2267,
+    "north": 51.458,
+    "east": 12.5525
+  },
+  "places": [
+    {
+      "id": "Q668382",
+      "name": "Leipzig/Halle Airport",
+      "lat": 51.423992,
+      "lng": 12.236383
+    }
+  ]
+}

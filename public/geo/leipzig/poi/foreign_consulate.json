@@ -1,0 +1,18 @@
+{
+  "category": "foreign_consulate",
+  "source": "wikidata",
+  "bbox": {
+    "south": 51.2281,
+    "west": 12.2267,
+    "north": 51.458,
+    "east": 12.5525
+  },
+  "places": [
+    {
+      "id": "Q99556765",
+      "name": "Consulate General of the United States, Leipzig",
+      "lat": 51.333917,
+      "lng": 12.368336
+    }
+  ]
+}
