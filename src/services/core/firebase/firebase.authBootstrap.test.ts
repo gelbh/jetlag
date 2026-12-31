@@ -232,4 +232,16 @@ describe("auth bootstrap start", () => {
       expect.objectContaining({ uid: "stale-1" }),
     );
   });
+
+  it("exposes the initialized auth uid to live auth readers", async () => {
+    const { getFirebaseAuth, resetFirebaseForTests } = await import("./firebase");
+    const { readLiveAuthUid } = await import("./liveAuthUid");
+    authMocks.auth.currentUser = { uid: "live-uid" };
+
+    getFirebaseAuth();
+    expect(readLiveAuthUid()).toBe("live-uid");
+
+    await resetFirebaseForTests();
+    expect(readLiveAuthUid()).toBeUndefined();
+  });
 });

@@ -186,12 +186,7 @@ function joinEntitlementSummaryParts(...parts: Array<string | null | undefined>)
 }
 
 export type PremiumEntitlementDisplayKind =
-  | "none"
-  | "packCredits"
-  | "lifetime"
-  | "appTrial"
-  | "stripeTrialing"
-  | "stripeActive";
+  "none" | "packCredits" | "lifetime" | "appTrial" | "stripeTrialing" | "stripeActive";
 
 export interface PremiumEntitlementDisplayState {
   kind: PremiumEntitlementDisplayKind;

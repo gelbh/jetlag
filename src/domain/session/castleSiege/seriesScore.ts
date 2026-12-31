@@ -19,8 +19,7 @@ export type SeriesState = {
 };
 
 export type SeriesProgression =
-  | { kind: "betweenGames"; state: SeriesState }
-  | { kind: "matchEnd"; state: SeriesState };
+  { kind: "betweenGames"; state: SeriesState } | { kind: "matchEnd"; state: SeriesState };
 
 export function winsNeeded(seriesLength: SeriesLength): number {
   return seriesLength === 1 ? 1 : 2;

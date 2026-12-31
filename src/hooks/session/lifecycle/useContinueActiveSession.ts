@@ -111,23 +111,25 @@ export function useContinueActiveSession(): {
 
             const resumeRole =
               myRole ?? resolvePlayerRole(remoteSession.memberRoles, myUid ?? user.uid);
-            const activeSession = await healSessionMembership(remoteSession, user.uid, resumeRole, {
+            const healed = await healSessionMembership(remoteSession, user.uid, resumeRole, {
               returningMemberUid: myUid,
               persistedMyUid: myUid,
             });
+            const activeSession = healed.session;
+            const healedUid = healed.uid;
 
-            const role = resolvePlayerRole(activeSession.memberRoles, user.uid);
+            const role = resolvePlayerRole(activeSession.memberRoles, healedUid);
             if (
               myRole &&
               activeSession.memberRoles &&
-              activeSession.memberRoles[user.uid] &&
+              activeSession.memberRoles[healedUid] &&
               myRole !== role
             ) {
               setContinueError("Your role changed for this session. Rejoin with a new code.");
               return;
             }
 
-            setSession(activeSession, user.uid);
+            setSession(activeSession, healedUid);
             setPremiumApiContext(activeSession);
             navigate("/map");
           })(),

@@ -2,9 +2,61 @@ import type Flatbush from "flatbush";
 
 const RAD = Math.PI / 180;
 
+class MinHeap {
+  ids = new Uint32Array(64);
+  dists = new Float64Array(64);
+  size = 0;
+
+  push(id: number, dist: number): void {
+    let pos = this.size++;
+    if (pos === this.ids.length) {
+      const ids = new Uint32Array(pos * 2);
+      const dists = new Float64Array(pos * 2);
+      ids.set(this.ids);
+      dists.set(this.dists);
+      this.ids = ids;
+      this.dists = dists;
+    }
+    const { ids, dists } = this;
+    while (pos > 0) {
+      const parent = (pos - 1) >> 1;
+      const parentDist = dists[parent]!;
+      if (dist >= parentDist) break;
+      ids[pos] = ids[parent]!;
+      dists[pos] = parentDist;
+      pos = parent;
+    }
+    ids[pos] = id;
+    dists[pos] = dist;
+  }
+
+  pop(): number {
+    const { ids, dists } = this;
+    const top = ids[0]!;
+    const last = --this.size;
+    const id = ids[last]!;
+    const dist = dists[last]!;
+    let pos = 0;
+    for (;;) {
+      let child = pos * 2 + 1;
+      if (child >= last) break;
+      if (child + 1 < last && dists[child + 1]! < dists[child]!) child++;
+      if (dists[child]! >= dist) break;
+      ids[pos] = ids[child]!;
+      dists[pos] = dists[child]!;
+      pos = child;
+    }
+    ids[pos] = id;
+    dists[pos] = dist;
+    return top;
+  }
+}
+
+const heap = new MinHeap();
+
 /**
  * Geodesic k-nearest boxes on a finished Flatbush index (lng/lat bboxes).
- * Port of geoflatbush `around` for Flatbush 4.9, which removed `_queue` in favor of `_push`/`_pop`.
+ * Port of geoflatbush `around`.
  */
 export function geoAroundFlatbush(
   index: Flatbush,
@@ -22,13 +74,12 @@ export function geoAroundFlatbush(
   const nodeSize4 = index.nodeSize * 4;
   const numItems4 = index.numItems * 4;
 
-  index._heapSize = 0;
-  index._push((boxes.length - 4) << 1, 0);
+  heap.size = 0;
+  heap.push((boxes.length - 4) << 1, 0);
 
-  while (index._heapSize) {
-    const top = index._heapIds[0]!;
+  while (heap.size) {
+    const top = heap.pop();
     if (top & 1) {
-      index._pop();
       result.push(top >>> 1);
       if (result.length >= maxResults) {
         break;
@@ -36,7 +87,6 @@ export function geoAroundFlatbush(
       continue;
     }
 
-    index._pop();
     const nodeIndex = top >>> 1;
     const isLeafLevel = nodeIndex < numItems4;
     const end = Math.min(nodeIndex + nodeSize4, upperBound(nodeIndex, levelBounds));
@@ -55,14 +105,13 @@ export function geoAroundFlatbush(
       );
 
       if (isLeafLevel) {
-        index._push((childIndex << 1) | 1, negCosDist);
+        heap.push((childIndex << 1) | 1, negCosDist);
       } else {
-        index._push(childIndex << 1, negCosDist);
+        heap.push(childIndex << 1, negCosDist);
       }
     }
   }
 
-  index._heapSize = 0;
   return result;
 }
 

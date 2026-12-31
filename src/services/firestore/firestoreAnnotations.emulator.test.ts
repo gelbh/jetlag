@@ -122,6 +122,34 @@ describe("firestoreAnnotations emulator", () => {
     expect(await proofExistsAsAdmin(session.id, guestUid)).toBe(false);
   });
 
+  it("heals membership when the caller still passes the stale uid", async () => {
+    const { uid: hostUid } = await connectEmulatorsForTests();
+    const session = await createRemoteSession(DUBLIN_CITY_GAME_AREA, hostUid);
+    await ensureMemberProof(session.id, hostUid);
+
+    useSessionStore.setState({ healSecrets: {} });
+    const { uid: guestUid } = await connectEmulatorsForTests();
+    await joinRemoteSessionByCode(session.code, guestUid);
+    await ensureMemberProof(session.id, guestUid);
+    const guestSecret = useSessionStore.getState().healSecrets[session.id];
+
+    const { uid: liveUid } = await connectEmulatorsForTests();
+
+    const healed = await ensureRemoteSessionMembership(session, guestUid, "seeker", {
+      returningMemberUid: guestUid,
+      persistedMyUid: guestUid,
+    });
+
+    expect(healed.memberUids).toContain(liveUid);
+    expect(healed.memberUids).not.toContain(guestUid);
+    const movedProof = await getDoc(memberProofDoc(session.id, liveUid));
+    expect(movedProof.data()).toEqual({
+      hash: await hashHealSecret(guestSecret as string),
+      createdAt: expect.any(String),
+    });
+    expect(await proofExistsAsAdmin(session.id, guestUid)).toBe(false);
+  });
+
   it("rejects a drifted heal whose stored secret does not match the proof", async () => {
     const { uid: hostUid } = await connectEmulatorsForTests();
     const session = await createRemoteSession(DUBLIN_CITY_GAME_AREA, hostUid);

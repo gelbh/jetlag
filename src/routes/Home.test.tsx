@@ -278,7 +278,10 @@ describe("Home", () => {
     });
 
     mockGetRemoteSessionById.mockResolvedValue(remoteSession);
-    mockEnsureRemoteSessionMembership.mockResolvedValue(healedSession);
+    mockEnsureRemoteSessionMembership.mockResolvedValue({
+      session: healedSession,
+      uid: "user-new",
+    });
 
     useSessionStore.getState().setSession(remoteSession, "user-old");
     useSessionStore.getState().setMyUid("user-old");

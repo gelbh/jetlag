@@ -13,11 +13,7 @@ import { cn } from "@/lib/cn";
 import type { LoadTask } from "@/services/core/progress/loadTask";
 
 export type AskMapPlacementPhase =
-  | "locating"
-  | "resolving"
-  | "needs_permission"
-  | "failed"
-  | "answer";
+  "locating" | "resolving" | "needs_permission" | "failed" | "answer";
 
 export type AskMapPlacementChromeProps = {
   testId: string;

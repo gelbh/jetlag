@@ -32,7 +32,10 @@ const CLOSED_FILTERS = `
 const CATEGORIES = {
   amusement_park: { types: ["Q194195"] },
   aquarium: { types: ["Q19760", "Q2281788"] },
-  body_of_water: { types: ["Q23397"] },
+  body_of_water: {
+    types: ["Q23397", "Q12719646", "Q39594"],
+    excludeTypes: ["Q44782", "Q21550623", "Q1501", "Q2098314", "Q1521187"],
+  },
   commercial_airport: { types: ["Q1248784"] },
   foreign_consulate: { types: ["Q7843791", "Q3917681"] },
   golf_course: { types: ["Q1048525"] },
@@ -50,7 +53,7 @@ const CATEGORIES = {
 };
 
 /**
- * @typedef {"country" | "country-closed" | "box-closed"} PackQueryMode
+ * @typedef {"country" | "box-closed"} PackQueryMode
  *
  * @typedef {{
  *   ua: string,
@@ -80,7 +83,7 @@ const PACK_DEFS = {
   southampton: {
     ua: "JetlagSouthamptonPoiFill/1.0 (https://github.com/gelbh/jetlag; southampton pack fill)",
     countryQid: "Q145",
-    queryMode: "country-closed",
+    queryMode: "box-closed",
     labelLangs: ["en", "mul"],
   },
   australia: {
@@ -151,6 +154,30 @@ function parseWktPoint(wkt) {
 
 function inBbox(lat, lng, bbox) {
   return lat >= bbox.south && lat <= bbox.north && lng >= bbox.west && lng <= bbox.east;
+}
+
+function buildSeedCells(bbox, divisions) {
+  const latStep = (bbox.north - bbox.south) / divisions;
+  const lngStep = (bbox.east - bbox.west) / divisions;
+  const cells = [];
+  for (let row = 0; row < divisions; row += 1) {
+    for (let col = 0; col < divisions; col += 1) {
+      const south = bbox.south + row * latStep;
+      const north = bbox.south + (row + 1) * latStep;
+      const west = bbox.west + col * lngStep;
+      const east = bbox.west + (col + 1) * lngStep;
+      cells.push({
+        point: [(south + north) / 2, (west + east) / 2],
+        south,
+        west,
+        north,
+        east,
+        row,
+        col,
+      });
+    }
+  }
+  return cells;
 }
 
 /**
@@ -255,23 +282,56 @@ export async function fillPack({ packId, root, args }) {
 
   async function fetchCategoryPlaces(category, config) {
     const byId = new Map();
+    const queryBoxes =
+      packId === "australia"
+        ? buildSeedCells(packBbox, 3).map((cell) => [
+            `r${cell.row}c${cell.col}`,
+            { south: cell.south, west: cell.west, north: cell.north, east: cell.east },
+          ])
+        : [[null, packBbox]];
     for (const typeQid of config.types) {
-      process.stdout.write(`  WDQS ${category} ← ${typeQid}… `);
-      const data = await sparql(buildCategoryQuery(def, packBbox, typeQid, config.extra ?? ""));
       let added = 0;
-      for (const row of data.results.bindings) {
-        const id = row.item.value.split("/").pop();
-        if (!id || !/^Q\d+$/.test(id)) continue;
-        const point = parseWktPoint(row.coord?.value ?? "");
-        if (!point || !inBbox(point.lat, point.lng, packBbox)) continue;
-        const name = row.label?.value?.trim() ?? id;
-        if (!byId.has(id)) {
-          byId.set(id, { id, name, lat: point.lat, lng: point.lng });
-          added += 1;
+      for (const [sliceId, queryBbox] of queryBoxes) {
+        process.stdout.write(`  WDQS ${category} ← ${typeQid}${sliceId ? ` ${sliceId}` : ""}… `);
+        const data = await sparql(buildCategoryQuery(def, queryBbox, typeQid, config.extra ?? ""));
+        for (const row of data.results.bindings) {
+          const id = row.item.value.split("/").pop();
+          if (!id || !/^Q\d+$/.test(id)) continue;
+          const point = parseWktPoint(row.coord?.value ?? "");
+          if (!point || !inBbox(point.lat, point.lng, packBbox)) continue;
+          const name = row.label?.value?.trim() ?? id;
+          if (!byId.has(id)) {
+            byId.set(id, { id, name, lat: point.lat, lng: point.lng });
+            added += 1;
+          }
         }
+        await sleep(800);
       }
       console.log(`${added} new (${byId.size} total)`);
-      await sleep(800);
+    }
+
+    if (config.excludeTypes?.length) {
+      const ids = [...byId.keys()];
+      const excludedValues = config.excludeTypes.map((qid) => `wd:${qid}`).join(" ");
+      let excluded = 0;
+      for (let i = 0; i < ids.length; i += 200) {
+        const batch = ids.slice(i, i + 200);
+        const values = batch.map((qid) => `wd:${qid}`).join(" ");
+        const query = `
+SELECT DISTINCT ?item WHERE {
+  VALUES ?item { ${values} }
+  VALUES ?excluded { ${excludedValues} }
+  ?item wdt:P31/wdt:P279* ?excluded .
+}
+`.trim();
+        const data = await sparql(query);
+        for (const row of data.results.bindings) {
+          const id = row.item.value.split("/").pop();
+          if (id && byId.delete(id)) excluded += 1;
+        }
+        await sleep(500);
+      }
+      console.log(`  excluded ${excluded} by type`);
     }
 
     const missing = [...byId.values()].filter((p) => p.name === p.id).map((p) => p.id);
@@ -340,30 +400,6 @@ SELECT ?item ?label WHERE {
       const next = await writePoiCategory(category, places);
       console.log(`sanitize ${category}: ${before} → ${next.places.length}`);
     }
-  }
-
-  function buildSeedCells(bbox, divisions) {
-    const latStep = (bbox.north - bbox.south) / divisions;
-    const lngStep = (bbox.east - bbox.west) / divisions;
-    const cells = [];
-    for (let row = 0; row < divisions; row += 1) {
-      for (let col = 0; col < divisions; col += 1) {
-        const south = bbox.south + row * latStep;
-        const north = bbox.south + (row + 1) * latStep;
-        const west = bbox.west + col * lngStep;
-        const east = bbox.west + (col + 1) * lngStep;
-        cells.push({
-          point: [(south + north) / 2, (west + east) / 2],
-          south,
-          west,
-          north,
-          east,
-          row,
-          col,
-        });
-      }
-    }
-    return cells;
   }
 
   async function fetchElevations(points) {

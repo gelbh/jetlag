@@ -11,6 +11,7 @@ const mocks = vi.hoisted(() => ({
   exitSession: vi.fn(),
   getRemoteSessionById: vi.fn(),
   healSessionMembership: vi.fn(),
+  setSession: vi.fn(),
 }));
 
 vi.mock("@/hooks/navigation/useAppNavigate", () => ({
@@ -28,7 +29,7 @@ vi.mock("@/state/sessionStore", () => ({
       session: { id: mocks.sessionId, code: "ABCD" },
       myRole: "seeker",
       myUid: "u1",
-      setSession: vi.fn(),
+      setSession: mocks.setSession,
     }),
 }));
 vi.mock("@/services/core/firebase/authBootstrapState", () => ({
@@ -60,6 +61,7 @@ describe("useContinueActiveSession", () => {
     mocks.exitSession.mockReset();
     mocks.getRemoteSessionById.mockReset();
     mocks.healSessionMembership.mockReset();
+    mocks.setSession.mockReset();
   });
 
   it("navigates to map for local / unconfigured firebase session", async () => {
@@ -108,5 +110,31 @@ describe("useContinueActiveSession", () => {
     );
     expect(result.current.continueError).toBe(JOIN_ERROR_HEAL_PROOF_INVALID);
     expect(navigate).not.toHaveBeenCalled();
+  });
+
+  it("stores the uid returned by the heal", async () => {
+    mocks.sessionId = "remote-1";
+    mocks.firebaseConfigured = true;
+    mocks.ensureFreshAnonymousUser.mockResolvedValue({ uid: "u2" });
+    mocks.getRemoteSessionById.mockResolvedValue({
+      id: "remote-1",
+      code: "ABCD",
+      memberUids: ["u1"],
+      memberRoles: { u1: "seeker" },
+    });
+    const healed = {
+      id: "remote-1",
+      code: "ABCD",
+      memberUids: ["healed-uid"],
+      memberRoles: { "healed-uid": "seeker" },
+    };
+    mocks.healSessionMembership.mockResolvedValue({ session: healed, uid: "healed-uid" });
+
+    const { result } = renderHook(() => useContinueActiveSession());
+    await act(async () => {
+      await result.current.handleContinue();
+    });
+
+    expect(mocks.setSession).toHaveBeenCalledWith(healed, "healed-uid");
   });
 });

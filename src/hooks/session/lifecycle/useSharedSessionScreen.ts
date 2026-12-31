@@ -11,6 +11,7 @@ import {
 import { waitForPermanentAuthReady } from "../../../services/core/firebase/firebaseAuthReady";
 import { useSessionStore } from "../../../state/sessionStore";
 import { useFirebaseAuthReady } from "../../sync/useFirebaseAuthReady";
+import { useLiveAuthUid } from "../../sync/useLiveAuthUid";
 import { useSyncStatus } from "../../sync/useSyncStatus";
 import { useChatUnread } from "../chrome/useChatUnread";
 import { useSeekingStartedActivity } from "../play/useSeekingStartedActivity";
@@ -44,12 +45,15 @@ export function useSharedSessionScreen({
 }: UseSharedSessionScreenOptions) {
   const session = useSessionStore((state) => state.session);
   const myUid = useSessionStore((state) => state.myUid);
-  const setMyUid = useSessionStore((state) => state.setMyUid);
   const setLastSyncError = useSessionStore((state) => state.setLastSyncError);
   const sessionId = session?.id;
   const anonymousAuthReady = useFirebaseAuthReady(authMode === "admin-permanent" ? null : session);
   const [permanentAuthSessionId, setPermanentAuthSessionId] = useState<string | null>(null);
-  const [authUid, setAuthUid] = useState<string | null>(null);
+  const [fallbackAuthUid, setFallbackAuthUid] = useState<string | null>(null);
+  const liveAuthUid = useLiveAuthUid();
+  const remoteLiveAuth =
+    Boolean(session) && session?.id !== LOCAL_SESSION_ID && isFirebaseConfigured();
+  const authUid = remoteLiveAuth ? (liveAuthUid ?? fallbackAuthUid) : fallbackAuthUid;
 
   useEffect(() => {
     setPremiumApiContext(session);
@@ -81,43 +85,29 @@ export function useSharedSessionScreen({
       };
     }
 
-    if (authMode === "seeker-remote") {
-      if (!session || session.id === LOCAL_SESSION_ID || !isFirebaseConfigured()) {
-        return;
-      }
-
-      let cancelled = false;
-      void (async () => {
-        try {
-          const user = await ensureAnonymousUser();
-          if (cancelled) {
-            return;
-          }
-          setAuthUid(user.uid);
-        } catch (error) {
-          if (cancelled) {
-            return;
-          }
-          setLastSyncError(error instanceof Error ? error.message : "No access to this session.");
-        }
-      })();
-      return () => {
-        cancelled = true;
-      };
+    if (!session || session.id === LOCAL_SESSION_ID || !isFirebaseConfigured()) {
+      return;
     }
 
     let cancelled = false;
-    void ensureAnonymousUser().then((user) => {
-      if (cancelled) {
-        return;
+    void (async () => {
+      try {
+        const user = await ensureAnonymousUser();
+        if (cancelled) {
+          return;
+        }
+        setFallbackAuthUid(user.uid);
+      } catch (error) {
+        if (cancelled) {
+          return;
+        }
+        setLastSyncError(error instanceof Error ? error.message : "No access to this session.");
       }
-      setAuthUid(user.uid);
-      setMyUid(user.uid);
-    });
+    })();
     return () => {
       cancelled = true;
     };
-  }, [authMode, myUid, session, session?.id, setLastSyncError, setMyUid]);
+  }, [authMode, myUid, session, session?.id, setLastSyncError]);
 
   const authReady =
     authMode === "admin-permanent" ? permanentAuthSessionId === session?.id : anonymousAuthReady;

@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
-import { buildModAdminSeed, clearPriorAdminOps } from "./seed-local.mjs";
+import { buildModAdminSeed, clearPriorAdminOps, parseSeedTargets } from "./seed-local.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const seedScript = resolve(root, "scripts/dev/seed-local.mjs");
@@ -33,6 +33,20 @@ function boardState(id, data) {
   };
 }
 
+describe("parseSeedTargets", () => {
+  it("returns the explicit target list", () => {
+    assert.deepEqual(parseSeedTargets(["--targets=base"]), ["base"]);
+    assert.deepEqual(parseSeedTargets(["--targets=base,session"]), ["base", "session"]);
+    assert.deepEqual(parseSeedTargets(["--targets=base,mod-admin"]), ["base", "mod-admin"]);
+  });
+
+  it("rejects a missing list, all, and unknown names", () => {
+    assert.throws(() => parseSeedTargets([]), /--targets=/);
+    assert.throws(() => parseSeedTargets(["--targets=all"]), /all/);
+    assert.throws(() => parseSeedTargets(["--targets=base,insights"]), /insights/);
+  });
+});
+
 describe("seed-local CLI targets", () => {
   it("rejects missing --targets", () => {
     const result = runSeed([]);
@@ -49,7 +63,7 @@ describe("seed-local CLI targets", () => {
   it("rejects an unknown target", () => {
     const result = runSeed(["--targets=nope"]);
     assert.notEqual(result.status, 0);
-    assert.match(result.stderr, /unknown target/);
+    assert.match(result.stderr, /unknown seed target/);
   });
 });
 

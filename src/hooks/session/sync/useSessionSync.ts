@@ -11,6 +11,7 @@ import {
   isFirebaseConfigured,
   isFirestorePersistenceUnavailable,
 } from "../../../services/core/firebase/firebase";
+import { readLiveAuthUid } from "../../../services/core/firebase/liveAuthUid";
 import {
   subscribeToEndGameTruthAnchors,
   subscribeToRemoteAnnotations,
@@ -30,6 +31,18 @@ export interface UseSessionSyncOptions {
 
 function canReadEndGameTruthAnchors(role: string | null | undefined): boolean {
   return role === "hider" || role === "observer" || role === "admin";
+}
+
+function uidForSyncedSession(memberUids: readonly string[] | undefined): string | null {
+  const storeUid = useSessionStore.getState().myUid;
+  if (storeUid && memberUids?.includes(storeUid)) {
+    return storeUid;
+  }
+  const liveUid = readLiveAuthUid();
+  if (liveUid && memberUids?.includes(liveUid)) {
+    return liveUid;
+  }
+  return storeUid;
 }
 
 export function useSessionSync({ syncEnabled = true }: UseSessionSyncOptions = {}) {
@@ -72,7 +85,7 @@ export function useSessionSync({ syncEnabled = true }: UseSessionSyncOptions = {
             ...remoteSession,
             endGameTruthAnchors: preservedAnchors,
           },
-          myUid,
+          uidForSyncedSession(remoteSession.memberUids),
         );
       },
       (error) => {
@@ -128,12 +141,18 @@ export function useSessionSync({ syncEnabled = true }: UseSessionSyncOptions = {
 
         if (!current.endGameStartedAt) {
           if (current.endGameTruthAnchors !== undefined) {
-            setSession({ ...current, endGameTruthAnchors: undefined }, myUid);
+            setSession(
+              { ...current, endGameTruthAnchors: undefined },
+              uidForSyncedSession(current.memberUids),
+            );
           }
           return;
         }
 
-        setSession({ ...current, endGameTruthAnchors: anchors }, myUid);
+        setSession(
+          { ...current, endGameTruthAnchors: anchors },
+          uidForSyncedSession(current.memberUids),
+        );
       },
       (error) => {
         setLastSyncError(error instanceof Error ? error.message : "End-game truth sync failed.");

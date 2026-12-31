@@ -9,11 +9,7 @@ export type AdminSessionPhaseFilter = AdminSessionPhase | "all";
 export type AdminSessionModeFilter = AdminSessionMode | "all";
 export type AdminSessionStateChip = "hiding" | "seek" | "end-game" | null;
 export type AdminSessionSort =
-  | "lastActivity"
-  | "lastLocation"
-  | "lastAnnotation"
-  | "annotationCount"
-  | "created";
+  "lastActivity" | "lastLocation" | "lastAnnotation" | "annotationCount" | "created";
 
 export interface AdminSessionFilterInput {
   query: string;

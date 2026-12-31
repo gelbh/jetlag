@@ -26,8 +26,7 @@ export const THERMOMETER_DISTANCE_PRESETS_MILES = [0.5, 3, 10, 50] as const;
 export type ThermometerDistanceOptionMiles = (typeof THERMOMETER_DISTANCE_PRESETS_MILES)[number];
 
 export type ThermometerDistanceOptionKey =
-  | ThermometerDistanceOptionMiles
-  | (typeof METRIC_THERMOMETER_PRESET_METERS)[number];
+  ThermometerDistanceOptionMiles | (typeof METRIC_THERMOMETER_PRESET_METERS)[number];
 
 export const THERMOMETER_DISTANCE_PRESETS = THERMOMETER_DISTANCE_PRESETS_MILES.map(milesToMeters);
 

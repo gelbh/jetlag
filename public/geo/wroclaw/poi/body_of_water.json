@@ -9,6 +9,12 @@
   },
   "places": [
     {
+      "id": "Q113330268",
+      "name": "Blekitna laguna",
+      "lat": 51.035336,
+      "lng": 17.159904
+    },
+    {
       "id": "Q11751928",
       "name": "Glinianki Spa Centre",
       "lat": 51.14,
@@ -27,10 +33,52 @@
       "lng": 16.961234
     },
     {
+      "id": "Q126493276",
+      "name": "Przystań Grunwaldzka",
+      "lat": 51.110368,
+      "lng": 17.050624
+    },
+    {
+      "id": "Q11830245",
+      "name": "Przystań Kardynalska",
+      "lat": 51.113861,
+      "lng": 17.041889
+    },
+    {
+      "id": "Q126948332",
+      "name": "Przystań Latarnika",
+      "lat": 51.115223,
+      "lng": 17.042276
+    },
+    {
+      "id": "Q11830247",
+      "name": "Przystań Stanica",
+      "lat": 51.0975,
+      "lng": 17.0914
+    },
+    {
+      "id": "Q11830249",
+      "name": "Przystań Zwierzyniecka",
+      "lat": 51.1067,
+      "lng": 17.0689
+    },
+    {
       "id": "Q9164344",
       "name": "Zalew Bajkał",
       "lat": 51.0583,
       "lng": 17.165
+    },
+    {
+      "id": "Q9387402",
+      "name": "Zatoka Gondoli",
+      "lat": 51.1111,
+      "lng": 17.0464
+    },
+    {
+      "id": "Q9391289",
+      "name": "Zimowisko Osobowice",
+      "lat": 51.1344,
+      "lng": 16.9978
     }
   ]
 }

@@ -1,12 +1,7 @@
 import type { PlayerRole } from "../session/players/playerRole";
 
 export type IncidentStatus =
-  | "open"
-  | "chatting"
-  | "mitigating"
-  | "hotfix_pending"
-  | "resolved"
-  | "dismissed";
+  "open" | "chatting" | "mitigating" | "hotfix_pending" | "resolved" | "dismissed";
 
 export const INCIDENT_STATUSES: readonly IncidentStatus[] = [
   "open",
@@ -24,10 +19,7 @@ export type IncidentMessageSender = "player" | "admin" | "system";
 export type IncidentMessageKind = "chat" | "prompt" | "mitigation" | "agent" | "hotfix";
 
 export type IncidentMitigationType =
-  | "soft_reload"
-  | "reset_board"
-  | "clear_pending_questions"
-  | "end_session";
+  "soft_reload" | "reset_board" | "clear_pending_questions" | "end_session";
 
 export const INCIDENT_NOTE_MAX_LENGTH = 140;
 

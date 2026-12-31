@@ -4,15 +4,16 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
+const KNOWN_TARGETS = new Set(["base", "session", "mod-admin"]);
 const PROJECT_ID = "demo-jetlag";
 const TEST_EMAIL = "e2e-premium@jetlag.test";
 const TEST_PASSWORD = "e2e-premium-pass";
+const TEST_USERNAME = "e2e_layout_user";
 const SESSION_CODE = "UNDO";
 const SESSION_ID = "mod-undo-seed";
 const CREATED_AT = "2026-01-01T00:00:00.000Z";
 const SOFT_DELETE_AT = "2026-01-01T01:00:00.000Z";
 const HIDING_ZONE_RADIUS_METERS = 0.25 * 1609.344;
-const ALLOWED_TARGETS = new Set(["base", "mod-admin"]);
 const DUBLIN_GAME_AREA = {
   type: "Polygon",
   coordinates: [
@@ -26,53 +27,109 @@ const DUBLIN_GAME_AREA = {
   ],
 };
 
-function fail(message) {
-  throw new Error(message);
-}
-
-export function parseSeedArgs(argv) {
-  let targets = null;
-  let local = false;
-  for (let i = 0; i < argv.length; i += 1) {
-    const arg = argv[i];
-    if (arg === "--local") {
-      local = true;
-    } else if (arg === "--targets") {
-      targets = argv[i + 1] ?? "";
-      i += 1;
-    } else if (arg.startsWith("--targets=")) {
-      targets = arg.slice("--targets=".length);
-    } else {
-      fail(`unknown argument: ${arg}`);
-    }
+export function parseSeedTargets(argv) {
+  const flag = argv.find((arg) => arg.startsWith("--targets="));
+  if (!flag) {
+    throw new Error("missing --targets=");
   }
-  return { targets, local };
-}
-
-export function resolveSeedTargets(raw) {
-  if (raw == null) {
-    fail("missing --targets");
+  const raw = flag.slice("--targets=".length);
+  if (!raw) {
+    throw new Error("missing --targets=");
   }
-  if (raw === "all") {
-    fail("--targets=all is not allowed");
-  }
-  const ids = raw
+  const targets = raw
     .split(",")
-    .map((id) => id.trim())
-    .filter((id) => id.length > 0);
-  if (ids.length === 0) {
-    fail("empty --targets list");
+    .map((item) => item.trim())
+    .filter(Boolean);
+  if (targets.includes("all")) {
+    throw new Error("refusing --targets=all");
   }
-  for (const id of ids) {
-    if (!ALLOWED_TARGETS.has(id)) {
-      fail(`unknown target: ${id}`);
-    }
+  const unknown = targets.filter((target) => !KNOWN_TARGETS.has(target));
+  if (unknown.length > 0) {
+    throw new Error(`unknown seed target: ${unknown.join(",")}`);
   }
-  const selected = new Set(ids);
-  if (selected.has("mod-admin")) {
-    selected.add("base");
+  return targets;
+}
+
+function authPort() {
+  return (
+    process.env.VITE_FIREBASE_AUTH_EMULATOR_PORT ??
+    process.env.FIREBASE_AUTH_EMULATOR_PORT ??
+    "9199"
+  );
+}
+
+function firestorePort() {
+  const host = process.env.FIRESTORE_EMULATOR_HOST;
+  if (host?.includes(":")) {
+    return host.split(":")[1];
   }
-  return ["base", "mod-admin"].filter((id) => selected.has(id));
+  return process.env.VITE_FIRESTORE_EMULATOR_PORT ?? "8180";
+}
+
+async function postJson(url, body, headers = {}) {
+  const response = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...headers },
+    body: JSON.stringify(body),
+  });
+  const text = await response.text();
+  let json = null;
+  try {
+    json = text ? JSON.parse(text) : null;
+  } catch {
+    json = { raw: text };
+  }
+  return { ok: response.ok, status: response.status, json };
+}
+
+async function ensureAuthUser() {
+  const origin = `http://127.0.0.1:${authPort()}`;
+  const signUp = await postJson(
+    `${origin}/identitytoolkit.googleapis.com/v1/accounts:signUp?key=demo-jetlag`,
+    { email: TEST_EMAIL, password: TEST_PASSWORD, returnSecureToken: true },
+  );
+  if (signUp.ok && signUp.json?.localId) {
+    return signUp.json.localId;
+  }
+  const message = String(signUp.json?.error?.message ?? "");
+  if (!message.includes("EMAIL_EXISTS")) {
+    throw new Error(`auth emulator seed failed: ${signUp.status} ${message || "unreachable"}`);
+  }
+  const signIn = await postJson(
+    `${origin}/identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=demo-jetlag`,
+    { email: TEST_EMAIL, password: TEST_PASSWORD, returnSecureToken: true },
+  );
+  if (!signIn.ok || !signIn.json?.localId) {
+    throw new Error(`auth emulator sign-in failed: ${signIn.status}`);
+  }
+  return signIn.json.localId;
+}
+
+async function putDoc(path, fields) {
+  const url = `http://127.0.0.1:${firestorePort()}/v1/projects/${PROJECT_ID}/databases/(default)/documents/${path}`;
+  const response = await fetch(url, {
+    method: "PATCH",
+    headers: { Authorization: "Bearer owner", "Content-Type": "application/json" },
+    body: JSON.stringify({ fields }),
+  });
+  if (!response.ok) {
+    throw new Error(`firestore seed failed for ${path}: ${response.status}`);
+  }
+}
+
+async function seedSessionProfile(uid) {
+  const claimedAt = new Date().toISOString();
+  await putDoc(`usernames/${TEST_USERNAME}`, {
+    uid: { stringValue: uid },
+    username: { stringValue: TEST_USERNAME },
+    claimedAt: { stringValue: claimedAt },
+  });
+  await putDoc(`users/${uid}/profile/main`, {
+    username: { stringValue: TEST_USERNAME },
+    usernameNormalized: { stringValue: TEST_USERNAME },
+    displayName: { stringValue: TEST_USERNAME },
+    leaderboardOptIn: { booleanValue: false },
+  });
 }
 
 function boardState(id, data) {
@@ -229,19 +286,13 @@ export function buildModAdminSeed({ hostUid, byUid }) {
   };
 }
 
-function ensureLocalEmulators(local) {
-  const firestoreHost = process.env.FIRESTORE_EMULATOR_HOST;
-  const authHost = process.env.FIREBASE_AUTH_EMULATOR_HOST;
-  if (firestoreHost && authHost) {
-    return;
+function ensureAdminEmulators() {
+  if (!process.env.FIRESTORE_EMULATOR_HOST) {
+    process.env.FIRESTORE_EMULATOR_HOST = `127.0.0.1:${firestorePort()}`;
   }
-  if (!local) {
-    fail(
-      "Refusing to seed: set FIRESTORE_EMULATOR_HOST and FIREBASE_AUTH_EMULATOR_HOST, or pass --local.",
-    );
+  if (!process.env.FIREBASE_AUTH_EMULATOR_HOST) {
+    process.env.FIREBASE_AUTH_EMULATOR_HOST = `127.0.0.1:${authPort()}`;
   }
-  process.env.FIRESTORE_EMULATOR_HOST = "127.0.0.1:8180";
-  process.env.FIREBASE_AUTH_EMULATOR_HOST = "127.0.0.1:9199";
 }
 
 function loadAdmin() {
@@ -256,29 +307,6 @@ function loadAdmin() {
   };
 }
 
-async function seedBaseUser(auth) {
-  let user;
-  try {
-    user = await auth.getUserByEmail(TEST_EMAIL);
-    user = await auth.updateUser(user.uid, {
-      emailVerified: true,
-      password: TEST_PASSWORD,
-    });
-  } catch (error) {
-    const code = error && typeof error === "object" && "code" in error ? String(error.code) : "";
-    if (code !== "auth/user-not-found") {
-      throw error;
-    }
-    user = await auth.createUser({
-      email: TEST_EMAIL,
-      password: TEST_PASSWORD,
-      emailVerified: true,
-    });
-  }
-  await auth.setCustomUserClaims(user.uid, { admin: true });
-  return user.uid;
-}
-
 export async function clearPriorAdminOps(adminOps) {
   const snapshot = await adminOps.get();
   for (const doc of snapshot.docs) {
@@ -286,7 +314,14 @@ export async function clearPriorAdminOps(adminOps) {
   }
 }
 
-async function seedModAdmin(db, hostUid) {
+async function seedModAdmin(hostUid) {
+  ensureAdminEmulators();
+  const admin = loadAdmin();
+  if (admin.getApps().length === 0) {
+    admin.initializeApp({ projectId: PROJECT_ID });
+  }
+  await admin.getAuth().setCustomUserClaims(hostUid, { admin: true });
+  const db = admin.getFirestore();
   const seed = buildModAdminSeed({ hostUid, byUid: hostUid });
   const sessionRef = db.collection("sessions").doc(seed.session.id);
   await db.collection("sessionCodes").doc(seed.sessionCode.id).set(seed.sessionCode.data);
@@ -299,35 +334,32 @@ async function seedModAdmin(db, hostUid) {
   await sessionRef.collection("adminOps").doc(seed.receiptId).set(seed.receipt);
 }
 
-async function main() {
-  const { targets: rawTargets, local } = parseSeedArgs(process.argv.slice(2));
-  const targets = resolveSeedTargets(rawTargets);
-  ensureLocalEmulators(local);
-  const admin = loadAdmin();
-  if (admin.getApps().length === 0) {
-    admin.initializeApp({ projectId: PROJECT_ID });
-  }
-  const auth = admin.getAuth();
-  const db = admin.getFirestore();
-  let hostUid = null;
-  if (targets.includes("base")) {
-    hostUid = await seedBaseUser(auth);
+export async function seedLocal(targets) {
+  const uid = await ensureAuthUser();
+  if (targets.includes("session")) {
+    await seedSessionProfile(uid);
   }
   if (targets.includes("mod-admin")) {
-    if (!hostUid) {
-      hostUid = await seedBaseUser(auth);
-    }
-    await seedModAdmin(db, hostUid);
-    process.stdout.write(`session code: ${SESSION_CODE}\n`);
+    await seedModAdmin(uid);
   }
-  process.stdout.write(`seeded targets: ${targets.join(",")}\n`);
+  return { uid, email: TEST_EMAIL, username: TEST_USERNAME, targets };
 }
 
-const invoked = process.argv[1] ? pathToFileURL(resolve(process.argv[1])).href : "";
-if (invoked === import.meta.url) {
+async function main() {
+  const targets = parseSeedTargets(process.argv.slice(2));
+  const result = await seedLocal(targets);
+  if (targets.includes("mod-admin")) {
+    process.stdout.write(`session code: ${SESSION_CODE}\n`);
+  }
+  process.stdout.write(
+    `${JSON.stringify({ email: result.email, username: result.username, uid: result.uid, targets: result.targets })}\n`,
+  );
+}
+
+const invoked = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
+if (invoked) {
   main().catch((error) => {
-    const message = error instanceof Error ? error.message : String(error);
-    process.stderr.write(`${message}\n`);
-    process.exitCode = 1;
+    process.stderr.write(`${error instanceof Error ? error.message : String(error)}\n`);
+    process.exit(1);
   });
 }

@@ -39,15 +39,10 @@ interface UsePendingQuestionResolverParams {
 }
 
 type TerminalWriteOutcome =
-  | "committed"
-  | "already-resolved"
-  | "already-cancelled"
-  | "already-cancelled-cached";
+  "committed" | "already-resolved" | "already-cancelled" | "already-cancelled-cached";
 
 type PendingResolveFirestoreOp =
-  | "write:pendingAnnotation"
-  | "write:pendingResolve"
-  | "write:pendingCancel";
+  "write:pendingAnnotation" | "write:pendingResolve" | "write:pendingCancel";
 
 export const PENDING_RACE_SERVER_STATUS_TIMEOUT_MS = 5_000;
 

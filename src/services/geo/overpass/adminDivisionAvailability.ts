@@ -31,10 +31,7 @@ export function allowsOverpassAdminBorderFallthrough(
 }
 
 export type AdminDivisionMatchingCategory =
-  | "admin_division_1"
-  | "admin_division_2"
-  | "admin_division_3"
-  | "admin_division_4";
+  "admin_division_1" | "admin_division_2" | "admin_division_3" | "admin_division_4";
 
 export type AdminDivisionLevelStatus = { status: "ok"; count: number } | { status: "error" };
 

@@ -14,8 +14,7 @@ export interface GeolocationReading {
 }
 
 export type RestoreLocationAccessIfPersistedResult =
-  | { status: "restored"; reading: GeolocationReading }
-  | { status: "skipped" | "denied" | "failed" };
+  { status: "restored"; reading: GeolocationReading } | { status: "skipped" | "denied" | "failed" };
 
 export type GeolocationPermissionState = "prompt" | "granted" | "denied" | "unavailable";
 

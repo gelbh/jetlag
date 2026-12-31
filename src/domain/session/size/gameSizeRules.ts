@@ -44,8 +44,7 @@ const TENTACLE_MEDIUM_CATEGORIES = [
 const TENTACLE_LARGE_CATEGORIES = ["metro_line", "zoo", "aquarium", "amusement_park"] as const;
 
 export type TentacleGameSizeCategoryId =
-  | (typeof TENTACLE_MEDIUM_CATEGORIES)[number]
-  | (typeof TENTACLE_LARGE_CATEGORIES)[number];
+  (typeof TENTACLE_MEDIUM_CATEGORIES)[number] | (typeof TENTACLE_LARGE_CATEGORIES)[number];
 
 export interface TentacleOptionForGameSize {
   categoryId: TentacleGameSizeCategoryId;

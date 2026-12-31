@@ -20,9 +20,11 @@ vi.mock("../../services/firestore/firestoreSessionExtras", () => ({
 }));
 
 vi.mock("../../services/firestore/sessionMembershipHeal", () => ({
-  withSessionWriteAccess: vi.fn(async ({ write }: { write: (id: string) => Promise<void> }) => {
-    await write("remote-session");
-  }),
+  withSessionWriteAccess: vi.fn(
+    async ({ uid, write }: { uid: string; write: (id: string, uid: string) => Promise<void> }) => {
+      await write("remote-session", uid);
+    },
+  ),
 }));
 
 vi.mock("../location/useLiveLocation", () => ({
