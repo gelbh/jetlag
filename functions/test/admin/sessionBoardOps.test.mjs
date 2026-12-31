@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { describe, it } from "node:test";
 import { HttpsError } from "firebase-functions/v2/https";
+import { moderateSession } from "../../admin/moderateSession.mjs";
 import {
   computeThermometerAnswerFromHide,
   parseThermometerEndpoints,
@@ -95,6 +96,11 @@ function createBoardDb(annotations, options = {}) {
         }
         assert.fail(`unsupported where op ${op}`);
       },
+      async add(data) {
+        const ref = adminOpDoc();
+        await ref.set(data);
+        return ref;
+      },
       orderBy(_field, direction) {
         return adminOpsQuery(filter, direction === "desc", max);
       },
@@ -122,6 +128,19 @@ function createBoardDb(annotations, options = {}) {
     async getAll(...refs) {
       assert.ok(refs.length > 0, "getAll needs refs");
       return Promise.all(refs.map(async (ref) => ({ ...(await ref.get()), id: ref.id })));
+    },
+    batch() {
+      const ops = [];
+      return {
+        update(ref, patch) {
+          ops.push(() => ref.update(patch));
+        },
+        async commit() {
+          for (const op of ops) {
+            await op();
+          }
+        },
+      };
     },
     async runTransaction(fn) {
       const pending = [];
@@ -167,12 +186,41 @@ function createBoardDb(annotations, options = {}) {
                   doc(id) {
                     return annotationDoc(id);
                   },
+                  where(field, _op, value) {
+                    return {
+                      async get() {
+                        if (typeof options.onActiveAnnotationSweep === "function") {
+                          await options.onActiveAnnotationSweep();
+                        }
+                        const matched = [...docs.entries()].filter(
+                          ([, data]) => data[field] === value,
+                        );
+                        return {
+                          empty: matched.length === 0,
+                          docs: matched.map(([id]) => ({
+                            ref: annotationDoc(id),
+                          })),
+                        };
+                      },
+                    };
+                  },
                   async get() {
                     return {
                       docs: [...docs.entries()].map(([id, data]) => ({
                         id,
                         data: () => clone(data),
                       })),
+                    };
+                  },
+                };
+              }
+              if (sub === "pendingQuestions") {
+                return {
+                  where() {
+                    return {
+                      async get() {
+                        return { empty: true, docs: [] };
+                      },
                     };
                   },
                 };
@@ -784,6 +832,48 @@ describe("undoSessionOp", () => {
     );
     await runSessionBoardOps(db, SESSION_ID, "softDeleteAnnotation", "a", ADMIN_UID);
     await assert.rejects(() => undo(db, db.adminOpIds()[0]), { code: "failed-precondition" });
+  });
+
+  it("refuses undo of a board op committed after reset start and before completion", async () => {
+    const startAt = "2026-12-31T15:00:00.000Z";
+    const midAt = "2026-12-31T15:00:00.500Z";
+    const completeAt = "2026-12-31T15:00:01.000Z";
+    const RealDate = Date;
+    let frozenAt = startAt;
+    class FrozenDate extends RealDate {
+      constructor(...args) {
+        if (args.length === 0) super(frozenAt);
+        else super(...args);
+      }
+      static now() {
+        return RealDate.parse(frozenAt);
+      }
+    }
+    globalThis.Date = FrozenDate;
+    try {
+      let db;
+      db = createBoardDb(
+        { a: activeAnnotation("a") },
+        {
+          async onActiveAnnotationSweep() {
+            frozenAt = midAt;
+            await runSessionBoardOps(db, SESSION_ID, "softDeleteAnnotation", "a", ADMIN_UID);
+            frozenAt = completeAt;
+          },
+        },
+      );
+      await moderateSession(db, SESSION_ID, "resetBoard", ADMIN_UID);
+      const boardIndex = db.adminOps().findIndex((op) => op.kind === "board");
+      const boardOp = db.adminOps()[boardIndex];
+      assert.equal(boardOp.at, midAt);
+      assert.ok(boardOp.at > startAt);
+      assert.ok(boardOp.at <= completeAt);
+      const boardOpId = db.adminOpIds()[boardIndex];
+      await assert.rejects(() => undo(db, boardOpId), { code: "failed-precondition" });
+      assert.equal(db.annotations().a.status, "deleted");
+    } finally {
+      globalThis.Date = RealDate;
+    }
   });
 
   it("blocks on a later op and frees the earlier one once that is undone", async () => {

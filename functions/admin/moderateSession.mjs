@@ -68,7 +68,7 @@ async function moderateSession(db, sessionId, action, adminUid) {
     await softDeleteActiveAnnotations(db, sessionId, now);
     await cancelOpenPendingQuestions(db, sessionId);
     await sessionRef.update({
-      sessionResetAt: now,
+      sessionResetAt: new Date().toISOString(),
       timerAccumulatedMs: 0,
       timerRunningSince: FieldValue.delete(),
       endGameStartedAt: FieldValue.delete(),
